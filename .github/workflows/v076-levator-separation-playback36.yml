@@ -1,0 +1,78 @@
+name: v0.76 levator separation path playback audit
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-separation-playback36.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  interpolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QA_INPUT: test-results/v076-levator-separation36
+      QA_OUTPUT: test-results/v076-levator-interpolation36
+      QA_INTERPOLATION_SEED: test-results/v076-levator-polish33/segment-end.npz
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-separation36
+          path: test-results/v076-levator-separation36/
+          run-id: 46214709656
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-polish33
+          path: test-results/v076-levator-polish33/
+          run-id: 46214709656
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/v076-levator-forward60/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: cp test-results/v076-levator-forward60/levator-solid-frames.json "$QA_INPUT/"
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/audit-levator-interpolation.py
+      - name: Sampled intermediate surface screen
+        run: |
+          PYTHONPATH=scripts/experimental python - <<'PY'
+          import os,json
+          import numpy as np
+          from pathlib import Path
+          from surface_crossing_screen import screen
+          src=Path(os.environ['QA_INPUT'])
+          old=np.load(os.environ['QA_INTERPOLATION_SEED'])
+          rows=[]
+          for file in sorted(src.glob('accepted-*-index-*.npz')):
+              new=np.load(file)
+              a,b=int(old['index']),int(new['index'])
+              assert a<b
+              for k in ['rest','tets','faces','fixed','classes','center']:
+                  assert np.array_equal(old[k],new[k])
+              for i in range(a+1,b):
+                  t=(i-a)/(b-a)
+                  z=(1-t)*old['nodes']+t*new['nodes']
+                  pairs,info=screen(z,new['faces'])
+                  row={'index':i,'angleDeg':i*.375,'fromIndex':a,'toIndex':b,'crossings':len(pairs),'pairs':sorted(pairs),**info}
+                  rows.append(row)
+                  print('LEVATOR_INTERMEDIATE_CROSSINGS '+json.dumps(row),flush=True)
+              old=new
+          assert len(rows)==6
+          (Path(os.environ['QA_OUTPUT'])/'sampled-crossings.json').write_text(json.dumps({'rows':rows,'allSampledNonadjacentCrossingsZero':all(r['crossings']==0 for r in rows),'continuousCollisionCertified':False,'productAccepted':False},indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-interpolation36
+          path: test-results/v076-levator-interpolation36/
