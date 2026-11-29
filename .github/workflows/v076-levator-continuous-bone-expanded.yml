@@ -1,0 +1,146 @@
+name: v0.76 levator continuous bone depth path expansion
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-continuous-bone-expanded.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  continuous-depth:
+    strategy:
+      fail-fast: false
+      matrix:
+        bone: [C1, C2, C3, C4, scapula]
+        segment: [advance33-36, advance36-39, advance42-45, reverse33-30, reverse30-27, reverse27-24, reverse24-21, reverse21-18, reverse18-15]
+        include:
+          - segment: advance33-36
+            artifact: levator-separation36
+            run: 46214709656
+            seed: levator-polish33
+            seed-run: 46214709656
+            checkpoint: segment-end.npz
+            start: 88
+            end: 96
+          - segment: advance36-39
+            artifact: levator-advance39
+            run: 46215239187
+            seed: levator-separation36
+            seed-run: 46214709656
+            checkpoint: segment-end.npz
+            start: 96
+            end: 104
+          - segment: advance42-45
+            artifact: levator-advance45
+            run: 46221972226
+            seed: levator-transition-warm-contact
+            seed-run: 46216881034
+            checkpoint: segment-end.npz
+            start: 112
+            end: 120
+          - segment: reverse33-30
+            artifact: levator-reverse30
+            run: 46215239187
+            seed: levator-polish33
+            seed-run: 46214709656
+            checkpoint: segment-end.npz
+            start: 88
+            end: 80
+          - segment: reverse30-27
+            artifact: levator-reverse27
+            run: 46215813047
+            seed: levator-reverse30
+            seed-run: 46215239187
+            checkpoint: segment-end.npz
+            start: 80
+            end: 72
+          - segment: reverse27-24
+            artifact: levator-reverse24
+            run: 46216115851
+            seed: levator-reverse27
+            seed-run: 46215813047
+            checkpoint: segment-end.npz
+            start: 72
+            end: 64
+          - segment: reverse24-21
+            artifact: levator-reverse21
+            run: 46216791139
+            seed: levator-reverse24
+            seed-run: 46216115851
+            checkpoint: segment-end.npz
+            start: 64
+            end: 56
+          - segment: reverse21-18
+            artifact: levator-reverse18
+            run: 46221972226
+            seed: levator-reverse21
+            seed-run: 46216791139
+            checkpoint: segment-end.npz
+            start: 56
+            end: 48
+          - segment: reverse18-15
+            artifact: levator-reverse15
+            run: 46222335782
+            seed: levator-reverse18
+            seed-run: 46221972226
+            checkpoint: segment-end.npz
+            start: 48
+            end: 40
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      QA_INPUT: test-results/continuous-input
+      QA_INTERPOLATION_SEED: test-results/continuous-seed/${{ matrix.checkpoint }}
+      QA_OUTPUT: test-results/continuous-depth
+      QA_START: '${{ matrix.start }}'
+      QA_END: '${{ matrix.end }}'
+      QA_BONE: ${{ matrix.bone }}
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: test-results/continuous-input/
+          run-id: ${{ matrix.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.seed }}
+          path: test-results/continuous-seed/
+          run-id: ${{ matrix.seed-run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/frames/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: cp test-results/frames/levator-solid-frames.json "$QA_INPUT/"
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/continuous_bone_point_depth.py
+      - run: python scripts/experimental/audit-levator-continuous-bone-depth.py
+      - name: Enforce complete intervals and depth guard
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          r=json.loads((Path(os.environ['QA_OUTPUT'])/'report.json').read_text())
+          a,b=int(os.environ['QA_START']),int(os.environ['QA_END'])
+          step=1 if b>a else -1
+          assert len(r['rows'])==abs(b-a)
+          assert [(x['fromIndex'],x['toIndex']) for x in r['rows']]==[(k,k+step) for k in range(a,b,step)]
+          assert all(x['samples']==93688 for x in r['rows'])
+          assert r['allPointDepthIntervalsWithinGuard']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-continuous-bone-${{ matrix.segment }}-${{ matrix.bone }}
+          path: test-results/continuous-depth/
