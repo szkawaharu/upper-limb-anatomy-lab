@@ -40,7 +40,8 @@ manifest={'schema':'levator-stored-surface-v1','experimental':True,'productAccep
     'pathOnly':True,'coordinateSystem':'centered-atlas-mm',
     'vertexCount':n,'triangleCount':len(faces),'frameIndices':indices,
     'degreesPerIndex':.375,'scale':s,'sourceOrigin':o,'center':a['center'].tolist(),
-    'worldShift':[0,1.70,.08],'frameControls':[{'elev':f['elev'],'neck':f['neck']} for f in frameset],
+    'worldShift':[0,1.70,.08],'boneFrames':[{'index':f['index'],'plane':f['plane'],'backend':f['backend'],'bones':{k:f['bones'][k] for k in ('C1','C2','C3','C4','scapula')}} for f in frameset],
+    'frameControls':[{'elev':f['elev'],'neck':f['neck']} for f in frameset],
     'positions':write('positions.f32',positions.tobytes()),
     'triangles':write('triangles.u32',triangles.tobytes())}
 (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
