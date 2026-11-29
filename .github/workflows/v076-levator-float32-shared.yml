@@ -1,0 +1,48 @@
+name: v0.76 levator float32 shared-feature motion
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-float32-shared.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  shared32:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      QA_INPUT: test-results/float32/playback-samples
+      QA_OUTPUT: test-results/shared32
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-corrected-playback36
+          path: test-results/float32/
+          run-id: 46215813047
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/audit-levator-shared-motion.py
+      - name: Require all eight stored intervals to pass
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          r=json.loads((Path(os.environ['QA_OUTPUT'])/'report.json').read_text())
+          assert len(r['rows'])==8
+          assert r['rows'][0]['fromIndex']==88 and r['rows'][-1]['toIndex']==96
+          assert all(x['toIndex']==x['fromIndex']+1 for x in r['rows'])
+          assert r['allSharedIntervalsSeparated']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-float32-shared
+          path: test-results/shared32/
