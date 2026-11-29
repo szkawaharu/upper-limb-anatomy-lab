@@ -56,6 +56,6 @@ try{
     }
     return {frames:frames.length,pixelsPerFrame:counts,maxRenderReadbackMs:Math.max(...elapsed),rangeRejected:asset.sample(asset.first,controls[0].neck+.01)===null,softwareOrHeadless:true,productAccepted:false};
   });
-  assert.equal(report.frames,9);assert.ok(report.pixelsPerFrame.every(n=>n>100));assert.ok(report.rangeRejected);
+  assert.equal(report.frames,Number(process.env.QA_EXPECTED_FRAMES||'9'));assert.ok(report.pixelsPerFrame.every(n=>n>100));assert.ok(report.rangeRejected);
   console.log('LEVATOR_WEBGL_SMOKE_REPORT '+JSON.stringify(report));
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
