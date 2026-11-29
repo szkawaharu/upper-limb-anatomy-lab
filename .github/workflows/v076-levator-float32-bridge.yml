@@ -1,0 +1,127 @@
+name: v0.76 levator corrected float32 bridge33-18
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-float32-bridge.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  playback:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: reverse33-30
+            artifact: levator-reverse30
+            run: 46215239187
+            seed: levator-polish33
+            seed-run: 46214709656
+            checkpoint: segment-end.npz
+            start: 88
+            end: 80
+          - name: reverse30-27
+            artifact: levator-reverse27
+            run: 46215813047
+            seed: levator-reverse30
+            seed-run: 46215239187
+            checkpoint: segment-end.npz
+            start: 80
+            end: 72
+          - name: reverse27-24
+            artifact: levator-reverse24
+            run: 46216115851
+            seed: levator-reverse27
+            seed-run: 46215813047
+            checkpoint: segment-end.npz
+            start: 72
+            end: 64
+          - name: reverse24-21
+            artifact: levator-reverse21
+            run: 46216791139
+            seed: levator-reverse24
+            seed-run: 46216115851
+            checkpoint: segment-end.npz
+            start: 64
+            end: 56
+          - name: reverse21-18
+            artifact: levator-reverse18
+            run: 46221972226
+            seed: levator-reverse21
+            seed-run: 46216791139
+            checkpoint: segment-end.npz
+            start: 56
+            end: 48
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      QA_INPUT: test-results/input
+      QA_OUTPUT: test-results/corrected
+      QA_INTERPOLATION_SEED: test-results/seed/${{ matrix.checkpoint }}
+      QA_EXPORT_PLAYBACK_SAMPLES: '1'
+      QA_EXPECTED_START: '${{ matrix.start }}'
+      QA_EXPECTED_END: '${{ matrix.end }}'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: test-results/input/
+          run-id: ${{ matrix.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.seed }}
+          path: test-results/seed/
+          run-id: ${{ matrix.seed-run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/frames/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: cp test-results/frames/levator-solid-frames.json "$QA_INPUT/"
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/audit-levator-affine-playback.py
+      - name: Screen quantized trajectory
+        run: |
+          unset QA_INTERPOLATION_SEED
+          export QA_INPUT=test-results/corrected/playback-samples
+          QA_OUTPUT=test-results/audit/swept python scripts/experimental/audit-levator-swept-playback.py
+          QA_OUTPUT=test-results/audit/shared python scripts/experimental/audit-levator-shared-motion.py
+          QA_STORED_PLAYBACK=1 QA_OUTPUT=test-results/audit/volume python scripts/experimental/audit-levator-interpolation.py
+      - name: Enforce stored sample and interval guards
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          root=Path('test-results/audit')
+          def read(name):return json.loads((root/name/'report.json').read_text())
+          s,h,v=map(read,['swept','shared','volume'])
+          p=json.loads(Path('test-results/corrected/report.json').read_text())['rank12StoredFloat32']
+          a,b=int(os.environ['QA_EXPECTED_START']),int(os.environ['QA_EXPECTED_END'])
+          step=1 if b>a else -1
+          expected=[(k,k+step) for k in range(a,b,step)]
+          for report in [s,h,v]:
+              rows=report['rows'];endkey='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert [(x['fromIndex'],x[endkey]) for x in rows]==expected
+          assert p['samplePosesOutsideBand']==p['maxNonPositiveElements']==p['maxCrossingPairs']==0
+          assert p['maxPinErrorMm']<1e-4
+          assert s['allIntervalsScreenedSeparated'] and h['allSharedIntervalsSeparated']
+          assert v['allSegmentsWithinVolumeGuard'] and v['allSegmentsPositive']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-float32-path-${{ matrix.name }}
+          path: |
+            test-results/corrected/
+            test-results/audit/
