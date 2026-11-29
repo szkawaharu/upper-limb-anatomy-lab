@@ -1146,6 +1146,7 @@ function initMuscleHighlight(){
  const extra={brachioradialis:['腕橈骨筋',['brachioradialis','tendonBR']],pronatorTeres:['円回内筋',['pronatorTeresHumeral','pronatorTeresUlnar','tendonPT']],supinator:['回外筋',['supinatorSuperficial','supinatorDeep','tendonSupinator']],flexorCarpiRadialis:['橈側手根屈筋',['flexorCarpiRadialis','tendonFCR']],flexorCarpiUlnaris:['尺側手根屈筋',['flexorCarpiUlnarisHumeral','flexorCarpiUlnarisUlnar','tendonFCU']],palmarisLongus:['長掌筋',['palmarisLongus','tendonPL',...TENDON_PARTS.filter(x=>x.startsWith('palmarAponeurosis'))]],flexorDigitorumSuperficialis:['浅指屈筋',['flexorDigitorumSuperficialis',...TENDON_PARTS.filter(x=>x.startsWith('fds'))]],flexorDigitorumProfundus:['深指屈筋',['flexorDigitorumProfundus',...TENDON_PARTS.filter(x=>x.startsWith('fdp'))]]};
  for(const [id,[name,parts]] of Object.entries(extra))entries.set('part:'+id,{name,parts});
  for(const s of V43_CONFIG)entries.set('part:'+s.id,{name:s.name,parts:[s.id,...s.tendons]});
+ for(const [name,pattern] of [['胸鎖乳突筋','sternocleidomastoid'],['頸板状筋','splenius cervicis'],['頭板状筋','splenius capitis']]){const parts=(globalThis.CervicalAtlasData||[]).filter(e=>e.kind==='muscle'&&e.name.includes(pattern)).map(e=>e.id);if(parts.length)entries.set('neck:'+pattern,{name,parts});}
  const el=$('muscleHighlightSelect');
  for(const [id,e] of entries){const o=document.createElement('option');o.value=id;o.textContent=e.name;el.appendChild(o)}
  const change=()=>{const e=entries.get(el.value),parts=new Set(e?.parts||[]);for(const id of [...parts])if(V60_DELT_MAP[id])parts.add(V60_DELT_MAP[id]);highlightState=MuscleHighlight.makeSelection(parts,$('muscleHighlightSide').value,$('muscleHighlightDim').checked);request();};
@@ -2491,10 +2492,10 @@ if(settings.scapularMuscles||settings.muscles||settings.deltoid||settings.brachi
  // purple/red overlap artifacts as muscles were drawn over one another.
  gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
  for(const name of MUSCLE_PARTS){
-  if(!muscleVisible(name))continue;
+  if(!muscleVisible(name)||!geomDynamic[name])continue;
   drawPart(geomDynamic[name],ID,OR,highlightColor(name,V43_LOOKUP[name]?(V43_LOOKUP[name].layer==='deep'?[.53,.24,.35]:[.80,.33,.34]):SCAPULAR_MUSCLES.includes(name)?[.73,.29,.34]:name==='brachialis'?cMuscleDeep:name==='brachioradialis'?[.81,.36,.32]:name.startsWith('pronatorTeres')?[.86,.32,.40]:name.startsWith('supinator')?[.55,.40,.76]:name==='flexorCarpiRadialis'?[.76,.27,.45]:name.startsWith('flexorCarpiUlnaris')?[.77,.37,.29]:name==='palmarisLongus'?[.82,.43,.33]:name==='flexorDigitorumSuperficialis'?[.68,.28,.34]:name==='flexorDigitorumProfundus'?[.51,.21,.33]:cMuscle),1,1);
  }
- for(const name of TENDON_PARTS)if(muscleVisible(name))drawPart(geomDynamic[name],ID,OR,highlightColor(name,['tendonFCR','tendonFCU','pisohamateBand','pisometacarpalBand','tendonPL','palmarAponeurosisPL2','palmarAponeurosisPL3','palmarAponeurosisPL4'].includes(name)||name.startsWith('fds')?cTendonFCR:name.startsWith('fdp')?[.79,.90,.94]:cTendon),1,2);
+ for(const name of TENDON_PARTS)if(muscleVisible(name)&&geomDynamic[name])drawPart(geomDynamic[name],ID,OR,highlightColor(name,['tendonFCR','tendonFCU','pisohamateBand','pisometacarpalBand','tendonPL','palmarAponeurosisPL2','palmarAponeurosisPL3','palmarAponeurosisPL4'].includes(name)||name.startsWith('fds')?cTendonFCR:name.startsWith('fdp')?[.79,.90,.94]:cTendon),1,2);
 }
 v56DrawBack();v58DrawDeep();v571DrawJointCenters();
 // Translucent scapula is drawn AFTER opaque muscles without writing depth,
@@ -3786,7 +3787,7 @@ function v56BuildBack(){
 }
 function v56DrawBack(){
  if(!v56BackVisible())return;v56BuildBack();
- for(const id of v56BackIds)drawPart(geomDynamic[id],ID,OR,highlightColor(id,id.includes('Trap')?[.70,.28,.32]:[.65,.27,.30]),1,1);
+ for(const id of v56BackIds)if(geomDynamic[id])drawPart(geomDynamic[id],ID,OR,highlightColor(id,id.includes('Trap')?[.70,.28,.32]:[.65,.27,.30]),1,1);
 }
 function drawScene(){
  if(SOFTWARE)drawCalls=[];
@@ -5383,7 +5384,8 @@ function v73DrawHead(){
   const f=v73NeckMuscleState(m),a=f.a,b=f.b,clav=f.originMix;
   if(!v73Renderer)v73Renderer=new MuscleRenderer(gl,shaderFS,(v,f)=>gpu(mesh(v,f)));
   const model=mat4(ID,OR),matrices={model:Float32Array.from(model),mvp:Float32Array.from(mm(pv,model)),anchorA:Float32Array.from(v58AnchorMatrix(a)),anchorB:Float32Array.from(v58AnchorMatrix(b)),originAnchor:Float32Array.from(v58AnchorMatrix(clav||a))};
-  if($('v73Backend').value!=='cpu'&&v73Renderer.draw(f,m.g,matrices,[.66,.27,.32]))gl.useProgram(program);else {gl.useProgram(program);drawPart(v73Renderer.cpuGeometry(f,f.key),ID,OR,[.66,.27,.32],1,1)}
+  const color=highlightColor(m.spec.id,[.66,.27,.32],m.spec.side);
+   if($('v73Backend').value!=='cpu'&&v73Renderer.draw(f,m.g,matrices,color))gl.useProgram(program);else {gl.useProgram(program);drawPart(v73Renderer.cpuGeometry(f,f.key),ID,OR,color,1,1)}
  }
 }
 function v73HeadBounds(){if(!v73NeckPose||!$('v73HeadVisible').checked)return [];const a=v73NeckPose.transforms.C0;return [...v73HeadParts.values()].flatMap(({g})=>v62BoxCorners(...g.box).map(p=>AnatomyMath.apply(a,p)))}
