@@ -103,7 +103,8 @@ for file in files:
     d=np.load(file)
     for k,v in [('rest',rest),('tets',tets),('fixed',fixed),('classes',classes),('center',center),('faces',faces)]:assert np.array_equal(d[k],v)
     index=int(d['index']);new=d['nodes'];assert index!=previous
-    for i in range(min(index,previous),max(index,previous)+1):
+    step=1 if index>previous else -1
+    for i in range(previous,index+step,step):
         t=(i-previous)/(index-previous);linear=(1-t)*old+t*new
         delta=coeff[i]-((1-t)*coeff[previous]+t*coeff[index])
         corrected=linear+(basis@delta).reshape(-1,3)
