@@ -1,0 +1,63 @@
+name: v0.76 levator transition solver recovery
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-transition-retry.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  retry:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: longer-cold
+            warm: '0'
+            rho: '300'
+            budget: '150'
+            destinations: '109'
+          - name: warm-contact
+            warm: '1'
+            rho: '1000'
+            budget: '100'
+            destinations: '109,110,112'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      QA_MODE: advance
+      QA_DESTINATIONS: '${{ matrix.destinations }}'
+      QA_WARM_CONTACT: '${{ matrix.warm }}'
+      QA_INNER_BUDGET: '${{ matrix.budget }}'
+      QA_INITIAL_VOLUME_RHO: '${{ matrix.rho }}'
+      QA_OUTPUT: test-results/v076-levator-transition-${{ matrix.name }}
+      QA_SEPARATION_SEED: test-results/v076-levator-advance42/accepted-001-index-108.npz
+      QA_FRAME_FILE: test-results/v076-levator-forward60/levator-solid-frames.json
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-advance42
+          path: test-results/v076-levator-advance42/
+          run-id: 46216115851
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/v076-levator-forward60/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/run-levator-separation-path.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-transition-${{ matrix.name }}
+          path: test-results/v076-levator-transition-${{ matrix.name }}/
