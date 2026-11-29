@@ -22,6 +22,17 @@ try{
  a=await page.evaluate(()=>window.__labMuscleHighlight());assert.ok(a.parts.includes('v60DeltMid')&&a.parts.includes('deltoidMiddle'));
  await page.locator('#muscleHighlightClear').evaluate(el=>el.click());
  assert.equal((await page.evaluate(()=>window.__labMuscleHighlight())).parts.length,0);
+ // Actual fallback biceps geometry must be submitted with the highlight color.
+ await page.locator('#muscles').evaluate(el=>{el.checked=false;el.dispatchEvent(new Event('input',{bubbles:true}));});
+ await set('muscleHighlightSelect','medical:bicepsLong');
+ await page.waitForFunction(()=>window.__labMuscleHighlight().drawn>0,null,{timeout:15000});
+ assert.equal(await page.locator('#muscles').evaluate(el=>el.checked),true);
+ await page.locator('#muscleHighlightOnly').evaluate(el=>{el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}));});
+ await page.waitForFunction(()=>window.__labMuscleHighlight().only&&window.__labMuscleHighlight().drawn>0);
+ await page.locator('#muscleHighlightClear').evaluate(el=>el.click());
+ await page.waitForFunction(()=>!window.__labMuscleHighlight().only&&!window.__labMuscleHighlight().parts.length);
+ const first=await page.locator('#labTools > details').first().locator('summary').first().textContent();assert.equal(first,'筋肉ハイライト');
+ const hidden=await page.locator('#labTools [data-dev]').evaluateAll(els=>els.every(el=>getComputedStyle(el).display==='none'));assert.ok(hidden);
  assert.deepEqual(errors,[]);
- console.log('HIGHLIGHT_BROWSER_REPORT '+JSON.stringify({options,selection:true,side:true,clear:true,deltoidMapping:true,errors,atlasLoaded:false,realDeviceTested:false}));
+ console.log('HIGHLIGHT_BROWSER_REPORT '+JSON.stringify({options,selection:true,side:true,clear:true,deltoidMapping:true,actualFallbackDraw:true,autoEnable:true,isolated:true,developerHidden:true,errors,atlasLoaded:false,realDeviceTested:false}));
 }finally{await browser?.close();await server.close();}
