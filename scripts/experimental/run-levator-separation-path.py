@@ -22,6 +22,11 @@ a=np.load(os.environ['QA_SEPARATION_SEED'])
 rest=a['rest'];tets=a['tets'];faces=a['faces'];fixed=a['fixed'];classes=a['classes'];center=a['center']
 solid=Solid(rest,tets,fixed);bulk=1000.;strength=100.
 stretch=StretchBand(solid,strength)
+warm_contact=os.environ.get('QA_WARM_CONTACT','0')=='1'
+inner_budget=int(os.environ.get('QA_INNER_BUDGET','50'))
+assert inner_budget in (50,100,150)
+initial_volume_rho=int(os.environ.get('QA_INITIAL_VOLUME_RHO','300'))
+assert initial_volume_rho in (300,1000)
 framesfile=Path(os.environ['QA_FRAME_FILE']);frames=json.loads(framesfile.read_text())['frames']
 assert len(frames)==161
 assert all(f['index']==i and f['elev']==i*.375 and f['neck']==i*.375 and f['plane']==40 and f['backend']==('qa-additive-preview' if f['elev']>40 else 'validated-field') for i,f in enumerate(frames))
@@ -87,13 +92,14 @@ def solve(z,index,reference,initial_pairs,initial_details,initial_v,initial_c):
                 for k in mu:mu[k]*=len(pairs)/n0
             for entry in added.details:details[tuple(entry['pair'])]=entry;mu[tuple(entry['pair'])]=np.zeros(9)
         cm=np.concatenate([mu[k] for k in sorted(pairs)]) if pairs else np.zeros(0)
-        rho_v=[300,1000,3000,10000][min(iteration,3)]
+        schedule=[300,1000,3000,10000] if initial_volume_rho==300 else [1000,3000,10000]
+        rho_v=schedule[min(iteration,len(schedule)-1)]
         rho_c=100.
         contact=SelfSeparation(solid,faces,reference,initial,pairs,rho_c,multipliers=cm,details=details)
         if contact.fixedConflictCount:return None,{'converged':False,'reason':'fixed-conflict','stages':rows}
         band=VolumeBand(solid,rho_v,multipliers=p)
         aug=AugmentedSolid(solid,[band,stretch,contact])
-        clock=time.monotonic();trial,info=minimize(aug,z,bulk=bulk,iterations=50,tolerance_mm=.001)
+        clock=time.monotonic();trial,info=minimize(aug,z,bulk=bulk,iterations=inner_budget,tolerance_mm=.001)
         pp=band.update(trial);cc=contact.update(trial)
         residual=equilibrium(trial,pp,cc,contact)
         m=metrics(trial,index)
@@ -121,10 +127,13 @@ else:
         if not np.isfinite(J).all() or J.min()<=1e-9:return z,{'converged':False,'reason':'nonpositive-predictor'}
         old_pairs=set(detail_map(effective['details']))
         # Recompute separating axes using the most recent crossing-free accepted pose.
-        # Reset contact multipliers because these are different constraints.
+        # Optionally use previous nonnegative multipliers as an initial guess
+        # on the new axes. They are not transferred physical forces; every
+        # accepted pose independently rechecks the new equilibrium/guard.
         try:new_contact=SelfSeparation(solid,faces,z,initial,old_pairs,100.)
         except ValueError as exc:return z,{'converged':False,'reason':str(exc)}
-        result,report=solve(initial,index,z,old_pairs,new_contact.details,effective['v'],np.zeros(len(old_pairs)*9))
+        guess=effective['c'].copy() if warm_contact else np.zeros(len(old_pairs)*9)
+        result,report=solve(initial,index,z,old_pairs,new_contact.details,effective['v'],guess)
         if result is None:return z,report
         candidate,effective=result
         return candidate,report
@@ -133,7 +142,7 @@ else:
     z,path=follow(start_nodes,start_index,destinations,solve_at,on_accept)
     if path['completed']:save(z,path['index'],'segment-end.npz')
     summary={'mode':mode,'completed':path['completed'],'index':path['index'],'path':path}
-summary.update(productAccepted=False,continuousCollisionCertified=False,boneContactEvaluated=False,stretchStrength=strength)
+summary.update(productAccepted=False,continuousCollisionCertified=False,boneContactEvaluated=False,stretchStrength=strength,warmContactInitialGuess=warm_contact,innerBudget=inner_budget,initialVolumeRho=initial_volume_rho)
 (out/'report.json').write_text(json.dumps(summary,indent=2)+'\n')
 print('LEVATOR_SEPARATION_PATH_REPORT '+json.dumps(summary),flush=True)
 if not summary['completed']:raise SystemExit(2)
