@@ -28,15 +28,19 @@ def transported_axis(A,B,C,D):
     return n@R,gap
 
 class SelfSeparation:
-    def __init__(self,solid,faces,reference,current,pairs,rho):
+    def __init__(self,solid,faces,reference,current,pairs,rho,multipliers=None,details=None):
         assert rho>0 and np.isfinite(rho)
         self.shape=current.shape;self.rho=float(rho)
         rr=[];cc=[];vv=[];margin=[];self.details=[]
         for i,j in sorted(pairs):
             a,b=faces[i],faces[j]
             assert not np.intersect1d(a,b).size
-            n,gap=transported_axis(reference[a],reference[b],current[a],current[b])
-            m=min(.02,.2*gap)
+            if details is None:
+                n,gap=transported_axis(reference[a],reference[b],current[a],current[b])
+                m=min(.02,.2*gap)
+            else:
+                entry=details[(int(i),int(j))];n=np.asarray(entry['normal'],float);gap=float(entry['referenceGapMm']);m=float(entry['marginMm'])
+                assert np.isfinite(n).all() and abs(np.linalg.norm(n)-1)<1e-9 and 0<m<=gap
             self.details.append({'pair':[int(i),int(j)],'referenceGapMm':gap,'marginMm':m,'normal':n.tolist()})
             for u in a:
                 for v in b:
@@ -45,15 +49,19 @@ class SelfSeparation:
         self.A=coo_matrix((vv,(rr,cc)),shape=(len(margin),current.size)).tocsr()
         self.margin=np.asarray(margin)
         self.weights=np.full(len(margin),1/max(len(margin),1))
+        self.multipliers=np.zeros(len(margin)) if multipliers is None else np.asarray(multipliers,float).copy()
+        assert self.multipliers.shape==self.margin.shape and np.isfinite(self.multipliers).all() and np.all(self.multipliers>=0)
         free=(solid.free[:,None]*3+np.arange(3)).ravel()
         fixed_rows=np.diff(self.A[:,free].tocsr().indptr)==0
         self.fixedConflictCount=int((fixed_rows&(self.A@current.ravel()<self.margin-1e-9)).sum())
     def violation(self,x):
         return np.maximum(self.margin-self.A@x.ravel(),0.)
     def evaluate(self,x,gradient=True):
-        v=self.violation(x)
-        value=.5*self.rho*np.dot(self.weights,v*v)
-        g=-(self.A.T@(self.rho*self.weights*v)).reshape(self.shape) if gradient else None
+        p=self.update(x)
+        value=np.dot(self.weights,p*p-self.multipliers*self.multipliers)/(2*self.rho)
+        g=-(self.A.T@(self.weights*p)).reshape(self.shape) if gradient else None
         return float(value),g
     def hessian(self,x):
-        return self.A.T@diags(self.rho*self.weights*(self.violation(x)>0))@self.A
+        return self.A.T@diags(self.rho*self.weights*(self.update(x)>0))@self.A
+    def update(self,x):
+        return np.maximum(0.,self.multipliers+self.rho*(self.margin-self.A@x.ravel()))
