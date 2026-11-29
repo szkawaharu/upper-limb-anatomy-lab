@@ -2,6 +2,12 @@
 
 公開mainはc81256f / v0.75.0。作業ブランチredesign/v076-shoulder。まだ公開しない。ユーザーはv0.76を完成し実装することを依頼している。骨格修正は検証が進んだが筋の品質が未達。mainへ無理に出さないという元の条件を維持する。
 
+## 最新：33°精密交差・36°実骨接触成功、補間監査（2026-11-29）
+
+- CI46215014296全3job成功。[全結果](docs/validation/v076/levator-triangle-audit.json) 3bed0c7。30°旧controlと33°polishは元/姿勢の非隣接・隣接異常0/0、旧60°のみ116/2。33°は共平面/共有featureを含む静止screenでも合格。連続衝突は未証明。
+- CI46215239187の5骨接触job全成功、34.5/36°×5骨×93688点=936880比較、新inside0、最大増分4.023e-13mm。36°精密三角形監査も0/0。初期重なりは残存。[逐次保存結果](docs/validation/v076/levator-separation39-bridge.json)。39°往路・30°復路・34.5°精密監査の最新状態は同ファイルとCIを確認。今回確認追加job: [{"job":"path (reverse30, 84,80, levator-polish33)","conclusion":"success","reports":[{"completed":true,"index":80,"accepted":2,"rejected":0}]},{"job":"triangles36 (92, accepted-001-index-092.npz)","conclusion":"success","reports":[{"index":92,"baselineNonadjacent":0,"posedNonadjacent":0,"baselineAdjacent":0,"posedAdjacent":0,"newNonadjacent":0,"newAdjacent":0,"newNonadjacentPairs":[],"newAdjacentPairs":[]}]}]。
+- 6bc8164で既存解析的三次J補間監査に非中立seed対応追加（同一mesh、実固定値、J±5%厳格確認）。161ce8dで33°polish→34.5→36°の保存済み新方式2区間を対象に全tetの線形補間連続J極値/0.375°実フレーム付着誤差、および6中間姿勢の非隣接有限辺面交差screenを検査するCI登録。単純線形補間の診断、固定補正・連続衝突・骨接触・性能は別途検証。次は39°/30°の結果、補間結果、同じモデルの0〜33°接続、60°までの延長。main/Pages変更なし。
+
 ## 最新：36°厳格分離経路成功、39°延長と30°への接続（2026-11-29）
 
 - CI46214709656 全7job成功。advance36 job141196209798、34.5/36°受理2/棄却0、各2回の乗数更新、J=.953008217–1.048839589/.952140624–1.049877152、固定0、非隣接交差0、分離違反9.660699e-8/1.333777e-7mm、拡張残差.000947767/.000806872mm、F条件4.52809/4.57489。保存artifact15290894993（accepted-001-index-092.npz、accepted-002-index-096.npz、segment-end.npz）。[全7job](docs/validation/v076/levator-strict-separation33.json) 05a8093。33°→36°の離散経路のguard成功、連続衝突・新方式の0→33°接続・36°骨接触は未検証。
