@@ -1,0 +1,126 @@
+name: v0.76 levator strict separation and incremental path
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-separation-path.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  polish33:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QA_MODE: polish
+      QA_OUTPUT: test-results/v076-levator-polish33
+      QA_SEPARATION_SEED: test-results/v076-levator-separation-88/contact-100/volume-band-candidate.npz
+      QA_ORIGINAL: test-results/v076-levator-stretch-88/strength-100/volume-band-candidate.npz
+      QA_REFERENCE: test-results/v076-levator-forward60/accepted-000-index-080.npz
+      QA_FRAME_FILE: test-results/v076-levator-forward60/levator-solid-frames.json
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-separation-88
+          path: test-results/v076-levator-separation-88/
+          run-id: 46162741537
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-stretch-88
+          path: test-results/v076-levator-stretch-88/
+          run-id: 46152948133
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/v076-levator-forward60/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python tests/reference-levator-self-separation.py
+      - run: python scripts/experimental/run-levator-separation-path.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-polish33
+          path: test-results/v076-levator-polish33/
+  advance36:
+    needs: polish33
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QA_MODE: advance
+      QA_DESTINATIONS: '92,96'
+      QA_OUTPUT: test-results/v076-levator-separation36
+      QA_SEPARATION_SEED: test-results/v076-levator-polish33/segment-end.npz
+      QA_FRAME_FILE: test-results/v076-levator-forward60/levator-solid-frames.json
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-polish33
+          path: test-results/v076-levator-polish33/
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/v076-levator-forward60/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/run-levator-separation-path.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-separation36
+          path: test-results/v076-levator-separation36/
+  contact33:
+    needs: polish33
+    strategy:
+      fail-fast: false
+      matrix:
+        bone: [C1, C2, C3, C4, scapula]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      QA_INPUT: test-results/v076-levator-polish33-contact
+      QA_OUTPUT: test-results/v076-levator-polish33-contact-${{ matrix.bone }}
+      QA_BONE: ${{ matrix.bone }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-polish33
+          path: test-results/v076-levator-polish33/
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/v076-levator-forward60/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          mkdir -p "$QA_INPUT"
+          cp test-results/v076-levator-polish33/segment-end.npz "$QA_INPUT/accepted-000-index-88.npz"
+          cp test-results/v076-levator-forward60/levator-solid-frames.json "$QA_INPUT/"
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/audit-levator-bone-contact.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-polish33-contact-${{ matrix.bone }}
+          path: test-results/v076-levator-polish33-contact-${{ matrix.bone }}/
