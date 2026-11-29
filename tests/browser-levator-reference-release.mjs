@@ -20,7 +20,8 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
  await page.goto('http://127.0.0.1:'+server.address().port+'/levator-reference.html');
  await page.waitForFunction(()=>!document.querySelector('#angle').disabled,{},{timeout:60000});
- const poses=[0,15,33,40.125,48,57,60];
+ const extended=process.env.QA_REFERENCE_MODE==='extended';
+ const poses=extended?[33,36,40.125,48,54,57]:[0,15,33,40.125,48,57,60];
  const checked=[];
  for(const e of poses){
   await page.locator('#angle').evaluate((el,x)=>{el.value=x;el.dispatchEvent(new Event('input'));},e);
@@ -37,9 +38,9 @@ try{
  await page.locator('#bones').check();
  await page.waitForFunction(()=>window.__labLevatorReference()?.boneDraws===5);
  await page.locator('#play').click();
- await page.waitForFunction(()=>Number(document.querySelector('#angle').value)!==60);
+ await page.waitForFunction(end=>Number(document.querySelector('#angle').value)!==end,poses.at(-1));
  await page.locator('#play').click();
  await page.locator('#reset').click();
  assert.deepEqual(errors,[]);
- console.log('LEVATOR_REFERENCE_VIEWER_REPORT '+JSON.stringify({frames:161,checked,sourceBoneVisibility:true,playback:true,mobileViewport:true,errors,realDeviceTested:false,productAccepted:false}));
+ console.log('LEVATOR_REFERENCE_VIEWER_REPORT '+JSON.stringify({frames:extended?65:161,checked,sourceBoneVisibility:true,playback:true,mobileViewport:true,errors,realDeviceTested:false,productAccepted:false}));
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
