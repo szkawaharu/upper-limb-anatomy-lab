@@ -1,0 +1,43 @@
+"""Join independently audited surface segments without changing any samples.
+Duplicate boundary frames must agree bit for bit, not just within tolerance.
+"""
+import os,json,hashlib
+from pathlib import Path
+import numpy as np
+src=Path(os.environ['QA_INPUT']);out=Path(os.environ['QA_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
+segments=json.loads(os.environ['QA_SEGMENTS'])
+start,end=map(int,(os.environ['QA_EXPECTED_START'],os.environ['QA_EXPECTED_END']))
+step=1 if end>start else -1
+assert len(segments)>1 and start!=end
+indices=[];positions=[];controls=[];seams=[];reference=None;tri=None
+def read(root,meta):
+    data=(root/meta['file']).read_bytes()
+    assert len(data)==meta['bytes'] and hashlib.sha256(data).hexdigest()==meta['sha256']
+    return data
+for name in segments:
+    root=src/name;m=json.loads((root/'manifest.json').read_text())
+    assert m['schema']=='levator-stored-surface-v1' and m['pathOnly'] and m['experimental'] and not m['productAccepted']
+    ids=m['frameIndices'];assert len(ids)>=2 and ids==list(range(ids[0],ids[-1]+step,step))
+    raw=read(root,m['positions']);f=read(root,m['triangles'])
+    p=np.frombuffer(raw,dtype='<f4').reshape(len(ids),m['vertexCount'],3)
+    assert np.isfinite(p).all()
+    if reference is None:
+        reference=m;tri=f;offset=0
+    else:
+        for key in ['schema','coordinateSystem','vertexCount','triangleCount','degreesPerIndex','scale','sourceOrigin','center','worldShift']:
+            assert m[key]==reference[key],key
+        assert f==tri,'topology mismatch'
+        assert ids[0]==indices[-1] and m['frameControls'][0]==controls[-1],'boundary mismatch'
+        assert p[0].tobytes()==positions[-1].tobytes(),'boundary coordinates differ'
+        seams.append(ids[0]);offset=1
+    indices.extend(ids[offset:]);controls.extend(m['frameControls'][offset:]);positions.extend(p[offset:])
+assert indices==list(range(start,end+step,step))
+def write(name,data):
+    (out/name).write_bytes(data)
+    return {'file':name,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()}
+m={**reference,'frameIndices':indices,'frameControls':controls,
+    'sourceRunId':int(os.environ['QA_SOURCE_RUN']),'sourceSegments':segments,
+    'exactSeamIndices':seams,'positions':write('positions.f32',np.asarray(positions,dtype='<f4').tobytes()),
+    'triangles':write('triangles.u32',tri)}
+(out/'manifest.json').write_text(json.dumps(m,indent=2)+'\n')
+print('LEVATOR_STITCH_REPORT '+json.dumps({'frames':len(indices),'start':start,'end':end,'seams':seams,'exactSeams':True,'bytes':m['positions']['bytes']+m['triangles']['bytes'],'productAccepted':False}),flush=True)
