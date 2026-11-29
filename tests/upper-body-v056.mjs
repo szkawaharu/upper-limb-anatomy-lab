@@ -1,5 +1,6 @@
 // v0.56 integration regression; offline synthetic/Canvas2D harness, not clinical or browser validation.
 import assert from 'node:assert/strict';
+import '../engine/muscle-highlight.js';
 import {readFileSync} from 'node:fs';
 import '../engine/math.js';
 import '../engine/camera-framing.js';
