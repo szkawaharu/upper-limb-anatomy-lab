@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1">
-<meta name="app-version" content="0.75.2"><meta name="release-status" content="validation-in-progress">
+<meta name="app-version" content="0.75.3"><meta name="release-status" content="validation-in-progress">
 <meta name="theme-color" content="#0b1220"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="上肢3D"><title>上肢3D解剖ラボ | 両上肢・頭部・頸椎</title>
 <style>
 :root {color-scheme:dark; --bg:#090f1a;--panel:#111d2d;--border:#29394b;--txt:#e7edf5;--mute:#93a5bb;--accent:#63d7d0;--accent2:#e9b875}
@@ -248,11 +248,19 @@ body.edge-ui.drawer-open #v56QuickSide{opacity:.25;pointer-events:none}
 #v63Loading p{font-size:13px;color:#9bb5c6;margin:8px 0;white-space:pre-line}
 #v63Loading button{margin:8px 3px}
 #v63Loading button[hidden]{display:none}
+/* Normal operations menu: developer diagnostics remain available only in explicit developer mode. */
+body:not(.developer-mode) #labTools [data-dev]{display:none!important}
+body:not(.developer-mode) #labTools .fold-note,body:not(.developer-mode) #labTools .sectioncap{display:none}
+body:not(.developer-mode) #labTools .detail:not(#muscleHighlightStatus){display:none!important}
+body:not(.developer-mode) #labTools .diagnostic-fold:not([data-dev]) .detail{display:none!important}
+#labTools #highlightFold{order:-1}
+#labTools #highlightFold select{width:100%}
+#labTools #muscleHighlightPanel{padding-top:0}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="header"><div><div class="eyebrow">INTERACTIVE ANATOMY / BIOMECHANICS</div><h1>上肢 3D 解剖ラボ <span style="font-size:10px;color:#79b5b8;vertical-align:middle">v0.75.2</span></h1><p class="sub">肩甲骨・鎖骨・上腕骨・橈骨・尺骨 — 肩・肘・前腕の連動を探る</p><p class="sub"><a href="./levator-preview.html" style="color:#79b5b8">研究用：肩甲挙筋の検証済み変形を再生</a>（限定姿勢・検証中）</p></div><div class="pill">ANATOMICAL MESH · v0.75.2</div></header>
+<header class="header"><div><div class="eyebrow">INTERACTIVE ANATOMY / BIOMECHANICS</div><h1>上肢 3D 解剖ラボ <span style="font-size:10px;color:#79b5b8;vertical-align:middle">v0.75.3</span></h1><p class="sub">肩甲骨・鎖骨・上腕骨・橈骨・尺骨 — 肩・肘・前腕の連動を探る</p><p class="sub"><a href="./levator-preview.html" style="color:#79b5b8">研究用：肩甲挙筋の検証済み変形を再生</a>（限定姿勢・検証中）</p></div><div class="pill">ANATOMICAL MESH · v0.75.3</div></header>
 <main class="layout">
 <div class="viewer-column">
 <div class="sr-only" aria-live="polite" aria-label="モデルの読み込み状況"><span id="modelLoadState">実骨格メッシュを読み込み中…</span><span class="badgeLive">3D描画準備中</span></div>
@@ -262,7 +270,7 @@ body.edge-ui.drawer-open #v56QuickSide{opacity:.25;pointer-events:none}
  <button type="button" id="controlToggle" class="view-action" aria-expanded="false" aria-controls="labTools">☷ 調節</button>
  <button type="button" id="immersiveToggle" class="view-action" aria-pressed="false">⛶ 全画面</button>
 </div><button type="button" id="edgeMenuButton" aria-label="設定メニューを開く" aria-controls="labTools" aria-expanded="false">☰</button>
-<div id="edgeBrand" aria-hidden="true">上肢3D解剖ラボ · v0.75.2</div><button id="v56QuickSide" type="button" aria-label="操作中の腕（直接操作で自動選択／手動切替も可）：右）">右</button>
+<div id="edgeBrand" aria-hidden="true">上肢3D解剖ラボ · v0.75.3</div><button id="v56QuickSide" type="button" aria-label="操作中の腕（直接操作で自動選択／手動切替も可）：右）">右</button>
 <nav class="edge-rail" aria-label="3Dモデルのクイック操作（つかむ・ひねる・移動）">
  <button type="button" id="edgeQuickGrab" aria-label="骨をつかんで曲げ伸ばし" aria-pressed="false" title="曲げ伸ばし：骨をドラッグ">✋</button>
  <button type="button" id="edgeQuickTwist" aria-label="前腕の回内・回外や肩の回旋を操作する" aria-pressed="false" title="ひねる：前腕や上腕を左右にドラッグ">↻</button>
@@ -277,8 +285,9 @@ body.edge-ui.drawer-open #v56QuickSide{opacity:.25;pointer-events:none}
 
 </div>
 <section class="side" id="labTools">
-<div class="edge-drawer-head"><div><strong>☰ 操作メニュー</strong><small>上肢3D 解剖ラボ v0.75.2</small><a href="./levator-preview.html" style="color:#79b5b8;font-size:12px">肩甲挙筋・研究用再生</a></div><button type="button" id="edgeMenuClose" aria-label="メニューを閉じる">×</button></div>
-<details class="control-fold" open><summary>両上肢・胸郭<span class="fold-note">v0.68.0</span></summary><div class="fold-body">
+<div class="edge-drawer-head"><div><strong>☰ 操作メニュー</strong><small>上肢3D 解剖ラボ v0.75.3</small></div><button type="button" id="edgeMenuClose" aria-label="メニューを閉じる">×</button></div>
+<details class="control-fold" id="highlightFold" open><summary>筋肉ハイライト</summary><div class="fold-body"><div class="control" id="muscleHighlightPanel"><label for="muscleHighlightSelect">対象の筋肉</label><select id="muscleHighlightSelect"><option value="">強調なし</option></select><label for="muscleHighlightSide">強調する側</label><select id="muscleHighlightSide"><option value="both">両側</option><option value="right">右</option><option value="left">左</option></select><label class="switch"><input type="checkbox" id="muscleHighlightDim" checked>他の筋肉をグレー表示</label><button type="button" id="muscleHighlightClear">解除</button><p id="muscleHighlightStatus" class="detail" role="status">強調なし。金色は選択を示し、筋活動・筋力を意味しません。</p></div></div></details>
+<details class="control-fold"><summary>左右・頭部・胸郭</summary><div class="fold-body">
 <div class="control"><label>両腕の姿勢（左右を同時設定）</label><div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" id="v572Forward">前ならえ</button><button type="button" id="v572T">T字</button><button type="button" id="v572Up">バンザイ</button><button type="button" id="v572Neutral">基本肢位</button></div><div class="detail">前ならえ：肩前方挙上90°、肘伸展、手首中立、手掌内向きの近似。</div></div>
 <div class="control"><label for="v572Quality">描画品質</label><select id="v572Quality"><option value="auto">自動（操作中軽量／停止後高精細）</option><option value="light">軽量優先</option><option value="high">常に高精細</option></select><div id="v572QualityStatus" class="detail" role="status">自動品質</div></div>
 <label class="switch"><input id="v572Fit" type="checkbox" checked>関節・視点操作終了時、画面外の骨格を自動フィット（手動拡大・移動を尊重）</label>
@@ -298,7 +307,7 @@ body.edge-ui.drawer-open #v56QuickSide{opacity:.25;pointer-events:none}
 <div class="detail">三角筋は従来の三角筋スイッチと連動。3部位の取得完了時に旧形状を一括置換。腹部は腰部未実装のため下端固定の近似。</div>
 <div style="display:flex;flex-wrap:wrap;gap:6px"><button id="v60LayerAll" type="button">胸・肩・背：全層</button><button id="v60LayerSurface" type="button">表層</button><button id="v60LayerDeep" type="button">深層</button></div>
 <div class="detail">胸・肩・背の筋群のみ切替。上腕・前腕の表示設定は維持。</div>
-<label class="switch"><input id="v61Scap" type="checkbox" checked>肩甲帯：胸郭曲面拘束（アトラス取得後）</label><div class="detail" id="v61ScapStatus">アトラスの肋骨面から連続な胸郭曲面を近似し、SC・ACを連成して評価します。関節中心と軟部組織間隔は推定です。</div><details class="diagnostic-fold"><summary>関節・骨格・筋経路の診断</summary><div class="diagnostic-stack">
+<label class="switch" data-dev><input id="v61Scap" type="checkbox" checked>肩甲帯：胸郭曲面拘束（アトラス取得後）</label><div class="detail" id="v61ScapStatus" data-dev>アトラスの肋骨面から連続な胸郭曲面を近似し、SC・ACを連成して評価します。関節中心と軟部組織間隔は推定です。</div><details class="diagnostic-fold" data-dev><summary>関節・骨格・筋経路の診断</summary><div class="diagnostic-stack">
 <label class="switch"><input id="rigAxes" type="checkbox">各骨の解剖座標軸・関節中心</label>
 <label class="switch"><input id="rigLandmarks" type="checkbox">肩甲骨ランドマーク（推定）</label>
 <label class="switch"><input id="rigSurface" type="checkbox">胸郭の拘束曲面</label>
@@ -309,31 +318,31 @@ body.edge-ui.drawer-open #v56QuickSide{opacity:.25;pointer-events:none}
 <pre id="rigAuditOut" class="detail" style="max-height:300px;overflow:auto;white-space:pre-wrap">未検査</pre>
 <div class="detail">X：赤（前方）、Y：緑（近位・上方）、Z：青。共有中心の誤差と、実関節面の距離は別に表示します。数値診断で肩甲胸郭の上方回旋・前後傾と拘束前との差を確認できます。角度は単純加算できず、病態・筋活動・筋力は未推定です。</div>
 </div></details>
-<details class="diagnostic-fold"><summary>旧モデルの比較監査（現在の計算には不使用）</summary><div class="diagnostic-stack"><div class="detail" id="v66Status">v0.66肩甲胸郭：準備中</div><div class="detail" id="v67Status">v0.67肩甲上腕ガード：準備中</div><div class="detail" id="v72Status">v0.72肩甲胸郭接触：準備中</div><button type="button" id="v72Audit">v0.75 肩甲胸郭・翼状化監査</button><pre class="detail" id="v72AuditOut" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査</pre><div class="detail"><a href="https://github.com/szkawaharu/upper-limb-anatomy-lab/blob/main/docs/SCAPULOTHORACIC_V072.md" target="_blank" rel="noopener noreferrer">v0.72 仕様・文献・検証限界</a></div><button type="button" id="v67Audit">v0.67 肩甲骨姿勢・GH監査</button><pre class="detail" id="v67AuditOut" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査</pre><div class="detail"><a href="https://github.com/szkawaharu/upper-limb-anatomy-lab/blob/main/docs/SCAPULOHUMERAL_V067.md" target="_blank" rel="noopener noreferrer">v0.67 仕様・文献・検証限界</a></div><button type="button" id="v66Audit">v0.66 肩甲胸郭・GH監査</button><pre class="detail" id="v66AuditOut" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査</pre><div class="detail"><a href="https://github.com/szkawaharu/upper-limb-anatomy-lab/blob/main/docs/SCAPULOTHORACIC_V066.md" target="_blank" rel="noopener noreferrer">v0.66 仕様・文献・検証限界</a></div>
+<details class="diagnostic-fold" data-dev><summary>旧モデルの比較監査（現在の計算には不使用）</summary><div class="diagnostic-stack"><div class="detail" id="v66Status">v0.66肩甲胸郭：準備中</div><div class="detail" id="v67Status">v0.67肩甲上腕ガード：準備中</div><div class="detail" id="v72Status">v0.72肩甲胸郭接触：準備中</div><button type="button" id="v72Audit">v0.75 肩甲胸郭・翼状化監査</button><pre class="detail" id="v72AuditOut" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査</pre><div class="detail"><a href="https://github.com/szkawaharu/upper-limb-anatomy-lab/blob/main/docs/SCAPULOTHORACIC_V072.md" target="_blank" rel="noopener noreferrer">v0.72 仕様・文献・検証限界</a></div><button type="button" id="v67Audit">v0.67 肩甲骨姿勢・GH監査</button><pre class="detail" id="v67AuditOut" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査</pre><div class="detail"><a href="https://github.com/szkawaharu/upper-limb-anatomy-lab/blob/main/docs/SCAPULOHUMERAL_V067.md" target="_blank" rel="noopener noreferrer">v0.67 仕様・文献・検証限界</a></div><button type="button" id="v66Audit">v0.66 肩甲胸郭・GH監査</button><pre class="detail" id="v66AuditOut" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査</pre><div class="detail"><a href="https://github.com/szkawaharu/upper-limb-anatomy-lab/blob/main/docs/SCAPULOTHORACIC_V066.md" target="_blank" rel="noopener noreferrer">v0.66 仕様・文献・検証限界</a></div>
 </div></details>
-<div class="control"><label for="neckRotation">頭部・頸椎の左右回旋<output id="neckRotationV">0°</output></label><input id="neckRotation" type="range" min="-75" max="75" step="1" value="0"><div class="ends"><span>右 75°</span><span>左 75°</span></div><button id="neckReset" type="button">首を中立位へ</button><label class="switch"><input id="v73HeadVisible" type="checkbox" checked>頭部を表示（頭部のドラッグで回旋）</label><label class="switch"><input id="v73NeckMusclesVisible" type="checkbox" checked>頸部筋を表示</label><p id="v73NeckStatus" class="detail">頭部データ取得待ち。回旋分配・関節中心は教育用の推定です。</p><button id="v73HeadRetry" type="button">頭部データを再取得</button></div>
-<div class="control"><label>共通エンジンの計算</label><select id="v73Backend"><option value="auto">自動（GPU／同方式CPU）</option><option value="cpu">CPU参照実装</option></select><button id="v73Audit" type="button">v0.73数値監査</button><pre id="v73AuditOut" style="max-height:240px;overflow:auto;white-space:pre-wrap;font-size:10px"></pre></div>
-<div class="control"><label>筋メッシュ変形方式（研究用）</label><select id="v62Mode"><option value="common" selected>v0.73 共通筋変形（検証継続中）</option><option value="fiber">v0.70 大胸筋Fan-sheet＋筋経路（試験）</option><option value="guided">v0.63 肩・胸郭ガイド（比較）</option><option value="linear">従来の線形（比較用）</option><option value="auto">比較選択（補正上限あり・試験）</option><option value="dual">非線形 DQS（補正上限あり・試験）</option></select>
+<div class="control"><label for="neckRotation">頭部・頸椎の左右回旋<output id="neckRotationV">0°</output></label><input id="neckRotation" type="range" min="-75" max="75" step="1" value="0"><div class="ends"><span>右 75°</span><span>左 75°</span></div><button id="neckReset" type="button">首を中立位へ</button><label class="switch"><input id="v73HeadVisible" type="checkbox" checked>頭部を表示（頭部のドラッグで回旋）</label><label class="switch"><input id="v73NeckMusclesVisible" type="checkbox" checked>頸部筋を表示</label><p id="v73NeckStatus" data-dev class="detail">頭部データ取得待ち。回旋分配・関節中心は教育用の推定です。</p><button id="v73HeadRetry" type="button">頭部データを再取得</button></div>
+<div class="control" data-dev><label>共通エンジンの計算</label><select id="v73Backend"><option value="auto">自動（GPU／同方式CPU）</option><option value="cpu">CPU参照実装</option></select><button id="v73Audit" type="button">v0.73数値監査</button><pre id="v73AuditOut" style="max-height:240px;overflow:auto;white-space:pre-wrap;font-size:10px"></pre></div>
+<div class="control" data-dev><label>筋メッシュ変形方式（研究用）</label><select id="v62Mode"><option value="common" selected>v0.73 共通筋変形（検証継続中）</option><option value="fiber">v0.70 大胸筋Fan-sheet＋筋経路（試験）</option><option value="guided">v0.63 肩・胸郭ガイド（比較）</option><option value="linear">従来の線形（比較用）</option><option value="auto">比較選択（補正上限あり・試験）</option><option value="dual">非線形 DQS（補正上限あり・試験）</option></select>
 <label class="switch"><input id="v62Route" type="checkbox" checked>胸郭・肩周辺の経路近似補正（試験モードのみ）</label>
 <div class="detail">v0.70：大胸筋3部は1D筋束変形を主役にせず、広い起始から上腕骨付着部へ収束する6レーンの2D Fan-sheet変形を使用。局所シート座標で長手・横断・厚みを別々に追従させ、v0.69の軟部組織包絡は最後の安全層として残します。実測筋力・筋膜接触圧・有限要素解析ではありません。</div>
 <div class="detail" id="v70Status">v0.70大胸筋Fan-sheet：準備中</div><button type="button" id="v70Audit">v0.70 扇状筋シート監査</button><pre class="detail" id="v70AuditOut" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査</pre><div class="detail"><a href="https://github.com/szkawaharu/upper-limb-anatomy-lab/blob/main/docs/PECTORAL_FAN_V070.md" target="_blank" rel="noopener noreferrer">v0.70 仕様・文献・検証限界</a></div><div class="detail" id="v69Status">v0.69安全層：準備中</div><button type="button" id="v69Audit">v0.69 大胸筋膜・筋腱移行監査</button><pre class="detail" id="v69AuditOut" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査</pre><div class="detail"><a href="https://github.com/szkawaharu/upper-limb-anatomy-lab/blob/main/docs/PECTORAL_SOFT_TISSUE_V069.md" target="_blank" rel="noopener noreferrer">v0.69 仕様・文献・検証限界</a></div><div class="detail" id="v68Status">v0.68筋経路：準備中</div><button type="button" id="v68Audit">v0.68 筋経路・障害物監査</button><pre class="detail" id="v68AuditOut" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査</pre><div class="detail"><a href="https://github.com/szkawaharu/upper-limb-anatomy-lab/blob/main/docs/MUSCLE_ROUTE_V068.md" target="_blank" rel="noopener noreferrer">v0.68 仕様・文献・検証限界</a></div><div class="detail" id="v64Status">筋束エンジン：準備中</div><div class="detail" id="v65Status">前鋸筋9スリップ：準備中</div><button type="button" id="v65Audit">肩甲胸郭・前鋸筋v0.65検査</button><pre class="detail" id="v65AuditOut" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査</pre><div class="detail"><a href="https://github.com/szkawaharu/upper-limb-anatomy-lab/blob/main/docs/SCAP_SERRATUS_V065.md" target="_blank" rel="noopener noreferrer">v0.65 仕様・文献・検証限界</a></div><button type="button" id="v64Audit">筋束エンジンの検査（左右）</button><pre class="detail" id="v64AuditOut" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査</pre><button type="button" id="v63Volume">三角筋・大胸筋の体積変化を検査</button><pre class="detail" id="v63VolumeOut" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査（閉じた一貫したメッシュのみ）</pre><button type="button" id="v62Audit">新旧変形を比較（現在姿勢）</button><pre class="detail" id="v62Out" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査</pre>
 <div class="detail">局所辺長損失を比較。筋力・正常範囲の評価ではありません。<a href="https://github.com/szkawaharu/upper-limb-anatomy-lab/blob/main/docs/NONLINEAR_V062.md" target="_blank" rel="noopener noreferrer">仕様と限界</a></div></div>
-<button type="button" id="v61Audit">幾何拘束・筋変形の検査</button><pre class="detail" id="v61Out" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査</pre>
+<button type="button" id="v61Audit" data-dev>幾何拘束・筋変形の検査</button><pre class="detail" id="v61Out" data-dev style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査</pre>
 <div class="detail">筋ごとに13姿勢の局所辺長損失が小さいウェイトを選択。衝突・体積・筋力は未検証。</div>
-<button type="button" id="v601Audit">筋の変形を検査（v0.60方式と比較）</button>
-<pre class="detail" id="v601AuditOut" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査。姿勢を変えてから実行してください。</pre>
+<button type="button" id="v601Audit" data-dev>筋の変形を検査（v0.60方式と比較）</button>
+<pre class="detail" id="v601AuditOut" data-dev style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査。姿勢を変えてから実行してください。</pre>
 <div class="detail">局所メッシュ辺長の変化を比較。筋束長・筋力・接触・体積ではありません。旧方式との差は同じ姿勢・同じメッシュで比較します。</div>
-<button type="button" id="v601Perf">端末の描画計測を表示</button><div class="detail" id="v601PerfOut" role="status">未計測。モデルを操作すると描画時間を記録します。</div>
+<button type="button" id="v601Perf" data-dev>端末の描画計測を表示</button><div class="detail" id="v601PerfOut" data-dev role="status">未計測。モデルを操作すると描画時間を記録します。</div>
 <div class="detail"><a href="https://github.com/szkawaharu/upper-limb-anatomy-lab/blob/main/docs/CONSTRAINTS_V061.md" target="_blank" rel="noopener noreferrer">変形改善の仕様・検証限界</a></div>
-<button type="button" id="v60ScapAudit">肩甲骨と胸郭の距離を確認</button>
-<pre class="detail" id="v60ScapOut" style="white-space:pre-wrap;overflow-wrap:anywhere">未検査。胸郭と肩甲骨の取得後に実行。</pre>
+<button type="button" id="v60ScapAudit" data-dev>肩甲骨と胸郭の距離を確認</button>
+<pre class="detail" id="v60ScapOut" data-dev style="white-space:pre-wrap;overflow-wrap:anywhere">未検査。胸郭と肩甲骨の取得後に実行。</pre>
 <div class="detail">表面サンプルの近接度を中立位と比較。貫通・接触の判定ではなく、姿勢ごとの検討用です。</div></div>
 <div class="control"><label>表層筋の内訳（上の表層筋スイッチで一括表示）</label>
 <label class="switch"><input id="v59TrapUpper" type="checkbox" checked>僧帽筋 上部</label>
 <label class="switch"><input id="v59TrapMiddle" type="checkbox" checked>僧帽筋 中部</label>
 <label class="switch"><input id="v59TrapLower" type="checkbox" checked>僧帽筋 下部</label>
 <label class="switch"><input id="v59Lat" type="checkbox" checked>広背筋</label>
-<label class="switch"><input id="v59Guard" type="checkbox" checked>前鋸筋の胸郭方向変位を抑制（近似）</label>
+<label class="switch" data-dev><input id="v59Guard" type="checkbox" checked>前鋸筋の胸郭方向変位を抑制（近似）</label>
 <div class="detail">上部僧帽筋は鎖骨側に追従する近似。広背筋の腰部は静的形状で、腰椎・骨盤は未実装。</div>
 </div><div class="control"><label>深層筋（解剖メッシュ／左右鏡映）</label>
 <label class="switch"><input id="v58RhomboidMajor" type="checkbox" checked>大菱形筋</label>
@@ -341,24 +350,24 @@ body.edge-ui.drawer-open #v56QuickSide{opacity:.25;pointer-events:none}
 <label class="switch"><input id="v58Levator" type="checkbox" checked>肩甲挙筋</label>
 <label class="switch"><input id="v58Serratus" type="checkbox" checked>前鋸筋</label>
 <label class="switch"><input id="v58Subscap" type="checkbox" checked>肩甲下筋</label>
-<div id="v58Status" class="detail" role="status">背部筋：胸郭取得後に読み込み</div>
+<div id="v58Status" data-dev class="detail" role="status">背部筋：胸郭取得後に読み込み</div>
 <button id="v58Retry" type="button" hidden>体幹・肩筋を再取得</button>
 <div class="detail">BodyParts3D形状を共有座標で使用。筋腹の変形は解剖学的付着候補と骨表面の近接度によるGPU補間。前鋸筋は胸郭方向変位を抑制する近似。厳密な衝突・滑走・体積保存・筋力は未検証。<a href="https://github.com/szkawaharu/upper-limb-anatomy-lab/blob/main/docs/CHEST_V060.md" target="_blank" rel="noopener noreferrer">出典と仕様</a></div></div>
-<label class="switch"><input id="v58Drag2D" type="checkbox" checked>肩を長押し：画面上で腕を動かす方向に追従（2軸）</label>
+<label class="switch" data-dev><input id="v58Drag2D" type="checkbox" checked>肩を長押し：画面上で腕を動かす方向に追従（2軸）</label>
 <div class="detail">肩を操作中、横スワイプで外転面0°～前方屈曲面90°を調整。斜めスワイプで両方を調整できます。3本指の軸回旋は従来どおり。</div>
 <button type="button" id="v56Copy">選択中の腕の姿勢を反対側にコピー</button>
-<div class="detail" id="v57TorsoStatus" role="status" aria-live="polite">胸郭：上肢の実骨データ取得を待機中</div>
+<div class="detail" id="v57TorsoStatus" data-dev role="status" aria-live="polite">胸郭：上肢の実骨データ取得を待機中</div>
 <div class="control"><label for="v57TorsoLayer">胸郭の表示部位</label><select id="v57TorsoLayer"><option value="all">全体</option><option value="ribs">肋骨</option><option value="spine">頸椎・胸椎</option><option value="sternum">胸骨</option><option value="cartilage">肋軟骨</option><option value="discs">椎間板</option></select></div>
 <button type="button" id="v57RetryTorso" hidden>不足データを再取得</button>
-<label class="switch"><input id="v571LegacyCart" type="checkbox" checked>既存の左右軟骨（BP24/28）も表示</label>
-<label class="switch"><input id="v571Joints" type="checkbox">胸鎖・肩鎖関節の推定中心を表示</label>
-<button type="button" id="v571Audit">軟骨の重複候補・関節位置を検査</button>
-<pre class="detail" id="v571AuditOut" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査。実骨取得後に実行してください。</pre>
+<label class="switch" data-dev><input id="v571LegacyCart" type="checkbox" checked>既存の左右軟骨（BP24/28）も表示</label>
+<label class="switch" data-dev><input id="v571Joints" type="checkbox">胸鎖・肩鎖関節の推定中心を表示</label>
+<button type="button" id="v571Audit" data-dev>軟骨の重複候補・関節位置を検査</button>
+<pre class="detail" id="v571AuditOut" data-dev style="white-space:pre-wrap;overflow-wrap:anywhere" role="status">未検査。実骨取得後に実行してください。</pre>
 <div class="detail">青緑＝肋軟骨、青灰＝椎間板。既存の軟骨と新規メッシュは個別に検査できます。交差検出は重複候補で、正常な接触・包含・同一平面の重なりまでは判定しません。関節中心は推定値のままです。</div>
 <div class="detail"><a href="https://github.com/szkawaharu/upper-limb-anatomy-lab/blob/main/docs/THORAX_V0571.md" target="_blank" rel="noopener noreferrer">胸郭の出典・検証範囲</a>。胸郭は静的な解剖形状です。呼吸や肩甲胸郭の接触計算は未実装。</div>
 <div class="detail">右上の「右／左」ボタンでも切替可能。左右の角度は独立保持、筋・骨の表示設定は共通。反対側は右の実骨形状の鏡映。胸郭・脊椎はBodyParts3Dの解剖メッシュを優先し、取得失敗時は旧近似へ切替。背部筋はv0.56の近似形状のままです。</div>
 </div></details><details class="edge-help control-fold"><summary>操作方法<span class="fold-note">ヘルプ</span></summary><div class="fold-body"><div class="immersive-tips">操作：1本指ドラッグで視点回転（初期設定は逆方向）。<strong>骨を約0.4秒長押し → ドラッグで関節操作。右端の「✋」は曲げ伸ばし、「↻」は前腕の回内・回外と上腕の内旋・外旋。↻では骨を左右にドラッグするか、2本指でひねって調整できます。<strong>3本指で左右にスワイプすると、<strong>上腕付近は肩の内旋・外旋、前腕付近は回内・回外</strong>を操作できます。判断しにくいときは上部の関節指定で「上腕：回旋」「前腕：回内外」を固定できます。</strong>iPhoneで選択メニューが出る場合は「✋」または「↻」をONにして直接ドラッグ</strong>。2本指は視点移動・ピンチ。選びにくい関節は上部メニューで指定できます。</div></div></details><div class="note" id="launchTip"><strong>iPhoneでモデルが表示されない場合</strong>：HTMLファイルのプレビューではJavaScriptが実行されない場合があります。HTMLファイルをWebサイトとして公開し、SafariでURLを開いてください。下の操作ボタンはブラウザ版で機能します。</div>
-<details class="control-fold" id="medicalStudyPanel"><summary>医学解剖：起始・停止・神経支配・作用<span class="fold-note">根拠と限界</span></summary>
+<details class="control-fold" id="medicalStudyPanel"><summary>解剖学の解説</summary>
 <div class="fold-body med-study">
  <p class="med-reliability"><strong>学習用の解剖知識は出典と照合。</strong> ただし、3D筋肉・腱は推定形状で、実測した付着面や筋腱滑走ではありません。医学部生向け教材としての形態・運動学的検証は未完了です。</p>
  <label for="medicalStudySelect">学習する筋肉を選択</label>
@@ -391,7 +400,7 @@ body.edge-ui.drawer-open #v56QuickSide{opacity:.25;pointer-events:none}
  <div class="detail">重要な未実装：三頭筋内側頭、烏口腕筋。肩甲下筋はv0.66.0で解剖メッシュを追加。棘上筋・棘下筋・小円筋はv0.51で追加。v0.55では4筋の輪郭曲率・断面厚み・腱への移行を個別化しました。ただし筋束配列、停止面や腱滑走の医学的検証は未実施です。上腕二頭筋腱膜も簡略化されています。関節包・靱帯・神経・血管の系統的3D表示はありません。</div>
  <p><a href="https://github.com/szkawaharu/upper-limb-anatomy-lab/blob/main/docs/ANATOMY_VALIDATION_V049.md" target="_blank" rel="noopener noreferrer">モデルの医学的妥当性監査・不足構造・検証基準を読む</a></p>
 </div></details>
-<details class="control-fold"><summary>表示倍率・視点操作<span class="fold-note">カメラ</span></summary><div class="fold-body"><div class="panel zoom-panel"><div class="panelhead"><h2>表示倍率</h2><span class="sectioncap">CAMERA</span></div>
+<details class="control-fold"><summary>視点・拡大縮小</summary><div class="fold-body"><div class="panel zoom-panel"><div class="panelhead"><h2>表示倍率</h2><span class="sectioncap">CAMERA</span></div>
 <div class="control zoom-control"><label for="zoomLevel">拡大・縮小 <output id="zoomValue">100%</output></label>
 <div class="zoom-inputs"><button id="zoomOut" type="button" aria-label="縮小">－</button><input id="zoomLevel" type="range" min="65" max="240" step="5" value="100" aria-label="表示倍率"><button id="zoomIn" type="button" aria-label="拡大">＋</button></div>
 <div class="ends"><span>小さく 65%</span><span>大きく 240%</span></div></div>
@@ -402,7 +411,7 @@ body.edge-ui.drawer-open #v56QuickSide{opacity:.25;pointer-events:none}
 <div class="detail">前腕の回内・回外／上腕の内旋・外旋で、左右ドラッグ・2本指ひねり・3本指スワイプを反転します。チェックを外すと以前の操作方向に戻ります。「✋ つかむ」の曲げ伸ばし、視点回転、ピンチズームは変わりません。</div>
 <div class="detail">2本指で上下左右に移動・ピンチで拡大縮小。移動中は自動中央合わせを解除し、移動位置を維持します。</div></div>
 <div class="detail">倍率バー・＋−ボタン・ピンチでズーム。1本指で回転／移動を切り替え、2本指では常に移動＋ピンチできます。手動操作で自動中央合わせはOFFになります。「全体を表示」でリセット。</div></div></div></details>
-<details class="control-fold"><summary>姿勢プリセット・視点<span class="fold-note">9種類</span></summary><div class="fold-body"><div class="panel compact-pose-panel"><div class="panelhead"><h2>姿勢・視点</h2><span class="sectioncap">POSTURE / VIEW</span></div>
+<details class="control-fold"><summary>姿勢プリセット</summary><div class="fold-body"><div class="panel compact-pose-panel"><div class="panelhead"><h2>姿勢・視点</h2><span class="sectioncap">POSTURE / VIEW</span></div>
 <div class="compact-pose-grid" role="group" aria-label="姿勢プリセットと視点の切り替え">
 <button class="preset active" data-preset="neutral" type="button">基本肢位</button>
 <button class="preset" data-preset="abduct" type="button">外転90°</button>
@@ -414,14 +423,14 @@ body.edge-ui.drawer-open #v56QuickSide{opacity:.25;pointer-events:none}
 <button class="preset" id="frontView" type="button">正面</button>
 <button class="preset" id="backView" type="button">背面</button>
 </div></div></div></details>
-<details class="control-fold"><summary>肩・肘・前腕の関節<span class="fold-note">5項目</span></summary><div class="fold-body"><div class="panel"><div class="panelhead"><h2>関節を動かす</h2><span class="sectioncap">JOINT CONTROL</span></div>
+<details class="control-fold"><summary>肩・肘・前腕</summary><div class="fold-body"><div class="panel"><div class="panelhead"><h2>関節を動かす</h2><span class="sectioncap">JOINT CONTROL</span></div>
 <div class="control"><label for="elev">上肢の挙上 <output id="elevV">0°</output></label><input id="elev" type="range" min="0" max="180" value="0"><div class="ends"><span>下垂 0°</span><span>頭上 180°</span></div></div>
 <div class="control"><label for="plane">挙上面 <output id="planeV">0°</output></label><input id="plane" type="range" min="0" max="90" value="0"><div class="ends"><span>外転面 0°</span><span>前方屈曲面 90°</span></div></div>
 <div class="control"><label for="axial">上腕骨の軸回旋 <output id="axialV">0°</output></label><input id="axial" type="range" min="-90" max="90" value="0"><div class="ends"><span>内旋 −90°</span><span>外旋 +90°</span></div></div>
 <div class="detail">肩関節のひねり＝<strong>上腕骨の長軸まわりの内旋・外旋</strong>です。これは前腕の回内・回外とは別の運動。<strong>外転90°＋肘屈曲90°</strong>にすると、向きの違いを比較しやすくなります。0°は取り込んだ骨データを基準にした表示で、臨床的な中間位の校正値ではありません。</div>
 <div class="audit-angle-grid" role="group" aria-label="肩の内旋外旋を比較"><button type="button" data-shoulder-test="-90">内旋90°</button><button type="button" data-shoulder-test="-45">内旋45°</button><button type="button" data-shoulder-test="0">0°</button><button type="button" data-shoulder-test="45">外旋45°</button><button type="button" data-shoulder-test="90">外旋90°</button></div>
 <button type="button" id="shoulderPoseTest" class="preset" style="width:100%;margin:6px 0 14px">肩回旋の確認姿勢（外転90°・肘屈曲90°）</button>
-<details class="diagnostic-fold" id="shoulderAuditPanel"><summary>肩甲骨・鎖骨・上腕骨の連動監査（v0.50）</summary>
+<details class="diagnostic-fold" id="shoulderAuditPanel" data-dev><summary>肩甲骨・鎖骨・上腕骨の連動監査（v0.50）</summary>
  <div class="detail">胸鎖関節（SC）・肩鎖関節（AC）・肩甲上腕関節（GH）の模式的な運動を角度別に検証します。現在の表示は<b>推定運動学</b>で、医学的な3D精度は未確認です。</div>
  <div class="audit-angle-grid" role="group" aria-label="肩の挙上角を比較"><button type="button" data-shoulder-elev="0">0°</button><button type="button" data-shoulder-elev="45">45°</button><button type="button" data-shoulder-elev="90">90°</button><button type="button" data-shoulder-elev="135">135°</button><button type="button" data-shoulder-elev="180">180°</button></div>
  <div id="shoulderAuditCurrent" class="shoulder-audit-output" role="status" aria-live="polite">骨格データを読み込み中…</div>
@@ -433,7 +442,7 @@ body.edge-ui.drawer-open #v56QuickSide{opacity:.25;pointer-events:none}
 <div class="control"><label for="elbow">肘の屈曲 <output id="elbowV">0°</output></label><input id="elbow" type="range" min="0" max="150" value="0"><div class="ends"><span>伸展 0°</span><span>屈曲 150°</span></div><div class="ends" style="color:#85b5bf"><span>屈曲方向：身体の前方（胸側）</span><span>※推定軸</span></div><div class="elbow-check" id="elbowCheck">側面で見ると胸側・背側の方向を確認できます。</div><label class="switch" style="margin-top:10px"><input type="checkbox" id="reverseElbow">反対向きの動きと比較（検証用）</label></div>
 <div class="control"><label for="pronation">前腕の回内・回外 <output id="pronationV">0°</output></label><input id="pronation" type="range" min="-90" max="90" value="0"><div class="ends"><span>回外 −90°</span><span>回内 +90°</span></div></div>
 <div class="detail">参考可動域：<strong>回外・回内は各約80〜90°</strong>（合わせて約160〜180°）。このモデルは−90°〜＋90°まで操作できます。<strong>ただし0°は読み込んだ骨格の参照姿勢</strong>であり、人体計測上の正確な中間位と一致するとは限りません。回転の見た目が小さい場合、正面／側面の両方と「肩の内外旋が0°か」を確認してください。</div>
-<details class="diagnostic-fold" id="radialAuditPanel"><summary>橈骨・尺骨の回旋を検証（v0.41）</summary>
+<details class="diagnostic-fold" id="radialAuditPanel" data-dev><summary>橈骨・尺骨の回旋を検証（v0.41）</summary>
 <div class="detail">橈骨頭付近と尺骨遠位部を結ぶ<strong>推定回旋軸</strong>を表示し、−90°〜＋90°を素早く比較できます。骨の位置関係を観察し、メッシュ交差と頂点間距離を別途計算できます。関節面の医学的な接触や脱臼の判定は行いません。</div>
 <div class="audit-angle-grid" role="group" aria-label="回内回外の角度を比較"><button type="button" data-radial-test="-90">−90°</button><button type="button" data-radial-test="-45">−45°</button><button type="button" data-radial-test="0">0°</button><button type="button" data-radial-test="45">＋45°</button><button type="button" data-radial-test="90">＋90°</button></div>
 <label class="switch"><input type="checkbox" id="showRadialAudit">画面に回旋軸と骨の参照点を表示する</label>
@@ -444,7 +453,7 @@ body.edge-ui.drawer-open #v56QuickSide{opacity:.25;pointer-events:none}
 <div class="audit-limit">測定範囲：近位／遠位の橈尺関節周囲。最短距離は<strong>抽出頂点間の概算</strong>、交差は<strong>メッシュ三角面の交差検出</strong>です。軟骨・靱帯は含まず、検出なしは正常の証明ではありません。高負荷を防ぐため面数に上限を設け、超過時は未判定にします。関節の位置は自動変更しません。</div>
 <div class="detail">※軸上の中心点のずれや橈尺間距離は<strong>設定した運動学モデルの内部整合性</strong>を示す値です。靱帯・関節面・骨同士の干渉・筋や腱の衝突は未評価です。</div></details>
 </div></div></details>
-<details class="control-fold"><summary>手首・指の関節<span class="fold-note">5項目＋PIP/DIP</span></summary><div class="fold-body"><div class="panel" id="handPanel"><div class="panelhead"><h2>手首・手の操作</h2><span class="sectioncap">HAND / WRIST</span></div>
+<details class="control-fold"><summary>手首・指</summary><div class="fold-body"><div class="panel" id="handPanel"><div class="panelhead"><h2>手首・手の操作</h2><span class="sectioncap">HAND / WRIST</span></div>
 <div class="detail">手首は前腕の回内・回外に追従します。手根骨8個は一体として扱い、4本指は連動、親指はCM関節の対立とMCP/IPの屈曲を別操作します。</div>
 <div class="control"><label for="wristFlex">手首の掌屈・背屈 <output id="wristFlexV">0°</output></label><input id="wristFlex" type="range" min="-70" max="80" step="1" value="0"><div class="ends"><span>背屈 −70°</span><span>掌屈 ＋80°</span></div></div>
 <div class="control"><label for="wristDeviation">手首の橈屈・尺屈 <output id="wristDeviationV">0°</output></label><input id="wristDeviation" type="range" min="-20" max="35" step="1" value="0"><div class="ends"><span>橈屈 −20°</span><span>尺屈 ＋35°</span></div></div>
@@ -467,10 +476,10 @@ body.edge-ui.drawer-open #v56QuickSide{opacity:.25;pointer-events:none}
 <div class="control"><label for="thumbCurl">親指の屈曲 <output id="thumbCurlV">0%</output></label><input id="thumbCurl" type="range" min="0" max="100" step="1" value="0"><div class="ends"><span>伸展</span><span>屈曲</span></div></div>
 <div class="control"><label for="thumbOpposition">親指の対立（概形） <output id="thumbOppositionV">0%</output></label><input id="thumbOpposition" type="range" min="0" max="100" step="1" value="0"><div class="ends"><span>開く</span><span>対立</span></div></div>
 <div class="btnrow hand-buttons"><button class="preset" id="handOpen" type="button">手を開く</button><button class="preset" id="handRelax" type="button">軽く握る</button><button class="preset" id="handGrip" type="button">握る</button></div>
-<details class="diagnostic-fold"><summary>手の骨格の読み込み詳細</summary><div class="detail" id="handStatus" role="status" aria-live="polite">手の骨を準備しています…</div></details>
+<details class="diagnostic-fold" data-dev><summary>手の骨格の読み込み詳細</summary><div class="detail" id="handStatus" role="status" aria-live="polite">手の骨を準備しています…</div></details>
 </div></div></details>
-<details class="control-fold"><summary>筋肉と骨の表示<span class="fold-note">ON / OFF</span></summary><div class="fold-body"><div class="panel"><div class="panelhead"><h2>モデル表示</h2><span class="sectioncap">DISPLAY</span></div>
-<div class="model-status-compact" id="modelStatusCompact" role="status" aria-live="polite">骨格：読み込み中…</div>
+<details class="control-fold"><summary>筋肉・骨の表示</summary><div class="fold-body"><div class="panel"><div class="panelhead"><h2>モデル表示</h2><span class="sectioncap">DISPLAY</span></div>
+<div class="model-status-compact" id="modelStatusCompact" data-dev role="status" aria-live="polite">骨格：読み込み中…</div>
 <div class="med-reliability" style="margin-top:6px;border:1px solid #6a727c;border-radius:9px;padding:8px;font-size:12px;line-height:1.6;background:#1a2830;color:#dce9e8">医学的な3D再現性：<strong>未検証</strong>。骨メッシュの実形状と筋・腱の推定経路は別の精度段階です。</div>
 <div class="display-quick-actions" role="group" aria-label="筋肉と骨格の表示を一括切り替え">
  <button id="showAllMuscles" type="button" aria-pressed="true">全筋肉 ON</button>
@@ -478,9 +487,9 @@ body.edge-ui.drawer-open #v56QuickSide{opacity:.25;pointer-events:none}
  <button id="showSkeletonOnly" type="button" aria-pressed="false">骨格のみ表示</button>
  <button id="restoreDisplayState" type="button" disabled>直前の表示に戻す</button>
 </div>
-<div id="displayModeStatus" class="display-mode-status" role="status" aria-live="polite">筋肉・腱：すべて表示する設定</div>
-<div class="control" id="muscleHighlightPanel"><label for="muscleHighlightSelect">筋肉ハイライト（学習・説明用）</label><select id="muscleHighlightSelect"><option value="">強調なし</option></select><label for="muscleHighlightSide">強調する側</label><select id="muscleHighlightSide"><option value="both">両側</option><option value="right">右</option><option value="left">左</option></select><label class="switch"><input type="checkbox" id="muscleHighlightDim" checked>他の筋肉をグレーにする</label><button type="button" id="muscleHighlightClear">強調を解除</button><p id="muscleHighlightStatus" class="detail" role="status">強調なし。金色は選択を示し、筋活動・筋力を意味しません。</p></div>
-<details class="diagnostic-fold"><summary>筋肉・腱の接合確認（v0.46）</summary>
+<div id="displayModeStatus" data-dev class="display-mode-status" role="status" aria-live="polite">筋肉・腱：すべて表示する設定</div>
+
+<details class="diagnostic-fold" data-dev><summary>筋肉・腱の接合確認（v0.46）</summary>
  <div class="diagnostic-stack">
   <button id="runAttachmentAudit" type="button" style="width:100%;margin-top:8px">現在の関節角度で接合点を点検</button>
   <div id="attachmentAuditResult" class="detail" role="status" aria-live="polite">筋腹と腱の端点一致だけを確認します。骨との接触・滑走・張力の検査ではありません。</div>
@@ -498,10 +507,10 @@ body.edge-ui.drawer-open #v56QuickSide{opacity:.25;pointer-events:none}
    <option value="hidden">肩甲骨を一時的に隠す</option>
  </select>
  <div class="scapular-buttons"><button id="scapularBackView" type="button">肩甲骨を後ろから見る</button><button id="scapularFrontView" type="button">前面から見る</button></div>
- <div id="scapularMuscleStatus" class="scapular-study-status" role="status" aria-live="polite">骨データを読み込み中…</div>
+ <div id="scapularMuscleStatus" data-dev class="scapular-study-status" role="status" aria-live="polite">骨データを読み込み中…</div>
  <div class="detail">筋腹は肩甲骨の棘上窩・棘下窩・外側縁・下角付近の<strong>推定骨表面点</strong>から上腕骨の推定停止位置へ広がる近似メッシュです。付着面の実測・腱の骨接触・関節運動時の滑走は未検証です。</div>
  <div class="detail"><strong>回旋筋腱板は4筋：</strong>棘上筋・棘下筋・小円筋・肩甲下筋。<strong>肩甲下筋はv0.66.0で追加（取得後）</strong>。大円筋は回旋筋腱板に含まれません。</div>
- <details class="diagnostic-fold"><summary>v0.55：4筋の形態・根拠・未検証事項</summary>
+ <details class="diagnostic-fold" data-dev><summary>v0.55：4筋の形態・根拠・未検証事項</summary>
   <div class="detail"><strong>棘上筋</strong>：棘上窩から大結節上関節面へ。前部・後部の筋束構造は異なるため、単一筋腹は概形の近似。<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11679125/" target="_blank" rel="noopener noreferrer">2025年レビュー</a></div>
   <div class="detail"><strong>棘下筋</strong>：棘下窩を広く占める厚い三角形。外上方へ筋束が集まり、大結節中関節面へ。<a href="https://www.ncbi.nlm.nih.gov/books/NBK513255/" target="_blank" rel="noopener noreferrer">StatPearls解剖</a></div>
   <div class="detail"><strong>小円筋</strong>：肩甲骨外側縁から大結節下関節面へ向かう細い筋。<a href="https://www.ncbi.nlm.nih.gov/books/NBK513324/" target="_blank" rel="noopener noreferrer">StatPearls解剖</a></div>
@@ -516,14 +525,14 @@ body.edge-ui.drawer-open #v56QuickSide{opacity:.25;pointer-events:none}
 <div class="detail">前腕のみ表示層を切り替えます。上腕筋と三角筋はそのまま表示。形状・付着点は教育用の推定です。</div></div>
 <details class="diagnostic-fold"><summary>前腕背側の浅層筋（v0.43・個別切替）</summary><div class="toggles"><label class="switch"><input type="checkbox" id="extensorCarpiRadialisLongus" checked>長橈側手根伸筋</label><label class="switch"><input type="checkbox" id="extensorCarpiRadialisBrevis" checked>短橈側手根伸筋</label><label class="switch"><input type="checkbox" id="extensorCarpiUlnaris" checked>尺側手根伸筋</label><label class="switch"><input type="checkbox" id="extensorDigitorum" checked>総指伸筋</label><label class="switch"><input type="checkbox" id="extensorDigitiMinimi" checked>小指伸筋</label><label class="switch"><input type="checkbox" id="anconeus" checked>肘筋</label></div></details>
 <details class="diagnostic-fold"><summary>前腕の深層筋・母指筋（v0.43・個別切替）</summary><div class="toggles"><label class="switch"><input type="checkbox" id="flexorPollicisLongus" checked>長母指屈筋</label><label class="switch"><input type="checkbox" id="pronatorQuadratus" checked>方形回内筋</label><label class="switch"><input type="checkbox" id="abductorPollicisLongus" checked>長母指外転筋</label><label class="switch"><input type="checkbox" id="extensorPollicisBrevis" checked>短母指伸筋</label><label class="switch"><input type="checkbox" id="extensorPollicisLongus" checked>長母指伸筋</label><label class="switch"><input type="checkbox" id="extensorIndicis" checked>示指伸筋</label></div></details>
-<details class="diagnostic-fold"><summary>筋肉・腱の表示詳細（必要なときだけ開く）</summary><div class="diagnostic-stack"><div class="detail" id="muscleModeNote">上腕筋群と三角筋は別々に切り替えできます。三角筋は実骨の読み込み後に表示します（付着位置は推定）。</div>
+<details class="diagnostic-fold" data-dev><summary>筋肉・腱の表示詳細（必要なときだけ開く）</summary><div class="diagnostic-stack"><div class="detail" id="muscleModeNote">上腕筋群と三角筋は別々に切り替えできます。三角筋は実骨の読み込み後に表示します（付着位置は推定）。</div>
 <div class="detail" id="deltoidStatus" role="status" aria-live="polite">三角筋：実骨データを読み込み中…</div><div class="detail" id="brachioradialisStatus" role="status" aria-live="polite">腕橈骨筋：実骨データを読み込み中…</div><div class="detail" id="pronatorTeresStatus" role="status" aria-live="polite">円回内筋：実骨データを読み込み中…</div><div class="detail" id="supinatorStatus" role="status" aria-live="polite">回外筋：実骨データを読み込み中…</div><div class="detail" id="flexorCarpiRadialisStatus" role="status" aria-live="polite">橈側手根屈筋：実骨データを読み込み中…</div><div class="detail" id="flexorCarpiUlnarisStatus" role="status" aria-live="polite">尺側手根屈筋：実骨データを読み込み中…</div><div class="detail" id="palmarisLongusStatus" role="status" aria-live="polite">長掌筋：実骨データを読み込み中…</div><div class="detail" id="fdsStatus" role="status" aria-live="polite">浅指屈筋：実骨データを読み込み中…</div><div class="detail" id="fdpStatus" role="status" aria-live="polite">深指屈筋：実骨データを読み込み中…</div></div></details>
-<div class="muscle-feedback" id="muscleFeedback" aria-live="off"><div class="muscle-feedback-row"><span>二頭筋の表示変形係数（測定値ではありません）</span><output id="muscleBulgeValue">1.00倍</output></div><div class="muscle-meter"><span id="muscleBulgeMeter"></span></div><label class="switch muscle-emphasis"><input type="checkbox" id="muscleEmphasis" checked>筋腹の変形を強調（動きの観察用）</label></div>
-<div class="control" id="forearmBulkControl"><label for="forearmBulk">前腕筋の表示太さ（旧版比） <output id="forearmBulkV">70%</output></label>
+<div class="muscle-feedback" id="muscleFeedback" data-dev aria-live="off"><div class="muscle-feedback-row"><span>二頭筋の表示変形係数（測定値ではありません）</span><output id="muscleBulgeValue">1.00倍</output></div><div class="muscle-meter"><span id="muscleBulgeMeter"></span></div><label class="switch muscle-emphasis"><input type="checkbox" id="muscleEmphasis" checked>筋腹の変形を強調（動きの観察用）</label></div>
+<div class="control" id="forearmBulkControl" data-dev><label for="forearmBulk">前腕筋の表示太さ（旧版比） <output id="forearmBulkV">70%</output></label>
  <input id="forearmBulk" type="range" min="50" max="110" step="5" value="70">
  <div class="ends"><span>細め 50%</span><span>旧版 100%</span></div>
  <div class="detail">前腕の筋腹だけを調整。骨・腱・起始・停止の位置は変更しません。70%は見た目の初期値で、実測に基づく筋断面積ではありません。</div></div><div class="sectioncap" style="margin:14px 0 8px">骨を個別に表示 / 非表示</div><div class="key"><button data-bone="scapula">肩甲骨</button><button data-bone="clavicle">鎖骨</button><button data-bone="humerus">上腕骨</button><button data-bone="radius">橈骨</button><button data-bone="ulna">尺骨</button></div>
-<details class="diagnostic-fold"><summary>骨格・関節の補足説明</summary><div class="diagnostic-stack"><div class="detail" id="boneModeNote">実骨形状を優先します。手首・指の回転中心は実骨形状から推定した教育用の近似です。橈尺関節面の接触判定は未実装です。</div><div class="detail" id="modelNote">連動あり：挙上180°で肩甲骨が約60°上方回旋する教育用の近似を使用。鎖骨の挙上・後退、肩甲骨の傾きを近似します（鎖骨の軸回旋は未実装）。</div></div></details></div></div></details>
+<details class="diagnostic-fold" data-dev><summary>骨格・関節の補足説明</summary><div class="diagnostic-stack"><div class="detail" id="boneModeNote">実骨形状を優先します。手首・指の回転中心は実骨形状から推定した教育用の近似です。橈尺関節面の接触判定は未実装です。</div><div class="detail" id="modelNote">連動あり：挙上180°で肩甲骨が約60°上方回旋する教育用の近似を使用。鎖骨の挙上・後退、肩甲骨の傾きを近似します（鎖骨の軸回旋は未実装）。</div></div></details></div></div></details>
 <details class="panel limitations-fold"><summary class="panelhead"><h2>このモデルの正確さ</h2><span class="sectioncap">MODEL LIMITATIONS</span></summary><div class="note"><strong>動作を観察するための試作です。</strong> v0.44では前腕筋の形を調整し、方形回内筋を薄い面で表示し、手首の腱ガイドと指背腱膜の分岐を追加しました。筋腹形状、筋・腱の滑走、伸筋支帯による拘束、筋張力、衝突は計算していません。 手首の掌屈・背屈、橈屈・尺屈、指の屈曲、親指の対立は教育用の連動近似で、関節面の接触や腱による拘束は計算していません。 骨の形状はBodyParts3Dの公開解剖学的3Dメッシュを優先して読み込みます（通信に失敗した場合は旧近似モデルに切替）。元データの骨同士の位置を保持しつつ、関節回転の中心は骨表面の推定目印に基づく近似値です。関節運動は運動学的に連動しますが、靱帯・関節包・筋張力による拘束や衝突判定、個人差は未実装です。肘の屈曲は上腕骨遠位の推定軸まわりの回転です。標準設定では骨格データの胸側に前腕が移動する符号を座標計算で選びます。「側面で前後を確認」で背側・胸側を表示できます。反対向きは比較専用です。関節面の適合は保証しません。橈側手根屈筋は上腕骨内側から第2中手骨までの概形です。尺側手根屈筋は上腕骨内側上顆・尺骨後縁から豆状骨までの推定筋・腱経路を表示し、豆状有鉤靱帯と豆状中手靱帯も概形として示します。長掌筋は存在しない人もおり、今回の表示は前腕中央の筋腹から手掌腱膜へ広がる腱・扇状線維の模式表現です。浅指屈筋は前腕の掌側から第2～5指の中節骨へ至る4本の腱を示し、各指で二分する末端を近似表示します。v0.41ではPIP付近の関節跨ぎに骨面に沿うガイド点を追加しています。深指屈筋は尺骨・骨間膜近傍の深層筋腹から4本の腱が浅指屈筋の分岐の間を通り、各指の末節骨掌側基部へ至る模式表現です。PIP・DIP付近では骨の掌側面を経由させ、角度変化時の直線的な貫通を低減しています。PIP/DIP個別操作は関節角度指定で、筋の収縮によって骨が動く物理演算ではありません。PIP個別操作はMCP/DIPを固定した教育用の関節角度指定です。腱滑走・腱鞘・Camperの交叉を厳密には再現していません。腱の張力、滑走、皮膚との結合は計算していません。腱鞘の力学・腱の滑走・骨との厳密な接触判定は未実装です。v0.41では橈骨頭―尺骨遠位の回旋軸を可視化し、内部参照点の数値を表示します。橈骨・尺骨の接触や実測と一致する動きを保証する機能ではありません。浅指屈筋・深指屈筋の前腕側腱は、尺骨側と橈骨側の骨面から移行ガイドを追加した模式的なルートです。回外筋は上腕骨外側・尺骨近位部から橈骨近位3分の1を包む2層の模式的な筋束です。円回内筋と別々に表示できますが、どちらも推定付着点・走行を用いており筋活動や張力は再現していません。「筋肉・腱」は上腕骨表面に沿う簡易経路を使った教育用の推定形状です。肘角度に応じて二頭筋・上腕筋が短く太く、三頭筋が長くやや細くなる簡易変形を加えていますが、筋活動・腱の滑走・関節包・厳密な筋体積保存は再現していません。正面・背面ボタンは骨の前後関係の確認用です。スマホではスクロール中も3D表示を画面上部に固定します。</div></details>
 <button id="edgeStandardView" class="edge-standard-button" type="button">▤ 従来の縦スクロール表示に戻す</button>
 </section></main>
@@ -1133,9 +1142,9 @@ const MEDICAL_ANATOMY={
  coracobrachialis:{name:'烏口腕筋',origin:'肩甲骨の烏口突起',insertion:'上腕骨体の内側面中央付近',nerve:'筋皮神経',action:'肩関節の屈曲と内転を補助',parts:[],source:'https://www.ncbi.nlm.nih.gov/books/NBK554420/',note:'3D形状がまだありません。前腕の筋や上腕二頭筋短頭とは異なる独立筋です。'}
 };
 let medicalFocus=null,medicalFocusPrevious=null;
-let highlightState=MuscleHighlight.makeSelection([]),highlightDrawn=0;
+let highlightState={ids:new Set(),side:'both',dim:true},highlightDrawn=0;
 function highlightColor(id,base,side=v56DrawMirror?'left':'right'){
- const color=MuscleHighlight.color(base,id,side,highlightState);
+ const color=highlightState.ids.size?MuscleHighlight.color(base,id,side,highlightState):base;
  if(highlightState.ids.has(id)&&(highlightState.side==='both'||highlightState.side===side))highlightDrawn++;
  return color;
 }
@@ -1149,12 +1158,28 @@ function initMuscleHighlight(){
  for(const [name,pattern] of [['胸鎖乳突筋','sternocleidomastoid'],['頸板状筋','splenius cervicis'],['頭板状筋','splenius capitis']]){const parts=(globalThis.CervicalAtlasData||[]).filter(e=>e.kind==='muscle'&&e.name.includes(pattern)).map(e=>e.id);if(parts.length)entries.set('neck:'+pattern,{name,parts});}
  const el=$('muscleHighlightSelect');
  for(const [id,e] of entries){const o=document.createElement('option');o.value=id;o.textContent=e.name;el.appendChild(o)}
- const change=()=>{const e=entries.get(el.value),parts=new Set(e?.parts||[]);for(const id of [...parts])if(V60_DELT_MAP[id])parts.add(V60_DELT_MAP[id]);highlightState=MuscleHighlight.makeSelection(parts,$('muscleHighlightSide').value,$('muscleHighlightDim').checked);request();};
+ const change=()=>{const e=entries.get(el.value),parts=new Set(e?.parts||[]);for(const id of [...parts])if(V60_DELT_MAP[id])parts.add(V60_DELT_MAP[id]);highlightState=MuscleHighlight.makeSelection(parts,$('muscleHighlightSide').value,$('muscleHighlightDim').checked);
+ if(parts.size){
+  if(medicalFocus)$('medicalStudyClear')?.click();
+  $('cuffOnly').checked=false;
+  if(highlightState.side==='both'||highlightState.side!==v56Side)$('v56Both').checked=true;
+  for(const id of parts){
+   if(V60_ALL.some(s=>s.id===id)){const spec=V60_ALL.find(s=>s.id===id);$(id).checked=true;if(spec.superficial)$('v56Back').checked=true;if(spec.deltoid)$('deltoid').checked=true;}
+   if(SCAPULAR_PARTS.has(id))$('scapularMuscles').checked=true;
+   if(id.startsWith('deltoid'))$('deltoid').checked=true;
+   if(V43_LOOKUP[id]){$(V43_LOOKUP[id].setting).checked=true;settings.forearmLayer='both';$('hand').checked=true;}
+   for(const key of Object.keys(extra))if(extra[key][1].includes(id)){$(key).checked=true;settings.forearmLayer='both';$('hand').checked=true;}
+   if(id.startsWith('FMA')){$('v73HeadVisible').checked=true;$('v73NeckMusclesVisible').checked=true;}
+   if(['bicepsLong','bicepsShort','triceps','tricepsLat','brachialis'].includes(id))$('muscles').checked=true;
+  }
+  if(medicalFocus){medicalFocus=null;medicalFocusPrevious=null;}
+  v56Other.key=null;update();
+ }else request();};
  for(const id of ['muscleHighlightSelect','muscleHighlightSide','muscleHighlightDim'])$(id).addEventListener('change',change);
  $('muscleHighlightClear').addEventListener('click',()=>{el.value='';change()});
  window.__labMuscleHighlight=()=>({selected:el.value,side:highlightState.side,dim:highlightState.dim,parts:[...highlightState.ids],drawn:highlightDrawn,activation:false});
 }
-function highlightStatus(){const el=$('muscleHighlightStatus'),name=$('muscleHighlightSelect').selectedOptions[0]?.textContent;const message=!highlightState.ids.size?'強調なし。金色は選択を示し、筋活動・筋力を意味しません。':name+'：'+(highlightDrawn?'金色で強調中':'現在の表示設定では対象が描画されていません。筋の表示をONにしてください。')+'（筋活動・筋力ではありません）';if(el.textContent!==message)el.textContent=message;const legend=$('muscleHighlightLegend');legend.hidden=!highlightState.ids.size;const label=(highlightState.side==='both'?'両側':highlightState.side==='right'?'右':'左')+'：'+name+'（'+(highlightDrawn?'選択筋':'非表示・未取得')+'）';if(legend.textContent!==label)legend.textContent=label;}
+function highlightStatus(){const el=$('muscleHighlightStatus'),name=$('muscleHighlightSelect').selectedOptions?.[0]?.textContent;const message=!highlightState.ids.size?'強調なし。金色は選択を示し、筋活動・筋力を意味しません。':name+'：'+(highlightDrawn?'金色で強調中':'現在の表示設定では対象が描画されていません。筋の表示をONにしてください。')+'（筋活動・筋力ではありません）';if(el.textContent!==message)el.textContent=message;const legend=$('muscleHighlightLegend');legend.hidden=!highlightState.ids.size;const label=(highlightState.side==='both'?'両側':highlightState.side==='right'?'右':'左')+'：'+name+'（'+(highlightDrawn?'選択筋':'非表示・未取得')+'）';if(legend.textContent!==label)legend.textContent=label;}
 
 // v0.41: smooth the *visual* transition between ulna-anchored proximal
 // muscle and radius/hand-anchored distal tendons during pronosupination.
@@ -3899,7 +3924,7 @@ function v572Preset(name){
  feedbackJoint({forward:'両腕：前ならえ',t:'両腕：T字',up:'両腕：バンザイ',neutral:'両腕：基本肢位'}[name]);
 }
 for(const [id,p] of [['v572Forward','forward'],['v572T','t'],['v572Up','up'],['v572Neutral','neutral']])$(id).addEventListener('click',()=>v572Preset(p));
-window.__labPerformance=()=>({version:'v0.75.2',moving:v572Moving,mode:$('v572Quality').value,pixelRatio:v572RenderScale(),pendingPose:v572Pending,geometryUnchanged:true,autoFitOnJointEnd:$('v572Fit').checked,dragEngine:v71DragEngine?.version||v681DragEngine?.version||null});
+window.__labPerformance=()=>({version:'v0.75.3',moving:v572Moving,mode:$('v572Quality').value,pixelRatio:v572RenderScale(),pendingPose:v572Pending,geometryUnchanged:true,autoFitOnJointEnd:$('v572Fit').checked,dragEngine:v71DragEngine?.version||v681DragEngine?.version||null});
 window.__labForwardPose=()=>({realReady,forwardAxis:realReady?'world -Z':'world +Z',palm:v572ChoosePalm(),clinicalValidation:false});
 
 
@@ -4884,7 +4909,7 @@ window.__labShoulderV076=()=>{
  const connections=RigDiagnostics.connections(model,bones,RADIAL_HEAD_REF,DISTAL_ULNA_REF).map(r=>left?{...r,restPivot:v56Reflect(r.restPivot),parentMeshLocal:[-r.parentMeshLocal[0],...r.parentMeshLocal.slice(1)],childMeshLocal:[-r.childMeshLocal[0],...r.childMeshLocal.slice(1)],parentWorld:v56Reflect(r.parentWorld),childWorld:v56Reflect(r.childWorld)}:r);
  const selected=v76SelectedMuscle();
  const sourceBoneSafeguard=model.body?{enabled:settings.sync&&$('v61Scap').checked,method:'source-conservative target-tangent halfspaces',sourceAtlas:model.body.sourceCommit,samples:model.bodySamples.length,minimumTangentSupportMm:Math.min(...model.bodySamples.map((v,i)=>dot(model.bodyPlanes(pose.prior)[i].n,add(pose.AC,qr(pose.qS,v)))/atlasScale-model.bodyPlanes(pose.prior)[i].h)),supportIsNotEuclideanDistance:true,numericalResidualScaleMm:model.body.residualScaleMm,liveExactTriangleCollision:false}:null;
- return {sourceBoneSafeguard,version:'0.75.2',side:v56Side,units:{source:'mm',worldUnitsPerMm:atlasScale},landmarks:model.landmarks,landmarkCoordinateSpace:'canonical right rest world',calibration:ShoulderRigData.confidence,frames:displayFrames,bones:actual,worldMatrices:Object.fromEntries(Object.entries(actual).map(([id,a])=>[id,RigDiagnostics.matrix(a)])),connections,hierarchy:{clavicle:'thorax/SC',scapula:'clavicle/AC',humerus:'scapula/GH',ulna:'humerus/elbow',radius:'ulna/PRUJ-DRUJ axis'},motion:RigDiagnostics.shoulderMotion(model,pose,{elev:settings.elev,plane:settings.plane,axial:settings.axial,sync:settings.sync}),poseCanonicalRight:pose,contact:model.contact?{surface:model.contact.surface,ellipsoid:model.contact.ellipsoid,samples:model.samples.length,numericalScaleMm:model.sigmaMm,scaleMethod:'1.4826 × MAD of source clearance, floor0.05mm; numerical weight, not tissue thickness'}:null,muscle:selected?RigDiagnostics.muscle(selected):null,exactBoneCollision:false,medicalValidation:false};
+ return {sourceBoneSafeguard,version:'0.75.3',side:v56Side,units:{source:'mm',worldUnitsPerMm:atlasScale},landmarks:model.landmarks,landmarkCoordinateSpace:'canonical right rest world',calibration:ShoulderRigData.confidence,frames:displayFrames,bones:actual,worldMatrices:Object.fromEntries(Object.entries(actual).map(([id,a])=>[id,RigDiagnostics.matrix(a)])),connections,hierarchy:{clavicle:'thorax/SC',scapula:'clavicle/AC',humerus:'scapula/GH',ulna:'humerus/elbow',radius:'ulna/PRUJ-DRUJ axis'},motion:RigDiagnostics.shoulderMotion(model,pose,{elev:settings.elev,plane:settings.plane,axial:settings.axial,sync:settings.sync}),poseCanonicalRight:pose,contact:model.contact?{surface:model.contact.surface,ellipsoid:model.contact.ellipsoid,samples:model.samples.length,numericalScaleMm:model.sigmaMm,scaleMethod:'1.4826 × MAD of source clearance, floor0.05mm; numerical weight, not tissue thickness'}:null,muscle:selected?RigDiagnostics.muscle(selected):null,exactBoneCollision:false,medicalValidation:false};
 };
 let v76Marker=null,v76Axes=null,v76Surface=null,v76SurfaceKey=null;
 const v76Paths=new Map();
@@ -5448,7 +5473,7 @@ $('v73Audit').addEventListener('click',()=>{const r=window.__labMuscleEngineV073
 $('v73Backend').addEventListener('change',()=>{v56Other.key=null;request()});
 function v73NeckAngleValue(){return typeof v73NeckAngle==='number'?v73NeckAngle:0}
 
-v76InitDiagnostics();initMuscleHighlight();
+v76InitDiagnostics();initMuscleHighlight();if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('developer')==='1')document.body.classList.add('developer-mode');
 state.yaw=V68_INITIAL_FALLBACK_YAW;state.pitch=V68_INITIAL_PITCH;autoFit=false;
 try{
  makeFallbackHand();gl.enable(gl.DEPTH_TEST);update();fitPose();frame();
