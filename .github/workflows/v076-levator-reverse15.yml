@@ -1,0 +1,150 @@
+name: v0.76 levator reverse15 and reverse motion audits
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-reverse15.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reverse15:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      QA_MODE: advance
+      QA_DESTINATIONS: '44,40'
+      QA_WARM_CONTACT: '1'
+      QA_INNER_BUDGET: '100'
+      QA_INITIAL_VOLUME_RHO: '1000'
+      QA_OUTPUT: test-results/reverse15
+      QA_SEPARATION_SEED: test-results/seed/segment-end.npz
+      QA_FRAME_FILE: test-results/frames/levator-solid-frames.json
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-reverse18
+          path: test-results/seed/
+          run-id: 46221972226
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/frames/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/run-levator-separation-path.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-reverse15
+          path: test-results/reverse15/
+  motion:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: reverse33-30
+            artifact: levator-reverse30
+            run: 46215239187
+            seed: levator-polish33
+            seed-run: 46214709656
+            start: 88
+            end: 80
+          - name: reverse30-27
+            artifact: levator-reverse27
+            run: 46215813047
+            seed: levator-reverse30
+            seed-run: 46215239187
+            start: 80
+            end: 72
+          - name: reverse27-24
+            artifact: levator-reverse24
+            run: 46216115851
+            seed: levator-reverse27
+            seed-run: 46215813047
+            start: 72
+            end: 64
+          - name: reverse24-21
+            artifact: levator-reverse21
+            run: 46216791139
+            seed: levator-reverse24
+            seed-run: 46216115851
+            start: 64
+            end: 56
+          - name: reverse21-18
+            artifact: levator-reverse18
+            run: 46221972226
+            seed: levator-reverse21
+            seed-run: 46216791139
+            start: 56
+            end: 48
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      QA_INPUT: test-results/motion-input
+      QA_INTERPOLATION_SEED: test-results/seed/segment-end.npz
+      QA_EXPECTED_START: '${{ matrix.start }}'
+      QA_EXPECTED_END: '${{ matrix.end }}'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: test-results/motion-input/
+          run-id: ${{ matrix.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.seed }}
+          path: test-results/seed/
+          run-id: ${{ matrix.seed-run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/frames/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: cp test-results/frames/levator-solid-frames.json "$QA_INPUT/"
+      - run: QA_OUTPUT=test-results/motion/swept python scripts/experimental/audit-levator-swept-playback.py
+      - run: QA_OUTPUT=test-results/motion/shared python scripts/experimental/audit-levator-shared-motion.py
+      - run: QA_OUTPUT=test-results/motion/volume python scripts/experimental/audit-levator-interpolation.py
+      - name: Enforce reverse path completeness and guards
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          root=Path('test-results/motion')
+          def read(name):
+              return json.loads((root/name/'report.json').read_text())
+          s,h,v=map(read,['swept','shared','volume'])
+          expected=(int(os.environ['QA_EXPECTED_START']),int(os.environ['QA_EXPECTED_END']))
+          for report in [s,h,v]:
+              rows=report['rows']
+              endkey='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert (rows[0]['fromIndex'],rows[-1][endkey])==expected
+              assert all(x['fromIndex']>x[endkey] for x in rows)
+              assert all(a[endkey]==b['fromIndex'] for a,b in zip(rows,rows[1:]))
+          assert s['allIntervalsScreenedSeparated'] and h['allSharedIntervalsSeparated']
+          assert v['allSegmentsWithinVolumeGuard'] and v['allSegmentsPositive']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-motion-${{ matrix.name }}
+          path: test-results/motion/
