@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import '../engine/muscle-highlight.js';
+const {color,makeSelection}=globalThis.MuscleHighlight,base=[.67,.26,.30];
+const empty=makeSelection([]);assert.equal(color(base,'a','right',empty),base);
+const right=makeSelection(['a','b'],'right',true);
+assert.deepEqual(color(base,'a','right',right),[1,.79,.20]);
+assert.deepEqual(color(base,'a','left',right),[.34,.38,.42]);
+assert.deepEqual(color(base,'c','right',right),[.34,.38,.42]);
+assert.equal(color(base,'c','left',makeSelection(['a'],'both',false)),base);
+assert.deepEqual(color(base,'a','left',makeSelection(['a'],'both',false)),[1,.79,.20]);
+assert.throws(()=>makeSelection(['a'],'unknown'));
+const {readFileSync}=await import('node:fs');
+const html=readFileSync('index.html','utf8');
+assert.ok(html.includes('v572FlushPose();if(dirty){dirty=false;render()}'));
+assert.ok(!html.includes('requestAnimationFrame(()=>v572FlushPose())'));
+assert.ok(html.includes('if(!v572Moving)fitPose();else v572NeedsFit=true'));
+console.log('PASS highlight color and pose scheduling contract');

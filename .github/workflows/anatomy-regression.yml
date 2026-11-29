@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   anatomy-and-geometry:
     name: All offline geometry, muscle engine and cervical regressions
@@ -82,15 +83,40 @@ jobs:
         with:
           name: real-source-reference
           path: test-results/v076-real-source-reference.json
+  levator-preview:
+    name: Verify research preview and pinned assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QA_ASSET: _site/research-assets/levator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/prepare-pages.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-gated-forward33-48
+          path: _site/research-assets/levator/
+          run-id: 46248163680
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: node tests/levator-stored-playback.mjs
+      - run: node tests/levator-pose-gate.mjs
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser-levator-preview-release.mjs
+      - run: node tests/browser-v0752-highlight.mjs
   prepare-pages:
     name: Prepare GitHub Pages artifact
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [anatomy-and-geometry, continuum-reference, real-source-reference]
+    needs: [anatomy-and-geometry, continuum-reference, real-source-reference, levator-preview]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
       pages: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -98,6 +124,14 @@ jobs:
           node-version: '22'
       - name: Prepare and validate public files
         run: node scripts/prepare-pages.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-gated-forward33-48
+          path: _site/research-assets/levator/
+          run-id: 46248163680
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: QA_ASSET=_site/research-assets/levator node tests/levator-stored-playback.mjs
+      - run: QA_ASSET=_site/research-assets/levator node tests/levator-pose-gate.mjs
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload static site

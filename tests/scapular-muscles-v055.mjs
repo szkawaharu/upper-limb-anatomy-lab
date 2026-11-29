@@ -2,6 +2,7 @@
 // Rigorous SYNTHETIC test of mesh generation, not anatomical validation.
 // Scapular surface = triangulated curved posterior and anterior sheets.
 import assert from 'node:assert/strict';
+import '../engine/muscle-highlight.js';
 import {readFileSync} from 'node:fs';
 const html=readFileSync('index.html','utf8');
 const js=html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
