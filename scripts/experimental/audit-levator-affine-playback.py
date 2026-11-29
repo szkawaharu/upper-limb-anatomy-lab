@@ -13,11 +13,12 @@ from volumetric_reference import Solid
 from volumetric_preconditioner import strain_metric_matrix
 
 src=Path(os.environ['QA_INPUT']);out=Path(os.environ['QA_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
-files=sorted(src.glob('accepted-*-index-*.npz'));assert len(files) in (13,20)
+files=sorted(src.glob('accepted-*-index-*.npz'));seed_path=os.environ.get('QA_INTERPOLATION_SEED')
+assert files and (seed_path or len(files) in (13,20))
 a=np.load(files[0]);rest=a['rest'];fixed=a['fixed'];classes=a['classes'];center=a['center'];tets=a['tets'];faces=a['faces']
 solid=Solid(rest,tets,fixed);assert len(solid.inactive)==0
 frames=json.loads((src/'levator-solid-frames.json').read_text())['frames']
-assert len(frames)==81 and all(f['index']==i and f['elev']==i*.375 for i,f in enumerate(frames))
+assert len(frames) in (81,161) and all(f['index']==i and f['elev']==i*.375 for i,f in enumerate(frames))
 Q=np.array([[-1,0,0],[0,0,1],[0,1,0]],float);keys=['C1','C2','C3','C4','scapula']
 scale=100.
 features=np.c_[np.ones(len(rest)),rest/scale]
@@ -87,6 +88,17 @@ for rank in ranks:
     compressed[rank]=(reduced,projector)
     np.savez_compressed(out/f'affine-trajectory-rank-{rank}.npz',basis=reduced.reshape(len(rest),3,rank),projector=projector,featuresScaleMm=scale,keys=keys,fixed=fixed,classes=classes,center=center)
 old=rest;previous=0;rows=[]
+if seed_path:
+    seed=np.load(seed_path)
+    for k in ['rest','tets','fixed','classes','center','faces']:assert np.array_equal(seed[k],a[k]),k
+    previous=int(seed['index']);old=seed['nodes'].copy()
+    m=evaluate(old,previous);assert m['outside']==0 and m['pinErrorMm']<1e-9
+start_index=previous
+export_samples=os.environ.get('QA_EXPORT_PLAYBACK_SAMPLES','0')=='1'
+if export_samples:
+    from surface_crossing_screen import screen
+    folder=out/'playback-samples';folder.mkdir(exist_ok=True)
+    (folder/'levator-solid-frames.json').write_bytes((src/'levator-solid-frames.json').read_bytes())
 for file in files:
     d=np.load(file)
     for k,v in [('rest',rest),('tets',tets),('fixed',fixed),('classes',classes),('center',center),('faces',faces)]:assert np.array_equal(d[k],v)
@@ -103,11 +115,24 @@ for file in files:
             candidate=linear+(reduced@(projector@delta.astype(np.float32))).reshape(-1,3)
             candidate[fixed]=targets[i]
             row[f'rank{rank}']={**evaluate(candidate,i),'maxDisplacementDifferenceMm':float(np.linalg.norm(candidate-z32,axis=1).max())}
+        # Quantize the entire centered atlas position, not just the basis.
+        # Do not silently restore double-precision pins after storage rounding.
+        reduced,projector=compressed[12]
+        candidate=linear+(reduced@(projector@delta.astype(np.float32))).reshape(-1,3)
+        candidate[fixed]=targets[i]
+        stored=candidate.astype(np.float32).astype(np.float64)
+        row['rank12StoredFloat32']={**evaluate(stored,i),'maxCoordinateRoundoffMm':float(np.linalg.norm(stored-candidate,axis=1).max())}
+        if export_samples:
+            pairs,info=screen(stored,faces)
+            row['rank12StoredFloat32']['crossingCount']=len(pairs)
+            row['rank12StoredFloat32']['crossingPairs']=sorted(pairs)
+            row['rank12StoredFloat32']['nonadjacentAabbPairs']=info['nonadjacentAabbPairs']
+            np.savez_compressed(folder/f'accepted-{len(rows):03d}-index-{i:03d}.npz',nodes=stored,rest=rest,tets=tets,faces=faces,fixed=fixed,classes=classes,index=i,center=center)
         rows.append(row)
     old=new;previous=index
 def summarize(key):
     r=[v[key] for v in rows]
     return {'minJ':min(v['minJ'] for v in r),'maxJ':max(v['maxJ'] for v in r),'samplePosesOutsideBand':sum(v['outside']>0 for v in r),'maxOutsideElements':max(v['outside'] for v in r),'maxNonPositiveElements':max(v['nonPositive'] for v in r),'maxPinErrorMm':max(v['pinErrorMm'] for v in r)}
-report={'sampleCount':len(rows),'modes':60,'basisFloat32Bytes':basis32.nbytes,'linearBackwardError':error,'linear':summarize('linear'),'corrected':summarize('corrected'),'float32BasisExactPins':summarize('float32BasisExactPins'),'compression':{str(rank):{**summarize(f'rank{rank}'),'basisAndProjectorFloat32Bytes':int(compressed[rank][0].nbytes+compressed[rank][1].nbytes),'maxDisplacementDifferenceMm':max(v[f'rank{rank}']['maxDisplacementDifferenceMm'] for v in rows)} for rank in ranks},'coefficientSingularValues':singular.tolist(),'rows':rows,'continuousJCertified':False,'contactEvaluated':False,'equilibriumEvaluated':False,'productAccepted':False}
+report={'startIndex':start_index,'rank12StoredFloat32':{**summarize('rank12StoredFloat32'),'maxCoordinateRoundoffMm':max(v['rank12StoredFloat32']['maxCoordinateRoundoffMm'] for v in rows),'maxCrossingPairs':max((v['rank12StoredFloat32'].get('crossingCount',0) for v in rows),default=0) if export_samples else None},'compressionTrainingRegionDeg':[0,30],'sampleCount':len(rows),'modes':60,'basisFloat32Bytes':basis32.nbytes,'linearBackwardError':error,'linear':summarize('linear'),'corrected':summarize('corrected'),'float32BasisExactPins':summarize('float32BasisExactPins'),'compression':{str(rank):{**summarize(f'rank{rank}'),'basisAndProjectorFloat32Bytes':int(compressed[rank][0].nbytes+compressed[rank][1].nbytes),'maxDisplacementDifferenceMm':max(v[f'rank{rank}']['maxDisplacementDifferenceMm'] for v in rows)} for rank in ranks},'coefficientSingularValues':singular.tolist(),'rows':rows,'continuousJCertified':False,'contactEvaluated':False,'equilibriumEvaluated':False,'productAccepted':False}
 (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
 print('LEVATOR_AFFINE_REPORT '+json.dumps({k:v for k,v in report.items() if k!='rows'}),flush=True)
