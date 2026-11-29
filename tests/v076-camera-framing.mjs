@@ -35,7 +35,11 @@ for(const [w,h] of [[320,568],[390,844],[512,850],[768,1024],[1024,768]]){
  }
 }
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert(/id="v572Fit" type="checkbox" checked/.test(html),'clipping guard default enabled');
+assert(/id="v572Fit" type="checkbox" autocomplete="off">/.test(html),'clipping guard default disabled');
+assert(/id="cameraAuto" type="checkbox" autocomplete="off">/.test(html),'continuous auto fit default disabled');
+assert(html.includes("$('cameraAuto').checked=false;$('v572Fit').checked=false;autoFit=false;"));
+assert(html.includes("if(!$('v572Fit').checked||v572ManualFraming)return false;"));
+assert(html.includes("v73HeadBusy=false;if($('cameraAuto').checked||!$('v63Loading').hidden&&!v572ManualFraming&&!v572Moving)fitPose()"));
 assert(html.includes('CameraFraming.protect(pts,state,w,h'));
 assert(html.includes('if(pointers.size||v73NeckDrag)return;v572FinishInteraction()'),'idle must not refit during active drag');
 assert(html.includes('v572ManualFraming=true;v572OrbitNeedsFit=false;'),'manual pinch/pan cancels orbit guard');

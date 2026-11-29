@@ -12,6 +12,20 @@ try{
  await page.route('**/*.stl',route=>route.abort());
  await page.goto(server.url,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>typeof window.__labMuscleHighlight==='function',null,{timeout:60000});
+ await page.waitForFunction(()=>typeof window.__labCamera==='function'&&window.__labCamera().canvas.every(n=>n>0));
+ await page.waitForTimeout(250);
+ const camera=()=>page.evaluate(()=>window.__labCamera());
+ let initial=await camera();
+ assert.equal(initial.cameraAuto,false);assert.equal(initial.protectOnJointEnd,false);
+ // Change a joint without fitting even if the raised arm exits the viewport.
+ await page.locator('#elev').evaluate(el=>{el.value='180';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));});
+ await page.waitForTimeout(300);
+ let raised=await camera();
+ assert.equal(raised.cameraAuto,false);assert.equal(raised.protectOnJointEnd,false);
+ assert.equal(raised.zoom,initial.zoom);assert.deepEqual(raised.target,initial.target);
+ // Explicit reset still works but does not turn either auto mode back on.
+ await page.locator('#resetCam').evaluate(el=>el.click());
+ const reset=await camera();assert.equal(reset.cameraAuto,false);assert.equal(reset.protectOnJointEnd,false);
  const select=page.locator('#muscleHighlightSelect');
  const options=await select.locator('option').count();assert.ok(options>=30);
  async function set(id,value){await page.locator('#'+id).evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));},value);}
@@ -34,5 +48,5 @@ try{
  const first=await page.locator('#labTools > details').first().locator('summary').first().textContent();assert.equal(first,'筋肉ハイライト');
  const hidden=await page.locator('#labTools [data-dev]').evaluateAll(els=>els.every(el=>getComputedStyle(el).display==='none'));assert.ok(hidden);
  assert.deepEqual(errors,[]);
- console.log('HIGHLIGHT_BROWSER_REPORT '+JSON.stringify({options,selection:true,side:true,clear:true,deltoidMapping:true,actualFallbackDraw:true,autoEnable:true,isolated:true,developerHidden:true,errors,atlasLoaded:false,realDeviceTested:false}));
+ console.log('HIGHLIGHT_BROWSER_REPORT '+JSON.stringify({options,selection:true,side:true,clear:true,deltoidMapping:true,actualFallbackDraw:true,autoEnable:true,isolated:true,developerHidden:true,autoFitDefaultOff:true,posePreservesCamera:true,manualResetKeepsAutoOff:true,errors,atlasLoaded:false,realDeviceTested:false}));
 }finally{await browser?.close();await server.close();}
