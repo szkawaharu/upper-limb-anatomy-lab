@@ -1,0 +1,319 @@
+name: v0.76 complete levator reference path and integrity gates
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-reference-complete.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prior:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      tail: ${{ steps.wait.outputs.tail }}
+    steps:
+      - name: Wait for already dispatched tail and bridge audits
+        id: wait
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 80); do
+            tail=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/46282921886 --jq '.status')
+            bridge=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/46285584553 --jq '.status')
+            if [ "$tail" = completed ] && [ "$bridge" = completed ]; then
+              test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/46285584553 --jq '.conclusion')" = success
+              echo "tail=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/46282921886 --jq '.conclusion')" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 30
+          done
+          exit 1
+  tail:
+    needs: prior
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      QA_FRAME_FILE: test-results/frames/levator-solid-frames.json
+      QA_SEPARATION_SEED: test-results/seed/segment-end.npz
+      QA_MODE: advance
+      QA_DESTINATIONS: '153,154,155,156,157,158,159,160'
+      QA_WARM_CONTACT: '1'
+      QA_INITIAL_VOLUME_RHO: '1000'
+      QA_INNER_BUDGET: '150'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-advance57
+          path: test-results/seed
+          run-id: 46274772443
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/frames
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        if: needs.prior.outputs.tail == 'success'
+        with:
+          name: levator-advance60
+          path: test-results/raw
+          run-id: 46282921886
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - name: Recover failed tail using individual frame increments
+        if: needs.prior.outputs.tail != 'success'
+        run: QA_OUTPUT=test-results/raw python scripts/experimental/run-levator-separation-path.py
+      - name: Verify endpoint and continuous unrounded trajectory
+        run: |
+          cp "$QA_FRAME_FILE" test-results/raw/
+          export QA_INPUT=test-results/raw QA_INTERPOLATION_SEED="$QA_SEPARATION_SEED"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('test-results/raw/report.json').read_text())
+          assert r['completed'] and r['index']==160 and not r['productAccepted']
+          PY
+          QA_OUTPUT=test-results/raw-audit/swept python scripts/experimental/audit-levator-swept-playback.py
+          QA_OUTPUT=test-results/raw-audit/shared python scripts/experimental/audit-levator-shared-motion.py
+          QA_OUTPUT=test-results/raw-audit/volume python scripts/experimental/audit-levator-interpolation.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for n,k in [('swept','allIntervalsScreenedSeparated'),('shared','allSharedIntervalsSeparated'),('volume','allSegmentsWithinVolumeGuard')]:
+              r=json.loads((Path('test-results/raw-audit')/n/'report.json').read_text())
+              assert r[k]
+              rows=r['rows'];end='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert rows[0]['fromIndex']==152 and rows[-1][end]==160
+              assert all(x[end]>x['fromIndex'] for x in rows)
+              assert all(x[end]==y['fromIndex'] for x,y in zip(rows,rows[1:]))
+          PY
+      - name: Export and audit exact stored float32
+        run: |
+          export QA_INPUT=test-results/raw QA_INTERPOLATION_SEED="$QA_SEPARATION_SEED" QA_EXPORT_PLAYBACK_SAMPLES=1
+          QA_OUTPUT=test-results/corrected python scripts/experimental/audit-levator-affine-playback.py
+          unset QA_INTERPOLATION_SEED
+          export QA_INPUT=test-results/corrected/playback-samples
+          QA_OUTPUT=test-results/stored-audit/swept python scripts/experimental/audit-levator-swept-playback.py
+          QA_OUTPUT=test-results/stored-audit/shared python scripts/experimental/audit-levator-shared-motion.py
+          QA_STORED_PLAYBACK=1 QA_OUTPUT=test-results/stored-audit/volume python scripts/experimental/audit-levator-interpolation.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for n,k in [('swept','allIntervalsScreenedSeparated'),('shared','allSharedIntervalsSeparated'),('volume','allSegmentsWithinVolumeGuard')]:
+              r=json.loads((Path('test-results/stored-audit')/n/'report.json').read_text())
+              assert r[k]
+              rows=r['rows'];end='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert [(x['fromIndex'],x[end]) for x in rows]==[(i,i+1) for i in range(152,160)]
+          p=json.loads(Path('test-results/corrected/report.json').read_text())['rank12StoredFloat32']
+          assert p['samplePosesOutsideBand']==p['maxNonPositiveElements']==p['maxCrossingPairs']==0 and p['maxPinErrorMm']<1e-4
+          PY
+          QA_OUTPUT=test-results/tail-surface QA_SOURCE_RUN="$GITHUB_RUN_ID" QA_EXPECTED_START=152 QA_EXPECTED_END=160 python scripts/experimental/export-levator-stored-surface.py
+          QA_ASSET=test-results/tail-surface node tests/levator-stored-playback.mjs
+          QA_ASSET=test-results/tail-surface node tests/levator-pose-gate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-tail-calculation
+          path: |
+            test-results/raw/
+            test-results/raw-audit/
+            test-results/corrected/
+            test-results/stored-audit/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-tail-surface
+          path: test-results/tail-surface/
+  bridge:
+    needs: prior
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: reverse33-30
+            start: 88
+            end: 80
+          - name: reverse30-27
+            start: 80
+            end: 72
+          - name: reverse27-24
+            start: 72
+            end: 64
+          - name: reverse24-21
+            start: 64
+            end: 56
+          - name: reverse21-18
+            start: 56
+            end: 48
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      QA_INPUT: test-results/input/corrected/playback-samples
+      QA_OUTPUT: test-results/surface
+      QA_ASSET: test-results/surface
+      QA_SOURCE_RUN: '46285584553'
+      QA_EXPECTED_START: '${{ matrix.start }}'
+      QA_EXPECTED_END: '${{ matrix.end }}'
+      QA_START: '${{ matrix.start }}'
+      QA_END: '${{ matrix.end }}'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-float32-path-${{ matrix.name }}
+          path: test-results/input
+          run-id: 46285584553
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install numpy
+      - run: python scripts/experimental/export-levator-stored-surface.py
+      - run: node tests/levator-stored-playback.mjs
+      - run: node tests/levator-pose-gate.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bridge-${{ matrix.name }}
+          path: test-results/surface/
+  bone-depth:
+    needs: [prior, tail]
+    strategy:
+      fail-fast: false
+      matrix:
+        bone: [C1, C2, C3, C4, scapula]
+        segment: [reverse33-30, reverse30-27, reverse27-24, reverse24-21, reverse21-18, advance57-60]
+        include:
+          - segment: reverse33-30
+            start: 88
+            end: 80
+          - segment: reverse30-27
+            start: 80
+            end: 72
+          - segment: reverse27-24
+            start: 72
+            end: 64
+          - segment: reverse24-21
+            start: 64
+            end: 56
+          - segment: reverse21-18
+            start: 56
+            end: 48
+          - segment: advance57-60
+            start: 152
+            end: 160
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      QA_INPUT: test-results/input/corrected/playback-samples
+      QA_OUTPUT: test-results/depth
+      QA_STORED_PLAYBACK: '1'
+      QA_BONE: ${{ matrix.bone }}
+      QA_START: '${{ matrix.start }}'
+      QA_END: '${{ matrix.end }}'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        if: matrix.segment != 'advance57-60'
+        with:
+          name: levator-float32-path-${{ matrix.segment }}
+          path: test-results/input
+          run-id: 46285584553
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        if: matrix.segment == 'advance57-60'
+        with:
+          name: final-tail-calculation
+          path: test-results/input
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/audit-levator-continuous-bone-depth.py
+      - run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          r=json.loads((Path(os.environ['QA_OUTPUT'])/'report.json').read_text())
+          a,b=map(int,(os.environ['QA_START'],os.environ['QA_END']))
+          d=1 if b>a else -1
+          assert r['storedFloat32Path'] and r['allPointDepthIntervalsWithinGuard']
+          assert [(x['fromIndex'],x['toIndex']) for x in r['rows']]==[(i,i+d) for i in range(a,b,d)]
+          assert all(x['samples']==93688 for x in r['rows'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-depth-${{ matrix.segment }}-${{ matrix.bone }}
+          path: test-results/depth/
+  stitch:
+    needs: [tail, bridge, bone-depth]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      QA_INPUT: test-results/segments
+      QA_OUTPUT: test-results/full
+      QA_ASSET: test-results/full
+      QA_EXPECTED_START: '0'
+      QA_EXPECTED_END: '160'
+      QA_EXPECTED_FRAMES: '161'
+      QA_SOURCE_RUN: '${{ github.run_id }}'
+      QA_SEGMENTS: '[{"name":"reverse-low","reverse":true},{"name":"bridge-reverse21-18","reverse":true},{"name":"bridge-reverse24-21","reverse":true},{"name":"bridge-reverse27-24","reverse":true},{"name":"bridge-reverse30-27","reverse":true},{"name":"bridge-reverse33-30","reverse":true},"forward-high","tail"]'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bridge-*
+          path: test-results/segments
+      - uses: actions/download-artifact@v4
+        with:
+          name: final-tail-surface
+          path: test-results/segments/tail
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-gated-forward-extended
+          path: test-results/segments/forward-high
+          run-id: 46283710995
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-gated-reverse-extended
+          path: test-results/segments/reverse-low
+          run-id: 46283710995
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install numpy
+      - run: python scripts/experimental/stitch-levator-surface.py
+      - run: node tests/levator-stored-playback.mjs
+      - run: node tests/levator-pose-gate.mjs
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/levator-stored-webgl.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: levator-reference-0-60
+          path: test-results/full/
