@@ -113,7 +113,7 @@ if mode=='polish':
     summary={'mode':mode,'completed':result is not None,'index':start_index,'report':report}
 else:
     destinations=[int(i) for i in os.environ['QA_DESTINATIONS'].split(',')]
-    assert destinations and all(80<=i<=104 for i in destinations)
+    assert destinations and all(0<=i<=104 for i in destinations)
     def solve_at(z,previous,index):
         global effective
         initial,_=coupled_boundary_predictor(solid,z,target(index),bulk)
