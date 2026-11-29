@@ -1,7 +1,7 @@
 import {loadLevatorSurface} from './levator-stored-playback.mjs';
 import {loadReferenceBones,rigidPoint} from './levator-reference-bones.mjs';
 import {createLevatorPoseGate} from './levator-pose-gate.mjs';
-const fullReference=document.body.dataset.reference==='full',boneToggle=document.querySelector('#bones');
+const referenceMode=document.body.dataset.reference,fullReference=['full','extended'].includes(referenceMode),boneToggle=document.querySelector('#bones');
 let bones=[],gate=null,lastReport=null;
 if(fullReference)window.__labLevatorReference=()=>lastReport;
 const canvas=document.querySelector('canvas'),angle=document.querySelector('#angle'),value=document.querySelector('#value'),status=document.querySelector('#status'),play=document.querySelector('#play'),reset=document.querySelector('#reset');
@@ -40,7 +40,9 @@ try{
   manifest=await response.json();
   asset=await loadLevatorSurface(url.href);
   if(fullReference){
-    if(asset.first!==0||asset.last!==60||manifest.frameIndices.length!==161||!manifest.segmentProvenance?.some(x=>x.reversedForPlayback))throw Error('参照経路の範囲・来歴が一致しません');
+    const required=referenceMode==='full'?[0,60,161]:[33,57,65];
+    if(asset.first!==required[0]||asset.last!==required[1]||manifest.frameIndices.length!==required[2]||(referenceMode==='full'&&!manifest.segmentProvenance?.some(x=>x.reversedForPlayback)))throw Error('参照経路の範囲・来歴が一致しません');
+    if(Number(angle.min)!==asset.first||Number(angle.max)!==asset.last||Number(angle.step)!==.375)throw Error('参照スライダー範囲が一致しません');
     gate=createLevatorPoseGate(manifest);
     bones=await loadReferenceBones(new URL('bones/bones.json',url),manifest);
   }else if(asset.first!==33||asset.last!==48||manifest.frameIndices.length!==41)throw Error('再生範囲が一致しません');
