@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {webcrypto} from 'node:crypto';
+import {join} from 'node:path';
+import {decodeLevatorSurface} from '../engine/levator-stored-playback.mjs';
+if(!globalThis.crypto)globalThis.crypto=webcrypto;
+const root=process.env.QA_ASSET;
+const m=JSON.parse(await readFile(join(root,'manifest.json'),'utf8'));
+const read=async name=>{const b=await readFile(join(root,name));return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);};
+const p=await read(m.positions.file),t=await read(m.triangles.file);
+const d=await decodeLevatorSurface(m,p,t);
+const bytes=new DataView(p),stride=m.vertexCount*3;
+for(let j=0;j<m.frameIndices.length;j++){
+  const f=m.frameControls[j],actual=d.sample(f.elev,f.neck);
+  assert.ok(actual);
+  for(let i=0;i<stride;i++)assert.equal(actual[i],bytes.getFloat32((j*stride+i)*4,true));
+  if(j+1===m.frameIndices.length)continue;
+  const next=m.frameControls[j+1],mid=d.sample((f.elev+next.elev)/2,(f.neck+next.neck)/2);
+  for(let i=0;i<stride;i++)assert.equal(mid[i],(bytes.getFloat32((j*stride+i)*4,true)+bytes.getFloat32(((j+1)*stride+i)*4,true))/2);
+}
+assert.equal(d.sample(Math.min(d.first,d.last)-.001,0),null);
+assert.equal(d.sample(Math.max(d.first,d.last)+.001,0),null);
+assert.equal(d.sample(m.frameControls[0].elev,m.frameControls[0].neck+.01),null);
+assert.equal(d.sample(NaN,0),null);
+const world=d.world(d.sample(m.frameControls[0].elev,m.frameControls[0].neck));
+assert.equal(world.length,stride);assert.ok(world.every(Number.isFinite));
+const corrupt=p.slice(0);new Uint8Array(corrupt)[0]^=1;
+await assert.rejects(()=>decodeLevatorSurface(m,corrupt,t),/hash/);
+await assert.rejects(()=>decodeLevatorSurface({...m,productAccepted:true},p,t),/scope/);
+const bad={...m,frameIndices:[...m.frameIndices]};bad.frameIndices[1]+=1;
+await assert.rejects(()=>decodeLevatorSurface(bad,p,t),/continuity/);
+console.log('LEVATOR_BROWSER_ASSET_REPORT '+JSON.stringify({frames:m.frameIndices.length,vertexCount:m.vertexCount,triangleCount:m.triangleCount,exactStoredCoordinates:true,linearMidpoints:true,rangeAndControlGuard:true,corruptionRejected:true,worldCoordinatesFinite:true,browserRuntimeTested:false,productAccepted:false}));
