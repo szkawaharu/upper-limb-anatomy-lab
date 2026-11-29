@@ -1,0 +1,54 @@
+name: v0.76 levator browser asset roundtrip
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-browser-asset.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  roundtrip:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: forward
+            artifact: levator-float32-path-advance42-45
+            start: 112
+            end: 120
+          - name: reverse
+            artifact: levator-float32-path-reverse18-15
+            start: 48
+            end: 40
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      QA_INPUT: test-results/input/corrected/playback-samples
+      QA_OUTPUT: test-results/asset
+      QA_ASSET: test-results/asset
+      QA_SOURCE_RUN: '46232417444'
+      QA_EXPECTED_START: '${{ matrix.start }}'
+      QA_EXPECTED_END: '${{ matrix.end }}'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: test-results/input/
+          run-id: 46232417444
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install numpy
+      - run: python scripts/experimental/export-levator-stored-surface.py
+      - run: node tests/levator-stored-playback.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: levator-browser-asset-${{ matrix.name }}
+          path: test-results/asset/
