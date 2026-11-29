@@ -1,0 +1,87 @@
+name: v0.76 levator neutral return shape and 0–6 audit
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-neutral-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  motion:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: reverse6-0
+            artifact: levator-reverse0
+            run: 46247079753
+            seed: levator-reverse6
+            seed-run: 46246176163
+            start: 16
+            end: 0
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      QA_INPUT: test-results/input
+      QA_INTERPOLATION_SEED: test-results/seed/segment-end.npz
+      QA_EXPECTED_START: '${{ matrix.start }}'
+      QA_EXPECTED_END: '${{ matrix.end }}'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: test-results/input/
+          run-id: ${{ matrix.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.seed }}
+          path: test-results/seed/
+          run-id: ${{ matrix.seed-run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/frames/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: cp test-results/frames/levator-solid-frames.json "$QA_INPUT/"
+      - run: QA_OUTPUT=test-results/motion/swept python scripts/experimental/audit-levator-swept-playback.py
+      - run: QA_OUTPUT=test-results/motion/shared python scripts/experimental/audit-levator-shared-motion.py
+      - run: QA_OUTPUT=test-results/motion/volume python scripts/experimental/audit-levator-interpolation.py
+      - name: Quantify neutral return
+        run: QA_NEUTRAL=test-results/input/segment-end.npz QA_OUTPUT=test-results/motion/neutral python scripts/experimental/audit-levator-neutral-return.py
+      - name: Require complete path and unchanged guards
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          root=Path('test-results/motion')
+          def read(name):
+              return json.loads((root/name/'report.json').read_text())
+          s,h,v=map(read,['swept','shared','volume'])
+          expected=(int(os.environ['QA_EXPECTED_START']),int(os.environ['QA_EXPECTED_END']))
+          direction=1 if expected[1]>expected[0] else -1
+          for report in [s,h,v]:
+              rows=report['rows']
+              endkey='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert (rows[0]['fromIndex'],rows[-1][endkey])==expected
+              assert all(direction*(x[endkey]-x['fromIndex'])>0 for x in rows)
+              assert all(a[endkey]==b['fromIndex'] for a,b in zip(rows,rows[1:]))
+          assert s['allIntervalsScreenedSeparated'] and h['allSharedIntervalsSeparated']
+          assert v['allSegmentsWithinVolumeGuard'] and v['allSegmentsPositive']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-motion-${{ matrix.name }}
+          path: test-results/motion/
