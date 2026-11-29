@@ -57,15 +57,27 @@ def signed_query(v):
 
 # The screen accepts a conservative upper bound for signed distance; a
 # negative AABB upper bound cannot produce a false measured violation.
-seed=np.load(os.environ['QA_INTERPOLATION_SEED'])
-old=seed
+stored=os.environ.get('QA_STORED_PLAYBACK','0')=='1'
+if stored:
+    assert 'QA_INTERPOLATION_SEED' not in os.environ
+    old=a
+else:
+    old=np.load(os.environ['QA_INTERPOLATION_SEED'])
 rows=[]
 for f in files:
     new=np.load(f)
     for k in ['rest','tets','faces','fixed','classes','center']:
         assert np.array_equal(old[k],new[k]),k
     i,j=int(old['index']),int(new['index'])
-    assert i!=j
+    if stored:
+        assert np.array_equal(new['nodes'],new['nodes'].astype(np.float32).astype(np.float64))
+        assert np.array_equal(old['nodes'],old['nodes'].astype(np.float32).astype(np.float64))
+        if i==j:
+            assert np.array_equal(old['nodes'],new['nodes']), 'duplicate stored frame differs'
+            continue
+        assert abs(j-i)==1, 'missing stored frame'
+    else:
+        assert i!=j
     step=1 if j>i else -1
     x,y=samples(old['nodes'][:n]+old['center']),samples(new['nodes'][:n]+new['center'])
     for k in range(i,j,step):
@@ -85,7 +97,7 @@ for f in files:
         print('LEVATOR_CONTINUOUS_BONE_CASE '+json.dumps(row),flush=True)
     old=new
 assert rows
-report={'bone':key,'boneSHA256':expected,'rows':rows,
+report={'storedFloat32Path':stored,'bone':key,'boneSHA256':expected,'rows':rows,
         'guardMm':.1,'allPointDepthIntervalsWithinGuard':all(x['allPointDepthIntervalsWithinGuard'] for x in rows),
         'pointFrameIntervals':sum(x['samples'] for x in rows),
         'unresolvedSubintervals':sum(x['unresolvedSubintervals'] for x in rows),
