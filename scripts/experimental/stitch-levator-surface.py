@@ -9,7 +9,7 @@ segments=json.loads(os.environ['QA_SEGMENTS'])
 start,end=map(int,(os.environ['QA_EXPECTED_START'],os.environ['QA_EXPECTED_END']))
 step=1 if end>start else -1
 assert len(segments)>1 and start!=end
-indices=[];positions=[];controls=[];seams=[];reference=None;tri=None
+indices=[];positions=[];controls=[];boneframes=[];seams=[];reference=None;tri=None
 def read(root,meta):
     data=(root/meta['file']).read_bytes()
     assert len(data)==meta['bytes'] and hashlib.sha256(data).hexdigest()==meta['sha256']
@@ -28,14 +28,16 @@ for name in segments:
             assert m[key]==reference[key],key
         assert f==tri,'topology mismatch'
         assert ids[0]==indices[-1] and m['frameControls'][0]==controls[-1],'boundary mismatch'
+        assert m['boneFrames'][0]==boneframes[-1],'bone frame seam mismatch'
         assert p[0].tobytes()==positions[-1].tobytes(),'boundary coordinates differ'
         seams.append(ids[0]);offset=1
-    indices.extend(ids[offset:]);controls.extend(m['frameControls'][offset:]);positions.extend(p[offset:])
+    assert [f['index'] for f in m['boneFrames']]==ids
+    indices.extend(ids[offset:]);controls.extend(m['frameControls'][offset:]);boneframes.extend(m['boneFrames'][offset:]);positions.extend(p[offset:])
 assert indices==list(range(start,end+step,step))
 def write(name,data):
     (out/name).write_bytes(data)
     return {'file':name,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()}
-m={**reference,'frameIndices':indices,'frameControls':controls,
+m={**reference,'frameIndices':indices,'frameControls':controls,'boneFrames':boneframes,
     'sourceRunId':int(os.environ['QA_SOURCE_RUN']),'sourceSegments':segments,
     'exactSeamIndices':seams,'positions':write('positions.f32',np.asarray(positions,dtype='<f4').tobytes()),
     'triangles':write('triangles.u32',tri)}
