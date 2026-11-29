@@ -1,0 +1,203 @@
+name: v0.76 levator continuation and 39-42 motion audits
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-continuation45.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  path:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - direction: advance45
+            artifact: levator-transition-warm-contact
+            run: 46216881034
+            destinations: '116,120'
+          - direction: reverse18
+            artifact: levator-reverse21
+            run: 46216791139
+            destinations: '52,48'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      QA_MODE: advance
+      QA_DESTINATIONS: '${{ matrix.destinations }}'
+      QA_WARM_CONTACT: '1'
+      QA_INNER_BUDGET: '100'
+      QA_INITIAL_VOLUME_RHO: '1000'
+      QA_OUTPUT: test-results/v076-levator-${{ matrix.direction }}
+      QA_SEPARATION_SEED: test-results/v076-next-seed/segment-end.npz
+      QA_FRAME_FILE: test-results/v076-levator-forward60/levator-solid-frames.json
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: test-results/v076-next-seed/
+          run-id: ${{ matrix.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/v076-levator-forward60/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/run-levator-separation-path.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-${{ matrix.direction }}
+          path: test-results/v076-levator-${{ matrix.direction }}/
+  motion:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: equilibrium39-40p5
+            artifact: levator-advance42
+            run: 46216115851
+            seed: levator-advance39
+            seed-run: 46215239187
+            checkpoint: segment-end.npz
+          - name: equilibrium40p5-42
+            artifact: levator-transition-warm-contact
+            run: 46216881034
+            seed: levator-advance42
+            seed-run: 46216115851
+            checkpoint: accepted-001-index-108.npz
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      QA_INPUT: test-results/v076-next-input
+      QA_INTERPOLATION_SEED: test-results/v076-next-seed/${{ matrix.checkpoint }}
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: test-results/v076-next-input/
+          run-id: ${{ matrix.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.seed }}
+          path: test-results/v076-next-seed/
+          run-id: ${{ matrix.seed-run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/v076-levator-forward60/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: cp test-results/v076-levator-forward60/levator-solid-frames.json "$QA_INPUT/"
+      - name: Nonadjacent continuous separation
+        run: QA_OUTPUT=test-results/motion/swept python scripts/experimental/audit-levator-swept-playback.py
+      - name: Shared-feature continuous separation
+        run: QA_OUTPUT=test-results/motion/shared python scripts/experimental/audit-levator-shared-motion.py
+      - name: Continuous volume and sampled attachment
+        run: QA_OUTPUT=test-results/motion/volume python scripts/experimental/audit-levator-interpolation.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-motion-${{ matrix.name }}
+          path: test-results/motion/
+  triangles:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - index: 108
+            artifact: levator-advance42
+            run: 46216115851
+            checkpoint: accepted-001-index-108.npz
+          - index: 112
+            artifact: levator-transition-warm-contact
+            run: 46216881034
+            checkpoint: segment-end.npz
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      QA_CHECKPOINT: test-results/v076-next-input/${{ matrix.checkpoint }}
+      QA_OUTPUT: test-results/triangles
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: test-results/v076-next-input/
+          run-id: ${{ matrix.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/audit-levator-triangle-separation.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-triangles-${{ matrix.index }}
+          path: test-results/triangles/
+  contact:
+    strategy:
+      fail-fast: false
+      matrix:
+        bone: [C1, C2, C3, C4, scapula]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      QA_INPUT: test-results/v076-next-input
+      QA_BONE: ${{ matrix.bone }}
+      QA_OUTPUT: test-results/contact
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-advance42
+          path: test-results/contact40p5/
+          run-id: 46216115851
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-transition-warm-contact
+          path: test-results/v076-next-input/
+          run-id: 46216881034
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/v076-levator-forward60/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          cp test-results/contact40p5/accepted-001-index-108.npz "$QA_INPUT/accepted-000-index-108.npz"
+          cp test-results/v076-levator-forward60/levator-solid-frames.json "$QA_INPUT/"
+          python scripts/experimental/audit-levator-bone-contact.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-contact42-${{ matrix.bone }}
+          path: test-results/contact/
