@@ -29,6 +29,6 @@ try{
  }
  await page.locator('#play').click();await page.waitForFunction(()=>Number(document.querySelector('#angle').value)!==48);await page.locator('#play').click();
  await page.locator('#reset').click();assert.deepEqual(errors,[]);
- const info=JSON.parse(await readFile(resolve(root,'build-info.json'),'utf8'));assert.equal(info.version,'0.75.2');
+ const info=JSON.parse(await readFile(resolve(root,'build-info.json'),'utf8'));assert.equal(info.version,'0.75.3');
  console.log('LEVATOR_RELEASE_PREVIEW_REPORT '+JSON.stringify({version:info.version,poses:results.length,mobileViewport:true,playback:true,errors,productAccepted:false}));
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
