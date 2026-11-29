@@ -1,0 +1,127 @@
+name: v0.76 levator separation across preview transition
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-separation42.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  path:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - direction: advance42
+            destinations: '108,112'
+            artifact: levator-advance39
+            run: 46215239187
+          - direction: reverse24
+            destinations: '68,64'
+            artifact: levator-reverse27
+            run: 46215813047
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QA_MODE: advance
+      QA_DESTINATIONS: '${{ matrix.destinations }}'
+      QA_OUTPUT: test-results/v076-levator-${{ matrix.direction }}
+      QA_SEPARATION_SEED: test-results/v076-levator-seed/segment-end.npz
+      QA_FRAME_FILE: test-results/v076-levator-forward60/levator-solid-frames.json
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: test-results/v076-levator-seed/
+          run-id: ${{ matrix.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/v076-levator-forward60/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/run-levator-separation-path.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-${{ matrix.direction }}
+          path: test-results/v076-levator-${{ matrix.direction }}/
+  triangles:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - index: 100
+            checkpoint: accepted-001-index-100.npz
+          - index: 104
+            checkpoint: accepted-002-index-104.npz
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QA_CHECKPOINT: test-results/v076-levator-advance39/${{ matrix.checkpoint }}
+      QA_OUTPUT: test-results/v076-levator-triangles-${{ matrix.index }}
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-advance39
+          path: test-results/v076-levator-advance39/
+          run-id: 46215239187
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/audit-levator-triangle-separation.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-triangles-${{ matrix.index }}
+          path: test-results/v076-levator-triangles-${{ matrix.index }}/
+  contact39:
+    strategy:
+      fail-fast: false
+      matrix:
+        bone: [C1, C2, C3, C4, scapula]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QA_INPUT: test-results/v076-levator-advance39
+      QA_OUTPUT: test-results/v076-levator-contact39-${{ matrix.bone }}
+      QA_BONE: ${{ matrix.bone }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-advance39
+          path: test-results/v076-levator-advance39/
+          run-id: 46215239187
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/v076-levator-forward60/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: cp test-results/v076-levator-forward60/levator-solid-frames.json "$QA_INPUT/"
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/audit-levator-bone-contact.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-contact39-${{ matrix.bone }}
+          path: test-results/v076-levator-contact39-${{ matrix.bone }}/

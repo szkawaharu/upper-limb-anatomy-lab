@@ -1,0 +1,72 @@
+name: v0.76 levator swept linear playback audit
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-swept-playback.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  swept:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: equilibrium33-36
+            artifact: levator-separation36
+            run: 46214709656
+            seed: levator-polish33
+            seed-run: 46214709656
+            samples: false
+          - name: equilibrium36-39
+            artifact: levator-advance39
+            run: 46215239187
+            seed: levator-separation36
+            seed-run: 46214709656
+            samples: false
+          - name: float32-33-36
+            artifact: levator-corrected-playback36
+            run: 46215813047
+            seed: levator-polish33
+            seed-run: 46214709656
+            samples: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      QA_OUTPUT: test-results/v076-levator-swept-${{ matrix.name }}
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: test-results/v076-levator-swept-input/
+          run-id: ${{ matrix.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        if: ${{ !matrix.samples }}
+        with:
+          name: ${{ matrix.seed }}
+          path: test-results/v076-levator-swept-seed/
+          run-id: ${{ matrix.seed-run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - name: Audit equilibrium knot intervals
+        if: ${{ !matrix.samples }}
+        run: |
+          QA_INPUT=test-results/v076-levator-swept-input QA_INTERPOLATION_SEED=test-results/v076-levator-swept-seed/segment-end.npz python scripts/experimental/audit-levator-swept-playback.py
+      - name: Audit stored float32 intervals
+        if: ${{ matrix.samples }}
+        run: |
+          QA_INPUT=test-results/v076-levator-swept-input/playback-samples python scripts/experimental/audit-levator-swept-playback.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-swept-${{ matrix.name }}
+          path: test-results/v076-levator-swept-${{ matrix.name }}/

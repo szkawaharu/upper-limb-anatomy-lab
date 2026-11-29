@@ -1,14 +1,33 @@
 // Actual-atlas desktop Chromium QA. Optional network/cache, no phone claims.
 // npm ci; npm run serve; CHROME_PATH=... npm run test:browser
 import { chromium } from "playwright";
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import assert from "node:assert/strict";
+import { staticServer } from "./helpers/static-server.mjs";
 const numericOnly = process.env.QA_NUMERIC_ONLY === "1";
+const levatorExperiment=process.env.QA_LEVATOR_EXPERIMENT==="1";
+const levatorMaskFile=process.env.QA_LEVATOR_MASK_FILE;
+const levatorMasks=levatorMaskFile?JSON.parse(readFileSync(levatorMaskFile,"utf8")):null;
+const levatorSolidFrames=process.env.QA_LEVATOR_SOLID_FRAMES==="1";
+const shoulderCompare=process.env.QA_SHOULDER_MUSCLE_COMPARE==="1"||levatorExperiment||levatorSolidFrames;
+const shoulderPreview=process.env.QA_SHOULDER_PREVIEW==="1";
+const previewFile=process.env.QA_PREVIEW_FILE||"test-results/v076-blend-preview/field.json";
+const preview=shoulderPreview?JSON.parse(readFileSync(previewFile,"utf8")):null;
+if(shoulderPreview){
+ assert(shoulderCompare,"Preview is confined to the explicit comparison harness");
+ assert(!process.env.QA_URL,"Preview must run against the local checkout");
+ assert(preview.maxRigidErrorBoundMm<1&&preview.productAccepted===false);
+ for(const [file,hash] of Object.entries(preview.sourceHashes))assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),hash,'Preview input mismatch: '+file);
+}
 const out = process.env.QA_OUTPUT || "test-results/browser-v073",
   cache = process.env.ATLAS_CACHE || "/tmp/upper-limb-atlas";
 mkdirSync(out, { recursive: true });
 mkdirSync(cache, { recursive: true });
+const sourceFiles=['index.html',...readdirSync('.').filter(f=>f.endsWith('.js')),...['anatomy','engine'].flatMap(dir=>readdirSync(dir).filter(f=>f.endsWith('.js')).map(f=>dir+'/'+f))];
+const sourceHashes=Object.fromEntries(sourceFiles.map(f=>[f,createHash('sha256').update(readFileSync(f)).digest('hex')]));
+writeFileSync(join(out,'source-manifest.json'),JSON.stringify({kind:'browser input files SHA256; source checkout must remain unchanged during audit',instrumentation:{exactSourceWeld:process.env.QA_SOURCE_MESH==='1'},files:sourceHashes},null,2)+'\n');
 const browser = await chromium.launch({
   executablePath:
     process.env.CHROME_PATH ||
@@ -20,6 +39,7 @@ const browser = await chromium.launch({
     "--enable-unsafe-swiftshader",
   ],
 });
+const server = process.env.QA_URL ? null : await staticServer();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } }),
   errors = [],
   warnings = [];
@@ -48,15 +68,88 @@ await page.route("**/*.stl", async (route) => {
     await route.abort();
   }
 });
+if(shoulderPreview){
+ await page.addInitScript(data=>{globalThis.__qaShoulderPreviewField=data},preview);
+ await page.route("**/engine/shoulder-kinematics.js*",async route=>{
+  const source=readFileSync("engine/shoulder-kinematics.js","utf8");
+  const needle="if(!cached&&useField)a=root.ShoulderPoseField.sample(this.field,elev,plane);";
+  assert(source.includes(needle));
+  const patched=source.replace(needle,needle+`
+  if(!cached&&useField&&elev>40&&elev<=180&&plane>=0&&plane<=90){
+   const f=root.__qaShoulderPreviewField;
+   if(!f||f.baseSignature!==this.fieldSignature)throw Error('Browser preview signature mismatch');
+   const t=clamp((elev-40)/5,0,1),g=t*t*(3-2*t),d=root.ShoulderPoseField.sample(f,elev,plane);
+   a=a.map((x,j)=>x+g*d[j]);
+  }`).replace("backend:useField?'validated-field':'reference'","backend:useField?(elev>40&&elev<=180&&plane>=0&&plane<=90?'qa-additive-preview':'validated-field'):'reference'");
+  await route.fulfill({body:patched,contentType:"text/javascript"});
+ });
+}
 const instrument = String.raw`
 let qaSkipDraw=false;const qaOriginalRender=render;render=()=>{if(!qaSkipDraw)qaOriginalRender();else{lastW=canvas.clientWidth;lastH=canvas.clientHeight;proj=ortho(state.zoom,lastW/lastH,.01,100);const eye=add(state.target,[18*Math.sin(state.yaw)*Math.cos(state.pitch),18*Math.sin(state.pitch),18*Math.cos(state.yaw)*Math.cos(state.pitch)]);view=lookAt(eye,state.target);pv=mm(proj,view)}};
 const qaContactCurrent=v73Contact;let qaLegacyHead=false;
 v73Contact=(spec,b)=>{const c=qaContactCurrent(spec,b);return qaLegacyHead&&c?.unilateral?{...c,unilateral:false}:c};
-const qaExport=(f,id)=>{const B=f.binding,samples=[];for(let i=0;i<B.weights.length;i+=Math.max(1,Math.floor(B.weights.length/80))){const p=Array.from(B.rest.slice(i*3,i*3+3)),t=B.weights[i],l=B.lane[i],materialT=B.material[i],q=MuscleDeformation.point(f,p,t,l,materialT);samples.push({p,t,l,materialT,q,originBlend:B.originBlend?.[i]||0})}return {id,samples,state:{a:f.a,b:f.b,rest:Array.from(f.restFlat),now:Array.from(f.nowFlat),sheet:B.sheet,blendRange:B.blendRange,lanes:B.field.controls.length,tendonStart:B.definition.tissues.tendonStart,reference:B.reference,contact:f.contact,multiBone:!!f.originAt,originMix:f.originMix}}};
+const qaExport=(f,id)=>{const B=f.binding,samples=[];for(let i=0;i<B.weights.length;i+=Math.max(1,Math.floor(B.weights.length/80))){const p=Array.from(B.rest.slice(i*3,i*3+3)),t=B.weights[i],l=B.lane[i],materialT=B.material[i],q=MuscleDeformation.point(f,p,t,l,materialT);samples.push({vertexId:i,p,t,l,materialT,q,originBlend:B.originBlend?.[i]||0})}return {id,name:B.definition.name,input:{side:v56Side,elev:settings.elev,plane:settings.plane,axial:settings.axial,elbow:settings.elbow,pronation:settings.pronation,sync:settings.sync},samples,state:{a:f.a,b:f.b,rest:Array.from(f.restFlat),now:Array.from(f.nowFlat),sheet:B.sheet,blendRange:B.blendRange,lanes:B.field.controls.length,tendonStart:B.definition.tissues.tendonStart,reference:B.reference,contact:f.contact,multiBone:!!f.originAt,originMix:f.originMix}}};
 window.__qa={
+ levatorSolidFrames(){
+  const spec=V60_ALL.find(s=>s.id==='v58Levator'),m=v58Meshes.get(spec.id);
+  const side=v56Side;
+  if(side!=='right')throw Error('Solid frame export requires canonical right');
+  const f=v73MuscleState(spec,m,side);
+  const bones=Object.fromEntries(['C1','C2','C3','C4'].map(id=>[id,v73NeckPose.transforms[id]]));
+  bones.scapula=f.b;
+  return {bones,sourceOrigin:SOURCE_ORIGIN,scale:atlasScale,backend:window.__labShoulderV076().poseCanonicalRight.diagnostics.backend};
+ },
+ exportLevator(){
+  const B=v58Meshes.get('v58Levator').common;
+  return {rest:Array.from(B.rest),faces:Array.from(B.faces),weights:Array.from(B.weights),sourceOrigin:SOURCE_ORIGIN,scale:atlasScale,pins:B.definition.attachments.map(a=>Array.from(a.indices))};
+ },
+ levatorExperiment(){
+  const spec=V60_ALL.find(s=>s.id==='v58Levator'),m=v58Meshes.get(spec.id),B=m.common;
+  const attempt=()=>{try{return {candidate:window.__qaLevatorMasks?GeodesicAttachmentField.rebindSurface(B,window.__qaLevatorMasks):GeodesicAttachmentField.rebuild(B)}}catch(e){return {rejected:String(e)}}};
+  if(!window.__qaLevatorCandidate)window.__qaLevatorCandidate=attempt();
+  const {candidate,rejected}=window.__qaLevatorCandidate;
+  function audit(side){
+   const run=()=>{
+    const f=v73MuscleState(spec,m,side),now=MuscleDeformation.deform(f),report=DeformationAudit.audit(f,now);
+    const data=window.__qaLevatorMasks;
+    let registryAudit=null,harmonic=null;
+    if(data){
+     const reg=LevatorBoundaryRegistry.registry(data);
+     const bones=Object.fromEntries(['C1','C2','C3','C4'].map(id=>{const a=v73NeckPose.transforms[id];return [id,side==='left'?{q:[a.q[0],-a.q[1],-a.q[2],a.q[3]],p:v56Reflect(a.p),rest:v56Reflect(a.rest)}:a]}));
+     bones.scapula=f.b;
+     registryAudit=LevatorBoundaryRegistry.audit(f,data,reg,bones,now);
+     if(window.__qaLevatorHarmonic&&m.common!==B){
+      const prep=window.__qaLevatorHarmonic,h=LevatorHarmonicBoundary.deform(f,prep,bones);
+      const report=DeformationAudit.audit({...f,vertexDiagnostics:()=>({stretch:null})},h);
+      // The old two-bone attachment metric is not authoritative for five bones.
+      harmonic={report:{...report,legacyTwoBoneAttachmentMm:report.attachmentMaxMm,attachmentMaxMm:null},registryAudit:LevatorBoundaryRegistry.audit(f,data,reg,bones,h),diagnostics:prep.diagnostics,productAccepted:false};
+     }
+    }
+    return {report,trace:MuscleOutlierTrace.trace(f,report),registryAudit,harmonic}
+   };
+   const baseline=run();
+   if(!candidate)return {side,baseline,rejected};
+   try{m.common=candidate.binding;return {side,baseline,candidate:run(),bindingDiagnostics:candidate.diagnostics}}finally{m.common=B}
+  }
+  v56RefreshOther();
+  return [audit(v56Side),v56WithOther(()=>audit(v56Inactive()))];
+ },
+ fullShoulderAudit(){
+  v56RefreshOther();
+  const side=()=>({side:v56Side,rig:window.__labShoulderV076(),muscles:V60_ALL.map(spec=>{const m=v58Meshes.get(spec.id),f=v73MuscleState(spec,m),B=f.binding;return {...DeformationAudit.audit(f,MuscleDeformation.deform(f)),vertices:B.weights.length,triangles:B.faces.length/3}})});
+  // Active-side rig diagnostic flushes the pose; do not invoke it within
+  // v56WithOther, whose snapshot is deliberately temporary.
+  const active=side();
+  const other=v56WithOther(()=>({side:v56Inactive(),muscles:V60_ALL.map(spec=>{const m=v58Meshes.get(spec.id),f=v73MuscleState(spec,m,v56Inactive()),B=f.binding;return {...DeformationAudit.audit(f,MuscleDeformation.deform(f)),vertices:B.weights.length,triangles:B.faces.length/3}})}));
+  const neck=[...v73NeckMuscles.values()].map(m=>{const f=v73NeckMuscleState(m),B=f.binding;return {...DeformationAudit.audit(f,MuscleDeformation.deform(f)),vertices:B.weights.length,triangles:B.faces.length/3}});
+  return {active,other,neck,glError:gl.getError(),arms:window.__labUpperBody().poses};
+ },
+ exportBindings(){return V60_ALL.map(spec=>{const m=v58Meshes.get(spec.id),B=m.common;return {spec,selection:m.selection,rest:Array.from(B.rest),faces:Array.from(B.faces),weights:Array.from(B.weights),field:{controls:B.field.controls},lane:Array.from(B.lane),material:Array.from(B.material),sheet:B.sheet,reference:B.reference,blendRange:B.blendRange,definition:{id:B.definition.id,name:B.definition.name,source:B.definition.source,tissues:B.definition.tissues,morphology:B.definition.morphology,attachmentFieldSource:B.definition.attachmentFieldSource}}})},
+ rigFixture(){const model=v76ShoulderModel();return {landmarks:model.landmarks,contact:model.contact,scale:model.scale}},
+ vertex(id,i){const spec=V60_ALL.find(s=>s.id===id),f=v73MuscleState(spec,v58Meshes.get(id)),B=f.binding;return {id,vertexId:i,point:MuscleDeformation.point(f,Array.from(B.rest.slice(i*3,i*3+3)),B.weights[i],B.lane[i],B.material[i]),a:f.a,b:f.b,weight:B.weights[i],lane:B.lane[i],materialT:B.material[i]}},
  ensureGPU(){if(!v73Renderer)v73Renderer=new MuscleRenderer(gl,shaderFS,(v,f)=>gpu(mesh(v,f)))},
  skipRender(value){qaSkipDraw=value;if(!value)request()},
- pose(p){for(const [k,v] of Object.entries(p))$(k).value=v;update()},
+ pose(p){for(const [k,v] of Object.entries(p)){$(k).step='any';$(k).value=v}update()},
  both(right,left){v56ChooseSide('right');this.pose(right);v56ChooseSide('left');this.pose(left);v56ChooseSide('right')},
  neck(n){v73SetNeck(n)},
  view(yaw){state.yaw=yaw;state.pitch=.1;fitPose();request()},
@@ -74,7 +167,9 @@ window.__qa={
 };
 `;
 await page.route("**/index.html", async (route) => {
-  const html = readFileSync("index.html", "utf8").replace(
+  const originalHTML=readFileSync("index.html", "utf8");
+  const sourceHTML=process.env.QA_SOURCE_MESH==="1"?originalHTML.replace("const key=p.map(x=>Math.round(x/grid)).join(',');","const key=p.join(',');"):originalHTML;
+  const html = sourceHTML.replace(
     /\}\)\(\);\s*<\/script>/,
     () =>
       instrument.replace(
@@ -85,7 +180,7 @@ await page.route("**/index.html", async (route) => {
   await route.fulfill({ body: html, contentType: "text/html" });
 });
 try {
-  await page.goto(process.env.QA_URL || "http://localhost:8730/index.html");
+  await page.goto(process.env.QA_URL || server.url);
   await page.waitForFunction(
     () =>
       window.__labDeepMuscles?.().loaded.length === 17 &&
@@ -99,8 +194,31 @@ try {
     .click({ timeout: 1000 })
     .catch(() => {});
   console.log("Actual atlas loaded");
+  if(levatorSolidFrames){
+    await page.evaluate(()=>window.__qa.skipRender(true));
+    const frames=[];
+    const maxIndex=Number(process.env.QA_LEVATOR_SOLID_MAX_INDEX||16);
+    assert(Number.isInteger(maxIndex)&&maxIndex>=16&&maxIndex<=160,'Frame grid outside tested 0–60 degree coupled region');
+    for(let i=0;i<=maxIndex;i++){
+      const elev=i*.375,plane=40,neck=elev;
+      const frame=await page.evaluate(({elev,plane,neck})=>{
+        window.__qa.both({elev,plane,axial:0,elbow:0,pronation:0},{elev:0,plane:0,axial:0,elbow:0,pronation:0});
+        window.__qa.neck(neck);
+        return window.__qa.levatorSolidFrames();
+      },{elev,plane,neck});
+      assert.equal(frame.backend,shoulderPreview&&elev>40?'qa-additive-preview':'validated-field');
+      frames.push({index:i,elev,plane,neck,...frame});
+    }
+    assert.deepEqual(errors,[]);
+    writeFileSync(join(out,'levator-solid-frames.json'),JSON.stringify({frames,sourceHashes,side:'right',stepDeg:.375,productAccepted:false},null,2));
+    console.log('LEVATOR_SOLID_FRAMES '+JSON.stringify({count:frames.length,first:frames[0],last:frames.at(-1)}));
+    await browser.close();if(server)await server.close();process.exit(0);
+  }
+  if(process.env.QA_EXPORT_LEVATOR==="1"){writeFileSync(join(out,"levator-binding.json"),JSON.stringify(await page.evaluate(()=>window.__qa.exportLevator())));await browser.close();if(server)await server.close();process.exit(0)}
+  if(process.env.QA_EXPORT_BINDINGS==="1"){writeFileSync(join(out,"bindings.json"),JSON.stringify(await page.evaluate(()=>window.__qa.exportBindings()))); await browser.close(); if(server)await server.close(); process.exit(0)}
   await page.evaluate(() => window.__qa.ensureGPU());
   const initial = await page.evaluate(() => window.__qa.status());
+  writeFileSync(join(out,"rig-calibration.json"),JSON.stringify(await page.evaluate(()=>window.__qa.rigFixture()),null,2));
   assert.equal(initial.backend, "gpu");
   assert.equal(initial.glError, 0);
   assert.deepEqual(
@@ -108,6 +226,70 @@ try {
     [],
     "missing common binding",
   );
+  if(levatorExperiment){
+    if(levatorMasks)await page.evaluate(m=>{window.__qaLevatorMasks=m},levatorMasks);
+    await page.addScriptTag({content:readFileSync('scripts/experimental/geodesic-attachment-field.js','utf8')});
+    await page.addScriptTag({content:readFileSync('scripts/experimental/trace-muscle-outliers.js','utf8')});
+    await page.addScriptTag({content:readFileSync('scripts/experimental/levator-boundary-registry.js','utf8')});
+    if(process.env.QA_LEVATOR_HARMONIC==='1'){
+      assert(levatorMasks,'Harmonic candidate requires audited masks');
+      await page.addScriptTag({content:readFileSync('scripts/experimental/levator-harmonic-boundary.js','utf8')});
+      const diagnostics=await page.evaluate(()=>{window.__qaLevatorHarmonic=LevatorHarmonicBoundary.prepare(window.__qaLevatorMasks);return window.__qaLevatorHarmonic.diagnostics});
+      console.log('LEVATOR_HARMONIC_PREP '+JSON.stringify(diagnostics));
+    }
+    await page.evaluate(()=>window.__qa.skipRender(true));
+    const results=[];
+    for(const [name,r,l,n] of [
+      ['neutral',[0,0],[0,0],0],['low40',[40,40],[30,90],0],['recording70',[70,39],[0,0],0],
+      ['side90',[90,0],[90,0],0],['high120',[120,40],[120,90],0],
+      ['recording180',[180,44],[150,90],60],['asymmetric',[120,40,30,90,45],[75,90,-30,30,-45],-60],['return-neutral',[0,0],[0,0],0]
+    ]){
+      const pose=([elev,plane,axial=0,elbow=0,pronation=0])=>({elev,plane,axial,elbow,pronation});
+      const sides=await page.evaluate(([r,l,n])=>{window.__qa.both(r,l);window.__qa.neck(n);return window.__qa.levatorExperiment()},[pose(r),pose(l),n]);
+      results.push({name,right:pose(r),left:pose(l),neck:n,sides});
+      writeFileSync(join(out,'levator-experiment.json'),JSON.stringify({results,preview:shoulderPreview,errors,productAccepted:false,anatomicalAcceptance:false},null,2));
+      for(const s of sides){
+       const compact=x=>x?{edge:x.report.edgeRatio,area:x.report.areaRatio,attachmentMm:x.report.attachmentMaxMm,registryAudit:x.registryAudit,degenerate:x.report.newDegenerateFaces,invalidFrames:x.report.invalidFrames,worstEdge:x.trace.worstEdge,worstArea:x.trace.worstArea,vertices:x.trace.vertices.map(v=>({i:v.i,weight:v.weight,lane:v.lane,materialT:v.materialT,restWidthMm:v.restWidthMm,restOffsetMm:v.restOffsetMm}))}:null;
+       console.log('LEVATOR_TRACE '+JSON.stringify({name,side:s.side,baseline:compact(s.baseline),candidate:compact(s.candidate),binding:s.bindingDiagnostics,rejected:s.rejected,productAccepted:false}));
+       if(process.env.QA_LEVATOR_HARMONIC==='1'){
+        assert(s.candidate?.harmonic,'Missing harmonic comparison');
+        const h=s.candidate.harmonic;
+        assert.equal(h.report.nonfinite,0);
+        assert(Object.values(h.registryAudit.byBone).every(v=>v.maxDeformedErrorMm<.0001),'Exact five-bone boundary failed');
+        console.log('LEVATOR_HARMONIC_CASE '+JSON.stringify({name,side:s.side,edge:h.report.edgeRatio,area:h.report.areaRatio,topology:h.report.topology,degenerate:h.report.newDegenerateFaces,volumeStatus:h.report.volumeStatus,registry:h.registryAudit,productAccepted:false}));
+       }
+      }
+    }
+    assert.deepEqual(errors,[]);
+  }else if(shoulderCompare){
+    await page.evaluate(()=>window.__qa.skipRender(true));
+    const cases=[
+      {name:"neutral",right:{elev:0,plane:0},left:{elev:0,plane:0},neck:0},
+      {name:"low40",right:{elev:40,plane:40},left:{elev:30,plane:90},neck:0},
+      {name:"recording70",right:{elev:70,plane:39},left:{elev:0,plane:0},neck:0},
+      {name:"side90",right:{elev:90,plane:0},left:{elev:90,plane:0},neck:0},
+      {name:"high120",right:{elev:120,plane:40},left:{elev:120,plane:90},neck:0},
+      {name:"recording180",right:{elev:180,plane:44},left:{elev:150,plane:90},neck:60},
+      {name:"asymmetric",right:{elev:120,plane:40,axial:30,elbow:90,pronation:45},left:{elev:75,plane:90,axial:-30,elbow:30,pronation:-45},neck:-60},
+      {name:"return-neutral",right:{elev:0,plane:0,axial:0,elbow:0,pronation:0},left:{elev:0,plane:0,axial:0,elbow:0,pronation:0},neck:0}
+    ];
+    const results=[];
+    for(const input of cases){
+      const audit=await page.evaluate(p=>{window.__qa.both(p.right,p.left);window.__qa.neck(p.neck);return window.__qa.fullShoulderAudit()},input);
+      assert.equal(audit.active.muscles.length,17);assert.equal(audit.other.muscles.length,17);assert.equal(audit.neck.length,6);
+      const expected=shoulderPreview&&input.right.elev>40?"qa-additive-preview":"validated-field";
+      assert.equal(audit.active.rig.poseCanonicalRight.diagnostics.backend,expected);
+      assert(audit.active.rig.connections.every(x=>x.sharedPivotErrorMm<1e-7));
+      assert.equal(audit.glError,0);
+      const all=[...audit.active.muscles,...audit.other.muscles,...audit.neck];
+      assert(all.every(x=>x.nonfinite===0));
+      results.push({input,...audit});
+      writeFileSync(join(out,"shoulder-muscle-report.json"),JSON.stringify({preview:shoulderPreview,previewHash:shoulderPreview?createHash('sha256').update(readFileSync(previewFile)).digest('hex'):null,results,errors,anatomicalAcceptance:false,physicalDevice:false},null,2));
+      console.log("SHOULDER_MUSCLE_CASE "+JSON.stringify({name:input.name,preview:shoulderPreview,backend:expected,maxEdge:Math.max(...all.map(x=>x.edgeRatio[1])),maxArea:Math.max(...all.map(x=>x.areaRatio[1])),maxAttachmentMm:Math.max(...all.map(x=>x.attachmentMaxMm??0)),degenerate:all.reduce((s,x)=>s+x.newDegenerateFaces,0),invalidFrames:all.reduce((s,x)=>s+x.invalidFrames,0)}));
+    }
+    assert.deepEqual(errors,[]);
+    for(const [file,hash]of Object.entries(sourceHashes))assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),hash,'Source changed during audit: '+file);
+  }else{
   if(process.env.QA_HEAD_COMPARE==="1"){
     const result=[];
     await page.evaluate(()=>window.__qa.skipRender(false));
@@ -192,8 +374,9 @@ try {
   writeFileSync(join(out, "pose-audit.json"), JSON.stringify(rows, null, 2));
   await page.evaluate(() => window.__qa.skipRender(true));
   let maxStepMm = 0,
-    maxReturnMm = 0;
-  for (const plane of [0, 90]) {
+    maxReturnMm = 0,
+    worstStep = null;
+  for (const plane of [0, 40, 90]) {
     console.log("Sweep", plane);
     let prior = null;
     const forward = [];
@@ -206,10 +389,11 @@ try {
           assert(q.every(Number.isFinite));
           if (prior) {
             const p = prior[m].samples[i].q;
-            maxStepMm = Math.max(
-              maxStepMm,
-              Math.hypot(...q.map((x, k) => x - p[k])) / 0.00555,
-            );
+            const stepMm = Math.hypot(...q.map((x,k)=>x-p[k]))/.00555;
+            if (stepMm > maxStepMm) {
+              maxStepMm=stepMm;
+              worstStep={stepMm,muscleId:samples[m].id,name:samples[m].name,vertexId:samples[m].samples[i].vertexId,plane,direction:"forward",from:{elev:elev-3,input:prior[m].input,sample:prior[m].samples[i],state:prior[m].state},to:{elev,input:samples[m].input,sample:samples[m].samples[i],state:samples[m].state}};
+            }
           }
         }
       forward.push(samples);
@@ -231,6 +415,25 @@ try {
           );
     }
   }
+  writeFileSync(join(out,"worst-step.json"),JSON.stringify(worstStep,null,2));
+  const refinement=[];
+  for (const item of [worstStep,{muscleId:"v59TrapLower",vertexId:6696,plane:0,from:{elev:120},to:{elev:123}}]) {
+    const rows=[];
+    for(const step of [3,1.5,.75,.375]) {
+      let last=null,maxMm=0;
+      for(let elev=item.from.elev;elev<=item.to.elev+1e-8;elev+=step) {
+        await page.evaluate(p=>window.__qa.pose(p),{elev,plane:item.plane});
+        const v=await page.evaluate(([id,i])=>window.__qa.vertex(id,i),[item.muscleId,item.vertexId]);
+        if(last)maxMm=Math.max(maxMm,Math.hypot(...v.point.map((x,k)=>x-last.point[k]))/.00555);
+        last=v;
+      }
+      rows.push({stepDeg:step,maxMm});
+    }
+    const ratio=rows.at(-1).maxMm/Math.max(rows[0].maxMm,1e-9);
+    refinement.push({id:item.muscleId,vertexId:item.vertexId,plane:item.plane,from:item.from.elev,to:item.to.elev,rows,ratio});
+    assert(ratio<.3,"Step refinement found an unresolved discontinuity: "+JSON.stringify(refinement.at(-1)));
+  }
+  writeFileSync(join(out,"continuity-refinement.json"),JSON.stringify(refinement,null,2));
   await page.evaluate((v) => window.__qa.skipRender(v), numericOnly);
   console.log("Neck gestures");
   const neck = [];
@@ -430,6 +633,7 @@ try {
   );
   assert(maxReturnMm < 0.001, "return drift");
   assert.equal(errors.length, 0, errors.join("\n"));
+  for(const [file,hash]of Object.entries(sourceHashes))assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),hash,'Source changed during audit: '+file);
   writeFileSync(
     join(out, "report.json"),
     JSON.stringify(
@@ -441,6 +645,8 @@ try {
         gpu,
         maxStepMm,
         maxReturnMm,
+        worstStep: {id:worstStep.muscleId,name:worstStep.name,vertexId:worstStep.vertexId,plane:worstStep.plane,from:worstStep.from.elev,to:worstStep.to.elev},
+        refinement,
         errors,
         warnings,
         numericOnly,
@@ -451,6 +657,7 @@ try {
     ),
   );
   console.log(JSON.stringify({ gpu, maxStepMm, maxReturnMm, errors }));
+  }
 } catch (error) {
   writeFileSync(
     join(out, "failure.json"),
@@ -463,4 +670,5 @@ try {
   throw error;
 } finally {
   await browser.close();
+  if (server) await server.close();
 }

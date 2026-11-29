@@ -1,12 +1,13 @@
 name: Upper limb anatomy regression
 on:
   push:
-    branches: [main, feature/v0.73.0-common-engine]
+    branches: [main, feature/v0.73.0-common-engine, redesign/v076-shoulder]
   pull_request:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   anatomy-and-geometry:
     name: All offline geometry, muscle engine and cervical regressions
@@ -19,21 +20,102 @@ jobs:
           node-version: '22'
       - name: Run every offline regression entry point
         run: node scripts/run-tests.mjs
+      - name: Validate curated Pages files without deploying
+        run: node scripts/prepare-pages.mjs
       - name: Retain per-suite results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: anatomy-test-results
           path: test-results/
+  continuum-reference:
+    name: Offline continuum algebra (not anatomical acceptance)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install numerical reference dependencies
+        run: python -m pip install -r scripts/experimental/requirements-reference.txt
+      - name: Verify strain derivatives, boundaries and matrix-free solves
+        run: |
+          python scripts/experimental/test-volumetric-reference.py
+          python scripts/experimental/test-volumetric-gn.py
+          python scripts/experimental/test-volumetric-transfer.py
+          python scripts/experimental/test-reduced-volume.py
+          python scripts/experimental/test-elastic-modes.py
+          python scripts/experimental/test-tetrahedral-cage.py
+          python scripts/experimental/test-constitutive-metric.py
+          python scripts/experimental/test-projected-solid.py
+          python scripts/experimental/test-conforming-surface.py
+          python scripts/experimental/test-spline-cage.py
+          python scripts/experimental/test-landmark-registration.py
+          python scripts/experimental/test-continuation.py
+          python scripts/experimental/test-point-cage.py
+          python scripts/experimental/test-constrained-cage.py
+          python scripts/experimental/test-attachment-refinement.py
+          python scripts/experimental/test-cage-newton.py
+          python scripts/experimental/test-contact-potential.py
+          python scripts/experimental/test-source-cage.py
+          python scripts/experimental/test-snapshot-names.py
+          python scripts/experimental/test-bone-sets.py
+          python scripts/experimental/test-joint-path.py
+          python scripts/experimental/test-actual-bone-contact.py
+          python scripts/experimental/test-tet-intersection.py
+          python scripts/experimental/test-local-volume-constraints.py
+          python scripts/experimental/test-interior-face-refinement.py
+          python scripts/experimental/test-mixed-pressure-reference.py
+  real-source-reference:
+    name: Full source continuity reference (not anatomical acceptance)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r scripts/experimental/requirements-reference.txt
+      - run: python tests/reference-v076-trap-upper.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-source-reference
+          path: test-results/v076-real-source-reference.json
+  levator-preview:
+    name: Verify research preview and pinned assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QA_ASSET: _site/research-assets/levator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/prepare-pages.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-gated-forward33-48
+          path: _site/research-assets/levator/
+          run-id: 46248163680
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: node tests/levator-stored-playback.mjs
+      - run: node tests/levator-pose-gate.mjs
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser-levator-preview-release.mjs
   prepare-pages:
     name: Prepare GitHub Pages artifact
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: anatomy-and-geometry
+    needs: [anatomy-and-geometry, continuum-reference, real-source-reference, levator-preview]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
       pages: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,6 +123,14 @@ jobs:
           node-version: '22'
       - name: Prepare and validate public files
         run: node scripts/prepare-pages.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-gated-forward33-48
+          path: _site/research-assets/levator/
+          run-id: 46248163680
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: QA_ASSET=_site/research-assets/levator node tests/levator-stored-playback.mjs
+      - run: QA_ASSET=_site/research-assets/levator node tests/levator-pose-gate.mjs
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload static site

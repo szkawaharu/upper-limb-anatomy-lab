@@ -1,0 +1,53 @@
+name: v0.76 levator independent triangle separation audit
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-triangle-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pose: 30
+            artifact: levator-forward60
+            run: 46147865629
+            checkpoint: accepted-000-index-080.npz
+          - pose: 33
+            artifact: levator-polish33
+            run: 46214709656
+            checkpoint: segment-end.npz
+          - pose: 60
+            artifact: levator-forward60
+            run: 46147865629
+            checkpoint: accepted-010-index-160.npz
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QA_CHECKPOINT: test-results/v076-triangle-input/${{ matrix.checkpoint }}
+      QA_OUTPUT: test-results/v076-triangle-audit-${{ matrix.pose }}
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: test-results/v076-triangle-input/
+          run-id: ${{ matrix.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/audit-levator-triangle-separation.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-triangle-audit-${{ matrix.pose }}
+          path: test-results/v076-triangle-audit-${{ matrix.pose }}/

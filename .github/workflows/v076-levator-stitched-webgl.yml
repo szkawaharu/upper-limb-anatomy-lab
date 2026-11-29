@@ -1,0 +1,31 @@
+name: v0.76 levator stitched path browser WebGL smoke
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-stitched-webgl.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QA_ASSET: test-results/asset
+      QA_EXPECTED_FRAMES: '41'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-stored-forward33-48
+          path: test-results/asset/
+          run-id: 46247646608
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/levator-stored-webgl.mjs

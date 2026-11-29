@@ -1,0 +1,116 @@
+name: v0.76 levator corrected playback and lower-angle bridge
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-corrected-playback36-reverse27.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  playback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QA_INPUT: test-results/v076-levator-separation36
+      QA_OUTPUT: test-results/v076-levator-corrected-playback36
+      QA_INTERPOLATION_SEED: test-results/v076-levator-polish33/segment-end.npz
+      QA_EXPORT_PLAYBACK_SAMPLES: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-separation36
+          path: test-results/v076-levator-separation36/
+          run-id: 46214709656
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-polish33
+          path: test-results/v076-levator-polish33/
+          run-id: 46214709656
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/v076-levator-forward60/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: cp test-results/v076-levator-forward60/levator-solid-frames.json "$QA_INPUT/"
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/audit-levator-affine-playback.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-corrected-playback36
+          path: test-results/v076-levator-corrected-playback36/
+  playback-contact:
+    needs: playback
+    strategy:
+      fail-fast: false
+      matrix:
+        bone: [C1, C2, C3, C4, scapula]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QA_INPUT: test-results/v076-levator-corrected-playback36/playback-samples
+      QA_OUTPUT: test-results/v076-levator-playback-contact-${{ matrix.bone }}
+      QA_BONE: ${{ matrix.bone }}
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-corrected-playback36
+          path: test-results/v076-levator-corrected-playback36/
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/audit-levator-bone-contact.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-playback-contact-${{ matrix.bone }}
+          path: test-results/v076-levator-playback-contact-${{ matrix.bone }}/
+  reverse27:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QA_MODE: advance
+      QA_DESTINATIONS: '76,72'
+      QA_OUTPUT: test-results/v076-levator-reverse27
+      QA_SEPARATION_SEED: test-results/v076-levator-reverse30/segment-end.npz
+      QA_FRAME_FILE: test-results/v076-levator-forward60/levator-solid-frames.json
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-reverse30
+          path: test-results/v076-levator-reverse30/
+          run-id: 46215239187
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/v076-levator-forward60/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/run-levator-separation-path.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-reverse27
+          path: test-results/v076-levator-reverse27/

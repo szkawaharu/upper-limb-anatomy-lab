@@ -5,7 +5,7 @@ mkdirSync("test-results", { recursive: true });
 for (const file of readdirSync("tests")
   .filter(
     (x) =>
-      x.endsWith(".mjs") && !x.startsWith("browser-") && x !== "v064-atlas.mjs",
+      x.endsWith(".mjs") && !x.startsWith("browser-") && x !== "v064-atlas.mjs" && !["levator-stored-playback.mjs","levator-stored-webgl.mjs","levator-pose-gate.mjs"].includes(x),
   )
   .sort()) {
   const t = performance.now(),

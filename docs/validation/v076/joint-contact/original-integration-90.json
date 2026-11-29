@@ -1,0 +1,107 @@
+{
+  "experimental": true,
+  "accepted": false,
+  "postAuditWithoutResolving": true,
+  "modelId": "v60DeltMid",
+  "target": {
+    "elev": 90,
+    "plane": 0,
+    "a": {
+      "q": [
+        0.17668584234599377,
+        -0.02522034077897274,
+        0.21740098483877934,
+        0.959626416537503
+      ],
+      "p": [
+        0.528571234971673,
+        1.9533105280449323,
+        0.3513477991951215
+      ],
+      "rest": [
+        0.7390595895000001,
+        1.790368874,
+        0.134615219
+      ]
+    },
+    "b": {
+      "q": [
+        0.049203092871623805,
+        -0.013565886043234547,
+        0.6274604891618984,
+        0.776973845717114
+      ],
+      "p": [
+        0.6794158871213062,
+        1.8593953456525114,
+        0.252491377488272
+      ],
+      "rest": [
+        0.824725116,
+        1.61447228,
+        0.07922055800000001
+      ]
+    },
+    "backend": "validated-field"
+  },
+  "bulk": 30.0,
+  "surfaceSignedVolumeRatio": 0.9991070879954831,
+  "attachmentMaxMm": 1.230696119285481e-13,
+  "worldFrameMaxErrorMm": 0.0,
+  "cageJRange": [
+    0.06571075778318786,
+    7.5723267700332055
+  ],
+  "surfaceAdjacentJRange": [
+    0.10747943746089252,
+    7.5723267700332055
+  ],
+  "cageNonPositive": 0,
+  "surfaceEdgeRatio": [
+    0.35582024427826,
+    3.9586196188105793
+  ],
+  "surfaceAreaRatio": [
+    0.19366595608666923,
+    4.571267246253957
+  ],
+  "sourceOpposedFaces": 0,
+  "actualDistanceResidualMm": 2.2239837385538147e-07,
+  "lastSolvedActualBoneDepth": [
+    {
+      "bone": "FMA13395.stl",
+      "maxBaselineDepthMm": 0.10195669388532431,
+      "maxDepthMm": 0.10195669388530947,
+      "maxDepthIncreaseMm": 5.4387917780562844e-14,
+      "worstSurfaceVertex": 13922,
+      "insidePoints": 94,
+      "newInsidePoints": 0
+    },
+    {
+      "bone": "FMA23130.stl",
+      "maxBaselineDepthMm": 4.0753162199852,
+      "maxDepthMm": 4.068466394140943,
+      "maxDepthIncreaseMm": 0.0429676442895645,
+      "worstSurfaceVertex": 35447,
+      "insidePoints": 895,
+      "newInsidePoints": 7
+    }
+  ],
+  "rawSnapshot": "test-results/v076-mid-original-integration-control/reference-e90-p0-k30.npz",
+  "rawSnapshotSha256": "fcd42f16f73f24cfabe7afa6a819df9b6071e51fda7dc225d247150a5afbb0ed",
+  "rawReportSha256": "f4be3b836c0e345ac0b7609cfe9a3c820d0907fc0d2c25062b21ae1400b67ce3",
+  "inputsSha256": {
+    "test-results/v076-mid-original-integration-control/cage.npz": "ff39df24b7298c66204c83bb34a2976f71cc6b31b55b52038274187c057879cd",
+    "test-results/v076-mid-original-integration-control/conforming.npz": "5fc5ff4d72b7f05b12f72828d2880e269f01f1be1a280d1fb7012299037774d8"
+  },
+  "codeSha256": {
+    "audit-reference-snapshot.py": "84e12c27caa68d141376dd0b1bb3e7be65f2263f4b242a30388dcf19b5112cc2",
+    "material_pose.py": "b39527dbd79bd4aed4faffb4fec8a1bc32c30cea41f41ed03bb4614f631265f8"
+  },
+  "limitations": [
+    "Metrics are recomputed from saved vertices; inherited initial-report geometry metrics are not used",
+    "Signed surface volume is not anatomical/global self-collision certification",
+    "Bone depth is from the nonlinear solve; independent world-space bone audit is separate",
+    "Not a production GPU or mobile test"
+  ]
+}

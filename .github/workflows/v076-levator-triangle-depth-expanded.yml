@@ -1,0 +1,155 @@
+name: v0.76 levator full triangle depth interval expansion
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-triangle-depth-expanded.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        bone: [C1, C2, C3, C4, scapula]
+        frame: [105, 106, 107, 108, 109, 110, 111, 112, 48]
+        include:
+          - frame: 105
+            direction: 1
+            artifact: levator-advance42
+            run: 46216115851
+            input: .
+            stored: false
+            seed: levator-advance39
+            seed-run: 46215239187
+            checkpoint: segment-end.npz
+          - frame: 106
+            direction: 1
+            artifact: levator-advance42
+            run: 46216115851
+            input: .
+            stored: false
+            seed: levator-advance39
+            seed-run: 46215239187
+            checkpoint: segment-end.npz
+          - frame: 107
+            direction: 1
+            artifact: levator-advance42
+            run: 46216115851
+            input: .
+            stored: false
+            seed: levator-advance39
+            seed-run: 46215239187
+            checkpoint: segment-end.npz
+          - frame: 108
+            direction: 1
+            artifact: levator-transition-warm-contact
+            run: 46216881034
+            input: .
+            stored: false
+            seed: levator-advance42
+            seed-run: 46216115851
+            checkpoint: accepted-001-index-108.npz
+          - frame: 109
+            direction: 1
+            artifact: levator-transition-warm-contact
+            run: 46216881034
+            input: .
+            stored: false
+            seed: levator-advance42
+            seed-run: 46216115851
+            checkpoint: accepted-001-index-108.npz
+          - frame: 110
+            direction: 1
+            artifact: levator-transition-warm-contact
+            run: 46216881034
+            input: .
+            stored: false
+            seed: levator-advance42
+            seed-run: 46216115851
+            checkpoint: accepted-001-index-108.npz
+          - frame: 111
+            direction: 1
+            artifact: levator-transition-warm-contact
+            run: 46216881034
+            input: .
+            stored: false
+            seed: levator-advance42
+            seed-run: 46216115851
+            checkpoint: accepted-001-index-108.npz
+          - frame: 112
+            direction: 1
+            artifact: levator-float32-path-advance42-45
+            run: 46232417444
+            input: corrected/playback-samples
+            stored: true
+          - frame: 48
+            direction: -1
+            artifact: levator-float32-path-reverse18-15
+            run: 46232417444
+            input: corrected/playback-samples
+            stored: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      QA_BONE: ${{ matrix.bone }}
+      QA_INPUT: test-results/input/${{ matrix.input }}
+      QA_OUTPUT: test-results/triangle-depth
+      QA_FRAME_INDEX: '${{ matrix.frame }}'
+      QA_DIRECTION: '${{ matrix.direction }}'
+      QA_MAX_CELLS: '1000000'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: test-results/input/
+          run-id: ${{ matrix.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        if: ${{ !matrix.stored }}
+        with:
+          name: ${{ matrix.seed }}
+          path: test-results/seed/
+          run-id: ${{ matrix.seed-run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        if: ${{ !matrix.stored }}
+        with:
+          name: levator-forward60
+          path: test-results/frames/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - name: Audit saved equilibrium interval
+        if: ${{ !matrix.stored }}
+        run: |
+          cp test-results/frames/levator-solid-frames.json "$QA_INPUT/"
+          QA_INTERPOLATION_SEED=test-results/seed/${{ matrix.checkpoint }} python scripts/experimental/audit-levator-continuous-triangle-depth.py
+      - name: Audit exact float32 interval
+        if: ${{ matrix.stored }}
+        run: QA_STORED_PLAYBACK=1 python scripts/experimental/audit-levator-continuous-triangle-depth.py
+      - name: Require full interval coverage and reject unknowns
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          r=json.loads((Path(os.environ['QA_OUTPUT'])/'report.json').read_text())
+          k=int(os.environ['QA_FRAME_INDEX']);d=int(os.environ['QA_DIRECTION'])
+          assert r['triangles']==31230
+          assert (r['fromIndex'],r['toIndex'])==(k,k+d)
+          assert r['storedFloat32Path']==${{ matrix.stored && 'True' || 'False' }}
+          assert r['guardMm']==.1 and r['allTriangleDepthIntervalsWithinGuard'],r
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-triangle-depth-${{ matrix.frame }}-${{ matrix.bone }}
+          path: test-results/triangle-depth/
