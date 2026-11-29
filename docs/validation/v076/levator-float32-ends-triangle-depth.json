@@ -1,0 +1,2851 @@
+{
+  "runIds": [
+    46282921886,
+    46282960592,
+    46282985449
+  ],
+  "reports": [
+    {
+      "jobId": 141408953487,
+      "reports": [
+        {
+          "type": "LEVATOR_SWEPT_REPORT",
+          "data": {
+            "intervals": 3,
+            "allIntervalsScreenedSeparated": true,
+            "maxUnresolvedPairs": 0,
+            "totalSweptCandidates": 599153
+          }
+        },
+        {
+          "type": "LEVATOR_SHARED_MOTION_REPORT",
+          "data": {
+            "intervals": 3,
+            "allSharedIntervalsSeparated": true,
+            "unresolved": 0,
+            "totalSharedPairs": 625218
+          }
+        },
+        {
+          "type": "LEVATOR_INTERPOLATION_REPORT",
+          "data": {
+            "storedFloat32Path": false,
+            "startIndex": 144,
+            "rows": [
+              {
+                "fromIndex": 144,
+                "index": 148,
+                "fromDeg": 54,
+                "toDeg": 55.5,
+                "cubicJRange": [
+                  0.9544181200355845,
+                  1.0456263354998543
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.007077217978855873,
+                "worstMinTet": 40363,
+                "worstMaxTet": 38132
+              },
+              {
+                "fromIndex": 148,
+                "index": 150,
+                "fromDeg": 55.5,
+                "toDeg": 56.25,
+                "cubicJRange": [
+                  0.954913309532119,
+                  1.0450467053876884
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.0008114748652056877,
+                "worstMinTet": 59320,
+                "worstMaxTet": 38132
+              },
+              {
+                "fromIndex": 150,
+                "index": 152,
+                "fromDeg": 56.25,
+                "toDeg": 57,
+                "cubicJRange": [
+                  0.954903482366093,
+                  1.0450651863671787
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.0010425181534723257,
+                "worstMinTet": 39757,
+                "worstMaxTet": 38132
+              }
+            ],
+            "allSegmentsWithinVolumeGuard": true,
+            "allSegmentsPositive": true,
+            "maxAttachmentErrorMm": 0.007077217978855873,
+            "method": "analytic cubic extrema for linear vertex interpolation, sampled actual bone frame attachment error",
+            "contactEvaluated": false,
+            "continuousSelfContactCertified": false,
+            "productAccepted": false
+          }
+        }
+      ]
+    },
+    {
+      "jobId": 141409060803,
+      "reports": [
+        {
+          "type": "LEVATOR_AFFINE_REPORT",
+          "data": {
+            "startIndex": 136,
+            "rank12StoredFloat32": {
+              "minJ": 0.9537177233039348,
+              "maxJ": 1.0469748217930461,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0.000005150672741523584,
+              "maxCoordinateRoundoffMm": 0.000005150672741523584,
+              "maxCrossingPairs": 0
+            },
+            "compressionTrainingRegionDeg": [
+              0,
+              30
+            ],
+            "sampleCount": 8,
+            "modes": 60,
+            "basisFloat32Bytes": 11990160,
+            "linearBackwardError": 1.0623657813956013e-16,
+            "linear": {
+              "minJ": 0.9537267156259251,
+              "maxJ": 1.0469762489628607,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0.0032462752679390996
+            },
+            "corrected": {
+              "minJ": 0.9537267156259251,
+              "maxJ": 1.0469762489628607,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 5.162204225627843e-13
+            },
+            "float32BasisExactPins": {
+              "minJ": 0.9537267156259251,
+              "maxJ": 1.0469762489628607,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0
+            },
+            "compression": {
+              "4": {
+                "minJ": 0.9004804602063857,
+                "maxJ": 1.086707221813178,
+                "samplePosesOutsideBand": 4,
+                "maxOutsideElements": 13,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 800304,
+                "maxDisplacementDifferenceMm": 0.002258345764813625
+              },
+              "8": {
+                "minJ": 0.8928847974911115,
+                "maxJ": 1.0704240818100166,
+                "samplePosesOutsideBand": 4,
+                "maxOutsideElements": 9,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 1600608,
+                "maxDisplacementDifferenceMm": 0.0021244575074825384
+              },
+              "12": {
+                "minJ": 0.9536728425369132,
+                "maxJ": 1.0469762489628607,
+                "samplePosesOutsideBand": 0,
+                "maxOutsideElements": 0,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 2400912,
+                "maxDisplacementDifferenceMm": 0.00019711690303380317
+              },
+              "24": {
+                "minJ": 0.9537267156259251,
+                "maxJ": 1.0469762489628607,
+                "samplePosesOutsideBand": 0,
+                "maxOutsideElements": 0,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 4801824,
+                "maxDisplacementDifferenceMm": 1.76168348994357e-9
+              }
+            },
+            "coefficientSingularValues": [
+              1.1981845597767684,
+              0.5031396983972852,
+              0.22099297582513622,
+              0.06777839577038568,
+              0.061429694524909165,
+              0.024137295367617086,
+              0.007076682668444217,
+              0.0037882695828927873,
+              0.0024922613492380486,
+              0.0016079979670466096,
+              0.0003660973866402531,
+              0.0002905036130498948,
+              0.00010264955872813797,
+              0.000024634623677304908,
+              0.00001312228561009432,
+              2.522308618927103e-7,
+              9.9760166151367e-10,
+              1.0336623896152196e-11,
+              1.3036815317210714e-13,
+              8.722529348696377e-14,
+              7.718435065093946e-14,
+              6.160606989688958e-14,
+              5.7116187549813e-14,
+              5.367486486322118e-14,
+              5.204112356462688e-14,
+              4.2060307872872094e-14,
+              3.957154081395708e-14,
+              3.430654355433922e-14,
+              3.4296448765966425e-14,
+              2.869249895470216e-14,
+              2.5891901709780107e-14,
+              2.183754111924525e-14,
+              2.0945078190880665e-14,
+              1.6616373461925782e-14,
+              1.553388101796399e-14,
+              1.2769799963479139e-14,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              8.57392934837816e-17
+            ],
+            "continuousJCertified": false,
+            "contactEvaluated": false,
+            "equilibriumEvaluated": false,
+            "productAccepted": false
+          }
+        },
+        {
+          "type": "LEVATOR_SWEPT_REPORT",
+          "data": {
+            "intervals": 6,
+            "allIntervalsScreenedSeparated": true,
+            "maxUnresolvedPairs": 0,
+            "totalSweptCandidates": 928115
+          }
+        },
+        {
+          "type": "LEVATOR_SHARED_MOTION_REPORT",
+          "data": {
+            "intervals": 6,
+            "allSharedIntervalsSeparated": true,
+            "unresolved": 0,
+            "totalSharedPairs": 1250436
+          }
+        },
+        {
+          "type": "LEVATOR_INTERPOLATION_REPORT",
+          "data": {
+            "storedFloat32Path": true,
+            "startIndex": 136,
+            "rows": [
+              {
+                "fromIndex": 136,
+                "index": 137,
+                "fromDeg": 51,
+                "toDeg": 51.375,
+                "cubicJRange": [
+                  0.9537177233039348,
+                  1.0469748217930461
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004255400560881844,
+                "worstMinTet": 39580,
+                "worstMaxTet": 39305
+              },
+              {
+                "fromIndex": 137,
+                "index": 138,
+                "fromDeg": 51.375,
+                "toDeg": 51.75,
+                "cubicJRange": [
+                  0.9537835093924932,
+                  1.0463141387146035
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004255400560881844,
+                "worstMinTet": 15461,
+                "worstMaxTet": 39305
+              },
+              {
+                "fromIndex": 138,
+                "index": 139,
+                "fromDeg": 51.75,
+                "toDeg": 52.125,
+                "cubicJRange": [
+                  0.9537835093924932,
+                  1.0462551454129094
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.0000042340571674390095,
+                "worstMinTet": 15461,
+                "worstMaxTet": 54948
+              },
+              {
+                "fromIndex": 139,
+                "index": 140,
+                "fromDeg": 52.125,
+                "toDeg": 52.5,
+                "cubicJRange": [
+                  0.9538568779871218,
+                  1.0459831087458882
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004210022541390034,
+                "worstMinTet": 15461,
+                "worstMaxTet": 54948
+              },
+              {
+                "fromIndex": 140,
+                "index": 141,
+                "fromDeg": 52.5,
+                "toDeg": 52.875,
+                "cubicJRange": [
+                  0.9544122390274987,
+                  1.045361442911091
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004247114045503345,
+                "worstMinTet": 15461,
+                "worstMaxTet": 54948
+              },
+              {
+                "fromIndex": 141,
+                "index": 142,
+                "fromDeg": 52.875,
+                "toDeg": 53.25,
+                "cubicJRange": [
+                  0.9544122390274987,
+                  1.045361442911091
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000005150672741523584,
+                "worstMinTet": 15461,
+                "worstMaxTet": 54948
+              }
+            ],
+            "allSegmentsWithinVolumeGuard": true,
+            "allSegmentsPositive": true,
+            "maxAttachmentErrorMm": 0.000005150672741523584,
+            "method": "analytic cubic extrema for linear vertex interpolation, sampled actual bone frame attachment error",
+            "contactEvaluated": false,
+            "continuousSelfContactCertified": false,
+            "productAccepted": false
+          }
+        }
+      ]
+    },
+    {
+      "jobId": 141409061086,
+      "reports": [
+        {
+          "type": "LEVATOR_AFFINE_REPORT",
+          "data": {
+            "startIndex": 24,
+            "rank12StoredFloat32": {
+              "minJ": 0.9546357677254846,
+              "maxJ": 1.0450082456070986,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0.0000041743509746373165,
+              "maxCoordinateRoundoffMm": 0.000004221523967386704,
+              "maxCrossingPairs": 0
+            },
+            "compressionTrainingRegionDeg": [
+              0,
+              30
+            ],
+            "sampleCount": 10,
+            "modes": 60,
+            "basisFloat32Bytes": 11990160,
+            "linearBackwardError": 1.0623657813956013e-16,
+            "linear": {
+              "minJ": 0.9549709129461339,
+              "maxJ": 1.0449478350945556,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0.02615259204196522
+            },
+            "corrected": {
+              "minJ": 0.9549302683389737,
+              "maxJ": 1.0449478350945556,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 3.552713678800501e-13
+            },
+            "float32BasisExactPins": {
+              "minJ": 0.954930233262391,
+              "maxJ": 1.0449478350945556,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0
+            },
+            "compression": {
+              "4": {
+                "minJ": 0.8820902962423091,
+                "maxJ": 1.0507549118252322,
+                "samplePosesOutsideBand": 6,
+                "maxOutsideElements": 8,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 800304,
+                "maxDisplacementDifferenceMm": 0.002900805109738122
+              },
+              "8": {
+                "minJ": 0.9532731757580305,
+                "maxJ": 1.0449478350945556,
+                "samplePosesOutsideBand": 0,
+                "maxOutsideElements": 0,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 1600608,
+                "maxDisplacementDifferenceMm": 0.0001173764688058253
+              },
+              "12": {
+                "minJ": 0.9546818302970682,
+                "maxJ": 1.0449478350945556,
+                "samplePosesOutsideBand": 0,
+                "maxOutsideElements": 0,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 2400912,
+                "maxDisplacementDifferenceMm": 0.00001663227826723185
+              },
+              "24": {
+                "minJ": 0.9549303245055016,
+                "maxJ": 1.0449478350945556,
+                "samplePosesOutsideBand": 0,
+                "maxOutsideElements": 0,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 4801824,
+                "maxDisplacementDifferenceMm": 7.736146322375233e-9
+              }
+            },
+            "coefficientSingularValues": [
+              1.1981845597767684,
+              0.5031396983972852,
+              0.22099297582513622,
+              0.06777839577038568,
+              0.061429694524909165,
+              0.024137295367617086,
+              0.007076682668444217,
+              0.0037882695828927873,
+              0.0024922613492380486,
+              0.0016079979670466096,
+              0.0003660973866402531,
+              0.0002905036130498948,
+              0.00010264955872813797,
+              0.000024634623677304908,
+              0.00001312228561009432,
+              2.522308618927103e-7,
+              9.9760166151367e-10,
+              1.0336623896152196e-11,
+              1.3036815317210714e-13,
+              8.722529348696377e-14,
+              7.718435065093946e-14,
+              6.160606989688958e-14,
+              5.7116187549813e-14,
+              5.367486486322118e-14,
+              5.204112356462688e-14,
+              4.2060307872872094e-14,
+              3.957154081395708e-14,
+              3.430654355433922e-14,
+              3.4296448765966425e-14,
+              2.869249895470216e-14,
+              2.5891901709780107e-14,
+              2.183754111924525e-14,
+              2.0945078190880665e-14,
+              1.6616373461925782e-14,
+              1.553388101796399e-14,
+              1.2769799963479139e-14,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              8.57392934837816e-17
+            ],
+            "continuousJCertified": false,
+            "contactEvaluated": false,
+            "equilibriumEvaluated": false,
+            "productAccepted": false
+          }
+        },
+        {
+          "type": "LEVATOR_SWEPT_REPORT",
+          "data": {
+            "intervals": 8,
+            "allIntervalsScreenedSeparated": true,
+            "maxUnresolvedPairs": 0,
+            "totalSweptCandidates": 1428788
+          }
+        },
+        {
+          "type": "LEVATOR_SHARED_MOTION_REPORT",
+          "data": {
+            "intervals": 8,
+            "allSharedIntervalsSeparated": true,
+            "unresolved": 0,
+            "totalSharedPairs": 1667248
+          }
+        },
+        {
+          "type": "LEVATOR_INTERPOLATION_REPORT",
+          "data": {
+            "storedFloat32Path": true,
+            "startIndex": 24,
+            "rows": [
+              {
+                "fromIndex": 24,
+                "index": 23,
+                "fromDeg": 9,
+                "toDeg": 8.625,
+                "cubicJRange": [
+                  0.9547843611964446,
+                  1.0450082456070984
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004170606091651578,
+                "worstMinTet": 53692,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 23,
+                "index": 22,
+                "fromDeg": 8.625,
+                "toDeg": 8.25,
+                "cubicJRange": [
+                  0.9546357677254846,
+                  1.0446118119341343
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004170606091651578,
+                "worstMinTet": 53692,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 22,
+                "index": 21,
+                "fromDeg": 8.25,
+                "toDeg": 7.875,
+                "cubicJRange": [
+                  0.9546357677254845,
+                  1.0443266354163456
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004165045915690969,
+                "worstMinTet": 53692,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 21,
+                "index": 20,
+                "fromDeg": 7.875,
+                "toDeg": 7.5,
+                "cubicJRange": [
+                  0.9547975546604501,
+                  1.044141267598427
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004172244251393009,
+                "worstMinTet": 53692,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 20,
+                "index": 19,
+                "fromDeg": 7.5,
+                "toDeg": 7.125,
+                "cubicJRange": [
+                  0.9549773729493127,
+                  1.044140009096591
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004172244251393009,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 19,
+                "index": 18,
+                "fromDeg": 7.125,
+                "toDeg": 6.75,
+                "cubicJRange": [
+                  0.9549851460672683,
+                  1.0413821572930504
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004159189427101747,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 18,
+                "index": 17,
+                "fromDeg": 6.75,
+                "toDeg": 6.375,
+                "cubicJRange": [
+                  0.9549851460672684,
+                  1.0388360444699052
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.0000041743509746373165,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 17,
+                "index": 16,
+                "fromDeg": 6.375,
+                "toDeg": 6,
+                "cubicJRange": [
+                  0.9550241006975834,
+                  1.0363618854075007
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.0000041743509746373165,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              }
+            ],
+            "allSegmentsWithinVolumeGuard": true,
+            "allSegmentsPositive": true,
+            "maxAttachmentErrorMm": 0.0000041743509746373165,
+            "method": "analytic cubic extrema for linear vertex interpolation, sampled actual bone frame attachment error",
+            "contactEvaluated": false,
+            "continuousSelfContactCertified": false,
+            "productAccepted": false
+          }
+        }
+      ]
+    },
+    {
+      "jobId": 141409061100,
+      "reports": [
+        {
+          "type": "LEVATOR_AFFINE_REPORT",
+          "data": {
+            "startIndex": 142,
+            "rank12StoredFloat32": {
+              "minJ": 0.9546251428076458,
+              "maxJ": 1.0455690350879208,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0.000005269301983136221,
+              "maxCoordinateRoundoffMm": 0.000005269301983136221,
+              "maxCrossingPairs": 0
+            },
+            "compressionTrainingRegionDeg": [
+              0,
+              30
+            ],
+            "sampleCount": 4,
+            "modes": 60,
+            "basisFloat32Bytes": 11990160,
+            "linearBackwardError": 1.0623657813956013e-16,
+            "linear": {
+              "minJ": 0.9546234547787137,
+              "maxJ": 1.0455649941195093,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0
+            },
+            "corrected": {
+              "minJ": 0.9546234547787137,
+              "maxJ": 1.0455649941195093,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0
+            },
+            "float32BasisExactPins": {
+              "minJ": 0.9546234547787137,
+              "maxJ": 1.0455649941195093,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0
+            },
+            "compression": {
+              "4": {
+                "minJ": 0.9546234547787137,
+                "maxJ": 1.0455649941195093,
+                "samplePosesOutsideBand": 0,
+                "maxOutsideElements": 0,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 800304,
+                "maxDisplacementDifferenceMm": 0
+              },
+              "8": {
+                "minJ": 0.9546234547787137,
+                "maxJ": 1.0455649941195093,
+                "samplePosesOutsideBand": 0,
+                "maxOutsideElements": 0,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 1600608,
+                "maxDisplacementDifferenceMm": 0
+              },
+              "12": {
+                "minJ": 0.9546234547787137,
+                "maxJ": 1.0455649941195093,
+                "samplePosesOutsideBand": 0,
+                "maxOutsideElements": 0,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 2400912,
+                "maxDisplacementDifferenceMm": 0
+              },
+              "24": {
+                "minJ": 0.9546234547787137,
+                "maxJ": 1.0455649941195093,
+                "samplePosesOutsideBand": 0,
+                "maxOutsideElements": 0,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 4801824,
+                "maxDisplacementDifferenceMm": 0
+              }
+            },
+            "coefficientSingularValues": [
+              1.1981845597767684,
+              0.5031396983972852,
+              0.22099297582513622,
+              0.06777839577038568,
+              0.061429694524909165,
+              0.024137295367617086,
+              0.007076682668444217,
+              0.0037882695828927873,
+              0.0024922613492380486,
+              0.0016079979670466096,
+              0.0003660973866402531,
+              0.0002905036130498948,
+              0.00010264955872813797,
+              0.000024634623677304908,
+              0.00001312228561009432,
+              2.522308618927103e-7,
+              9.9760166151367e-10,
+              1.0336623896152196e-11,
+              1.3036815317210714e-13,
+              8.722529348696377e-14,
+              7.718435065093946e-14,
+              6.160606989688958e-14,
+              5.7116187549813e-14,
+              5.367486486322118e-14,
+              5.204112356462688e-14,
+              4.2060307872872094e-14,
+              3.957154081395708e-14,
+              3.430654355433922e-14,
+              3.4296448765966425e-14,
+              2.869249895470216e-14,
+              2.5891901709780107e-14,
+              2.183754111924525e-14,
+              2.0945078190880665e-14,
+              1.6616373461925782e-14,
+              1.553388101796399e-14,
+              1.2769799963479139e-14,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              8.57392934837816e-17
+            ],
+            "continuousJCertified": false,
+            "contactEvaluated": false,
+            "equilibriumEvaluated": false,
+            "productAccepted": false
+          }
+        },
+        {
+          "type": "LEVATOR_SWEPT_REPORT",
+          "data": {
+            "intervals": 2,
+            "allIntervalsScreenedSeparated": true,
+            "maxUnresolvedPairs": 0,
+            "totalSweptCandidates": 308474
+          }
+        },
+        {
+          "type": "LEVATOR_SHARED_MOTION_REPORT",
+          "data": {
+            "intervals": 2,
+            "allSharedIntervalsSeparated": true,
+            "unresolved": 0,
+            "totalSharedPairs": 416812
+          }
+        },
+        {
+          "type": "LEVATOR_INTERPOLATION_REPORT",
+          "data": {
+            "storedFloat32Path": true,
+            "startIndex": 142,
+            "rows": [
+              {
+                "fromIndex": 142,
+                "index": 143,
+                "fromDeg": 53.25,
+                "toDeg": 53.625,
+                "cubicJRange": [
+                  0.954693865106169,
+                  1.0453840201950608
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000005150672741523584,
+                "worstMinTet": 11902,
+                "worstMaxTet": 39305
+              },
+              {
+                "fromIndex": 143,
+                "index": 144,
+                "fromDeg": 53.625,
+                "toDeg": 54,
+                "cubicJRange": [
+                  0.9546251428076458,
+                  1.0455690350879208
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000005269301983136221,
+                "worstMinTet": 39580,
+                "worstMaxTet": 39305
+              }
+            ],
+            "allSegmentsWithinVolumeGuard": true,
+            "allSegmentsPositive": true,
+            "maxAttachmentErrorMm": 0.000005269301983136221,
+            "method": "analytic cubic extrema for linear vertex interpolation, sampled actual bone frame attachment error",
+            "contactEvaluated": false,
+            "continuousSelfContactCertified": false,
+            "productAccepted": false
+          }
+        }
+      ]
+    },
+    {
+      "jobId": 141409061166,
+      "reports": [
+        {
+          "type": "LEVATOR_AFFINE_REPORT",
+          "data": {
+            "startIndex": 128,
+            "rank12StoredFloat32": {
+              "minJ": 0.9535339187063644,
+              "maxJ": 1.04828937169581,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0.000004237108432016068,
+              "maxCoordinateRoundoffMm": 0.000004333283223419346,
+              "maxCrossingPairs": 0
+            },
+            "compressionTrainingRegionDeg": [
+              0,
+              30
+            ],
+            "sampleCount": 10,
+            "modes": 60,
+            "basisFloat32Bytes": 11990160,
+            "linearBackwardError": 1.1113128155135732e-16,
+            "linear": {
+              "minJ": 0.95347303505758,
+              "maxJ": 1.0483028939743104,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0.004652636451017746
+            },
+            "corrected": {
+              "minJ": 0.9535332458455761,
+              "maxJ": 1.0483069561856233,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 4.832343631406019e-13
+            },
+            "float32BasisExactPins": {
+              "minJ": 0.9535332452778646,
+              "maxJ": 1.0483069565747187,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0
+            },
+            "compression": {
+              "4": {
+                "minJ": 0.8735338479350625,
+                "maxJ": 1.0844323406739353,
+                "samplePosesOutsideBand": 6,
+                "maxOutsideElements": 21,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 800304,
+                "maxDisplacementDifferenceMm": 0.002773130878769322
+              },
+              "8": {
+                "minJ": 0.8703131821801955,
+                "maxJ": 1.0790639903685038,
+                "samplePosesOutsideBand": 3,
+                "maxOutsideElements": 17,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 1600608,
+                "maxDisplacementDifferenceMm": 0.0027161489537719827
+              },
+              "12": {
+                "minJ": 0.9535332692141971,
+                "maxJ": 1.0483065835724816,
+                "samplePosesOutsideBand": 0,
+                "maxOutsideElements": 0,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 2400912,
+                "maxDisplacementDifferenceMm": 0.00019867828720048893
+              },
+              "24": {
+                "minJ": 0.9535332457203687,
+                "maxJ": 1.0483069561141276,
+                "samplePosesOutsideBand": 0,
+                "maxOutsideElements": 0,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 4801824,
+                "maxDisplacementDifferenceMm": 1.646618493811185e-9
+              }
+            },
+            "coefficientSingularValues": [
+              1.1981845597767682,
+              0.5031396983972852,
+              0.22099297582513616,
+              0.06777839577038566,
+              0.06142969452490915,
+              0.024137295367617093,
+              0.007076682668444219,
+              0.0037882695828927865,
+              0.002492261349238056,
+              0.0016079979670466091,
+              0.000366097386640252,
+              0.00029050361304989574,
+              0.0001026495587281361,
+              0.0000246346236773047,
+              0.000013122285610093458,
+              2.5223086189271886e-7,
+              9.976016615253962e-10,
+              1.0336623904731166e-11,
+              1.3036839627068538e-13,
+              8.722878403967501e-14,
+              7.718715258522559e-14,
+              6.160750758296185e-14,
+              5.711563635278723e-14,
+              5.367509274048799e-14,
+              5.2040729823607855e-14,
+              4.2059460855684406e-14,
+              3.9572930103230866e-14,
+              3.430398246285427e-14,
+              3.429849380020557e-14,
+              2.869113615304413e-14,
+              2.5889611879066315e-14,
+              2.1838012242027782e-14,
+              2.0944680030613224e-14,
+              1.6616182516507718e-14,
+              1.5532965863472014e-14,
+              1.2767008313538108e-14,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              6.499415089866418e-17
+            ],
+            "continuousJCertified": false,
+            "contactEvaluated": false,
+            "equilibriumEvaluated": false,
+            "productAccepted": false
+          }
+        },
+        {
+          "type": "LEVATOR_SWEPT_REPORT",
+          "data": {
+            "intervals": 8,
+            "allIntervalsScreenedSeparated": true,
+            "maxUnresolvedPairs": 0,
+            "totalSweptCandidates": 1235275
+          }
+        },
+        {
+          "type": "LEVATOR_SHARED_MOTION_REPORT",
+          "data": {
+            "intervals": 8,
+            "allSharedIntervalsSeparated": true,
+            "unresolved": 0,
+            "totalSharedPairs": 1667248
+          }
+        },
+        {
+          "type": "LEVATOR_INTERPOLATION_REPORT",
+          "data": {
+            "storedFloat32Path": true,
+            "startIndex": 128,
+            "rows": [
+              {
+                "fromIndex": 128,
+                "index": 129,
+                "fromDeg": 48,
+                "toDeg": 48.375,
+                "cubicJRange": [
+                  0.9535742110473772,
+                  1.0474851922253998
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004237108432016068,
+                "worstMinTet": 39580,
+                "worstMaxTet": 36012
+              },
+              {
+                "fromIndex": 129,
+                "index": 130,
+                "fromDeg": 48.375,
+                "toDeg": 48.75,
+                "cubicJRange": [
+                  0.953530994965705,
+                  1.0482895129323988
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004237108432016068,
+                "worstMinTet": 39580,
+                "worstMaxTet": 36012
+              },
+              {
+                "fromIndex": 130,
+                "index": 131,
+                "fromDeg": 48.75,
+                "toDeg": 49.125,
+                "cubicJRange": [
+                  0.9535338828293861,
+                  1.048289376763341
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.0000042353503621816355,
+                "worstMinTet": 39580,
+                "worstMaxTet": 36012
+              },
+              {
+                "fromIndex": 131,
+                "index": 132,
+                "fromDeg": 49.125,
+                "toDeg": 49.5,
+                "cubicJRange": [
+                  0.9535991640949042,
+                  1.047467997665485
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004223056531279049,
+                "worstMinTet": 39580,
+                "worstMaxTet": 36012
+              },
+              {
+                "fromIndex": 132,
+                "index": 133,
+                "fromDeg": 49.5,
+                "toDeg": 49.875,
+                "cubicJRange": [
+                  0.9535971314467303,
+                  1.0469160341857955
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004223056531279049,
+                "worstMinTet": 39580,
+                "worstMaxTet": 39305
+              },
+              {
+                "fromIndex": 133,
+                "index": 134,
+                "fromDeg": 49.875,
+                "toDeg": 50.25,
+                "cubicJRange": [
+                  0.9535340245494484,
+                  1.0468310668662053
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004219882183719578,
+                "worstMinTet": 39580,
+                "worstMaxTet": 39305
+              },
+              {
+                "fromIndex": 134,
+                "index": 135,
+                "fromDeg": 50.25,
+                "toDeg": 50.625,
+                "cubicJRange": [
+                  0.9535320465271325,
+                  1.046843560236783
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004219882183719578,
+                "worstMinTet": 39580,
+                "worstMaxTet": 39305
+              },
+              {
+                "fromIndex": 135,
+                "index": 136,
+                "fromDeg": 50.625,
+                "toDeg": 51,
+                "cubicJRange": [
+                  0.9535783277552231,
+                  1.0469748217930461
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004224553826624328,
+                "worstMinTet": 39580,
+                "worstMaxTet": 39305
+              }
+            ],
+            "allSegmentsWithinVolumeGuard": true,
+            "allSegmentsPositive": true,
+            "maxAttachmentErrorMm": 0.000004237108432016068,
+            "method": "analytic cubic extrema for linear vertex interpolation, sampled actual bone frame attachment error",
+            "contactEvaluated": false,
+            "continuousSelfContactCertified": false,
+            "productAccepted": false
+          }
+        }
+      ]
+    },
+    {
+      "jobId": 141409061181,
+      "reports": [
+        {
+          "type": "LEVATOR_AFFINE_REPORT",
+          "data": {
+            "startIndex": 16,
+            "rank12StoredFloat32": {
+              "minJ": 0.9550241006975834,
+              "maxJ": 1.0338666611605616,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0.0000041754112514829826,
+              "maxCoordinateRoundoffMm": 0.00000424088967139246,
+              "maxCrossingPairs": 0
+            },
+            "compressionTrainingRegionDeg": [
+              0,
+              30
+            ],
+            "sampleCount": 20,
+            "modes": 60,
+            "basisFloat32Bytes": 11990160,
+            "linearBackwardError": 1.0623657813956013e-16,
+            "linear": {
+              "minJ": 0.9550704871500196,
+              "maxJ": 1.033964813358022,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0.07446747296224594
+            },
+            "corrected": {
+              "minJ": 0.9550704871500196,
+              "maxJ": 1.033964813358022,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 5.187448621326206e-13
+            },
+            "float32BasisExactPins": {
+              "minJ": 0.9550704871500196,
+              "maxJ": 1.033964813358022,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0
+            },
+            "compression": {
+              "4": {
+                "minJ": 0.9104290603011752,
+                "maxJ": 1.0766936327073908,
+                "samplePosesOutsideBand": 6,
+                "maxOutsideElements": 6,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 800304,
+                "maxDisplacementDifferenceMm": 0.0022119101596021515
+              },
+              "8": {
+                "minJ": 0.9550704871500196,
+                "maxJ": 1.033964813358022,
+                "samplePosesOutsideBand": 0,
+                "maxOutsideElements": 0,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 1600608,
+                "maxDisplacementDifferenceMm": 0.00012471615288712432
+              },
+              "12": {
+                "minJ": 0.9550704871500196,
+                "maxJ": 1.033964813358022,
+                "samplePosesOutsideBand": 0,
+                "maxOutsideElements": 0,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 2400912,
+                "maxDisplacementDifferenceMm": 0.000009299345987608049
+              },
+              "24": {
+                "minJ": 0.9550704871500196,
+                "maxJ": 1.033964813358022,
+                "samplePosesOutsideBand": 0,
+                "maxOutsideElements": 0,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 4801824,
+                "maxDisplacementDifferenceMm": 1.6692917985059735e-8
+              }
+            },
+            "coefficientSingularValues": [
+              1.1981845597767684,
+              0.5031396983972852,
+              0.22099297582513622,
+              0.06777839577038568,
+              0.061429694524909165,
+              0.024137295367617086,
+              0.007076682668444217,
+              0.0037882695828927873,
+              0.0024922613492380486,
+              0.0016079979670466096,
+              0.0003660973866402531,
+              0.0002905036130498948,
+              0.00010264955872813797,
+              0.000024634623677304908,
+              0.00001312228561009432,
+              2.522308618927103e-7,
+              9.9760166151367e-10,
+              1.0336623896152196e-11,
+              1.3036815317210714e-13,
+              8.722529348696377e-14,
+              7.718435065093946e-14,
+              6.160606989688958e-14,
+              5.7116187549813e-14,
+              5.367486486322118e-14,
+              5.204112356462688e-14,
+              4.2060307872872094e-14,
+              3.957154081395708e-14,
+              3.430654355433922e-14,
+              3.4296448765966425e-14,
+              2.869249895470216e-14,
+              2.5891901709780107e-14,
+              2.183754111924525e-14,
+              2.0945078190880665e-14,
+              1.6616373461925782e-14,
+              1.553388101796399e-14,
+              1.2769799963479139e-14,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              1.0182455741878071e-16,
+              8.57392934837816e-17
+            ],
+            "continuousJCertified": false,
+            "contactEvaluated": false,
+            "equilibriumEvaluated": false,
+            "productAccepted": false
+          }
+        },
+        {
+          "type": "LEVATOR_SWEPT_REPORT",
+          "data": {
+            "intervals": 16,
+            "allIntervalsScreenedSeparated": true,
+            "maxUnresolvedPairs": 0,
+            "totalSweptCandidates": 2480013
+          }
+        },
+        {
+          "type": "LEVATOR_SHARED_MOTION_REPORT",
+          "data": {
+            "intervals": 16,
+            "allSharedIntervalsSeparated": true,
+            "unresolved": 0,
+            "totalSharedPairs": 3334496
+          }
+        },
+        {
+          "type": "LEVATOR_INTERPOLATION_REPORT",
+          "data": {
+            "storedFloat32Path": true,
+            "startIndex": 16,
+            "rows": [
+              {
+                "fromIndex": 16,
+                "index": 15,
+                "fromDeg": 6,
+                "toDeg": 5.625,
+                "cubicJRange": [
+                  0.9550241006975833,
+                  1.0338666611605618
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004157461659359039,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 15,
+                "index": 14,
+                "fromDeg": 5.625,
+                "toDeg": 5.25,
+                "cubicJRange": [
+                  0.9572835048784452,
+                  1.0315660298343365
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004157461659359039,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 14,
+                "index": 13,
+                "fromDeg": 5.25,
+                "toDeg": 4.875,
+                "cubicJRange": [
+                  0.9596230467069521,
+                  1.0293008070228769
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004159319645780907,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 13,
+                "index": 12,
+                "fromDeg": 4.875,
+                "toDeg": 4.5,
+                "cubicJRange": [
+                  0.9620463811979396,
+                  1.0271014406253427
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004170242587076256,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 12,
+                "index": 11,
+                "fromDeg": 4.5,
+                "toDeg": 4.125,
+                "cubicJRange": [
+                  0.964409032413863,
+                  1.0250119696100082
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004170242587076256,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 11,
+                "index": 10,
+                "fromDeg": 4.125,
+                "toDeg": 3.75,
+                "cubicJRange": [
+                  0.9674393684049704,
+                  1.0226630737869162
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004169587074801854,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 10,
+                "index": 9,
+                "fromDeg": 3.75,
+                "toDeg": 3.375,
+                "cubicJRange": [
+                  0.9705029928488056,
+                  1.0204203624116215
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.00000416207019774454,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 9,
+                "index": 8,
+                "fromDeg": 3.375,
+                "toDeg": 3,
+                "cubicJRange": [
+                  0.973712882580936,
+                  1.0182636898543047
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004167201258778661,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 8,
+                "index": 7,
+                "fromDeg": 3,
+                "toDeg": 2.625,
+                "cubicJRange": [
+                  0.976797152818982,
+                  1.016147976145859
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004167201258778661,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 7,
+                "index": 6,
+                "fromDeg": 2.625,
+                "toDeg": 2.25,
+                "cubicJRange": [
+                  0.9797418544457096,
+                  1.0140253381587658
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.00000415940353348992,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 6,
+                "index": 5,
+                "fromDeg": 2.25,
+                "toDeg": 1.875,
+                "cubicJRange": [
+                  0.9827010577145525,
+                  1.0119660062002174
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.0000041754112514829826,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 5,
+                "index": 4,
+                "fromDeg": 1.875,
+                "toDeg": 1.5,
+                "cubicJRange": [
+                  0.9856473690175309,
+                  1.0099534317992385
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.0000041754112514829826,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 4,
+                "index": 3,
+                "fromDeg": 1.5,
+                "toDeg": 1.125,
+                "cubicJRange": [
+                  0.9886061419056879,
+                  1.0079172003948424
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.0000041613200428511715,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 3,
+                "index": 2,
+                "fromDeg": 1.125,
+                "toDeg": 0.75,
+                "cubicJRange": [
+                  0.9914485762704276,
+                  1.0058728426409422
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004166281183760222,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 2,
+                "index": 1,
+                "fromDeg": 0.75,
+                "toDeg": 0.375,
+                "cubicJRange": [
+                  0.9943063341299985,
+                  1.0038176277917914
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004166281183760222,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 1,
+                "index": 0,
+                "fromDeg": 0.375,
+                "toDeg": 0,
+                "cubicJRange": [
+                  0.9971229139941475,
+                  1.0018528763438983
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004161068493427517,
+                "worstMinTet": 546,
+                "worstMaxTet": 39163
+              }
+            ],
+            "allSegmentsWithinVolumeGuard": true,
+            "allSegmentsPositive": true,
+            "maxAttachmentErrorMm": 0.0000041754112514829826,
+            "method": "analytic cubic extrema for linear vertex interpolation, sampled actual bone frame attachment error",
+            "contactEvaluated": false,
+            "continuousSelfContactCertified": false,
+            "productAccepted": false
+          }
+        }
+      ]
+    },
+    {
+      "jobId": 141409061191,
+      "reports": [
+        {
+          "type": "LEVATOR_AFFINE_REPORT",
+          "data": {
+            "startIndex": 32,
+            "rank12StoredFloat32": {
+              "minJ": 0.9545878497103325,
+              "maxJ": 1.0452216183082272,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0.000004191197118720105,
+              "maxCoordinateRoundoffMm": 0.000004255279667806091,
+              "maxCrossingPairs": 0
+            },
+            "compressionTrainingRegionDeg": [
+              0,
+              30
+            ],
+            "sampleCount": 10,
+            "modes": 60,
+            "basisFloat32Bytes": 11990160,
+            "linearBackwardError": 1.1113128155135732e-16,
+            "linear": {
+              "minJ": 0.954963588891969,
+              "maxJ": 1.044990003352666,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0.04814162849547918
+            },
+            "corrected": {
+              "minJ": 0.9546027993371995,
+              "maxJ": 1.0450167623448703,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 5.259576326622352e-13
+            },
+            "float32BasisExactPins": {
+              "minJ": 0.954602862365413,
+              "maxJ": 1.0450167624864375,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0
+            },
+            "compression": {
+              "4": {
+                "minJ": 0.8973792059728333,
+                "maxJ": 1.0454719377823332,
+                "samplePosesOutsideBand": 6,
+                "maxOutsideElements": 6,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 800304,
+                "maxDisplacementDifferenceMm": 0.0026961931575168103
+              },
+              "8": {
+                "minJ": 0.945592417522843,
+                "maxJ": 1.045011578465706,
+                "samplePosesOutsideBand": 3,
+                "maxOutsideElements": 1,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 1600608,
+                "maxDisplacementDifferenceMm": 0.00025281240434312364
+              },
+              "12": {
+                "minJ": 0.9546027284526131,
+                "maxJ": 1.0450166855468102,
+                "samplePosesOutsideBand": 0,
+                "maxOutsideElements": 0,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 2400912,
+                "maxDisplacementDifferenceMm": 0.000015354652407695615
+              },
+              "24": {
+                "minJ": 0.9546028498182048,
+                "maxJ": 1.0450167623570175,
+                "samplePosesOutsideBand": 0,
+                "maxOutsideElements": 0,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 4801824,
+                "maxDisplacementDifferenceMm": 1.235539015514925e-8
+              }
+            },
+            "coefficientSingularValues": [
+              1.1981845597767682,
+              0.5031396983972852,
+              0.22099297582513616,
+              0.06777839577038566,
+              0.06142969452490915,
+              0.024137295367617093,
+              0.007076682668444219,
+              0.0037882695828927865,
+              0.002492261349238056,
+              0.0016079979670466091,
+              0.000366097386640252,
+              0.00029050361304989574,
+              0.0001026495587281361,
+              0.0000246346236773047,
+              0.000013122285610093458,
+              2.5223086189271886e-7,
+              9.976016615253962e-10,
+              1.0336623904731166e-11,
+              1.3036839627068538e-13,
+              8.722878403967501e-14,
+              7.718715258522559e-14,
+              6.160750758296185e-14,
+              5.711563635278723e-14,
+              5.367509274048799e-14,
+              5.2040729823607855e-14,
+              4.2059460855684406e-14,
+              3.9572930103230866e-14,
+              3.430398246285427e-14,
+              3.429849380020557e-14,
+              2.869113615304413e-14,
+              2.5889611879066315e-14,
+              2.1838012242027782e-14,
+              2.0944680030613224e-14,
+              1.6616182516507718e-14,
+              1.5532965863472014e-14,
+              1.2767008313538108e-14,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              6.499415089866418e-17
+            ],
+            "continuousJCertified": false,
+            "contactEvaluated": false,
+            "equilibriumEvaluated": false,
+            "productAccepted": false
+          }
+        },
+        {
+          "type": "LEVATOR_SWEPT_REPORT",
+          "data": {
+            "intervals": 8,
+            "allIntervalsScreenedSeparated": true,
+            "maxUnresolvedPairs": 0,
+            "totalSweptCandidates": 1337320
+          }
+        },
+        {
+          "type": "LEVATOR_SHARED_MOTION_REPORT",
+          "data": {
+            "intervals": 8,
+            "allSharedIntervalsSeparated": true,
+            "unresolved": 0,
+            "totalSharedPairs": 1667248
+          }
+        },
+        {
+          "type": "LEVATOR_INTERPOLATION_REPORT",
+          "data": {
+            "storedFloat32Path": true,
+            "startIndex": 32,
+            "rows": [
+              {
+                "fromIndex": 32,
+                "index": 31,
+                "fromDeg": 12,
+                "toDeg": 11.625,
+                "cubicJRange": [
+                  0.954683410522898,
+                  1.0452216183082272
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.0000041597094076141905,
+                "worstMinTet": 8511,
+                "worstMaxTet": 38632
+              },
+              {
+                "fromIndex": 31,
+                "index": 30,
+                "fromDeg": 11.625,
+                "toDeg": 11.25,
+                "cubicJRange": [
+                  0.9545878497103325,
+                  1.0450343228101744
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004191197118720105,
+                "worstMinTet": 8511,
+                "worstMaxTet": 37764
+              },
+              {
+                "fromIndex": 30,
+                "index": 29,
+                "fromDeg": 11.25,
+                "toDeg": 10.875,
+                "cubicJRange": [
+                  0.9545878497103324,
+                  1.0450300574984404
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004191197118720105,
+                "worstMinTet": 8511,
+                "worstMaxTet": 37764
+              },
+              {
+                "fromIndex": 29,
+                "index": 28,
+                "fromDeg": 10.875,
+                "toDeg": 10.5,
+                "cubicJRange": [
+                  0.9547204064456991,
+                  1.0449392757291829
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004168650718312988,
+                "worstMinTet": 8511,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 28,
+                "index": 27,
+                "fromDeg": 10.5,
+                "toDeg": 10.125,
+                "cubicJRange": [
+                  0.9549915348912582,
+                  1.044939275729183
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004159499586258799,
+                "worstMinTet": 546,
+                "worstMaxTet": 10766
+              },
+              {
+                "fromIndex": 27,
+                "index": 26,
+                "fromDeg": 10.125,
+                "toDeg": 9.75,
+                "cubicJRange": [
+                  0.9549197074265744,
+                  1.044848321072782
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004159499586258799,
+                "worstMinTet": 27703,
+                "worstMaxTet": 29750
+              },
+              {
+                "fromIndex": 26,
+                "index": 25,
+                "fromDeg": 9.75,
+                "toDeg": 9.375,
+                "cubicJRange": [
+                  0.9549197074265746,
+                  1.0448269391152716
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004182396488305679,
+                "worstMinTet": 27703,
+                "worstMaxTet": 29750
+              },
+              {
+                "fromIndex": 25,
+                "index": 24,
+                "fromDeg": 9.375,
+                "toDeg": 9,
+                "cubicJRange": [
+                  0.9549311788163044,
+                  1.0450082456070986
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000004182396488305679,
+                "worstMinTet": 53692,
+                "worstMaxTet": 10766
+              }
+            ],
+            "allSegmentsWithinVolumeGuard": true,
+            "allSegmentsPositive": true,
+            "maxAttachmentErrorMm": 0.000004191197118720105,
+            "method": "analytic cubic extrema for linear vertex interpolation, sampled actual bone frame attachment error",
+            "contactEvaluated": false,
+            "continuousSelfContactCertified": false,
+            "productAccepted": false
+          }
+        }
+      ]
+    },
+    {
+      "jobId": 141409061194,
+      "reports": [
+        {
+          "type": "LEVATOR_AFFINE_REPORT",
+          "data": {
+            "startIndex": 144,
+            "rank12StoredFloat32": {
+              "minJ": 0.9520753605728696,
+              "maxJ": 1.0464921688401736,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0.0000053394272181370215,
+              "maxCoordinateRoundoffMm": 0.0000053394272181370215,
+              "maxCrossingPairs": 0
+            },
+            "compressionTrainingRegionDeg": [
+              0,
+              30
+            ],
+            "sampleCount": 11,
+            "modes": 60,
+            "basisFloat32Bytes": 11990160,
+            "linearBackwardError": 1.1113128155135732e-16,
+            "linear": {
+              "minJ": 0.9544463273106949,
+              "maxJ": 1.0456263354937176,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0.007077217978855873
+            },
+            "corrected": {
+              "minJ": 0.9545202597554674,
+              "maxJ": 1.0463625297418426,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 3.8443251348933174e-13
+            },
+            "float32BasisExactPins": {
+              "minJ": 0.9545202557093561,
+              "maxJ": 1.0463625159509802,
+              "samplePosesOutsideBand": 0,
+              "maxOutsideElements": 0,
+              "maxNonPositiveElements": 0,
+              "maxPinErrorMm": 0
+            },
+            "compression": {
+              "4": {
+                "minJ": 0.8485976924134011,
+                "maxJ": 1.0894752960069234,
+                "samplePosesOutsideBand": 5,
+                "maxOutsideElements": 26,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 800304,
+                "maxDisplacementDifferenceMm": 0.003411201605140488
+              },
+              "8": {
+                "minJ": 0.862657228711628,
+                "maxJ": 1.0835597355852495,
+                "samplePosesOutsideBand": 5,
+                "maxOutsideElements": 18,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 1600608,
+                "maxDisplacementDifferenceMm": 0.003125643263835344
+              },
+              "12": {
+                "minJ": 0.9521642863663256,
+                "maxJ": 1.0464820625285507,
+                "samplePosesOutsideBand": 0,
+                "maxOutsideElements": 0,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 2400912,
+                "maxDisplacementDifferenceMm": 0.00041783610341372804
+              },
+              "24": {
+                "minJ": 0.9545202632828199,
+                "maxJ": 1.0463625089651158,
+                "samplePosesOutsideBand": 0,
+                "maxOutsideElements": 0,
+                "maxNonPositiveElements": 0,
+                "maxPinErrorMm": 0,
+                "basisAndProjectorFloat32Bytes": 4801824,
+                "maxDisplacementDifferenceMm": 1.891525090820147e-9
+              }
+            },
+            "coefficientSingularValues": [
+              1.1981845597767682,
+              0.5031396983972852,
+              0.22099297582513616,
+              0.06777839577038566,
+              0.06142969452490915,
+              0.024137295367617093,
+              0.007076682668444219,
+              0.0037882695828927865,
+              0.002492261349238056,
+              0.0016079979670466091,
+              0.000366097386640252,
+              0.00029050361304989574,
+              0.0001026495587281361,
+              0.0000246346236773047,
+              0.000013122285610093458,
+              2.5223086189271886e-7,
+              9.976016615253962e-10,
+              1.0336623904731166e-11,
+              1.3036839627068538e-13,
+              8.722878403967501e-14,
+              7.718715258522559e-14,
+              6.160750758296185e-14,
+              5.711563635278723e-14,
+              5.367509274048799e-14,
+              5.2040729823607855e-14,
+              4.2059460855684406e-14,
+              3.9572930103230866e-14,
+              3.430398246285427e-14,
+              3.429849380020557e-14,
+              2.869113615304413e-14,
+              2.5889611879066315e-14,
+              2.1838012242027782e-14,
+              2.0944680030613224e-14,
+              1.6616182516507718e-14,
+              1.5532965863472014e-14,
+              1.2767008313538108e-14,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              1.0182455741878068e-16,
+              6.499415089866418e-17
+            ],
+            "continuousJCertified": false,
+            "contactEvaluated": false,
+            "equilibriumEvaluated": false,
+            "productAccepted": false
+          }
+        },
+        {
+          "type": "LEVATOR_SWEPT_REPORT",
+          "data": {
+            "intervals": 8,
+            "allIntervalsScreenedSeparated": true,
+            "maxUnresolvedPairs": 0,
+            "totalSweptCandidates": 1233104
+          }
+        },
+        {
+          "type": "LEVATOR_SHARED_MOTION_REPORT",
+          "data": {
+            "intervals": 8,
+            "allSharedIntervalsSeparated": true,
+            "unresolved": 0,
+            "totalSharedPairs": 1667248
+          }
+        },
+        {
+          "type": "LEVATOR_INTERPOLATION_REPORT",
+          "data": {
+            "storedFloat32Path": true,
+            "startIndex": 144,
+            "rows": [
+              {
+                "fromIndex": 144,
+                "index": 145,
+                "fromDeg": 54,
+                "toDeg": 54.375,
+                "cubicJRange": [
+                  0.9528193593603078,
+                  1.0461139766781444
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.0000052950919130469935,
+                "worstMinTet": 15461,
+                "worstMaxTet": 54948
+              },
+              {
+                "fromIndex": 145,
+                "index": 146,
+                "fromDeg": 54.375,
+                "toDeg": 54.75,
+                "cubicJRange": [
+                  0.9520753605728696,
+                  1.0464921688401736
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.0000053394272181370215,
+                "worstMinTet": 15461,
+                "worstMaxTet": 54948
+              },
+              {
+                "fromIndex": 146,
+                "index": 147,
+                "fromDeg": 54.75,
+                "toDeg": 55.125,
+                "cubicJRange": [
+                  0.9520753605728693,
+                  1.0464921688401738
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.0000053394272181370215,
+                "worstMinTet": 15461,
+                "worstMaxTet": 54948
+              },
+              {
+                "fromIndex": 147,
+                "index": 148,
+                "fromDeg": 55.125,
+                "toDeg": 55.5,
+                "cubicJRange": [
+                  0.9527890886922589,
+                  1.045982807976971
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000005305779277017106,
+                "worstMinTet": 15461,
+                "worstMaxTet": 54948
+              },
+              {
+                "fromIndex": 148,
+                "index": 149,
+                "fromDeg": 55.5,
+                "toDeg": 55.875,
+                "cubicJRange": [
+                  0.9542871432957042,
+                  1.0455602248771045
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000005310856589197989,
+                "worstMinTet": 15461,
+                "worstMaxTet": 39972
+              },
+              {
+                "fromIndex": 149,
+                "index": 150,
+                "fromDeg": 55.875,
+                "toDeg": 56.25,
+                "cubicJRange": [
+                  0.9542871432957041,
+                  1.0455602248771043
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000005327211089627384,
+                "worstMinTet": 15461,
+                "worstMaxTet": 39972
+              },
+              {
+                "fromIndex": 150,
+                "index": 151,
+                "fromDeg": 56.25,
+                "toDeg": 56.625,
+                "cubicJRange": [
+                  0.9542508980602231,
+                  1.0454135922895278
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000005327211089627384,
+                "worstMinTet": 15461,
+                "worstMaxTet": 19874
+              },
+              {
+                "fromIndex": 151,
+                "index": 152,
+                "fromDeg": 56.625,
+                "toDeg": 57,
+                "cubicJRange": [
+                  0.9542508980602231,
+                  1.0456631920719976
+                ],
+                "elementsOutsideBand": 0,
+                "nonpositiveElements": 0,
+                "maxAttachmentErrorMmOnActualFrameGrid": 0.000005319222959271079,
+                "worstMinTet": 15461,
+                "worstMaxTet": 39163
+              }
+            ],
+            "allSegmentsWithinVolumeGuard": true,
+            "allSegmentsPositive": true,
+            "maxAttachmentErrorMm": 0.0000053394272181370215,
+            "method": "analytic cubic extrema for linear vertex interpolation, sampled actual bone frame attachment error",
+            "contactEvaluated": false,
+            "continuousSelfContactCertified": false,
+            "productAccepted": false
+          }
+        }
+      ]
+    }
+  ],
+  "triangleJobStatus": [
+    {
+      "id": 141409135317,
+      "name": "audit (C1, 116)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135558,
+      "name": "audit (C3, 121)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135577,
+      "name": "audit (C3, 43)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135584,
+      "name": "audit (C1, 113)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135588,
+      "name": "audit (C3, 46)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135607,
+      "name": "audit (C3, 45)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135612,
+      "name": "audit (C1, 123)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135630,
+      "name": "audit (C1, 121)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135642,
+      "name": "audit (C3, 126)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135647,
+      "name": "audit (C1, 115)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135649,
+      "name": "audit (C3, 47)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135651,
+      "name": "audit (C1, 122)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135664,
+      "name": "audit (C2, 42)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135674,
+      "name": "audit (C1, 119)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135675,
+      "name": "audit (C1, 42)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135677,
+      "name": "audit (C1, 114)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135701,
+      "name": "audit (C1, 117)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135712,
+      "name": "audit (C2, 41)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135723,
+      "name": "audit (C1, 41)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135727,
+      "name": "audit (C1, 45)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135729,
+      "name": "audit (C1, 118)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135732,
+      "name": "audit (C1, 126)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135750,
+      "name": "audit (C1, 127)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135752,
+      "name": "audit (C2, 115)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135778,
+      "name": "audit (C2, 113)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135795,
+      "name": "audit (C1, 125)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135800,
+      "name": "audit (C1, 124)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135801,
+      "name": "audit (C2, 121)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135803,
+      "name": "audit (C2, 114)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135805,
+      "name": "audit (C1, 120)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135828,
+      "name": "audit (C2, 116)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135832,
+      "name": "audit (C1, 47)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135834,
+      "name": "audit (C1, 46)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135835,
+      "name": "audit (C3, 124)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135842,
+      "name": "audit (C2, 120)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135852,
+      "name": "audit (C1, 43)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135904,
+      "name": "audit (C2, 123)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135907,
+      "name": "audit (C2, 126)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135913,
+      "name": "audit (C1, 44)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135914,
+      "name": "audit (C2, 118)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135929,
+      "name": "audit (C3, 115)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135934,
+      "name": "audit (C3, 117)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135950,
+      "name": "audit (C2, 44)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135962,
+      "name": "audit (C2, 124)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135974,
+      "name": "audit (C2, 125)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135984,
+      "name": "audit (C2, 43)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409135986,
+      "name": "audit (C3, 123)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409136000,
+      "name": "audit (C2, 47)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409136002,
+      "name": "audit (C3, 120)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409136007,
+      "name": "audit (C3, 118)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409136011,
+      "name": "audit (C3, 125)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409136050,
+      "name": "audit (C2, 46)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409136051,
+      "name": "audit (C3, 119)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409136063,
+      "name": "audit (C2, 122)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409136065,
+      "name": "audit (C2, 127)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409136081,
+      "name": "audit (C2, 119)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409136087,
+      "name": "audit (C2, 117)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409136088,
+      "name": "audit (C2, 45)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409136089,
+      "name": "audit (C3, 122)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409136090,
+      "name": "audit (C3, 44)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409136092,
+      "name": "audit (C3, 113)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409136108,
+      "name": "audit (C3, 114)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409136119,
+      "name": "audit (C3, 127)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409136172,
+      "name": "audit (C3, 116)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139430,
+      "name": "audit (C4, 117)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139434,
+      "name": "audit (C4, 113)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139437,
+      "name": "audit (C3, 42)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139452,
+      "name": "audit (C4, 46)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139472,
+      "name": "audit (C4, 116)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139479,
+      "name": "audit (C4, 124)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139485,
+      "name": "audit (C4, 122)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139486,
+      "name": "audit (C4, 114)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139490,
+      "name": "audit (scapula, 117)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139493,
+      "name": "audit (C4, 120)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139497,
+      "name": "audit (C4, 119)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139506,
+      "name": "audit (C4, 118)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139523,
+      "name": "audit (C4, 115)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139532,
+      "name": "audit (scapula, 121)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139533,
+      "name": "audit (C4, 121)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139542,
+      "name": "audit (C4, 41)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139543,
+      "name": "audit (scapula, 114)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139549,
+      "name": "audit (C4, 44)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139573,
+      "name": "audit (C4, 127)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139581,
+      "name": "audit (scapula, 119)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139584,
+      "name": "audit (C4, 45)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139591,
+      "name": "audit (scapula, 120)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139592,
+      "name": "audit (C4, 42)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139598,
+      "name": "audit (scapula, 42)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139610,
+      "name": "audit (scapula, 113)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139617,
+      "name": "audit (scapula, 124)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139619,
+      "name": "audit (scapula, 46)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139623,
+      "name": "audit (scapula, 115)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139630,
+      "name": "audit (scapula, 116)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139632,
+      "name": "audit (C4, 47)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139636,
+      "name": "audit (scapula, 118)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139649,
+      "name": "audit (scapula, 125)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139654,
+      "name": "audit (scapula, 122)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139659,
+      "name": "audit (scapula, 127)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139670,
+      "name": "audit (scapula, 44)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139673,
+      "name": "audit (C4, 125)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139677,
+      "name": "audit (scapula, 43)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139679,
+      "name": "audit (C4, 43)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139692,
+      "name": "audit (scapula, 47)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139697,
+      "name": "audit (C4, 126)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139720,
+      "name": "audit (scapula, 123)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139730,
+      "name": "audit (scapula, 41)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139735,
+      "name": "audit (scapula, 45)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409139751,
+      "name": "audit (scapula, 126)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409140144,
+      "name": "audit (C3, 41)",
+      "conclusion": "success"
+    },
+    {
+      "id": 141409140179,
+      "name": "audit (C4, 123)",
+      "conclusion": "success"
+    }
+  ],
+  "note": "All 110 triangle job statuses confirmed; not absolute penetration or product certification."
+}

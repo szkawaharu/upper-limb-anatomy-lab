@@ -1,0 +1,187 @@
+name: v0.76 levator extended stitched playback with exact bone pose gate
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-stitch-ends.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  export:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: a33-36
+            artifact: levator-corrected-playback36
+            run: 46215813047
+            input: playback-samples
+            start: 88
+            end: 96
+          - name: a36-39
+            artifact: levator-float32-path-advance36-39
+            run: 46246307447
+            input: corrected/playback-samples
+            start: 96
+            end: 104
+          - name: a39-40p5
+            artifact: levator-float32-path-advance39-40p5
+            run: 46246307447
+            input: corrected/playback-samples
+            start: 104
+            end: 108
+          - name: a40p5-42
+            artifact: levator-float32-path-advance40p5-42
+            run: 46246307447
+            input: corrected/playback-samples
+            start: 108
+            end: 112
+          - name: a42-45
+            artifact: levator-float32-path-advance42-45
+            run: 46232417444
+            input: corrected/playback-samples
+            start: 112
+            end: 120
+          - name: a45-48
+            artifact: levator-float32-path-advance45-48
+            run: 46246307447
+            input: corrected/playback-samples
+            start: 120
+            end: 128
+          - name: a48-51
+            artifact: levator-float32-path-advance48-51
+            run: 46282960592
+            input: corrected/playback-samples
+            start: 128
+            end: 136
+          - name: a51-53p25
+            artifact: levator-float32-path-advance51-53p25
+            run: 46282960592
+            input: corrected/playback-samples
+            start: 136
+            end: 142
+          - name: a53p25-54
+            artifact: levator-float32-path-advance53p25-54
+            run: 46282960592
+            input: corrected/playback-samples
+            start: 142
+            end: 144
+          - name: a54-57
+            artifact: levator-float32-path-advance54-57
+            run: 46282960592
+            input: corrected/playback-samples
+            start: 144
+            end: 152
+          - name: a18-15
+            artifact: levator-float32-path-reverse18-15
+            run: 46232417444
+            input: corrected/playback-samples
+            start: 48
+            end: 40
+          - name: a15-12
+            artifact: levator-float32-path-reverse15-12
+            run: 46246307447
+            input: corrected/playback-samples
+            start: 40
+            end: 32
+          - name: a12-9
+            artifact: levator-float32-path-reverse12-9
+            run: 46282960592
+            input: corrected/playback-samples
+            start: 32
+            end: 24
+          - name: a9-6
+            artifact: levator-float32-path-reverse9-6
+            run: 46282960592
+            input: corrected/playback-samples
+            start: 24
+            end: 16
+          - name: a6-0
+            artifact: levator-float32-path-reverse6-0
+            run: 46282960592
+            input: corrected/playback-samples
+            start: 16
+            end: 0
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QA_INPUT: test-results/input/${{ matrix.input }}
+      QA_OUTPUT: test-results/asset
+      QA_ASSET: test-results/asset
+      QA_SOURCE_RUN: '${{ matrix.run }}'
+      QA_EXPECTED_START: '${{ matrix.start }}'
+      QA_EXPECTED_END: '${{ matrix.end }}'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: test-results/input/
+          run-id: ${{ matrix.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install numpy
+      - run: python scripts/experimental/export-levator-stored-surface.py
+      - run: node tests/levator-stored-playback.mjs
+      - run: node tests/levator-pose-gate.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: test-results/asset/
+  stitch:
+    needs: export
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - direction: forward
+            segments: '["a33-36","a36-39","a39-40p5","a40p5-42","a42-45","a45-48","a48-51","a51-53p25","a53p25-54","a54-57"]'
+            start: 88
+            end: 152
+            count: 65
+          - direction: reverse
+            segments: '["a18-15","a15-12","a12-9","a9-6","a6-0"]'
+            start: 48
+            end: 0
+            count: 49
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QA_INPUT: test-results/segments
+      QA_OUTPUT: test-results/stitched
+      QA_ASSET: test-results/stitched
+      QA_SEGMENTS: '${{ matrix.segments }}'
+      QA_SOURCE_RUN: '${{ github.run_id }}'
+      QA_EXPECTED_START: '${{ matrix.start }}'
+      QA_EXPECTED_END: '${{ matrix.end }}'
+      QA_EXPECTED_FRAMES: '${{ matrix.count }}'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: a*
+          path: test-results/segments/
+      - run: python -m pip install numpy
+      - run: python scripts/experimental/stitch-levator-surface.py
+      - run: node tests/levator-stored-playback.mjs
+      - run: node tests/levator-pose-gate.mjs
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/levator-stored-webgl.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: levator-gated-${{ matrix.direction }}-extended
+          path: test-results/stitched/

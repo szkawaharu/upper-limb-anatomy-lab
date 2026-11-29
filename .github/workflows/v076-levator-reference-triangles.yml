@@ -1,0 +1,196 @@
+name: v0.76 remaining full triangle reference depth
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths: ['.github/workflows/v076-levator-reference-triangles.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        bone: [C1, C2, C3, C4, scapula]
+        segment: [r33-30, r30-27, r27-24, r24-21, r21-18, r15-12, r12-9, r9-6, r6-3, r3-0, f33-36, f36-39, f39-40p5, f40p5-42, f48-51, f51-53p25, f53p25-54, f54-57, f57-60]
+        include:
+          - segment: r33-30
+            artifact: levator-float32-path-reverse33-30
+            run: 46285584553
+            input: corrected/playback-samples
+            start: 88
+            end: 80
+          - segment: r30-27
+            artifact: levator-float32-path-reverse30-27
+            run: 46285584553
+            input: corrected/playback-samples
+            start: 80
+            end: 72
+          - segment: r27-24
+            artifact: levator-float32-path-reverse27-24
+            run: 46285584553
+            input: corrected/playback-samples
+            start: 72
+            end: 64
+          - segment: r24-21
+            artifact: levator-float32-path-reverse24-21
+            run: 46285584553
+            input: corrected/playback-samples
+            start: 64
+            end: 56
+          - segment: r21-18
+            artifact: levator-float32-path-reverse21-18
+            run: 46285584553
+            input: corrected/playback-samples
+            start: 56
+            end: 48
+          - segment: r15-12
+            artifact: levator-float32-path-reverse15-12
+            run: 46246307447
+            input: corrected/playback-samples
+            start: 40
+            end: 32
+          - segment: r12-9
+            artifact: levator-float32-path-reverse12-9
+            run: 46282960592
+            input: corrected/playback-samples
+            start: 32
+            end: 24
+          - segment: r9-6
+            artifact: levator-float32-path-reverse9-6
+            run: 46282960592
+            input: corrected/playback-samples
+            start: 24
+            end: 16
+          - segment: r6-3
+            artifact: levator-float32-path-reverse6-0
+            run: 46282960592
+            input: corrected/playback-samples
+            start: 16
+            end: 8
+          - segment: r3-0
+            artifact: levator-float32-path-reverse6-0
+            run: 46282960592
+            input: corrected/playback-samples
+            start: 8
+            end: 0
+          - segment: f33-36
+            artifact: levator-corrected-playback36
+            run: 46215813047
+            input: playback-samples
+            start: 88
+            end: 96
+          - segment: f36-39
+            artifact: levator-float32-path-advance36-39
+            run: 46246307447
+            input: corrected/playback-samples
+            start: 96
+            end: 104
+          - segment: f39-40p5
+            artifact: levator-float32-path-advance39-40p5
+            run: 46246307447
+            input: corrected/playback-samples
+            start: 104
+            end: 108
+          - segment: f40p5-42
+            artifact: levator-float32-path-advance40p5-42
+            run: 46246307447
+            input: corrected/playback-samples
+            start: 108
+            end: 112
+          - segment: f48-51
+            artifact: levator-float32-path-advance48-51
+            run: 46282960592
+            input: corrected/playback-samples
+            start: 128
+            end: 136
+          - segment: f51-53p25
+            artifact: levator-float32-path-advance51-53p25
+            run: 46282960592
+            input: corrected/playback-samples
+            start: 136
+            end: 142
+          - segment: f53p25-54
+            artifact: levator-float32-path-advance53p25-54
+            run: 46282960592
+            input: corrected/playback-samples
+            start: 142
+            end: 144
+          - segment: f54-57
+            artifact: levator-float32-path-advance54-57
+            run: 46282960592
+            input: corrected/playback-samples
+            start: 144
+            end: 152
+          - segment: f57-60
+            artifact: final-tail-calculation
+            run: 46285819372
+            input: corrected/playback-samples
+            start: 152
+            end: 160
+    runs-on: ubuntu-latest
+    timeout-minutes: 220
+    env:
+      QA_INPUT: test-results/input/${{ matrix.input }}
+      QA_BONE: ${{ matrix.bone }}
+      QA_START: '${{ matrix.start }}'
+      QA_END: '${{ matrix.end }}'
+      QA_STORED_PLAYBACK: '1'
+      QA_MAX_CELLS: '1000000'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - name: Require tail calculation completion before tail audit
+        if: matrix.segment == 'f57-60'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 300); do
+            status=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/46285819372 --jq '.status')
+            if [ "$status" = completed ]; then
+              test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/46285819372 --jq '.conclusion')" = success
+              exit 0
+            fi
+            sleep 30
+          done
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: test-results/input/
+          run-id: ${{ matrix.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - name: Check every stored triangle and time interval without relaxing the guard
+        run: |
+          python - <<'PY'
+          import json,os,subprocess
+          from pathlib import Path
+          a,b=map(int,(os.environ['QA_START'],os.environ['QA_END']))
+          d=1 if b>a else -1
+          rows=[]
+          for k in range(a,b,d):
+              path=Path('test-results/triangle-depth')/str(k)
+              env={**os.environ,'QA_FRAME_INDEX':str(k),'QA_DIRECTION':str(d),'QA_OUTPUT':str(path)}
+              subprocess.run(['python','scripts/experimental/audit-levator-continuous-triangle-depth.py'],env=env,check=True)
+              r=json.loads((path/'report.json').read_text())
+              assert r['triangles']==31230 and r['storedFloat32Path']
+              assert (r['fromIndex'],r['toIndex'])==(k,k+d)
+              assert r['guardMm']==.1 and r['allTriangleDepthIntervalsWithinGuard'],r
+              rows.append(r)
+          assert len(rows)==abs(b-a)
+          Path('test-results/triangle-depth/summary.json').write_text(json.dumps({'rows':rows,'complete':True,'productAccepted':False},indent=2)+'\n')
+          print('LEVATOR_TRIANGLE_SEGMENT_REPORT '+json.dumps({'bone':os.environ['QA_BONE'],'start':a,'end':b,'intervals':len(rows),'triangleFrameIntervals':len(rows)*31230,'guardMm':.1,'allPassed':True}))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reference-triangles-${{ matrix.segment }}-${{ matrix.bone }}
+          path: test-results/triangle-depth/

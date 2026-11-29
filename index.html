@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1">
-<meta name="app-version" content="0.75.3"><meta name="release-status" content="validation-in-progress">
+<meta name="app-version" content="0.76.0"><meta name="release-status" content="validation-in-progress">
 <meta name="theme-color" content="#0b1220"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="上肢3D"><title>上肢3D解剖ラボ | 両上肢・頭部・頸椎</title>
 <style>
 :root {color-scheme:dark; --bg:#090f1a;--panel:#111d2d;--border:#29394b;--txt:#e7edf5;--mute:#93a5bb;--accent:#63d7d0;--accent2:#e9b875}
@@ -259,7 +259,7 @@ body:not(.developer-mode) #labTools .diagnostic-fold:not([data-dev]) .detail{dis
 </head>
 <body>
 <div class="app">
-<header class="header"><div><div class="eyebrow">INTERACTIVE ANATOMY / BIOMECHANICS</div><h1>上肢 3D 解剖ラボ <span style="font-size:10px;color:#79b5b8;vertical-align:middle">v0.75.3</span></h1><p class="sub">肩甲骨・鎖骨・上腕骨・橈骨・尺骨 — 肩・肘・前腕の連動を探る</p><p class="sub"><a href="./levator-preview.html" style="color:#79b5b8">研究用：肩甲挙筋の検証済み変形を再生</a>（限定姿勢・検証中）</p></div><div class="pill">ANATOMICAL MESH · v0.75.3</div></header>
+<header class="header"><div><div class="eyebrow">INTERACTIVE ANATOMY / BIOMECHANICS</div><h1>上肢 3D 解剖ラボ <span style="font-size:10px;color:#79b5b8;vertical-align:middle">v0.76.0</span></h1><p class="sub">肩甲骨・鎖骨・上腕骨・橈骨・尺骨 — 肩・肘・前腕の連動を探る</p><p class="sub"><a href="./levator-reference.html" style="color:#79b5b8">研究用：肩甲挙筋と骨格の参照経路</a>（限定姿勢・研究版）</p></div><div class="pill">ANATOMICAL MESH · v0.76.0</div></header>
 <main class="layout">
 <div class="viewer-column">
 <div class="sr-only" aria-live="polite" aria-label="モデルの読み込み状況"><span id="modelLoadState">実骨格メッシュを読み込み中…</span><span class="badgeLive">3D描画準備中</span></div>
@@ -269,7 +269,7 @@ body:not(.developer-mode) #labTools .diagnostic-fold:not([data-dev]) .detail{dis
  <button type="button" id="controlToggle" class="view-action" aria-expanded="false" aria-controls="labTools">☷ 調節</button>
  <button type="button" id="immersiveToggle" class="view-action" aria-pressed="false">⛶ 全画面</button>
 </div><button type="button" id="edgeMenuButton" aria-label="設定メニューを開く" aria-controls="labTools" aria-expanded="false">☰</button>
-<div id="edgeBrand" aria-hidden="true">上肢3D解剖ラボ · v0.75.3</div><button id="v56QuickSide" type="button" aria-label="操作中の腕（直接操作で自動選択／手動切替も可）：右）">右</button>
+<div id="edgeBrand" aria-hidden="true">上肢3D解剖ラボ · v0.76.0</div><button id="v56QuickSide" type="button" aria-label="操作中の腕（直接操作で自動選択／手動切替も可）：右）">右</button>
 <nav class="edge-rail" aria-label="3Dモデルのクイック操作（つかむ・ひねる・移動）">
  <button type="button" id="edgeQuickGrab" aria-label="骨をつかんで曲げ伸ばし" aria-pressed="false" title="曲げ伸ばし：骨をドラッグ">✋</button>
  <button type="button" id="edgeQuickTwist" aria-label="前腕の回内・回外や肩の回旋を操作する" aria-pressed="false" title="ひねる：前腕や上腕を左右にドラッグ">↻</button>
@@ -284,7 +284,7 @@ body:not(.developer-mode) #labTools .diagnostic-fold:not([data-dev]) .detail{dis
 
 </div>
 <section class="side" id="labTools">
-<div class="edge-drawer-head"><div><strong>☰ 操作メニュー</strong><small>上肢3D 解剖ラボ v0.75.3</small></div><button type="button" id="edgeMenuClose" aria-label="メニューを閉じる">×</button></div>
+<div class="edge-drawer-head"><div><strong>☰ 操作メニュー</strong><small>上肢3D 解剖ラボ v0.76.0</small></div><button type="button" id="edgeMenuClose" aria-label="メニューを閉じる">×</button></div>
 <details class="control-fold" id="highlightFold" open><summary>筋肉ハイライト</summary><div class="fold-body"><div class="control" id="muscleHighlightPanel"><label for="muscleHighlightSelect">対象の筋肉</label><select id="muscleHighlightSelect"><option value="">強調なし</option></select><label for="muscleHighlightSide">強調する側</label><select id="muscleHighlightSide"><option value="both">両側</option><option value="right">右</option><option value="left">左</option></select><label class="switch"><input type="checkbox" id="muscleHighlightDim" checked>他の筋肉をグレー表示</label><label class="switch"><input type="checkbox" id="muscleHighlightOnly">選択筋だけ表示</label><button type="button" id="muscleHighlightClear">解除</button><p id="muscleHighlightStatus" class="detail" role="status">強調なし。金色は選択を示し、筋活動・筋力を意味しません。</p></div></div></details>
 <details class="control-fold"><summary>左右・頭部・胸郭</summary><div class="fold-body">
 <div class="control"><label>両腕の姿勢（左右を同時設定）</label><div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" id="v572Forward">前ならえ</button><button type="button" id="v572T">T字</button><button type="button" id="v572Up">バンザイ</button><button type="button" id="v572Neutral">基本肢位</button></div><div class="detail">前ならえ：肩前方挙上90°、肘伸展、手首中立、手掌内向きの近似。</div></div>
@@ -366,7 +366,7 @@ body:not(.developer-mode) #labTools .diagnostic-fold:not([data-dev]) .detail{dis
 <div class="detail"><a href="https://github.com/szkawaharu/upper-limb-anatomy-lab/blob/main/docs/THORAX_V0571.md" target="_blank" rel="noopener noreferrer">胸郭の出典・検証範囲</a>。胸郭は静的な解剖形状です。呼吸や肩甲胸郭の接触計算は未実装。</div>
 <div class="detail">右上の「右／左」ボタンでも切替可能。左右の角度は独立保持、筋・骨の表示設定は共通。反対側は右の実骨形状の鏡映。胸郭・脊椎はBodyParts3Dの解剖メッシュを優先し、取得失敗時は旧近似へ切替。背部筋はv0.56の近似形状のままです。</div>
 </div></details><details class="edge-help control-fold"><summary>操作方法<span class="fold-note">ヘルプ</span></summary><div class="fold-body"><div class="immersive-tips">操作：1本指ドラッグで視点回転（初期設定は逆方向）。<strong>骨を約0.4秒長押し → ドラッグで関節操作。右端の「✋」は曲げ伸ばし、「↻」は前腕の回内・回外と上腕の内旋・外旋。↻では骨を左右にドラッグするか、2本指でひねって調整できます。<strong>3本指で左右にスワイプすると、<strong>上腕付近は肩の内旋・外旋、前腕付近は回内・回外</strong>を操作できます。判断しにくいときは上部の関節指定で「上腕：回旋」「前腕：回内外」を固定できます。</strong>iPhoneで選択メニューが出る場合は「✋」または「↻」をONにして直接ドラッグ</strong>。2本指は視点移動・ピンチ。選びにくい関節は上部メニューで指定できます。</div></div></details><div class="note" id="launchTip"><strong>iPhoneでモデルが表示されない場合</strong>：HTMLファイルのプレビューではJavaScriptが実行されない場合があります。HTMLファイルをWebサイトとして公開し、SafariでURLを開いてください。下の操作ボタンはブラウザ版で機能します。</div>
-<details class="control-fold" id="medicalStudyPanel"><summary>解剖学の解説</summary>
+<details class="control-fold" id="medicalStudyPanel"><summary>解剖学の解説</summary><p><a href="./levator-reference.html" style="color:#79b5b8">肩甲挙筋と骨格の参照表示（研究版）</a></p>
 <div class="fold-body med-study">
  <p class="med-reliability"><strong>学習用の解剖知識は出典と照合。</strong> ただし、3D筋肉・腱は推定形状で、実測した付着面や筋腱滑走ではありません。医学部生向け教材としての形態・運動学的検証は未完了です。</p>
  <label for="medicalStudySelect">学習する筋肉を選択</label>
@@ -3924,7 +3924,7 @@ function v572Preset(name){
  feedbackJoint({forward:'両腕：前ならえ',t:'両腕：T字',up:'両腕：バンザイ',neutral:'両腕：基本肢位'}[name]);
 }
 for(const [id,p] of [['v572Forward','forward'],['v572T','t'],['v572Up','up'],['v572Neutral','neutral']])$(id).addEventListener('click',()=>v572Preset(p));
-window.__labPerformance=()=>({version:'v0.75.3',moving:v572Moving,mode:$('v572Quality').value,pixelRatio:v572RenderScale(),pendingPose:v572Pending,geometryUnchanged:true,autoFitOnJointEnd:$('v572Fit').checked,dragEngine:v71DragEngine?.version||v681DragEngine?.version||null});
+window.__labPerformance=()=>({version:'v0.76.0',moving:v572Moving,mode:$('v572Quality').value,pixelRatio:v572RenderScale(),pendingPose:v572Pending,geometryUnchanged:true,autoFitOnJointEnd:$('v572Fit').checked,dragEngine:v71DragEngine?.version||v681DragEngine?.version||null});
 window.__labForwardPose=()=>({realReady,forwardAxis:realReady?'world -Z':'world +Z',palm:v572ChoosePalm(),clinicalValidation:false});
 
 
@@ -4909,7 +4909,7 @@ window.__labShoulderV076=()=>{
  const connections=RigDiagnostics.connections(model,bones,RADIAL_HEAD_REF,DISTAL_ULNA_REF).map(r=>left?{...r,restPivot:v56Reflect(r.restPivot),parentMeshLocal:[-r.parentMeshLocal[0],...r.parentMeshLocal.slice(1)],childMeshLocal:[-r.childMeshLocal[0],...r.childMeshLocal.slice(1)],parentWorld:v56Reflect(r.parentWorld),childWorld:v56Reflect(r.childWorld)}:r);
  const selected=v76SelectedMuscle();
  const sourceBoneSafeguard=model.body?{enabled:settings.sync&&$('v61Scap').checked,method:'source-conservative target-tangent halfspaces',sourceAtlas:model.body.sourceCommit,samples:model.bodySamples.length,minimumTangentSupportMm:Math.min(...model.bodySamples.map((v,i)=>dot(model.bodyPlanes(pose.prior)[i].n,add(pose.AC,qr(pose.qS,v)))/atlasScale-model.bodyPlanes(pose.prior)[i].h)),supportIsNotEuclideanDistance:true,numericalResidualScaleMm:model.body.residualScaleMm,liveExactTriangleCollision:false}:null;
- return {sourceBoneSafeguard,version:'0.75.3',side:v56Side,units:{source:'mm',worldUnitsPerMm:atlasScale},landmarks:model.landmarks,landmarkCoordinateSpace:'canonical right rest world',calibration:ShoulderRigData.confidence,frames:displayFrames,bones:actual,worldMatrices:Object.fromEntries(Object.entries(actual).map(([id,a])=>[id,RigDiagnostics.matrix(a)])),connections,hierarchy:{clavicle:'thorax/SC',scapula:'clavicle/AC',humerus:'scapula/GH',ulna:'humerus/elbow',radius:'ulna/PRUJ-DRUJ axis'},motion:RigDiagnostics.shoulderMotion(model,pose,{elev:settings.elev,plane:settings.plane,axial:settings.axial,sync:settings.sync}),poseCanonicalRight:pose,contact:model.contact?{surface:model.contact.surface,ellipsoid:model.contact.ellipsoid,samples:model.samples.length,numericalScaleMm:model.sigmaMm,scaleMethod:'1.4826 × MAD of source clearance, floor0.05mm; numerical weight, not tissue thickness'}:null,muscle:selected?RigDiagnostics.muscle(selected):null,exactBoneCollision:false,medicalValidation:false};
+ return {sourceBoneSafeguard,version:'0.76.0',side:v56Side,units:{source:'mm',worldUnitsPerMm:atlasScale},landmarks:model.landmarks,landmarkCoordinateSpace:'canonical right rest world',calibration:ShoulderRigData.confidence,frames:displayFrames,bones:actual,worldMatrices:Object.fromEntries(Object.entries(actual).map(([id,a])=>[id,RigDiagnostics.matrix(a)])),connections,hierarchy:{clavicle:'thorax/SC',scapula:'clavicle/AC',humerus:'scapula/GH',ulna:'humerus/elbow',radius:'ulna/PRUJ-DRUJ axis'},motion:RigDiagnostics.shoulderMotion(model,pose,{elev:settings.elev,plane:settings.plane,axial:settings.axial,sync:settings.sync}),poseCanonicalRight:pose,contact:model.contact?{surface:model.contact.surface,ellipsoid:model.contact.ellipsoid,samples:model.samples.length,numericalScaleMm:model.sigmaMm,scaleMethod:'1.4826 × MAD of source clearance, floor0.05mm; numerical weight, not tissue thickness'}:null,muscle:selected?RigDiagnostics.muscle(selected):null,exactBoneCollision:false,medicalValidation:false};
 };
 let v76Marker=null,v76Axes=null,v76Surface=null,v76SurfaceKey=null;
 const v76Paths=new Map();

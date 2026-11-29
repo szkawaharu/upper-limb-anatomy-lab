@@ -1,0 +1,143 @@
+name: v0.76 levator corrected float32 playback ends
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-float32-ends.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  playback:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: advance48-51
+            artifact: levator-advance51
+            run: 46245699769
+            seed: levator-advance48
+            seed-run: 46232298160
+            checkpoint: segment-end.npz
+            start: 128
+            end: 136
+          - name: advance51-53p25
+            artifact: levator-advance54
+            run: 46246176163
+            seed: levator-advance51
+            seed-run: 46245699769
+            checkpoint: segment-end.npz
+            start: 136
+            end: 142
+          - name: advance53p25-54
+            artifact: levator-transition54-warm
+            run: 46247702471
+            seed: levator-advance54
+            seed-run: 46246176163
+            checkpoint: accepted-002-index-142.npz
+            start: 142
+            end: 144
+          - name: advance54-57
+            artifact: levator-advance57
+            run: 46274772443
+            seed: levator-transition54-warm
+            seed-run: 46247702471
+            checkpoint: segment-end.npz
+            start: 144
+            end: 152
+          - name: reverse12-9
+            artifact: levator-reverse9
+            run: 46245699769
+            seed: levator-reverse12
+            seed-run: 46232298160
+            checkpoint: segment-end.npz
+            start: 32
+            end: 24
+          - name: reverse9-6
+            artifact: levator-reverse6
+            run: 46246176163
+            seed: levator-reverse9
+            seed-run: 46245699769
+            checkpoint: segment-end.npz
+            start: 24
+            end: 16
+          - name: reverse6-0
+            artifact: levator-reverse0
+            run: 46247079753
+            seed: levator-reverse6
+            seed-run: 46246176163
+            checkpoint: segment-end.npz
+            start: 16
+            end: 0
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      QA_INPUT: test-results/input
+      QA_OUTPUT: test-results/corrected
+      QA_INTERPOLATION_SEED: test-results/seed/${{ matrix.checkpoint }}
+      QA_EXPORT_PLAYBACK_SAMPLES: '1'
+      QA_EXPECTED_START: '${{ matrix.start }}'
+      QA_EXPECTED_END: '${{ matrix.end }}'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: test-results/input/
+          run-id: ${{ matrix.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.seed }}
+          path: test-results/seed/
+          run-id: ${{ matrix.seed-run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-forward60
+          path: test-results/frames/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: cp test-results/frames/levator-solid-frames.json "$QA_INPUT/"
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/audit-levator-affine-playback.py
+      - name: Screen quantized trajectory
+        run: |
+          unset QA_INTERPOLATION_SEED
+          export QA_INPUT=test-results/corrected/playback-samples
+          QA_OUTPUT=test-results/audit/swept python scripts/experimental/audit-levator-swept-playback.py
+          QA_OUTPUT=test-results/audit/shared python scripts/experimental/audit-levator-shared-motion.py
+          QA_STORED_PLAYBACK=1 QA_OUTPUT=test-results/audit/volume python scripts/experimental/audit-levator-interpolation.py
+      - name: Enforce stored sample and interval guards
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          root=Path('test-results/audit')
+          def read(name):return json.loads((root/name/'report.json').read_text())
+          s,h,v=map(read,['swept','shared','volume'])
+          p=json.loads(Path('test-results/corrected/report.json').read_text())['rank12StoredFloat32']
+          a,b=int(os.environ['QA_EXPECTED_START']),int(os.environ['QA_EXPECTED_END'])
+          step=1 if b>a else -1
+          expected=[(k,k+step) for k in range(a,b,step)]
+          for report in [s,h,v]:
+              rows=report['rows'];endkey='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert [(x['fromIndex'],x[endkey]) for x in rows]==expected
+          assert p['samplePosesOutsideBand']==p['maxNonPositiveElements']==p['maxCrossingPairs']==0
+          assert p['maxPinErrorMm']<1e-4
+          assert s['allIntervalsScreenedSeparated'] and h['allSharedIntervalsSeparated']
+          assert v['allSegmentsWithinVolumeGuard'] and v['allSegmentsPositive']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-float32-path-${{ matrix.name }}
+          path: |
+            test-results/corrected/
+            test-results/audit/

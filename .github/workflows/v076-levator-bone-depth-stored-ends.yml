@@ -1,0 +1,164 @@
+name: v0.76 levator bone point depth remaining exact stored playback
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths:
+      - '.github/workflows/v076-levator-bone-depth-stored-ends.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        bone: [C1, C2, C3, C4, scapula]
+        segment: [stored36-39, stored39-40p5, stored40p5-42, stored45-48, stored48-51, stored51-53p25, stored53p25-54, stored54-57, stored15-12, stored12-9, stored9-6, stored6-0]
+        include:
+          - segment: stored36-39
+            artifact: levator-float32-path-advance36-39
+            run: 46246307447
+            input: corrected/playback-samples
+            stored: true
+            start: 96
+            end: 104
+          - segment: stored39-40p5
+            artifact: levator-float32-path-advance39-40p5
+            run: 46246307447
+            input: corrected/playback-samples
+            stored: true
+            start: 104
+            end: 108
+          - segment: stored40p5-42
+            artifact: levator-float32-path-advance40p5-42
+            run: 46246307447
+            input: corrected/playback-samples
+            stored: true
+            start: 108
+            end: 112
+          - segment: stored45-48
+            artifact: levator-float32-path-advance45-48
+            run: 46246307447
+            input: corrected/playback-samples
+            stored: true
+            start: 120
+            end: 128
+          - segment: stored48-51
+            artifact: levator-float32-path-advance48-51
+            run: 46282960592
+            input: corrected/playback-samples
+            stored: true
+            start: 128
+            end: 136
+          - segment: stored51-53p25
+            artifact: levator-float32-path-advance51-53p25
+            run: 46282960592
+            input: corrected/playback-samples
+            stored: true
+            start: 136
+            end: 142
+          - segment: stored53p25-54
+            artifact: levator-float32-path-advance53p25-54
+            run: 46282960592
+            input: corrected/playback-samples
+            stored: true
+            start: 142
+            end: 144
+          - segment: stored54-57
+            artifact: levator-float32-path-advance54-57
+            run: 46282960592
+            input: corrected/playback-samples
+            stored: true
+            start: 144
+            end: 152
+          - segment: stored15-12
+            artifact: levator-float32-path-reverse15-12
+            run: 46246307447
+            input: corrected/playback-samples
+            stored: true
+            start: 40
+            end: 32
+          - segment: stored12-9
+            artifact: levator-float32-path-reverse12-9
+            run: 46282960592
+            input: corrected/playback-samples
+            stored: true
+            start: 32
+            end: 24
+          - segment: stored9-6
+            artifact: levator-float32-path-reverse9-6
+            run: 46282960592
+            input: corrected/playback-samples
+            stored: true
+            start: 24
+            end: 16
+          - segment: stored6-0
+            artifact: levator-float32-path-reverse6-0
+            run: 46282960592
+            input: corrected/playback-samples
+            stored: true
+            start: 16
+            end: 0
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      QA_INPUT: test-results/input/${{ matrix.input }}
+      QA_OUTPUT: test-results/depth
+      QA_BONE: ${{ matrix.bone }}
+      QA_START: '${{ matrix.start }}'
+      QA_END: '${{ matrix.end }}'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: test-results/input/
+          run-id: ${{ matrix.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        if: ${{ !matrix.stored }}
+        with:
+          name: ${{ matrix.seed }}
+          path: test-results/seed/
+          run-id: ${{ matrix.seed-run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        if: ${{ !matrix.stored }}
+        with:
+          name: levator-forward60
+          path: test-results/frames/
+          run-id: 46147865629
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - name: Audit stored playback without modifying the coordinates
+        if: ${{ matrix.stored }}
+        run: QA_STORED_PLAYBACK=1 python scripts/experimental/audit-levator-continuous-bone-depth.py
+      - name: Audit extended equilibrium path
+        if: ${{ !matrix.stored }}
+        run: |
+          cp test-results/frames/levator-solid-frames.json "$QA_INPUT/"
+          QA_INTERPOLATION_SEED=test-results/seed/segment-end.npz python scripts/experimental/audit-levator-continuous-bone-depth.py
+      - name: Enforce complete point-frame interval coverage
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          r=json.loads((Path(os.environ['QA_OUTPUT'])/'report.json').read_text())
+          a,b=int(os.environ['QA_START']),int(os.environ['QA_END'])
+          step=1 if b>a else -1
+          assert [(x['fromIndex'],x['toIndex']) for x in r['rows']]==[(k,k+step) for k in range(a,b,step)]
+          assert all(x['samples']==93688 for x in r['rows'])
+          assert r['allPointDepthIntervalsWithinGuard']
+          assert r['storedFloat32Path'] == ${{ matrix.stored && 'True' || 'False' }}
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-depth-${{ matrix.segment }}-${{ matrix.bone }}
+          path: test-results/depth/

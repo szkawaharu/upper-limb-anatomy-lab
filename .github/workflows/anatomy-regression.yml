@@ -5,11 +5,19 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  workflow_run:
+    workflows: ['v0.76 reference-only release candidate gate']
+    branches: [redesign/v076-shoulder]
+    types: [completed]
 permissions:
   contents: read
   actions: read
+concurrency:
+  group: anatomy-regression-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   anatomy-and-geometry:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.id == 46286541876 && github.event.workflow_run.conclusion == 'success')
     name: All offline geometry, muscle engine and cervical regressions
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -29,6 +37,7 @@ jobs:
           name: anatomy-test-results
           path: test-results/
   continuum-reference:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.id == 46286541876 && github.event.workflow_run.conclusion == 'success')
     name: Offline continuum algebra (not anatomical acceptance)
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -68,6 +77,7 @@ jobs:
           python scripts/experimental/test-interior-face-refinement.py
           python scripts/experimental/test-mixed-pressure-reference.py
   real-source-reference:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.id == 46286541876 && github.event.workflow_run.conclusion == 'success')
     name: Full source continuity reference (not anatomical acceptance)
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -84,6 +94,7 @@ jobs:
           name: real-source-reference
           path: test-results/v076-real-source-reference.json
   levator-preview:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.id == 46286541876 && github.event.workflow_run.conclusion == 'success')
     name: Verify research preview and pinned assets
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -101,12 +112,49 @@ jobs:
           path: _site/research-assets/levator/
           run-id: 46248163680
           github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Select only a completed and approved reference data set
+        id: reference
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          conclusion=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/46286541876 --jq '.conclusion // "pending"')
+          if [ "$conclusion" = success ]; then
+            echo "mode=full" >> "$GITHUB_OUTPUT"
+            echo "name=levator-reference-0-60" >> "$GITHUB_OUTPUT"
+            echo "run=46285819372" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=extended" >> "$GITHUB_OUTPUT"
+            echo "name=levator-gated-forward-extended" >> "$GITHUB_OUTPUT"
+            echo "run=46283710995" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.reference.outputs.name }}
+          path: _site/research-assets/levator-reference/
+          run-id: ${{ steps.reference.outputs.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: reference-bones
+          path: _site/research-assets/levator-reference/bones/
+          run-id: 46286183439
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: QA_REFERENCE_MODE=${{ steps.reference.outputs.mode }} node scripts/stage-levator-reference.mjs
       - run: node tests/levator-stored-playback.mjs
       - run: node tests/levator-pose-gate.mjs
+      - run: QA_ASSET=_site/research-assets/levator-reference node tests/levator-stored-playback.mjs
+      - run: QA_ASSET=_site/research-assets/levator-reference node tests/levator-pose-gate.mjs
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: node tests/browser-levator-preview-release.mjs
       - run: node tests/browser-v0752-highlight.mjs
+      - run: QA_REFERENCE_MODE=${{ steps.reference.outputs.mode }} node tests/browser-levator-reference-release.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validated-reference-site
+          path: _site/
+          include-hidden-files: true
   prepare-pages:
     name: Prepare GitHub Pages artifact
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -122,16 +170,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Prepare and validate public files
-        run: node scripts/prepare-pages.mjs
       - uses: actions/download-artifact@v4
         with:
-          name: levator-gated-forward33-48
-          path: _site/research-assets/levator/
-          run-id: 46248163680
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-      - run: QA_ASSET=_site/research-assets/levator node tests/levator-stored-playback.mjs
-      - run: QA_ASSET=_site/research-assets/levator node tests/levator-pose-gate.mjs
+          name: validated-reference-site
+          path: _site/
+      - name: Verify the exact previously tested site commit and data scope
+        run: |
+          node --input-type=module - <<'JS'
+          import {readFileSync} from 'node:fs';
+          const info=JSON.parse(readFileSync('_site/build-info.json','utf8'));
+          if(info.commit!==process.env.GITHUB_SHA||info.version!=='0.76.0'||!['extended','full'].includes(info.levatorReference?.mode)||info.levatorReference.productAccepted!==false)throw Error('Staged site metadata mismatch');
+          console.log(JSON.stringify(info));
+          JS
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload static site

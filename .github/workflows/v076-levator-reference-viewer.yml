@@ -1,0 +1,102 @@
+name: v0.76 actual reference bone and muscle viewer
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths: ['.github/workflows/v076-levator-reference-viewer.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QA_OUTPUT: test-results/bones
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy
+      - run: python scripts/experimental/export-levator-reference-bones.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reference-bones
+          path: test-results/bones/
+  extended:
+    needs: bones
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      QA_REFERENCE_MODE: extended
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/prepare-pages.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-gated-forward-extended
+          path: _site/research-assets/levator-reference/
+          run-id: 46283710995
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: reference-bones
+          path: _site/research-assets/levator-reference/bones/
+      - name: Use explicitly labeled extended test page
+        run: |
+          node --input-type=module - <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const path='_site/levator-reference.html';
+          const html=readFileSync(path,'utf8').replace('data-reference="full"','data-reference="extended"').replace('min="0" max="60" step="0.375" value="0"','min="33" max="57" step="0.375" value="33"').replace('0〜60°参照経路','33〜57°検証用参照経路').replace('161姿勢','65姿勢');
+          writeFileSync(path,html);
+          JS
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser-levator-reference-release.mjs
+  complete:
+    needs: [bones, extended]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Require successful complete path generation
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 300); do
+            status=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/46285819372 --jq '.status')
+            if [ "$status" = completed ]; then
+              test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/46285819372 --jq '.conclusion')" = success
+              exit 0
+            fi
+            sleep 30
+          done
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/prepare-pages.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-reference-0-60
+          path: _site/research-assets/levator-reference/
+          run-id: 46285819372
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: reference-bones
+          path: _site/research-assets/levator-reference/bones/
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser-levator-reference-release.mjs
+      - run: QA_ASSET=_site/research-assets/levator-reference node tests/levator-stored-playback.mjs
+      - run: QA_ASSET=_site/research-assets/levator-reference node tests/levator-pose-gate.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v076-reference-viewer-candidate
+          path: _site/
