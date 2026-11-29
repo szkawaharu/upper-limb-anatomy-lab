@@ -65,10 +65,11 @@ for f in files:
     for k in ['rest','tets','faces','fixed','classes','center']:
         assert np.array_equal(old[k],new[k]),k
     i,j=int(old['index']),int(new['index'])
-    assert i<j
+    assert i!=j
+    step=1 if j>i else -1
     x,y=samples(old['nodes'][:n]+old['center']),samples(new['nodes'][:n]+new['center'])
-    for k in range(i,j):
-        fa,fb=frames[k],frames[k+1]
+    for k in range(i,j,step):
+        fa,fb=frames[k],frames[k+step]
         s=fa['scale'];o=np.asarray(fa['sourceOrigin']);shift=np.array([0,1.70,.08])
         assert s==fb['scale'] and np.array_equal(o,fb['sourceOrigin'])
         ba,bb=fa['bones'][key],fb['bones'][key]
@@ -77,9 +78,9 @@ for f in files:
             return (((1-t)*x+t*y)-o)@Q.T*s+shift
         def atlas(local):
             return (local+ba['rest']-shift)/s@Q+o
-        result=screen_depth(world((k-i)/(j-i)),world((k+1-i)/(j-i)),
+        result=screen_depth(world((k-i)/(j-i)),world((k+step-i)/(j-i)),
             ba['q'],bb['q'],ba['p'],bb['p'],s,atlas,signed_query,baseline)
-        row={'fromIndex':k,'toIndex':k+1,'fromDeg':k*.375,'toDeg':(k+1)*.375,**result}
+        row={'fromIndex':k,'toIndex':k+step,'fromDeg':k*.375,'toDeg':(k+step)*.375,**result}
         rows.append(row)
         print('LEVATOR_CONTINUOUS_BONE_CASE '+json.dumps(row),flush=True)
     old=new
