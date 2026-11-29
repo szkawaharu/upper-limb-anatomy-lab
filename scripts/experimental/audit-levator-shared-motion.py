@@ -22,16 +22,23 @@ def synthetic():
 synthetic()
 src=Path(os.environ['QA_INPUT']);out=Path(os.environ['QA_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
 files=sorted(src.glob('accepted-*-index-*.npz'));assert files
-old=np.load(os.environ['QA_INTERPOLATION_SEED']);rows=[]
+old=np.load(os.environ['QA_INTERPOLATION_SEED']) if 'QA_INTERPOLATION_SEED' in os.environ else None
+rows=[]
 for f in files:
     new=np.load(f)
+    if old is None:
+        old=new;continue
     for k in ['rest','tets','faces','fixed','classes','center']:assert np.array_equal(old[k],new[k]),k
-    a,b=int(old['index']),int(new['index']);assert a!=b
+    a,b=int(old['index']),int(new['index'])
+    if a==b:
+        assert np.array_equal(old['nodes'],new['nodes']), 'duplicate frame differs'
+        old=new;continue
     result=audit_shared_motion(old['nodes'],new['nodes'],new['faces'])
     row={'fromIndex':a,'toIndex':b,'fromDeg':a*.375,'toDeg':b*.375,**result}
     rows.append(row)
     print('LEVATOR_SHARED_MOTION_CASE '+json.dumps({**row,'groups':[dict(g,unresolved=g['unresolved'][:10]) for g in row['groups']]}),flush=True)
     old=new
+assert rows, 'no nonzero interpolation interval audited'
 report={'rows':rows,'allSharedIntervalsSeparated':all(r['allSharedPairsSeparatedBeyondSharedFeature'] for r in rows),'productAccepted':False,'exactArithmeticCertified':False}
 (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
 print('LEVATOR_SHARED_MOTION_REPORT '+json.dumps({'intervals':len(rows),'allSharedIntervalsSeparated':report['allSharedIntervalsSeparated'],'unresolved':sum(g['unresolvedCount'] for r in rows for g in r['groups']),'totalSharedPairs':sum(g['pairs'] for r in rows for g in r['groups'])}),flush=True)
