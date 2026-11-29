@@ -1,0 +1,70 @@
+name: v0.76 reference-only release candidate gate
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths: ['.github/workflows/v076-reference-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Require complete path, source-bone viewer and all remaining triangle jobs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 450); do
+            ready=true
+            for run in 46285819372 46286183439 46286274487; do
+              status=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$run --jq '.status')
+              if [ "$status" = completed ]; then
+                test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$run --jq '.conclusion')" = success
+              else
+                ready=false
+              fi
+            done
+            if [ "$ready" = true ]; then exit 0; fi
+            sleep 30
+          done
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v076-reference-viewer-candidate
+          path: _site/
+          run-id: 46286183439
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-gated-forward33-48
+          path: _site/research-assets/levator/
+          run-id: 46248163680
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Keep original preview, expose the full reference viewer without implying full anatomy acceptance
+        run: |
+          node --input-type=module - <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const path='_site/levator-preview.html',h=readFileSync(path,'utf8');
+          const next=h.replace('<h1>肩甲挙筋：連続変形の研究用再生</h1>','<h1>肩甲挙筋：連続変形の研究用再生</h1><p><a href="./levator-reference.html">骨格付き0〜60°参照経路（v0.76研究候補）</a></p>');
+          if(next===h)throw Error('Missing preview link insertion point');
+          writeFileSync(path,next);
+          writeFileSync('_site/research-assets/levator-reference/validation-status.json',JSON.stringify({kind:'research-reference-only',referenceFrames:161,scope:'right levator, coupled neck and elevation plane 40 degrees; low-angle segment reverse traversal',pointDepthIncreaseGuardMm:.1,fullTriangleDepthIncreaseGuardMm:.1,localJGuard:[.95,1.05],sourceRuns:[46285819372,46286183439,46286274487,46282985449,46246260268,46283734074,46245788988],absolutePenetrationFree:false,arbitraryPoseValidated:false,allMusclesValidated:false,clinicalValidation:false,realMobileDeviceValidated:false,productAccepted:false,publicDeploymentAuthorizedByValidation:false},null,2)+'\n');
+          JS
+      - run: QA_ASSET=_site/research-assets/levator-reference node tests/levator-stored-playback.mjs
+      - run: QA_ASSET=_site/research-assets/levator-reference node tests/levator-pose-gate.mjs
+      - run: QA_ASSET=_site/research-assets/levator node tests/levator-stored-playback.mjs
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser-levator-reference-release.mjs
+      - run: node tests/browser-levator-preview-release.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v076-verified-reference-site-candidate
+          path: _site/
