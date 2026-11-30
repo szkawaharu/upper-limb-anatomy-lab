@@ -29,7 +29,9 @@ initial_volume_rho=int(os.environ.get('QA_INITIAL_VOLUME_RHO','300'))
 assert initial_volume_rho in (300,1000)
 framesfile=Path(os.environ['QA_FRAME_FILE']);frames=json.loads(framesfile.read_text())['frames']
 assert len(frames)==161
-assert all(f['index']==i and f['elev']==i*.375 and f['neck']==i*.375 and f['plane']==40 and f['backend']==('qa-additive-preview' if f['elev']>40 else 'validated-field') for i,f in enumerate(frames))
+frame_mode=os.environ.get('QA_FRAME_MODE','research-preview')
+assert frame_mode in ('research-preview','actual-normal')
+assert all(f['index']==i and f['elev']==i*.375 and f['neck']==i*.375 and f['plane']==40 and f['backend']==('qa-additive-preview' if frame_mode=='research-preview' and f['elev']>40 else 'validated-field') for i,f in enumerate(frames))
 Q=np.array([[-1,0,0],[0,0,1],[0,1,0]],float);keys=['C1','C2','C3','C4','scapula']
 def target(i):
     f=frames[i];s=f['scale'];o=np.asarray(f['sourceOrigin']);shift=np.array([0,1.70,.08])
@@ -142,7 +144,7 @@ else:
     z,path=follow(start_nodes,start_index,destinations,solve_at,on_accept)
     if path['completed']:save(z,path['index'],'segment-end.npz')
     summary={'mode':mode,'completed':path['completed'],'index':path['index'],'path':path}
-summary.update(productAccepted=False,continuousCollisionCertified=False,boneContactEvaluated=False,stretchStrength=strength,warmContactInitialGuess=warm_contact,innerBudget=inner_budget,initialVolumeRho=initial_volume_rho)
+summary.update(frameMode=frame_mode,productAccepted=False,continuousCollisionCertified=False,boneContactEvaluated=False,stretchStrength=strength,warmContactInitialGuess=warm_contact,innerBudget=inner_budget,initialVolumeRho=initial_volume_rho)
 (out/'report.json').write_text(json.dumps(summary,indent=2)+'\n')
 print('LEVATOR_SEPARATION_PATH_REPORT '+json.dumps(summary),flush=True)
 if not summary['completed']:raise SystemExit(2)
