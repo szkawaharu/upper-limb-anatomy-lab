@@ -2,7 +2,7 @@
 
 スマートフォン対応の上肢骨格・筋肉・腱を観察する教育用Webアプリ。動作と形態は**解剖学的に未検証の近似を含み、臨床用・診断用ではありません**。
 
-**この実装：v0.75.3（根本改修の中間公開・検証継続中）**。公開中の版とSHAは[build-info.json](https://szkawaharu.github.io/upper-limb-anatomy-lab/build-info.json)を確認してください。形状・体積・医学的正確性の合格を示す版番号ではありません。
+**この実装：v0.76.0（研究版・根本改修継続中）**。公開中の版とSHAは[build-info.json](https://szkawaharu.github.io/upper-limb-anatomy-lab/build-info.json)を確認してください。形状・体積・医学的正確性の合格を示す版番号ではありません。
 
 2026-11-27：実骨面の監査で見つかった肩甲骨の肋骨侵入に拘束を追加し、1°刻み543姿勢を再検証しました。[骨格の結果と限界](docs/BONE_CONTACT_V076.md)、[筋の再監査と不採用実験](docs/MUSCLE_DEFORMATION_V076.md)、[引継ぎ](WORKING_STATE_V076.md)。2026-11-29：ユーザー指示による中間公開。肩甲挙筋の検証済み33〜48°の研究用再生を別ページに追加し、通常の筋変形と区別します。全筋の新方式への移行は未完了です。
 
@@ -13,6 +13,10 @@
 - **v0.54の保存ブランチ**：[`archive/v0.54-before-anatomy-rebuild`](../../tree/archive/v0.54-before-anatomy-rebuild)
 - **v0.53の保存ブランチ**：[`archive/v0.53-before-review`](../../tree/archive/v0.53-before-review)
 - **v0.51の保存ブランチ**：[`archive/v0.51-before-scapular-fix`](../../tree/archive/v0.51-before-scapular-fix)
+
+## v0.76.0 骨格付き肩甲挙筋の研究参照
+
+保存データで肩甲挙筋と頸椎C1〜C4・右肩甲骨を同時表示する[参照ページ](levator-reference.html)を追加。公開時に確定した範囲はページとbuild-info.jsonに明記する。全筋・任意姿勢・初期重なり・実機性能・医学的妥当性は未解決。通常の筋変形は置換しない。
 
 ## v0.75.3 操作メニュー整理
 

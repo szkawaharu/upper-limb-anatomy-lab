@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1">
-<meta name="app-version" content="0.75.3"><meta name="release-status" content="validation-in-progress">
+<meta name="app-version" content="0.76.0"><meta name="release-status" content="validation-in-progress">
 <meta name="theme-color" content="#0b1220"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="上肢3D"><title>上肢3D解剖ラボ | 両上肢・頭部・頸椎</title>
 <style>
 :root {color-scheme:dark; --bg:#090f1a;--panel:#111d2d;--border:#29394b;--txt:#e7edf5;--mute:#93a5bb;--accent:#63d7d0;--accent2:#e9b875}
@@ -259,7 +259,7 @@ body:not(.developer-mode) #labTools .diagnostic-fold:not([data-dev]) .detail{dis
 </head>
 <body>
 <div class="app">
-<header class="header"><div><div class="eyebrow">INTERACTIVE ANATOMY / BIOMECHANICS</div><h1>上肢 3D 解剖ラボ <span style="font-size:10px;color:#79b5b8;vertical-align:middle">v0.75.3</span></h1><p class="sub">肩甲骨・鎖骨・上腕骨・橈骨・尺骨 — 肩・肘・前腕の連動を探る</p><p class="sub"><a href="./levator-preview.html" style="color:#79b5b8">研究用：肩甲挙筋の検証済み変形を再生</a>（限定姿勢・検証中）</p></div><div class="pill">ANATOMICAL MESH · v0.75.3</div></header>
+<header class="header"><div><div class="eyebrow">INTERACTIVE ANATOMY / BIOMECHANICS</div><h1>上肢 3D 解剖ラボ <span style="font-size:10px;color:#79b5b8;vertical-align:middle">v0.76.0</span></h1><p class="sub">肩甲骨・鎖骨・上腕骨・橈骨・尺骨 — 肩・肘・前腕の連動を探る</p><p class="sub"><a href="./levator-reference.html" style="color:#79b5b8">研究用：肩甲挙筋と骨格の参照経路</a>（限定姿勢・研究版）</p></div><div class="pill">ANATOMICAL MESH · v0.76.0</div></header>
 <main class="layout">
 <div class="viewer-column">
 <div class="sr-only" aria-live="polite" aria-label="モデルの読み込み状況"><span id="modelLoadState">実骨格メッシュを読み込み中…</span><span class="badgeLive">3D描画準備中</span></div>
@@ -269,7 +269,7 @@ body:not(.developer-mode) #labTools .diagnostic-fold:not([data-dev]) .detail{dis
  <button type="button" id="controlToggle" class="view-action" aria-expanded="false" aria-controls="labTools">☷ 調節</button>
  <button type="button" id="immersiveToggle" class="view-action" aria-pressed="false">⛶ 全画面</button>
 </div><button type="button" id="edgeMenuButton" aria-label="設定メニューを開く" aria-controls="labTools" aria-expanded="false">☰</button>
-<div id="edgeBrand" aria-hidden="true">上肢3D解剖ラボ · v0.75.3</div><button id="v56QuickSide" type="button" aria-label="操作中の腕（直接操作で自動選択／手動切替も可）：右）">右</button>
+<div id="edgeBrand" aria-hidden="true">上肢3D解剖ラボ · v0.76.0</div><button id="v56QuickSide" type="button" aria-label="操作中の腕（直接操作で自動選択／手動切替も可）：右）">右</button>
 <nav class="edge-rail" aria-label="3Dモデルのクイック操作（つかむ・ひねる・移動）">
  <button type="button" id="edgeQuickGrab" aria-label="骨をつかんで曲げ伸ばし" aria-pressed="false" title="曲げ伸ばし：骨をドラッグ">✋</button>
  <button type="button" id="edgeQuickTwist" aria-label="前腕の回内・回外や肩の回旋を操作する" aria-pressed="false" title="ひねる：前腕や上腕を左右にドラッグ">↻</button>
@@ -284,12 +284,12 @@ body:not(.developer-mode) #labTools .diagnostic-fold:not([data-dev]) .detail{dis
 
 </div>
 <section class="side" id="labTools">
-<div class="edge-drawer-head"><div><strong>☰ 操作メニュー</strong><small>上肢3D 解剖ラボ v0.75.3</small></div><button type="button" id="edgeMenuClose" aria-label="メニューを閉じる">×</button></div>
+<div class="edge-drawer-head"><div><strong>☰ 操作メニュー</strong><small>上肢3D 解剖ラボ v0.76.0</small></div><button type="button" id="edgeMenuClose" aria-label="メニューを閉じる">×</button></div>
 <details class="control-fold" id="highlightFold" open><summary>筋肉ハイライト</summary><div class="fold-body"><div class="control" id="muscleHighlightPanel"><label for="muscleHighlightSelect">対象の筋肉</label><select id="muscleHighlightSelect"><option value="">強調なし</option></select><label for="muscleHighlightSide">強調する側</label><select id="muscleHighlightSide"><option value="both">両側</option><option value="right">右</option><option value="left">左</option></select><label class="switch"><input type="checkbox" id="muscleHighlightDim" checked>他の筋肉をグレー表示</label><label class="switch"><input type="checkbox" id="muscleHighlightOnly">選択筋だけ表示</label><button type="button" id="muscleHighlightClear">解除</button><p id="muscleHighlightStatus" class="detail" role="status">強調なし。金色は選択を示し、筋活動・筋力を意味しません。</p></div></div></details>
 <details class="control-fold"><summary>左右・頭部・胸郭</summary><div class="fold-body">
 <div class="control"><label>両腕の姿勢（左右を同時設定）</label><div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" id="v572Forward">前ならえ</button><button type="button" id="v572T">T字</button><button type="button" id="v572Up">バンザイ</button><button type="button" id="v572Neutral">基本肢位</button></div><div class="detail">前ならえ：肩前方挙上90°、肘伸展、手首中立、手掌内向きの近似。</div></div>
 <div class="control"><label for="v572Quality">描画品質</label><select id="v572Quality"><option value="auto">自動（操作中軽量／停止後高精細）</option><option value="light">軽量優先</option><option value="high">常に高精細</option></select><div id="v572QualityStatus" class="detail" role="status">自動品質</div></div>
-<label class="switch"><input id="v572Fit" type="checkbox" checked>関節・視点操作終了時、画面外の骨格を自動フィット（手動拡大・移動を尊重）</label>
+
 <div class="detail">骨・筋肉のメッシュ精度は変更しません。肩甲帯の前方移動は模式運動です。</div>
 <label for="v56Side">操作する腕（関節角度・直接操作）</label><select id="v56Side"><option value="right">右腕</option><option value="left">左腕</option></select>
 <label class="switch"><input id="v56Both" type="checkbox" checked>両腕を表示（OFF：選択中の腕だけ）</label>
@@ -366,7 +366,7 @@ body:not(.developer-mode) #labTools .diagnostic-fold:not([data-dev]) .detail{dis
 <div class="detail"><a href="https://github.com/szkawaharu/upper-limb-anatomy-lab/blob/main/docs/THORAX_V0571.md" target="_blank" rel="noopener noreferrer">胸郭の出典・検証範囲</a>。胸郭は静的な解剖形状です。呼吸や肩甲胸郭の接触計算は未実装。</div>
 <div class="detail">右上の「右／左」ボタンでも切替可能。左右の角度は独立保持、筋・骨の表示設定は共通。反対側は右の実骨形状の鏡映。胸郭・脊椎はBodyParts3Dの解剖メッシュを優先し、取得失敗時は旧近似へ切替。背部筋はv0.56の近似形状のままです。</div>
 </div></details><details class="edge-help control-fold"><summary>操作方法<span class="fold-note">ヘルプ</span></summary><div class="fold-body"><div class="immersive-tips">操作：1本指ドラッグで視点回転（初期設定は逆方向）。<strong>骨を約0.4秒長押し → ドラッグで関節操作。右端の「✋」は曲げ伸ばし、「↻」は前腕の回内・回外と上腕の内旋・外旋。↻では骨を左右にドラッグするか、2本指でひねって調整できます。<strong>3本指で左右にスワイプすると、<strong>上腕付近は肩の内旋・外旋、前腕付近は回内・回外</strong>を操作できます。判断しにくいときは上部の関節指定で「上腕：回旋」「前腕：回内外」を固定できます。</strong>iPhoneで選択メニューが出る場合は「✋」または「↻」をONにして直接ドラッグ</strong>。2本指は視点移動・ピンチ。選びにくい関節は上部メニューで指定できます。</div></div></details><div class="note" id="launchTip"><strong>iPhoneでモデルが表示されない場合</strong>：HTMLファイルのプレビューではJavaScriptが実行されない場合があります。HTMLファイルをWebサイトとして公開し、SafariでURLを開いてください。下の操作ボタンはブラウザ版で機能します。</div>
-<details class="control-fold" id="medicalStudyPanel"><summary>解剖学の解説</summary>
+<details class="control-fold" id="medicalStudyPanel"><summary>解剖学の解説</summary><p><a href="./levator-reference.html" style="color:#79b5b8">肩甲挙筋と骨格の参照表示（研究版）</a></p>
 <div class="fold-body med-study">
  <p class="med-reliability"><strong>学習用の解剖知識は出典と照合。</strong> ただし、3D筋肉・腱は推定形状で、実測した付着面や筋腱滑走ではありません。医学部生向け教材としての形態・運動学的検証は未完了です。</p>
  <label for="medicalStudySelect">学習する筋肉を選択</label>
@@ -403,7 +403,8 @@ body:not(.developer-mode) #labTools .diagnostic-fold:not([data-dev]) .detail{dis
 <div class="control zoom-control"><label for="zoomLevel">拡大・縮小 <output id="zoomValue">100%</output></label>
 <div class="zoom-inputs"><button id="zoomOut" type="button" aria-label="縮小">－</button><input id="zoomLevel" type="range" min="65" max="240" step="5" value="100" aria-label="表示倍率"><button id="zoomIn" type="button" aria-label="拡大">＋</button></div>
 <div class="ends"><span>小さく 65%</span><span>大きく 240%</span></div></div>
-<label class="switch"><input id="cameraAuto" type="checkbox">姿勢変更時にも自動フィットする（通常はOFF）</label>
+<label class="switch"><input id="cameraAuto" type="checkbox" autocomplete="off">姿勢変更時に自動フィット（初期OFF）</label>
+<label class="switch"><input id="v572Fit" type="checkbox" autocomplete="off">画面外にはみ出した場合に自動フィット（初期OFF）</label>
 <div class="control"><label>3D画面の操作モード <output id="camModeLabel">回転</output></label><div class="btnrow" role="group" aria-label="指1本で行う操作"><button id="camRotate" type="button" class="active" aria-pressed="true">↻ 1本指で回転</button><button id="camPan" type="button" aria-pressed="false">✥ 1本指で移動</button></div><label class="switch"><input id="invertRotationSwipe" type="checkbox" checked>視点回転のスワイプ方向を逆にする（初期設定）</label>
 <div class="detail">1本指でモデルを回す方向だけ反転します。関節の操作方向は別の設定です。</div>
 <label class="switch"><input id="invertTwistSwipe" type="checkbox" checked>↻・3本指スワイプのひねり方向を逆にする（初期設定）</label>
@@ -2952,7 +2953,7 @@ for(const [button,value] of [['fdsPIPOpen',0],['fdsPIPHalf',50],['fdsPIPBend',90
 for(const [button,value] of [['fdpDIPOpen',0],['fdpDIPHalf',40],['fdpDIPBend',75]])$(button).addEventListener('click',()=>{$('fdpDIPOnly').checked=true;$('fdsPIPOnly').checked=false;for(const f of ['fdpDIPI','fdpDIPM','fdpDIPR','fdpDIPL'])$(f).value=value;update()});
 for(const control of ['fdsPIPOnly','fdpDIPOnly'])$(control).addEventListener('change',()=>{if($(control).checked)$(control==='fdsPIPOnly'?'fdpDIPOnly':'fdsPIPOnly').checked=false;update()});
 const handPresets={handOpen:[0,0,0],handRelax:[42,40,25],handGrip:[100,85,90]};for(const [key,vals] of Object.entries(handPresets))$(key).addEventListener('click',()=>{['fingerCurl','thumbCurl','thumbOpposition'].forEach((f,i)=>$(f).value=vals[i]);$('fdsPIPOnly').checked=false;$('fdpDIPOnly').checked=false;update()});
-const presets={neutral:[0,0,0,0,0],abduct:[90,0,20,0,0],overhead:[180,0,40,0,0],elbow:[0,0,0,120,0],bow:[73,24,20,95,-15]};document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{v572FlushPose();let p=presets[b.dataset.preset];angleFields.forEach((f,i)=>$(f).value=p[i]);document.querySelectorAll('[data-preset]').forEach(x=>x.classList.toggle('active',x===b));update();v572FitIfNeeded()}));document.querySelectorAll('[data-bone]').forEach(b=>b.addEventListener('click',()=>{let key=b.dataset.bone;boneShown[key]=!boneShown[key];b.classList.toggle('off',!boneShown[key]);previousDisplayState=null;displayPreset=null;syncDisplayActions();autoFit=true;fitPose();request()}));
+const presets={neutral:[0,0,0,0,0],abduct:[90,0,20,0,0],overhead:[180,0,40,0,0],elbow:[0,0,0,120,0],bow:[73,24,20,95,-15]};document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{v572FlushPose();let p=presets[b.dataset.preset];angleFields.forEach((f,i)=>$(f).value=p[i]);document.querySelectorAll('[data-preset]').forEach(x=>x.classList.toggle('active',x===b));update();v572FitIfNeeded()}));document.querySelectorAll('[data-bone]').forEach(b=>b.addEventListener('click',()=>{let key=b.dataset.bone;boneShown[key]=!boneShown[key];b.classList.toggle('off',!boneShown[key]);previousDisplayState=null;displayPreset=null;syncDisplayActions();if($('cameraAuto').checked)fitPose();request()}));
 // Fit the CURRENT camera direction, rather than unexpectedly returning to the side view.
 $('resetCam').addEventListener('click',()=>{zoomScale=1;$('zoomLevel').value=100;$('zoomValue').textContent='100%';disableCameraAuto();fitPose();request()});
 // In BodyParts3D +Y points posterior (our world +Z); the old procedural
@@ -2962,7 +2963,7 @@ $('frontView').addEventListener('click',()=>{state.yaw=realReady?Math.PI:0;state
 $('backView').addEventListener('click',()=>{state.yaw=realReady?0:Math.PI;state.pitch=.12;autoFit=true;fitPose();request()});
 // Manual zoom works with or without automatic recentering. Automatic mode does
 // not discard the user's selected magnification during posture changes.
-function disableCameraAuto(){if($('cameraAuto').checked){$('cameraAuto').checked=false;}autoFit=false;v572ManualFraming=true;v572OrbitNeedsFit=false;}
+function disableCameraAuto(){$('cameraAuto').checked=false;$('v572Fit').checked=false;autoFit=false;v572ManualFraming=true;v572OrbitNeedsFit=false;}
 function setZoomPercent(raw){
  const old=zoomScale;zoomScale=clamp(Number(raw)||100,65,240)/100;
  $('zoomLevel').value=Math.round(zoomScale*100);$('zoomValue').textContent=Math.round(zoomScale*100)+'%';
@@ -3524,7 +3525,7 @@ function v56ChooseSide(side){
 }
 $('v56Side').addEventListener('change',()=>v56ChooseSide($('v56Side').value));
 $('v56QuickSide').addEventListener('click',()=>v56ChooseSide(v56Inactive()));
-$('v56Both').addEventListener('change',()=>{fitPose();request()});
+$('v56Both').addEventListener('change',()=>{if($('cameraAuto').checked)fitPose();request()});
 $('v56Back').addEventListener('change',()=>{syncDisplayActions();request()});
 $('v56Copy').addEventListener('click',()=>{v572FlushPose();v56SaveActive();v56PoseBySide[v56Inactive()]={...v56PoseBySide[v56Side]};request();feedbackJoint('反対側へ姿勢をコピーしました')});
 // Procedural axial skeleton: anatomical counts, NOT measured CT geometry.
@@ -3676,7 +3677,7 @@ async function v57LoadTorso(load=v57FetchEntry){
   v57SetStatus(v57ValidateSet(v57State.parts)?'atlas':'partial');
   v61RefreshGuide();
   v73LoadHead().catch(console.warn);
-  if($('cameraAuto').checked||camera===JSON.stringify([state.yaw,state.pitch,state.zoom,state.target]))fitPose();
+  if($('cameraAuto').checked||(!$('v63Loading').hidden&&camera===JSON.stringify([state.yaw,state.pitch,state.zoom,state.target])))fitPose();
   request();
  }finally{v57State.busy=false}
 }
@@ -3692,7 +3693,7 @@ function v57VisibleTorso(){
  if(!$('v571LegacyCart').checked)parts=parts.filter(p=>p.id!=='cartilageR'&&p.id!=='cartilageL');
  return layer==='all'?parts:parts.filter(p=>(p.group||v57FallbackGroup(p.id))===layer);
 }
-$('v57TorsoLayer').addEventListener('change',()=>{fitPose();request()});
+$('v57TorsoLayer').addEventListener('change',()=>{if($('cameraAuto').checked)fitPose();request()});
 $('v57RetryTorso').addEventListener('click',()=>v57LoadTorso().catch(e=>console.warn(e)));
 window.__labThorax=()=>({version:'v0.66.0',mode:v57State.mode,loaded:v57State.loaded,total:V57_MANIFEST.length,failed:v57State.failed.slice(),sourceCommit:V57_SOURCE,groups:{ribs:24,spine:19,sternum:3,cartilage:16,discs:17},rendered:v57State.parts.map(p=>p.id),coreReady:v571HasCore(),sourceBytes:V57_MANIFEST.reduce((s,p)=>s+p.bytes,0),layer:$('v57TorsoLayer').value,actualLeftRightRibs:true,clinicalValidation:false});
 
@@ -3763,7 +3764,7 @@ async function v571RunAudit(){
  }
  return {ready:true,pairs,connections,joints:v571JointAudit(),clinicalValidation:false,notes:'三角形交差候補・境界箱の重なり・頂点距離。包含、同一平面の重複、関節面の医学的適合性は未検証。'};
 }
-$('v571LegacyCart').addEventListener('change',()=>{fitPose();request()});
+$('v571LegacyCart').addEventListener('change',()=>{if($('cameraAuto').checked)fitPose();request()});
 $('v571Joints').addEventListener('change',request);
 $('v571Audit').addEventListener('click',async()=>{
  const b=$('v571Audit'),out=$('v571AuditOut');b.disabled=true;out.textContent='検査中…';
@@ -3874,7 +3875,7 @@ function v572QueuePose(){
 }
 function v572FlushPose(){if(!v572Pending)return;v572Pending=false;update()}
 function v572FitIfNeeded(){
- if(!$('v572Fit').checked)return false;
+ if(!$('v572Fit').checked||v572ManualFraming)return false;
  const pts=poseBoundingPoints(),w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
  const fit=CameraFraming.protect(pts,state,w,h,v64Insets(w,h,document.body.classList.contains('edge-ui')));
  if(!fit)return false;
@@ -3891,7 +3892,7 @@ function v572FinishInteraction(){
 }
 for(const f of v56PoseFields)$(f).addEventListener('change',v572FinishInteraction);
 $('v572Quality').addEventListener('change',()=>{v572FinishInteraction();request()});
-$('v572Fit').addEventListener('change',()=>{if($('v572Fit').checked)v572FitIfNeeded()});
+$('v572Fit').addEventListener('change',()=>{if($('v572Fit').checked){v572ManualFraming=false;v572FitIfNeeded()}});
 function v572PalmFacing(elev,plane,axial,pronation,palm=handPivot.thumbPalmNormal||[0,0,-1]){
  const q=shoulderPoseFor(elev,plane,axial,settings.sync).qH;
  return qr(qm(q,qa(PRONATION_AXIS_LOCAL,rad(pronation))),palm);
@@ -3924,7 +3925,7 @@ function v572Preset(name){
  feedbackJoint({forward:'両腕：前ならえ',t:'両腕：T字',up:'両腕：バンザイ',neutral:'両腕：基本肢位'}[name]);
 }
 for(const [id,p] of [['v572Forward','forward'],['v572T','t'],['v572Up','up'],['v572Neutral','neutral']])$(id).addEventListener('click',()=>v572Preset(p));
-window.__labPerformance=()=>({version:'v0.75.3',moving:v572Moving,mode:$('v572Quality').value,pixelRatio:v572RenderScale(),pendingPose:v572Pending,geometryUnchanged:true,autoFitOnJointEnd:$('v572Fit').checked,dragEngine:v71DragEngine?.version||v681DragEngine?.version||null});
+window.__labPerformance=()=>({version:'v0.76.0',moving:v572Moving,mode:$('v572Quality').value,pixelRatio:v572RenderScale(),pendingPose:v572Pending,geometryUnchanged:true,autoFitOnJointEnd:$('v572Fit').checked,dragEngine:v71DragEngine?.version||v681DragEngine?.version||null});
 window.__labForwardPose=()=>({realReady,forwardAxis:realReady?'world -Z':'world +Z',palm:v572ChoosePalm(),clinicalValidation:false});
 
 
@@ -4909,7 +4910,7 @@ window.__labShoulderV076=()=>{
  const connections=RigDiagnostics.connections(model,bones,RADIAL_HEAD_REF,DISTAL_ULNA_REF).map(r=>left?{...r,restPivot:v56Reflect(r.restPivot),parentMeshLocal:[-r.parentMeshLocal[0],...r.parentMeshLocal.slice(1)],childMeshLocal:[-r.childMeshLocal[0],...r.childMeshLocal.slice(1)],parentWorld:v56Reflect(r.parentWorld),childWorld:v56Reflect(r.childWorld)}:r);
  const selected=v76SelectedMuscle();
  const sourceBoneSafeguard=model.body?{enabled:settings.sync&&$('v61Scap').checked,method:'source-conservative target-tangent halfspaces',sourceAtlas:model.body.sourceCommit,samples:model.bodySamples.length,minimumTangentSupportMm:Math.min(...model.bodySamples.map((v,i)=>dot(model.bodyPlanes(pose.prior)[i].n,add(pose.AC,qr(pose.qS,v)))/atlasScale-model.bodyPlanes(pose.prior)[i].h)),supportIsNotEuclideanDistance:true,numericalResidualScaleMm:model.body.residualScaleMm,liveExactTriangleCollision:false}:null;
- return {sourceBoneSafeguard,version:'0.75.3',side:v56Side,units:{source:'mm',worldUnitsPerMm:atlasScale},landmarks:model.landmarks,landmarkCoordinateSpace:'canonical right rest world',calibration:ShoulderRigData.confidence,frames:displayFrames,bones:actual,worldMatrices:Object.fromEntries(Object.entries(actual).map(([id,a])=>[id,RigDiagnostics.matrix(a)])),connections,hierarchy:{clavicle:'thorax/SC',scapula:'clavicle/AC',humerus:'scapula/GH',ulna:'humerus/elbow',radius:'ulna/PRUJ-DRUJ axis'},motion:RigDiagnostics.shoulderMotion(model,pose,{elev:settings.elev,plane:settings.plane,axial:settings.axial,sync:settings.sync}),poseCanonicalRight:pose,contact:model.contact?{surface:model.contact.surface,ellipsoid:model.contact.ellipsoid,samples:model.samples.length,numericalScaleMm:model.sigmaMm,scaleMethod:'1.4826 × MAD of source clearance, floor0.05mm; numerical weight, not tissue thickness'}:null,muscle:selected?RigDiagnostics.muscle(selected):null,exactBoneCollision:false,medicalValidation:false};
+ return {sourceBoneSafeguard,version:'0.76.0',side:v56Side,units:{source:'mm',worldUnitsPerMm:atlasScale},landmarks:model.landmarks,landmarkCoordinateSpace:'canonical right rest world',calibration:ShoulderRigData.confidence,frames:displayFrames,bones:actual,worldMatrices:Object.fromEntries(Object.entries(actual).map(([id,a])=>[id,RigDiagnostics.matrix(a)])),connections,hierarchy:{clavicle:'thorax/SC',scapula:'clavicle/AC',humerus:'scapula/GH',ulna:'humerus/elbow',radius:'ulna/PRUJ-DRUJ axis'},motion:RigDiagnostics.shoulderMotion(model,pose,{elev:settings.elev,plane:settings.plane,axial:settings.axial,sync:settings.sync}),poseCanonicalRight:pose,contact:model.contact?{surface:model.contact.surface,ellipsoid:model.contact.ellipsoid,samples:model.samples.length,numericalScaleMm:model.sigmaMm,scaleMethod:'1.4826 × MAD of source clearance, floor0.05mm; numerical weight, not tissue thickness'}:null,muscle:selected?RigDiagnostics.muscle(selected):null,exactBoneCollision:false,medicalValidation:false};
 };
 let v76Marker=null,v76Axes=null,v76Surface=null,v76SurfaceKey=null;
 const v76Paths=new Map();
@@ -5112,7 +5113,7 @@ function v63LoadStatus(){
 function v63FinishLoading(){
  v63LoadStatus();
  const complete=realReady&&handReady&&v57State.mode==='atlas'&&v58Meshes.size===V60_ALL.length;
- if(complete){fitPose();request();$('v63Loading').hidden=true;return}
+ if(complete){if($('cameraAuto').checked||!$('v63Loading').hidden&&!v572ManualFraming&&!v572Moving)fitPose();request();$('v63Loading').hidden=true;return}
  $('v63LoadTitle').textContent='一部データを取得できませんでした';
  $('v63LoadRetry').hidden=false;$('v63LoadShow').hidden=false;
  $('v63LoadDetail').textContent+='\n再読み込みするか、取得済み／簡易形状で続けられます。';
@@ -5394,7 +5395,7 @@ async function v73LoadHead(){
    const spec={id:entry.id,name:entry.name,a:'trunk',b:cervicis?'C2':'C0',file:entry.file,morphology:scm?'multi-head':'sheet',originBones:scm?['trunk','clavicle']:['trunk'],side:entry.name.startsWith('left')?'left':'right',region:'neck'},def=MuscleDefinitions.create(spec,data.vertices,data.faces,weights,[a,b]),binding=MuscleDeformation.bind(def,weights),g=gpu(data);if(scm)binding.originBlend=Float32Array.from(data.vertices,p=>smooth(clamp((Math.abs(p[0]-v56Mid())-atlasScale*8)/(atlasScale*25),0,1)));if(scm)binding.definition.attachments[0].blend={bones:['trunk','clavicle'],weights:binding.originBlend,method:'estimated-distance-partition'};v73System.register(binding);target.set(entry.id,{g,spec,common:binding,scm,cervicis});
   }
  }catch(e){v73HeadFailed.push(entry.id);v73System.fallback(entry.id,String(e))}await new Promise(r=>setTimeout(r,0));$('v73NeckStatus').textContent='頭蓋骨 '+v73HeadParts.size+'/22、頸部筋 '+v73NeckMuscles.size+'/6 取得済み'+(v73HeadFailed.length?'／取得失敗 '+v73HeadFailed.length:'')}
- }finally{v73HeadBusy=false;fitPose();request()}
+ }finally{v73HeadBusy=false;if($('cameraAuto').checked||!$('v63Loading').hidden&&!v572ManualFraming&&!v572Moving)fitPose();request()}
 }
 function v73Clavicle(side){const pose=side===v56Side?realPose.clavicle:v56Other.real.clavicle;if(!pose)return {q:ID,p:OR,rest:OR};const a={q:pose[0],p:pose[1],rest:realAnchors.SC};return side==='left'?{q:[a.q[0],-a.q[1],-a.q[2],a.q[3]],p:v56Reflect(a.p),rest:v56Reflect(a.rest)}:a}
 function v73NeckMuscleState(m){
@@ -5421,7 +5422,7 @@ canvas.addEventListener('pointermove',e=>{if(!v73NeckDrag||e.pointerId!==v73Neck
 function v73ReleaseHead(e){if(v73NeckDrag?.pointerId!==e.pointerId)return;e.stopImmediatePropagation();v73NeckDrag=null;v572FinishInteraction();feedbackJoint('頭部回旋を確定しました')}
 for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,v73ReleaseHead,true);
 $('neckRotation').addEventListener('input',()=>v73SetNeck($('neckRotation').value));$('neckReset').addEventListener('click',()=>v73SetNeck(0));$('v73HeadRetry').addEventListener('click',v73LoadHead);
-for(const id of ['v73HeadVisible','v73NeckMusclesVisible'])$(id).addEventListener('change',()=>{fitPose();request()});
+for(const id of ['v73HeadVisible','v73NeckMusclesVisible'])$(id).addEventListener('change',()=>{if($('cameraAuto').checked)fitPose();request()});
 window.__labCervicalV073=()=>({angle:v73NeckAngle,range:[-75,75],relative:v73NeckPose.relative,transforms:v73NeckPose.transforms,skullParts:v73HeadParts.size,neckMuscles:v73NeckMuscles.size,failed:v73HeadFailed,distributionMeasured:false,clinicalValidation:false});
 
 // v0.73 exclusive dispatch. Legacy processors are never called on this path.
@@ -5475,7 +5476,7 @@ $('v73Backend').addEventListener('change',()=>{v56Other.key=null;request()});
 function v73NeckAngleValue(){return typeof v73NeckAngle==='number'?v73NeckAngle:0}
 
 v76InitDiagnostics();initMuscleHighlight();if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('developer')==='1')document.body.classList.add('developer-mode');
-state.yaw=V68_INITIAL_FALLBACK_YAW;state.pitch=V68_INITIAL_PITCH;autoFit=false;
+state.yaw=V68_INITIAL_FALLBACK_YAW;state.pitch=V68_INITIAL_PITCH;$('cameraAuto').checked=false;$('v572Fit').checked=false;autoFit=false;
 try{
  makeFallbackHand();gl.enable(gl.DEPTH_TEST);update();fitPose();frame();
  const timer=setInterval(v63LoadStatus,250);
