@@ -12,6 +12,7 @@ const levatorMaskFile=process.env.QA_LEVATOR_MASK_FILE;
 const levatorMasks=levatorMaskFile?JSON.parse(readFileSync(levatorMaskFile,"utf8")):null;
 const levatorSolidFrames=process.env.QA_LEVATOR_SOLID_FRAMES==="1";
 const levatorIntegration=process.env.QA_LEVATOR_INTEGRATION==="1";
+const levatorAppIntegration=process.env.QA_LEVATOR_APP_INTEGRATION==="1";
 const shoulderCompare=process.env.QA_SHOULDER_MUSCLE_COMPARE==="1"||levatorExperiment||levatorSolidFrames;
 const shoulderPreview=process.env.QA_SHOULDER_PREVIEW==="1";
 const previewFile=process.env.QA_PREVIEW_FILE||"test-results/v076-blend-preview/field.json";
@@ -114,6 +115,7 @@ v73DrawMuscle=(spec,m)=>{
  qaLevatorDraws.push({side,...g,triangles:qaLevatorCache.geometry.count/3});return true;
 };
 window.__qa={
+ renderActualApp(){qaOriginalRender();return {state:window.__labNormalLevatorReference(),glError:gl.getError()};},
  async installLevatorReference(url){
   const {loadLevatorSurface}=await import('./engine/levator-stored-playback.mjs');
   const {createLevatorPoseGate}=await import('./engine/levator-pose-gate.mjs');
@@ -205,7 +207,7 @@ window.__qa={
  render(){render()},
 };
 `;
-await page.route("**/index.html", async (route) => {
+await page.route(/\/index\.html(?:\?.*)?$/, async (route) => {
   const originalHTML=readFileSync("index.html", "utf8");
   const sourceHTML=process.env.QA_SOURCE_MESH==="1"?originalHTML.replace("const key=p.map(x=>Math.round(x/grid)).join(',');","const key=p.join(',');"):originalHTML;
   const html = sourceHTML.replace(
@@ -219,7 +221,7 @@ await page.route("**/index.html", async (route) => {
   await route.fulfill({ body: html, contentType: "text/html" });
 });
 try {
-  await page.goto(process.env.QA_URL || server.url);
+  await page.goto(process.env.QA_URL || server.url+(levatorAppIntegration?"?developer=1":""));
   await page.waitForFunction(
     () =>
       window.__labDeepMuscles?.().loaded.length === 17 &&
@@ -233,6 +235,34 @@ try {
     .click({ timeout: 1000 })
     .catch(() => {});
   console.log("Actual atlas loaded");
+  if(levatorAppIntegration){
+    assert(!shoulderPreview&&!process.env.QA_URL);
+    await page.evaluate(()=>window.__qa.skipRender(true));
+    const state=()=>page.evaluate(()=>window.__labNormalLevatorReference());
+    assert.equal((await state()).enabled,false);
+    assert.equal((await state()).loaded,false);
+    await page.locator('#normalLevatorEnable').evaluate(el=>{el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}));});
+    await page.waitForFunction(()=>window.__labNormalLevatorReference().loaded,{},{timeout:90000});
+    const rows=[];
+    for(const [elev,neck,plane,expect] of [[0,0,40,true],[15,15,40,true],[39.75,39.75,40,true],[40.125,40.125,40,true],[48,48,40,true],[60,60,40,true],[60,59,40,false],[60,60,41,false],[59.99,59.99,40,false]]){
+      const r=await page.evaluate(({elev,neck,plane})=>{
+        window.__qa.both({elev,plane,axial:0,elbow:0,pronation:0},{elev:0,plane:0,axial:0,elbow:0,pronation:0});window.__qa.neck(neck);
+        document.querySelector('#v58Levator').checked=true;document.querySelector('#v56Both').checked=true;
+        return window.__qa.renderActualApp();
+      },{elev,neck,plane});
+      assert.equal(r.glError,0);assert.equal(r.state.rendered,expect,JSON.stringify(r));
+      assert.equal(r.state.cachedIndex,expect?Math.round(elev/.375):null);rows.push({elev,neck,plane,expect,...r});
+    }
+    await page.locator('#normalLevatorAngle').evaluate(el=>{el.value=33;el.dispatchEvent(new Event('input',{bubbles:true}));});
+    await page.locator('#normalLevatorApply').evaluate(el=>el.click());
+    const applied=await page.evaluate(()=>window.__qa.renderActualApp());assert.equal(applied.state.cachedIndex,88);assert.equal(applied.state.rendered,true);
+    await page.locator('#normalLevatorEnable').evaluate(el=>{el.checked=false;el.dispatchEvent(new Event('change',{bubbles:true}));});
+    const disabled=await page.evaluate(()=>window.__qa.renderActualApp());assert.equal(disabled.state.rendered,false);assert.equal(disabled.state.cachedIndex,null);
+    assert.deepEqual(errors,[]);
+    const report={actualAppRenderer:true,defaultOff:true,explicitApply:true,unsupportedFallback:true,disabledCacheReleased:true,productAccepted:false,realDeviceTested:false,rows,errors};
+    writeFileSync(join(out,'normal-app-integration.json'),JSON.stringify(report,null,2)+'\n');
+    console.log('LEVATOR_NORMAL_APP_REPORT '+JSON.stringify(report));await browser.close();if(server)await server.close();process.exit(0);
+  }
   if(levatorIntegration){
     assert(!shoulderPreview&&!process.env.QA_URL,'Integration must use the actual local normal rig');
     await page.evaluate(()=>window.__qa.skipRender(true));
