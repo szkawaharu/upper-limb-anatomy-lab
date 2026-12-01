@@ -1,0 +1,170 @@
+name: v0.76 normal rig reference integration audit
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths: ['.github/workflows/v076-levator-normal-integration.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  depth:
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        bone: [C1, C2, C3, C4, scapula]
+        include:
+          - end: 42
+            first: 104
+            last: 112
+          - end: 45
+            first: 112
+            last: 120
+          - end: 48
+            first: 120
+            last: 128
+          - end: 51
+            first: 128
+            last: 136
+          - end: 54
+            first: 136
+            last: 144
+          - end: 57
+            first: 144
+            last: 152
+          - end: 60
+            first: 152
+            last: 160
+        end: [42,45,48,51,54,57,60]
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      QA_INPUT: test-results/input/corrected/playback-samples
+      QA_BONE: ${{ matrix.bone }}
+      QA_START: '${{ matrix.first }}'
+      QA_END: '${{ matrix.last }}'
+      QA_STORED_PLAYBACK: '1'
+      QA_MAX_CELLS: '1000000'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-normal-audit-${{ matrix.end }}
+          path: test-results/input
+          run-id: 46527431497
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: QA_OUTPUT=test-results/point python scripts/experimental/audit-levator-continuous-bone-depth.py
+      - name: Require point and full triangle checks on all eight intervals
+        run: |
+          python - <<'PY'
+          import os,json,subprocess
+          from pathlib import Path
+          a,b=map(int,(os.environ['QA_START'],os.environ['QA_END']))
+          p=json.loads(Path('test-results/point/report.json').read_text())
+          assert p['storedFloat32Path'] and p['guardMm']==.1 and p['allPointDepthIntervalsWithinGuard']
+          assert [(r['fromIndex'],r['toIndex']) for r in p['rows']]==[(i,i+1) for i in range(a,b)]
+          assert all(r['samples']==93688 for r in p['rows'])
+          rows=[]
+          for k in range(a,b):
+              dest=Path('test-results/triangle')/str(k)
+              env={**os.environ,'QA_FRAME_INDEX':str(k),'QA_DIRECTION':'1','QA_OUTPUT':str(dest)}
+              subprocess.run(['python','scripts/experimental/audit-levator-continuous-triangle-depth.py'],env=env,check=True)
+              r=json.loads((dest/'report.json').read_text())
+              assert r['triangles']==31230 and r['storedFloat32Path']
+              assert (r['fromIndex'],r['toIndex'])==(k,k+1)
+              assert r['guardMm']==.1 and r['allTriangleDepthIntervalsWithinGuard'],r
+              rows.append(r)
+          print('LEVATOR_NORMAL_DEPTH_REPORT '+json.dumps({'bone':os.environ['QA_BONE'],'start':a,'end':b,'intervals':len(rows),'triangleFrameIntervals':len(rows)*31230,'pointFrameIntervals':p['pointFrameIntervals'],'allPassed':True,'productAccepted':False}))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: normal-depth-${{ matrix.end }}-${{ matrix.bone }}
+          path: |
+            test-results/point/
+            test-results/triangle/
+  stitch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      QA_INPUT: test-results/segments
+      QA_OUTPUT: test-results/normal-full
+      QA_ASSET: test-results/normal-full
+      QA_EXPECTED_START: '0'
+      QA_EXPECTED_END: '160'
+      QA_EXPECTED_FRAMES: '161'
+      QA_SOURCE_RUN: '${{ github.run_id }}'
+      QA_SEGMENTS: '["prefix","levator-normal-surface-42","levator-normal-surface-45","levator-normal-surface-48","levator-normal-surface-51","levator-normal-surface-54","levator-normal-surface-57","levator-normal-surface-60"]'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-reference-0-60
+          path: test-results/original
+          run-id: 46285819372
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: levator-normal-surface-*
+          path: test-results/segments
+          run-id: 46527431497
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-actual-product-pose-compatibility
+          path: test-results/actual-product-pose
+          run-id: 46526996551
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install numpy
+      - run: QA_INPUT=test-results/original QA_OUTPUT=test-results/segments/prefix QA_EXPECTED_END=104 python scripts/experimental/slice-levator-reference-prefix.py
+      - run: python scripts/experimental/stitch-levator-surface.py
+      - run: node tests/levator-stored-playback.mjs
+      - run: node tests/levator-pose-gate.mjs
+      - run: QA_OUTPUT=test-results/actual-product-pose node scripts/audit-levator-product-pose.mjs
+      - run: |
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const r=JSON.parse(readFileSync('test-results/actual-product-pose/product-pose-compatibility.json','utf8'));
+          assert.equal(r.accepted,161);assert.equal(r.rejected,0);
+          JS
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/levator-stored-webgl.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: levator-normal-full-candidate
+          path: test-results/normal-full/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: normal-full-pose-compatibility
+          path: test-results/actual-product-pose/
+  accepted-reference:
+    needs: [depth, stitch]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-normal-full-candidate
+          path: result
+      - run: |
+          test -f result/manifest.json
+          test -f result/positions.f32
+          test -f result/triangles.u32
+      - uses: actions/upload-artifact@v4
+        with:
+          name: levator-normal-full-verified-reference
+          path: result/
