@@ -57,6 +57,8 @@ jobs:
           import assert from 'node:assert/strict';
           import {readFileSync,writeFileSync} from 'node:fs';
           import {createHash} from 'node:crypto';
+          import {EXPECTED_MANIFEST} from './engine/levator-reference-renderer.mjs';
+          assert.match(EXPECTED_MANIFEST,/^[a-f0-9]{64}$/);
           const jobs=JSON.parse(readFileSync('/tmp/depth-jobs.json','utf8')).jobs;
           assert.equal(jobs.filter(j=>j.name.startsWith('depth')).length,35);
           assert.ok(jobs.every(j=>j.conclusion==='success'));
@@ -64,7 +66,7 @@ jobs:
           const root='research-assets/levator-normal/';
           const raw=readFileSync(root+'manifest.json'),manifest=JSON.parse(raw);
           const hash=createHash('sha256').update(raw).digest('hex');
-          assert.equal(hash,'d0702d34a2fcfde19484e6427ea0872bc2350073fbf6f6f5908548c103d415');
+          assert.equal(hash,EXPECTED_MANIFEST);
           assert.equal(manifest.frameIndices.length,161);
           assert.ok(manifest.boneFrames.every(f=>f.backend==='validated-field'));
           writeFileSync(root+'validation-status.json',JSON.stringify({kind:'normal-rig-reference-only',sourceRunId:46561730614,manifestSHA256:hash,depthJobsPassed:35,exactPoseMatches:161,guardMm:.1,productAccepted:false,absolutePenetrationFree:false,arbitraryPoseValidated:false,realDeviceTested:false},null,2)+'\n');
