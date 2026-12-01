@@ -10,7 +10,7 @@ export async function staticServer(root = process.cwd()) {
       if (path !== root && !path.startsWith(root + sep)) { res.writeHead(403).end(); return; }
       const file = path === root ? resolve(root, 'index.html') : path;
       const data = await readFile(file);
-      res.writeHead(200, { 'content-type': ({'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png'})[extname(file)] || 'application/octet-stream', 'cache-control':'no-store' }).end(data);
+      res.writeHead(200, { 'content-type': ({'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.png':'image/png'})[extname(file)] || 'application/octet-stream', 'cache-control':'no-store' }).end(data);
     } catch { res.writeHead(404).end(); }
   });
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
