@@ -30,5 +30,14 @@ export function createReferenceRenderer(reference,{build,dispose}){
   }
   return {...result,geometry:cache.geometry};
  }
- return {geometry,setEnabled(value){enabled=value===true;if(!enabled)clear();},clear,get cachedIndex(){return cache?.index??null;}};
+ function bounds(pose){
+  const result=reference.gate({...pose,optIn:enabled});
+  if(!result.ok)return null;
+  if(cache?.index===result.index&&cache.geometry.box)return cache.geometry.box;
+  const a=reference.asset,xyz=a.sample(pose.elev,pose.neck);if(!xyz)return null;
+  const p=a.world(xyz),lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+  for(let i=0;i<p.length;i++){const k=i%3;lo[k]=Math.min(lo[k],p[i]);hi[k]=Math.max(hi[k],p[i]);}
+  return [lo,hi];
+ }
+ return {geometry,bounds,setEnabled(value){enabled=value===true;if(!enabled)clear();},clear,get cachedIndex(){return cache?.index??null;}};
 }
