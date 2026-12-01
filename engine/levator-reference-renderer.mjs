@@ -1,7 +1,8 @@
 // Limited opt-in reference rendering. No live FEM, interpolation or implicit pose edits.
 import {decodeLevatorSurface} from './levator-stored-playback.mjs';
 import {createLevatorPoseGate} from './levator-pose-gate.mjs';
-const EXPECTED_MANIFEST='d0702d34a2fcfde19484e6427ea0872bc2350073fbf6f6f5908548c103d415';
+// SHA-256 verified by normal-rig stitch job 142350596567 and artifact 15447195684.
+export const EXPECTED_MANIFEST='d0702d34a2fcfde19484e6427ea0872bc2350073fbf6f6b6f5908548c103d415';
 async function sha(buf){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');}
 export async function loadNormalLevatorReference(url){
  const base=new URL(url,location.href);
