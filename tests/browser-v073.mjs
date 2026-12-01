@@ -11,6 +11,7 @@ const levatorExperiment=process.env.QA_LEVATOR_EXPERIMENT==="1";
 const levatorMaskFile=process.env.QA_LEVATOR_MASK_FILE;
 const levatorMasks=levatorMaskFile?JSON.parse(readFileSync(levatorMaskFile,"utf8")):null;
 const levatorSolidFrames=process.env.QA_LEVATOR_SOLID_FRAMES==="1";
+const levatorIntegration=process.env.QA_LEVATOR_INTEGRATION==="1";
 const shoulderCompare=process.env.QA_SHOULDER_MUSCLE_COMPARE==="1"||levatorExperiment||levatorSolidFrames;
 const shoulderPreview=process.env.QA_SHOULDER_PREVIEW==="1";
 const previewFile=process.env.QA_PREVIEW_FILE||"test-results/v076-blend-preview/field.json";
@@ -89,7 +90,45 @@ let qaSkipDraw=false;const qaOriginalRender=render;render=()=>{if(!qaSkipDraw)qa
 const qaContactCurrent=v73Contact;let qaLegacyHead=false;
 v73Contact=(spec,b)=>{const c=qaContactCurrent(spec,b);return qaLegacyHead&&c?.unilateral?{...c,unilateral:false}:c};
 const qaExport=(f,id)=>{const B=f.binding,samples=[];for(let i=0;i<B.weights.length;i+=Math.max(1,Math.floor(B.weights.length/80))){const p=Array.from(B.rest.slice(i*3,i*3+3)),t=B.weights[i],l=B.lane[i],materialT=B.material[i],q=MuscleDeformation.point(f,p,t,l,materialT);samples.push({vertexId:i,p,t,l,materialT,q,originBlend:B.originBlend?.[i]||0})}return {id,name:B.definition.name,input:{side:v56Side,elev:settings.elev,plane:settings.plane,axial:settings.axial,elbow:settings.elbow,pronation:settings.pronation,sync:settings.sync},samples,state:{a:f.a,b:f.b,rest:Array.from(f.restFlat),now:Array.from(f.nowFlat),sheet:B.sheet,blendRange:B.blendRange,lanes:B.field.controls.length,tendonStart:B.definition.tissues.tendonStart,reference:B.reference,contact:f.contact,multiBone:!!f.originAt,originMix:f.originMix}}};
+let qaLevatorDraw=null,qaLevatorOptIn=false,qaLevatorCache=null,qaLevatorDraws=[];
+const qaOriginalMuscleDraw=v73DrawMuscle;
+function qaDisposeLevator(){if(qaLevatorCache){for(const k of ['vbo','nbo','ibo'])gl.deleteBuffer(qaLevatorCache.geometry[k]);qaLevatorCache=null}}
+v73DrawMuscle=(spec,m)=>{
+ if(spec.id!=='v58Levator'||!qaLevatorDraw)return qaOriginalMuscleDraw(spec,m);
+ const side=v56DrawMirror?'left':'right';
+ if(side!=='right'){qaLevatorDraws.push({side,ok:false,reason:'canonical-right-only'});return qaOriginalMuscleDraw(spec,m)}
+ const f=v73MuscleState(spec,m,side);
+ const bones=Object.fromEntries(['C1','C2','C3','C4'].map(k=>[k,v73NeckPose.transforms[k]]));
+ bones.scapula=f.b;
+ const pose={side,optIn:qaLevatorOptIn,elev:settings.elev,neck:v73NeckAngleValue(),plane:settings.plane,backend:window.__labShoulderV076().poseCanonicalRight.diagnostics.backend,scale:atlasScale,sourceOrigin:SOURCE_ORIGIN,bones};
+ const g=qaLevatorDraw.gate(pose);
+ if(!g.ok){qaDisposeLevator();qaLevatorDraws.push({side,...g});return qaOriginalMuscleDraw(spec,m)}
+ if(!qaLevatorCache||qaLevatorCache.index!==g.index){
+  qaDisposeLevator();
+  const a=qaLevatorDraw.asset,p=a.world(a.sample(pose.elev,pose.neck));
+  const vertices=Array.from({length:p.length/3},(_,i)=>Array.from(p.subarray(i*3,i*3+3)));
+  qaLevatorCache={index:g.index,geometry:gpu(mesh(vertices,Array.from(a.triangles)))};
+ }
+ gl.useProgram(program);
+ drawPart(qaLevatorCache.geometry,ID,OR,highlightColor(spec.id,[.67,.26,.30]),1,1);
+ qaLevatorDraws.push({side,...g,triangles:qaLevatorCache.geometry.count/3});return true;
+};
 window.__qa={
+ async installLevatorReference(url){
+  const {loadLevatorSurface}=await import('./engine/levator-stored-playback.mjs');
+  const {createLevatorPoseGate}=await import('./engine/levator-pose-gate.mjs');
+  const res=await fetch(url);if(!res.ok)throw Error('reference manifest unavailable');
+  const manifest=await res.json();
+  if(manifest.frameIndices.length!==161||!manifest.boneFrames.every(x=>x.backend==='validated-field'))throw Error('not full normal rig reference');
+  qaLevatorDraw={asset:await loadLevatorSurface(url),gate:createLevatorPoseGate(manifest)};
+  return {frames:manifest.frameIndices.length};
+ },
+ renderLevatorReference(enabled){
+  qaLevatorOptIn=enabled;qaLevatorDraws=[];
+  $('v58Levator').checked=true;$('v56Both').checked=true;$('v62Mode').value='common';
+  qaOriginalRender();
+  return {draws:qaLevatorDraws.slice(),glError:gl.getError(),cachedIndex:qaLevatorCache?.index??null};
+ },
  levatorSolidFrames(){
   const spec=V60_ALL.find(s=>s.id==='v58Levator'),m=v58Meshes.get(spec.id);
   const side=v56Side;
@@ -194,6 +233,33 @@ try {
     .click({ timeout: 1000 })
     .catch(() => {});
   console.log("Actual atlas loaded");
+  if(levatorIntegration){
+    assert(!shoulderPreview&&!process.env.QA_URL,'Integration must use the actual local normal rig');
+    await page.evaluate(()=>window.__qa.skipRender(true));
+    const manifest=process.env.QA_REFERENCE_URL||'/test-results/normal-reference/manifest.json';
+    assert.equal((await page.evaluate(u=>window.__qa.installLevatorReference(u),manifest)).frames,161);
+    const rows=[];
+    for(const [elev,neck,plane,enabled,expect] of [[0,0,40,true,true],[15,15,40,true,true],[39.75,39.75,40,true,true],[40.125,40.125,40,true,true],[48,48,40,true,true],[60,60,40,true,true],[60,59,40,true,false],[60,60,41,true,false],[59.99,59.99,40,true,false],[33,33,40,false,false],[33,33,40,true,true]]){
+      const result=await page.evaluate(({elev,neck,plane,enabled})=>{
+        window.__qa.both({elev,plane,axial:0,elbow:0,pronation:0},{elev:0,plane:0,axial:0,elbow:0,pronation:0});
+        window.__qa.neck(neck);
+        return window.__qa.renderLevatorReference(enabled);
+      },{elev,neck,plane,enabled});
+      assert.equal(result.glError,0,JSON.stringify(result));
+      const right=result.draws.find(x=>x.side==='right'),left=result.draws.find(x=>x.side==='left');
+      assert.ok(right&&left,JSON.stringify(result));
+      assert.equal(right.ok,expect,JSON.stringify({elev,neck,plane,enabled,result}));
+      assert.equal(left.ok,false);
+      if(expect){assert.equal(right.triangles,31230);assert.equal(result.cachedIndex,Math.round(elev/.375));}
+      else assert.equal(result.cachedIndex,null);
+      rows.push({elev,neck,plane,enabled,expect,...result});
+    }
+    assert.deepEqual(errors,[]);
+    const report={actualNormalRendererTested:true,experimentalTestHarnessOnly:true,productAccepted:false,realDeviceTested:false,rows,errors};
+    writeFileSync(join(out,'levator-render-integration.json'),JSON.stringify(report,null,2)+'\n');
+    console.log('LEVATOR_ACTUAL_RENDER_INTEGRATION_REPORT '+JSON.stringify(report));
+    await browser.close();if(server)await server.close();process.exit(0);
+  }
   if(levatorSolidFrames){
     await page.evaluate(()=>window.__qa.skipRender(true));
     const frames=[];
