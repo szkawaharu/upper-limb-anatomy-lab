@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import {createReferenceRenderer} from '../engine/levator-reference-renderer.mjs';
+import {createReferenceRenderer,EXPECTED_MANIFEST} from '../engine/levator-reference-renderer.mjs';
+assert.match(EXPECTED_MANIFEST,/^[a-f0-9]{64}$/,'Reference digest must be a complete SHA-256');
+assert.equal(EXPECTED_MANIFEST,'d0702d34a2fcfde19484e6427ea0872bc2350073fbf6f6b6f5908548c103d415','Verified stitch manifest digest');
 let built=0,disposed=0;
 const ref={gate:p=>p.optIn&&p.side==='right'&&Number.isInteger(p.elev)&&p.neck===p.elev?{ok:true,index:p.elev}:{ok:false,reason:'unsupported'},asset:{sample:(e,n)=>[e,n,0,e+1,n+2,3],world:p=>p,triangles:[0,1,0]}};
 const engine=createReferenceRenderer(ref,{build:(p,t)=>{built++;return {p,t,box:[[p[0],p[1],0],[p[3],p[4],3]]}},dispose:()=>disposed++});
