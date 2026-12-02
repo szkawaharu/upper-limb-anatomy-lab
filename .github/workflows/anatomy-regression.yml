@@ -141,6 +141,17 @@ jobs:
           run-id: 46286183439
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - run: QA_REFERENCE_MODE=${{ steps.reference.outputs.mode }} node scripts/stage-levator-reference.mjs
+      - name: Require successful normal-rig app integration
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/46619563473 --jq '.conclusion')" = success
+      - uses: actions/download-artifact@v4
+        with:
+          name: normal-reference-app-verified-assets
+          path: _site/research-assets/levator-normal/
+          run-id: 46619563473
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: node scripts/stage-normal-levator-reference.mjs
       - run: node tests/levator-stored-playback.mjs
       - run: node tests/levator-pose-gate.mjs
       - run: QA_ASSET=_site/research-assets/levator-reference node tests/levator-stored-playback.mjs
@@ -150,6 +161,21 @@ jobs:
       - run: node tests/browser-levator-preview-release.mjs
       - run: node tests/browser-v0752-highlight.mjs
       - run: QA_REFERENCE_MODE=${{ steps.reference.outputs.mode }} node tests/browser-levator-reference-release.mjs
+      - name: Test normal-rig integration against staged site (research opt-in)
+        env:
+          QA_LEVATOR_APP_INTEGRATION: '1'
+          QA_NUMERIC_ONLY: '1'
+          QA_SHOULDER_PREVIEW: '0'
+        run: |
+          export CHROME_PATH="$(node -e 'console.log(require("playwright").chromium.executablePath())')"
+          export QA_OUTPUT="$GITHUB_WORKSPACE/test-results/staged-normal-app"
+          cd _site
+          node ../tests/browser-v073.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: staged-normal-app-test
+          path: test-results/staged-normal-app/
       - uses: actions/upload-artifact@v4
         with:
           name: validated-reference-site
@@ -179,7 +205,7 @@ jobs:
           node --input-type=module - <<'JS'
           import {readFileSync} from 'node:fs';
           const info=JSON.parse(readFileSync('_site/build-info.json','utf8'));
-          if(info.commit!==process.env.GITHUB_SHA||info.version!=='0.76.0'||!['extended','full'].includes(info.levatorReference?.mode)||info.levatorReference.productAccepted!==false)throw Error('Staged site metadata mismatch');
+          if(info.commit!==process.env.GITHUB_SHA||info.version!=='0.76.0'||!['extended','full'].includes(info.levatorReference?.mode)||info.levatorReference.productAccepted!==false||info.normalLevatorReference?.developerOptInOnly!==true||info.normalLevatorReference.productAccepted!==false||info.normalLevatorReference.sourceAppTestRunId!==46619563473)throw Error('Staged site metadata mismatch');
           console.log(JSON.stringify(info));
           JS
       - name: Configure GitHub Pages

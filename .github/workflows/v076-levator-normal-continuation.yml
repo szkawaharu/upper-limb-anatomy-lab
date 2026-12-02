@@ -1,0 +1,725 @@
+name: v0.76 normal-rig levator continuation
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths: ['.github/workflows/v076-levator-normal-continuation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  normal-42:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      QA_MODE: advance
+      QA_FRAME_MODE: actual-normal
+      QA_DESTINATIONS: '105,106,107,108,109,110,111,112'
+      QA_WARM_CONTACT: '1'
+      QA_INNER_BUDGET: '150'
+      QA_INITIAL_VOLUME_RHO: '1000'
+      QA_OUTPUT: test-results/raw
+      QA_SEPARATION_SEED: test-results/seed/segment-end.npz
+      QA_FRAME_FILE: test-results/frames/levator-solid-frames.json
+      QA_EXPECTED_START: '104'
+      QA_EXPECTED_END: '112'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-advance39
+          path: test-results/seed/
+          run-id: 46215239187
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-actual-product-pose-compatibility
+          path: test-results/frames/
+          run-id: 46526996551
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - name: Solve against normal product bone transforms
+        run: |
+          python scripts/experimental/run-levator-separation-path.py
+          cp "$QA_FRAME_FILE" test-results/raw/
+      - name: Check the actual normal trajectory before exporting
+        run: |
+          export QA_INPUT=test-results/raw QA_INTERPOLATION_SEED="$QA_SEPARATION_SEED"
+          QA_OUTPUT=test-results/raw-audit/swept python scripts/experimental/audit-levator-swept-playback.py
+          QA_OUTPUT=test-results/raw-audit/shared python scripts/experimental/audit-levator-shared-motion.py
+          QA_OUTPUT=test-results/raw-audit/volume python scripts/experimental/audit-levator-interpolation.py
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          a,b=map(int,(os.environ['QA_EXPECTED_START'],os.environ['QA_EXPECTED_END']))
+          path=json.loads(Path('test-results/raw/report.json').read_text())
+          assert path['completed'] and path['index']==b and path['frameMode']=='actual-normal'
+          for n,k in [('swept','allIntervalsScreenedSeparated'),('shared','allSharedIntervalsSeparated'),('volume','allSegmentsWithinVolumeGuard')]:
+              r=json.loads((Path('test-results/raw-audit')/n/'report.json').read_text())
+              assert r[k]
+              rows=r['rows'];end='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert rows[0]['fromIndex']==a and rows[-1][end]==b
+              assert all(x[end]>x['fromIndex'] for x in rows)
+              assert all(x[end]==y['fromIndex'] for x,y in zip(rows,rows[1:]))
+          PY
+      - name: Verify exact stored float32 coordinates
+        run: |
+          export QA_INPUT=test-results/raw QA_INTERPOLATION_SEED="$QA_SEPARATION_SEED" QA_EXPORT_PLAYBACK_SAMPLES=1
+          QA_OUTPUT=test-results/corrected python scripts/experimental/audit-levator-affine-playback.py
+          unset QA_INTERPOLATION_SEED
+          export QA_INPUT=test-results/corrected/playback-samples
+          QA_OUTPUT=test-results/stored-audit/swept python scripts/experimental/audit-levator-swept-playback.py
+          QA_OUTPUT=test-results/stored-audit/shared python scripts/experimental/audit-levator-shared-motion.py
+          QA_STORED_PLAYBACK=1 QA_OUTPUT=test-results/stored-audit/volume python scripts/experimental/audit-levator-interpolation.py
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          a,b=map(int,(os.environ['QA_EXPECTED_START'],os.environ['QA_EXPECTED_END']))
+          for n,k in [('swept','allIntervalsScreenedSeparated'),('shared','allSharedIntervalsSeparated'),('volume','allSegmentsWithinVolumeGuard')]:
+              r=json.loads((Path('test-results/stored-audit')/n/'report.json').read_text())
+              assert r[k]
+              rows=r['rows'];end='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert [(x['fromIndex'],x[end]) for x in rows]==[(i,i+1) for i in range(a,b)]
+          p=json.loads(Path('test-results/corrected/report.json').read_text())['rank12StoredFloat32']
+          assert p['samplePosesOutsideBand']==p['maxNonPositiveElements']==p['maxCrossingPairs']==0 and p['maxPinErrorMm']<1e-4
+          PY
+          QA_OUTPUT=test-results/surface QA_SOURCE_RUN="$GITHUB_RUN_ID" python scripts/experimental/export-levator-stored-surface.py
+          QA_ASSET=test-results/surface node tests/levator-stored-playback.mjs
+          QA_ASSET=test-results/surface node tests/levator-pose-gate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-normal-42
+          path: test-results/raw/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-normal-audit-42
+          path: |
+            test-results/raw-audit/
+            test-results/corrected/
+            test-results/stored-audit/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: levator-normal-surface-42
+          path: test-results/surface/
+  normal-45:
+    needs: normal-42
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      QA_MODE: advance
+      QA_FRAME_MODE: actual-normal
+      QA_DESTINATIONS: '113,114,115,116,117,118,119,120'
+      QA_WARM_CONTACT: '1'
+      QA_INNER_BUDGET: '150'
+      QA_INITIAL_VOLUME_RHO: '1000'
+      QA_OUTPUT: test-results/raw
+      QA_SEPARATION_SEED: test-results/seed/segment-end.npz
+      QA_FRAME_FILE: test-results/frames/levator-solid-frames.json
+      QA_EXPECTED_START: '112'
+      QA_EXPECTED_END: '120'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-normal-42
+          path: test-results/seed/
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-actual-product-pose-compatibility
+          path: test-results/frames/
+          run-id: 46526996551
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - name: Solve against normal product bone transforms
+        run: |
+          python scripts/experimental/run-levator-separation-path.py
+          cp "$QA_FRAME_FILE" test-results/raw/
+      - name: Check the actual normal trajectory before exporting
+        run: |
+          export QA_INPUT=test-results/raw QA_INTERPOLATION_SEED="$QA_SEPARATION_SEED"
+          QA_OUTPUT=test-results/raw-audit/swept python scripts/experimental/audit-levator-swept-playback.py
+          QA_OUTPUT=test-results/raw-audit/shared python scripts/experimental/audit-levator-shared-motion.py
+          QA_OUTPUT=test-results/raw-audit/volume python scripts/experimental/audit-levator-interpolation.py
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          a,b=map(int,(os.environ['QA_EXPECTED_START'],os.environ['QA_EXPECTED_END']))
+          path=json.loads(Path('test-results/raw/report.json').read_text())
+          assert path['completed'] and path['index']==b and path['frameMode']=='actual-normal'
+          for n,k in [('swept','allIntervalsScreenedSeparated'),('shared','allSharedIntervalsSeparated'),('volume','allSegmentsWithinVolumeGuard')]:
+              r=json.loads((Path('test-results/raw-audit')/n/'report.json').read_text())
+              assert r[k]
+              rows=r['rows'];end='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert rows[0]['fromIndex']==a and rows[-1][end]==b
+              assert all(x[end]>x['fromIndex'] for x in rows)
+              assert all(x[end]==y['fromIndex'] for x,y in zip(rows,rows[1:]))
+          PY
+      - name: Verify exact stored float32 coordinates
+        run: |
+          export QA_INPUT=test-results/raw QA_INTERPOLATION_SEED="$QA_SEPARATION_SEED" QA_EXPORT_PLAYBACK_SAMPLES=1
+          QA_OUTPUT=test-results/corrected python scripts/experimental/audit-levator-affine-playback.py
+          unset QA_INTERPOLATION_SEED
+          export QA_INPUT=test-results/corrected/playback-samples
+          QA_OUTPUT=test-results/stored-audit/swept python scripts/experimental/audit-levator-swept-playback.py
+          QA_OUTPUT=test-results/stored-audit/shared python scripts/experimental/audit-levator-shared-motion.py
+          QA_STORED_PLAYBACK=1 QA_OUTPUT=test-results/stored-audit/volume python scripts/experimental/audit-levator-interpolation.py
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          a,b=map(int,(os.environ['QA_EXPECTED_START'],os.environ['QA_EXPECTED_END']))
+          for n,k in [('swept','allIntervalsScreenedSeparated'),('shared','allSharedIntervalsSeparated'),('volume','allSegmentsWithinVolumeGuard')]:
+              r=json.loads((Path('test-results/stored-audit')/n/'report.json').read_text())
+              assert r[k]
+              rows=r['rows'];end='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert [(x['fromIndex'],x[end]) for x in rows]==[(i,i+1) for i in range(a,b)]
+          p=json.loads(Path('test-results/corrected/report.json').read_text())['rank12StoredFloat32']
+          assert p['samplePosesOutsideBand']==p['maxNonPositiveElements']==p['maxCrossingPairs']==0 and p['maxPinErrorMm']<1e-4
+          PY
+          QA_OUTPUT=test-results/surface QA_SOURCE_RUN="$GITHUB_RUN_ID" python scripts/experimental/export-levator-stored-surface.py
+          QA_ASSET=test-results/surface node tests/levator-stored-playback.mjs
+          QA_ASSET=test-results/surface node tests/levator-pose-gate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-normal-45
+          path: test-results/raw/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-normal-audit-45
+          path: |
+            test-results/raw-audit/
+            test-results/corrected/
+            test-results/stored-audit/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: levator-normal-surface-45
+          path: test-results/surface/
+  normal-48:
+    needs: normal-45
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      QA_MODE: advance
+      QA_FRAME_MODE: actual-normal
+      QA_DESTINATIONS: '121,122,123,124,125,126,127,128'
+      QA_WARM_CONTACT: '1'
+      QA_INNER_BUDGET: '150'
+      QA_INITIAL_VOLUME_RHO: '1000'
+      QA_OUTPUT: test-results/raw
+      QA_SEPARATION_SEED: test-results/seed/segment-end.npz
+      QA_FRAME_FILE: test-results/frames/levator-solid-frames.json
+      QA_EXPECTED_START: '120'
+      QA_EXPECTED_END: '128'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-normal-45
+          path: test-results/seed/
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-actual-product-pose-compatibility
+          path: test-results/frames/
+          run-id: 46526996551
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - name: Solve against normal product bone transforms
+        run: |
+          python scripts/experimental/run-levator-separation-path.py
+          cp "$QA_FRAME_FILE" test-results/raw/
+      - name: Check the actual normal trajectory before exporting
+        run: |
+          export QA_INPUT=test-results/raw QA_INTERPOLATION_SEED="$QA_SEPARATION_SEED"
+          QA_OUTPUT=test-results/raw-audit/swept python scripts/experimental/audit-levator-swept-playback.py
+          QA_OUTPUT=test-results/raw-audit/shared python scripts/experimental/audit-levator-shared-motion.py
+          QA_OUTPUT=test-results/raw-audit/volume python scripts/experimental/audit-levator-interpolation.py
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          a,b=map(int,(os.environ['QA_EXPECTED_START'],os.environ['QA_EXPECTED_END']))
+          path=json.loads(Path('test-results/raw/report.json').read_text())
+          assert path['completed'] and path['index']==b and path['frameMode']=='actual-normal'
+          for n,k in [('swept','allIntervalsScreenedSeparated'),('shared','allSharedIntervalsSeparated'),('volume','allSegmentsWithinVolumeGuard')]:
+              r=json.loads((Path('test-results/raw-audit')/n/'report.json').read_text())
+              assert r[k]
+              rows=r['rows'];end='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert rows[0]['fromIndex']==a and rows[-1][end]==b
+              assert all(x[end]>x['fromIndex'] for x in rows)
+              assert all(x[end]==y['fromIndex'] for x,y in zip(rows,rows[1:]))
+          PY
+      - name: Verify exact stored float32 coordinates
+        run: |
+          export QA_INPUT=test-results/raw QA_INTERPOLATION_SEED="$QA_SEPARATION_SEED" QA_EXPORT_PLAYBACK_SAMPLES=1
+          QA_OUTPUT=test-results/corrected python scripts/experimental/audit-levator-affine-playback.py
+          unset QA_INTERPOLATION_SEED
+          export QA_INPUT=test-results/corrected/playback-samples
+          QA_OUTPUT=test-results/stored-audit/swept python scripts/experimental/audit-levator-swept-playback.py
+          QA_OUTPUT=test-results/stored-audit/shared python scripts/experimental/audit-levator-shared-motion.py
+          QA_STORED_PLAYBACK=1 QA_OUTPUT=test-results/stored-audit/volume python scripts/experimental/audit-levator-interpolation.py
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          a,b=map(int,(os.environ['QA_EXPECTED_START'],os.environ['QA_EXPECTED_END']))
+          for n,k in [('swept','allIntervalsScreenedSeparated'),('shared','allSharedIntervalsSeparated'),('volume','allSegmentsWithinVolumeGuard')]:
+              r=json.loads((Path('test-results/stored-audit')/n/'report.json').read_text())
+              assert r[k]
+              rows=r['rows'];end='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert [(x['fromIndex'],x[end]) for x in rows]==[(i,i+1) for i in range(a,b)]
+          p=json.loads(Path('test-results/corrected/report.json').read_text())['rank12StoredFloat32']
+          assert p['samplePosesOutsideBand']==p['maxNonPositiveElements']==p['maxCrossingPairs']==0 and p['maxPinErrorMm']<1e-4
+          PY
+          QA_OUTPUT=test-results/surface QA_SOURCE_RUN="$GITHUB_RUN_ID" python scripts/experimental/export-levator-stored-surface.py
+          QA_ASSET=test-results/surface node tests/levator-stored-playback.mjs
+          QA_ASSET=test-results/surface node tests/levator-pose-gate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-normal-48
+          path: test-results/raw/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-normal-audit-48
+          path: |
+            test-results/raw-audit/
+            test-results/corrected/
+            test-results/stored-audit/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: levator-normal-surface-48
+          path: test-results/surface/
+  normal-51:
+    needs: normal-48
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      QA_MODE: advance
+      QA_FRAME_MODE: actual-normal
+      QA_DESTINATIONS: '129,130,131,132,133,134,135,136'
+      QA_WARM_CONTACT: '1'
+      QA_INNER_BUDGET: '150'
+      QA_INITIAL_VOLUME_RHO: '1000'
+      QA_OUTPUT: test-results/raw
+      QA_SEPARATION_SEED: test-results/seed/segment-end.npz
+      QA_FRAME_FILE: test-results/frames/levator-solid-frames.json
+      QA_EXPECTED_START: '128'
+      QA_EXPECTED_END: '136'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-normal-48
+          path: test-results/seed/
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-actual-product-pose-compatibility
+          path: test-results/frames/
+          run-id: 46526996551
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - name: Solve against normal product bone transforms
+        run: |
+          python scripts/experimental/run-levator-separation-path.py
+          cp "$QA_FRAME_FILE" test-results/raw/
+      - name: Check the actual normal trajectory before exporting
+        run: |
+          export QA_INPUT=test-results/raw QA_INTERPOLATION_SEED="$QA_SEPARATION_SEED"
+          QA_OUTPUT=test-results/raw-audit/swept python scripts/experimental/audit-levator-swept-playback.py
+          QA_OUTPUT=test-results/raw-audit/shared python scripts/experimental/audit-levator-shared-motion.py
+          QA_OUTPUT=test-results/raw-audit/volume python scripts/experimental/audit-levator-interpolation.py
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          a,b=map(int,(os.environ['QA_EXPECTED_START'],os.environ['QA_EXPECTED_END']))
+          path=json.loads(Path('test-results/raw/report.json').read_text())
+          assert path['completed'] and path['index']==b and path['frameMode']=='actual-normal'
+          for n,k in [('swept','allIntervalsScreenedSeparated'),('shared','allSharedIntervalsSeparated'),('volume','allSegmentsWithinVolumeGuard')]:
+              r=json.loads((Path('test-results/raw-audit')/n/'report.json').read_text())
+              assert r[k]
+              rows=r['rows'];end='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert rows[0]['fromIndex']==a and rows[-1][end]==b
+              assert all(x[end]>x['fromIndex'] for x in rows)
+              assert all(x[end]==y['fromIndex'] for x,y in zip(rows,rows[1:]))
+          PY
+      - name: Verify exact stored float32 coordinates
+        run: |
+          export QA_INPUT=test-results/raw QA_INTERPOLATION_SEED="$QA_SEPARATION_SEED" QA_EXPORT_PLAYBACK_SAMPLES=1
+          QA_OUTPUT=test-results/corrected python scripts/experimental/audit-levator-affine-playback.py
+          unset QA_INTERPOLATION_SEED
+          export QA_INPUT=test-results/corrected/playback-samples
+          QA_OUTPUT=test-results/stored-audit/swept python scripts/experimental/audit-levator-swept-playback.py
+          QA_OUTPUT=test-results/stored-audit/shared python scripts/experimental/audit-levator-shared-motion.py
+          QA_STORED_PLAYBACK=1 QA_OUTPUT=test-results/stored-audit/volume python scripts/experimental/audit-levator-interpolation.py
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          a,b=map(int,(os.environ['QA_EXPECTED_START'],os.environ['QA_EXPECTED_END']))
+          for n,k in [('swept','allIntervalsScreenedSeparated'),('shared','allSharedIntervalsSeparated'),('volume','allSegmentsWithinVolumeGuard')]:
+              r=json.loads((Path('test-results/stored-audit')/n/'report.json').read_text())
+              assert r[k]
+              rows=r['rows'];end='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert [(x['fromIndex'],x[end]) for x in rows]==[(i,i+1) for i in range(a,b)]
+          p=json.loads(Path('test-results/corrected/report.json').read_text())['rank12StoredFloat32']
+          assert p['samplePosesOutsideBand']==p['maxNonPositiveElements']==p['maxCrossingPairs']==0 and p['maxPinErrorMm']<1e-4
+          PY
+          QA_OUTPUT=test-results/surface QA_SOURCE_RUN="$GITHUB_RUN_ID" python scripts/experimental/export-levator-stored-surface.py
+          QA_ASSET=test-results/surface node tests/levator-stored-playback.mjs
+          QA_ASSET=test-results/surface node tests/levator-pose-gate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-normal-51
+          path: test-results/raw/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-normal-audit-51
+          path: |
+            test-results/raw-audit/
+            test-results/corrected/
+            test-results/stored-audit/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: levator-normal-surface-51
+          path: test-results/surface/
+  normal-54:
+    needs: normal-51
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      QA_MODE: advance
+      QA_FRAME_MODE: actual-normal
+      QA_DESTINATIONS: '137,138,139,140,141,142,143,144'
+      QA_WARM_CONTACT: '1'
+      QA_INNER_BUDGET: '150'
+      QA_INITIAL_VOLUME_RHO: '1000'
+      QA_OUTPUT: test-results/raw
+      QA_SEPARATION_SEED: test-results/seed/segment-end.npz
+      QA_FRAME_FILE: test-results/frames/levator-solid-frames.json
+      QA_EXPECTED_START: '136'
+      QA_EXPECTED_END: '144'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-normal-51
+          path: test-results/seed/
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-actual-product-pose-compatibility
+          path: test-results/frames/
+          run-id: 46526996551
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - name: Solve against normal product bone transforms
+        run: |
+          python scripts/experimental/run-levator-separation-path.py
+          cp "$QA_FRAME_FILE" test-results/raw/
+      - name: Check the actual normal trajectory before exporting
+        run: |
+          export QA_INPUT=test-results/raw QA_INTERPOLATION_SEED="$QA_SEPARATION_SEED"
+          QA_OUTPUT=test-results/raw-audit/swept python scripts/experimental/audit-levator-swept-playback.py
+          QA_OUTPUT=test-results/raw-audit/shared python scripts/experimental/audit-levator-shared-motion.py
+          QA_OUTPUT=test-results/raw-audit/volume python scripts/experimental/audit-levator-interpolation.py
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          a,b=map(int,(os.environ['QA_EXPECTED_START'],os.environ['QA_EXPECTED_END']))
+          path=json.loads(Path('test-results/raw/report.json').read_text())
+          assert path['completed'] and path['index']==b and path['frameMode']=='actual-normal'
+          for n,k in [('swept','allIntervalsScreenedSeparated'),('shared','allSharedIntervalsSeparated'),('volume','allSegmentsWithinVolumeGuard')]:
+              r=json.loads((Path('test-results/raw-audit')/n/'report.json').read_text())
+              assert r[k]
+              rows=r['rows'];end='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert rows[0]['fromIndex']==a and rows[-1][end]==b
+              assert all(x[end]>x['fromIndex'] for x in rows)
+              assert all(x[end]==y['fromIndex'] for x,y in zip(rows,rows[1:]))
+          PY
+      - name: Verify exact stored float32 coordinates
+        run: |
+          export QA_INPUT=test-results/raw QA_INTERPOLATION_SEED="$QA_SEPARATION_SEED" QA_EXPORT_PLAYBACK_SAMPLES=1
+          QA_OUTPUT=test-results/corrected python scripts/experimental/audit-levator-affine-playback.py
+          unset QA_INTERPOLATION_SEED
+          export QA_INPUT=test-results/corrected/playback-samples
+          QA_OUTPUT=test-results/stored-audit/swept python scripts/experimental/audit-levator-swept-playback.py
+          QA_OUTPUT=test-results/stored-audit/shared python scripts/experimental/audit-levator-shared-motion.py
+          QA_STORED_PLAYBACK=1 QA_OUTPUT=test-results/stored-audit/volume python scripts/experimental/audit-levator-interpolation.py
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          a,b=map(int,(os.environ['QA_EXPECTED_START'],os.environ['QA_EXPECTED_END']))
+          for n,k in [('swept','allIntervalsScreenedSeparated'),('shared','allSharedIntervalsSeparated'),('volume','allSegmentsWithinVolumeGuard')]:
+              r=json.loads((Path('test-results/stored-audit')/n/'report.json').read_text())
+              assert r[k]
+              rows=r['rows'];end='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert [(x['fromIndex'],x[end]) for x in rows]==[(i,i+1) for i in range(a,b)]
+          p=json.loads(Path('test-results/corrected/report.json').read_text())['rank12StoredFloat32']
+          assert p['samplePosesOutsideBand']==p['maxNonPositiveElements']==p['maxCrossingPairs']==0 and p['maxPinErrorMm']<1e-4
+          PY
+          QA_OUTPUT=test-results/surface QA_SOURCE_RUN="$GITHUB_RUN_ID" python scripts/experimental/export-levator-stored-surface.py
+          QA_ASSET=test-results/surface node tests/levator-stored-playback.mjs
+          QA_ASSET=test-results/surface node tests/levator-pose-gate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-normal-54
+          path: test-results/raw/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-normal-audit-54
+          path: |
+            test-results/raw-audit/
+            test-results/corrected/
+            test-results/stored-audit/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: levator-normal-surface-54
+          path: test-results/surface/
+  normal-57:
+    needs: normal-54
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      QA_MODE: advance
+      QA_FRAME_MODE: actual-normal
+      QA_DESTINATIONS: '145,146,147,148,149,150,151,152'
+      QA_WARM_CONTACT: '1'
+      QA_INNER_BUDGET: '150'
+      QA_INITIAL_VOLUME_RHO: '1000'
+      QA_OUTPUT: test-results/raw
+      QA_SEPARATION_SEED: test-results/seed/segment-end.npz
+      QA_FRAME_FILE: test-results/frames/levator-solid-frames.json
+      QA_EXPECTED_START: '144'
+      QA_EXPECTED_END: '152'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-normal-54
+          path: test-results/seed/
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-actual-product-pose-compatibility
+          path: test-results/frames/
+          run-id: 46526996551
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - name: Solve against normal product bone transforms
+        run: |
+          python scripts/experimental/run-levator-separation-path.py
+          cp "$QA_FRAME_FILE" test-results/raw/
+      - name: Check the actual normal trajectory before exporting
+        run: |
+          export QA_INPUT=test-results/raw QA_INTERPOLATION_SEED="$QA_SEPARATION_SEED"
+          QA_OUTPUT=test-results/raw-audit/swept python scripts/experimental/audit-levator-swept-playback.py
+          QA_OUTPUT=test-results/raw-audit/shared python scripts/experimental/audit-levator-shared-motion.py
+          QA_OUTPUT=test-results/raw-audit/volume python scripts/experimental/audit-levator-interpolation.py
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          a,b=map(int,(os.environ['QA_EXPECTED_START'],os.environ['QA_EXPECTED_END']))
+          path=json.loads(Path('test-results/raw/report.json').read_text())
+          assert path['completed'] and path['index']==b and path['frameMode']=='actual-normal'
+          for n,k in [('swept','allIntervalsScreenedSeparated'),('shared','allSharedIntervalsSeparated'),('volume','allSegmentsWithinVolumeGuard')]:
+              r=json.loads((Path('test-results/raw-audit')/n/'report.json').read_text())
+              assert r[k]
+              rows=r['rows'];end='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert rows[0]['fromIndex']==a and rows[-1][end]==b
+              assert all(x[end]>x['fromIndex'] for x in rows)
+              assert all(x[end]==y['fromIndex'] for x,y in zip(rows,rows[1:]))
+          PY
+      - name: Verify exact stored float32 coordinates
+        run: |
+          export QA_INPUT=test-results/raw QA_INTERPOLATION_SEED="$QA_SEPARATION_SEED" QA_EXPORT_PLAYBACK_SAMPLES=1
+          QA_OUTPUT=test-results/corrected python scripts/experimental/audit-levator-affine-playback.py
+          unset QA_INTERPOLATION_SEED
+          export QA_INPUT=test-results/corrected/playback-samples
+          QA_OUTPUT=test-results/stored-audit/swept python scripts/experimental/audit-levator-swept-playback.py
+          QA_OUTPUT=test-results/stored-audit/shared python scripts/experimental/audit-levator-shared-motion.py
+          QA_STORED_PLAYBACK=1 QA_OUTPUT=test-results/stored-audit/volume python scripts/experimental/audit-levator-interpolation.py
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          a,b=map(int,(os.environ['QA_EXPECTED_START'],os.environ['QA_EXPECTED_END']))
+          for n,k in [('swept','allIntervalsScreenedSeparated'),('shared','allSharedIntervalsSeparated'),('volume','allSegmentsWithinVolumeGuard')]:
+              r=json.loads((Path('test-results/stored-audit')/n/'report.json').read_text())
+              assert r[k]
+              rows=r['rows'];end='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert [(x['fromIndex'],x[end]) for x in rows]==[(i,i+1) for i in range(a,b)]
+          p=json.loads(Path('test-results/corrected/report.json').read_text())['rank12StoredFloat32']
+          assert p['samplePosesOutsideBand']==p['maxNonPositiveElements']==p['maxCrossingPairs']==0 and p['maxPinErrorMm']<1e-4
+          PY
+          QA_OUTPUT=test-results/surface QA_SOURCE_RUN="$GITHUB_RUN_ID" python scripts/experimental/export-levator-stored-surface.py
+          QA_ASSET=test-results/surface node tests/levator-stored-playback.mjs
+          QA_ASSET=test-results/surface node tests/levator-pose-gate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-normal-57
+          path: test-results/raw/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-normal-audit-57
+          path: |
+            test-results/raw-audit/
+            test-results/corrected/
+            test-results/stored-audit/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: levator-normal-surface-57
+          path: test-results/surface/
+  normal-60:
+    needs: normal-57
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      QA_MODE: advance
+      QA_FRAME_MODE: actual-normal
+      QA_DESTINATIONS: '153,154,155,156,157,158,159,160'
+      QA_WARM_CONTACT: '1'
+      QA_INNER_BUDGET: '150'
+      QA_INITIAL_VOLUME_RHO: '1000'
+      QA_OUTPUT: test-results/raw
+      QA_SEPARATION_SEED: test-results/seed/segment-end.npz
+      QA_FRAME_FILE: test-results/frames/levator-solid-frames.json
+      QA_EXPECTED_START: '152'
+      QA_EXPECTED_END: '160'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-normal-57
+          path: test-results/seed/
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-actual-product-pose-compatibility
+          path: test-results/frames/
+          run-id: 46526996551
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - name: Solve against normal product bone transforms
+        run: |
+          python scripts/experimental/run-levator-separation-path.py
+          cp "$QA_FRAME_FILE" test-results/raw/
+      - name: Check the actual normal trajectory before exporting
+        run: |
+          export QA_INPUT=test-results/raw QA_INTERPOLATION_SEED="$QA_SEPARATION_SEED"
+          QA_OUTPUT=test-results/raw-audit/swept python scripts/experimental/audit-levator-swept-playback.py
+          QA_OUTPUT=test-results/raw-audit/shared python scripts/experimental/audit-levator-shared-motion.py
+          QA_OUTPUT=test-results/raw-audit/volume python scripts/experimental/audit-levator-interpolation.py
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          a,b=map(int,(os.environ['QA_EXPECTED_START'],os.environ['QA_EXPECTED_END']))
+          path=json.loads(Path('test-results/raw/report.json').read_text())
+          assert path['completed'] and path['index']==b and path['frameMode']=='actual-normal'
+          for n,k in [('swept','allIntervalsScreenedSeparated'),('shared','allSharedIntervalsSeparated'),('volume','allSegmentsWithinVolumeGuard')]:
+              r=json.loads((Path('test-results/raw-audit')/n/'report.json').read_text())
+              assert r[k]
+              rows=r['rows'];end='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert rows[0]['fromIndex']==a and rows[-1][end]==b
+              assert all(x[end]>x['fromIndex'] for x in rows)
+              assert all(x[end]==y['fromIndex'] for x,y in zip(rows,rows[1:]))
+          PY
+      - name: Verify exact stored float32 coordinates
+        run: |
+          export QA_INPUT=test-results/raw QA_INTERPOLATION_SEED="$QA_SEPARATION_SEED" QA_EXPORT_PLAYBACK_SAMPLES=1
+          QA_OUTPUT=test-results/corrected python scripts/experimental/audit-levator-affine-playback.py
+          unset QA_INTERPOLATION_SEED
+          export QA_INPUT=test-results/corrected/playback-samples
+          QA_OUTPUT=test-results/stored-audit/swept python scripts/experimental/audit-levator-swept-playback.py
+          QA_OUTPUT=test-results/stored-audit/shared python scripts/experimental/audit-levator-shared-motion.py
+          QA_STORED_PLAYBACK=1 QA_OUTPUT=test-results/stored-audit/volume python scripts/experimental/audit-levator-interpolation.py
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          a,b=map(int,(os.environ['QA_EXPECTED_START'],os.environ['QA_EXPECTED_END']))
+          for n,k in [('swept','allIntervalsScreenedSeparated'),('shared','allSharedIntervalsSeparated'),('volume','allSegmentsWithinVolumeGuard')]:
+              r=json.loads((Path('test-results/stored-audit')/n/'report.json').read_text())
+              assert r[k]
+              rows=r['rows'];end='toIndex' if 'toIndex' in rows[0] else 'index'
+              assert [(x['fromIndex'],x[end]) for x in rows]==[(i,i+1) for i in range(a,b)]
+          p=json.loads(Path('test-results/corrected/report.json').read_text())['rank12StoredFloat32']
+          assert p['samplePosesOutsideBand']==p['maxNonPositiveElements']==p['maxCrossingPairs']==0 and p['maxPinErrorMm']<1e-4
+          PY
+          QA_OUTPUT=test-results/surface QA_SOURCE_RUN="$GITHUB_RUN_ID" python scripts/experimental/export-levator-stored-surface.py
+          QA_ASSET=test-results/surface node tests/levator-stored-playback.mjs
+          QA_ASSET=test-results/surface node tests/levator-pose-gate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-normal-60
+          path: test-results/raw/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-normal-audit-60
+          path: |
+            test-results/raw-audit/
+            test-results/corrected/
+            test-results/stored-audit/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: levator-normal-surface-60
+          path: test-results/surface/

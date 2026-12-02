@@ -1,0 +1,42 @@
+name: v0.76 actual product pose compatibility
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths: ['.github/workflows/v076-levator-product-pose.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  actual-normal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      QA_OUTPUT: test-results/actual-product-pose
+      QA_ASSET: test-results/reference
+      QA_LEVATOR_SOLID_FRAMES: '1'
+      QA_LEVATOR_SOLID_MAX_INDEX: '160'
+      QA_NUMERIC_ONLY: '1'
+      QA_SHOULDER_PREVIEW: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-reference-0-60
+          path: test-results/reference/
+          run-id: 46285819372
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          export CHROME_PATH="$(node -e 'console.log(require("playwright").chromium.executablePath())')"
+          node tests/browser-v073.mjs
+      - run: node scripts/audit-levator-product-pose.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-actual-product-pose-compatibility
+          path: test-results/actual-product-pose/

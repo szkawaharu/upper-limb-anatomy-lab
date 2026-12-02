@@ -1,0 +1,24 @@
+// Verify the normal-rig research asset in the exact staged Pages tree.
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {EXPECTED_MANIFEST} from '../engine/levator-reference-renderer.mjs';
+import {decodeLevatorSurface} from '../engine/levator-stored-playback.mjs';
+import {createLevatorPoseGate} from '../engine/levator-pose-gate.mjs';
+const root='_site/research-assets/levator-normal/';
+const raw=readFileSync(root+'manifest.json');
+const hash=createHash('sha256').update(raw).digest('hex');
+assert.equal(hash,EXPECTED_MANIFEST);
+const m=JSON.parse(raw),v=JSON.parse(readFileSync(root+'validation-status.json','utf8'));
+for(const [key,value] of Object.entries({kind:'normal-rig-reference-only',sourceRunId:46561730614,manifestSHA256:hash,depthJobsPassed:35,exactPoseMatches:161,guardMm:.1,productAccepted:false,absolutePenetrationFree:false,arbitraryPoseValidated:false,realDeviceTested:false}))assert.equal(v[key],value,key);
+assert.deepEqual(m.frameIndices,Array.from({length:161},(_,i)=>i));
+assert.ok(m.boneFrames.every(f=>f.backend==='validated-field'));
+createLevatorPoseGate(m);
+const read=name=>{const b=readFileSync(root+name);return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);};
+await decodeLevatorSurface(m,read('positions.f32'),read('triangles.u32'));
+const path='_site/build-info.json',info=JSON.parse(readFileSync(path,'utf8'));
+assert.equal(info.version,'0.76.0');
+assert.equal(info.levatorReference.productAccepted,false);
+const status={...v,rangeDegrees:[0,60],frames:161,canonicalSide:'right',developerOptInOnly:true,sourceAppTestRunId:46619563473,clinicalValidation:false,allMusclesValidated:false};
+writeFileSync(path,JSON.stringify({...info,normalLevatorReference:status},null,2)+'\n');
+console.log('V076_STAGED_NORMAL_REFERENCE '+JSON.stringify(status));

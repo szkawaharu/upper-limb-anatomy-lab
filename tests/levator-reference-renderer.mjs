@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {createReferenceRenderer,EXPECTED_MANIFEST} from '../engine/levator-reference-renderer.mjs';
+assert.match(EXPECTED_MANIFEST,/^[a-f0-9]{64}$/,'Reference digest must be a complete SHA-256');
+assert.equal(EXPECTED_MANIFEST,'d0702d34a2fcfde19484e6427ea0872bc2350073fbf6f6b6f5908548c103d415','Verified stitch manifest digest');
+let built=0,disposed=0;
+const ref={gate:p=>p.optIn&&p.side==='right'&&Number.isInteger(p.elev)&&p.neck===p.elev?{ok:true,index:p.elev}:{ok:false,reason:'unsupported'},asset:{sample:(e,n)=>[e,n,0,e+1,n+2,3],world:p=>p,triangles:[0,1,0]}};
+const engine=createReferenceRenderer(ref,{build:(p,t)=>{built++;return {p,t,box:[[p[0],p[1],0],[p[3],p[4],3]]}},dispose:()=>disposed++});
+const pose=(e,side='right',neck=e)=>({side,elev:e,neck});
+assert.equal(engine.geometry(pose(0)).ok,false);assert.equal(built,0);
+engine.setEnabled(true);assert.deepEqual(engine.bounds(pose(1)),[[1,1,0],[2,3,3]]);assert.equal(built,0);
+const a=engine.geometry(pose(1));assert.equal(a.ok,true);assert.equal(engine.geometry(pose(1)).geometry,a.geometry);assert.equal(built,1);
+assert.equal(engine.geometry(pose(2,'left')).ok,false);assert.equal(engine.cachedIndex,1);
+assert.equal(engine.geometry(pose(2)).ok,true);assert.equal(built,2);assert.equal(disposed,1);
+assert.equal(engine.geometry(pose(2,'right',3)).ok,false);assert.equal(engine.cachedIndex,null);assert.equal(disposed,2);
+engine.geometry(pose(3));engine.setEnabled(false);assert.equal(disposed,3);assert.equal(engine.cachedIndex,null);
+assert.equal(engine.bounds(pose(3)),null);
+console.log('LEVATOR_REFERENCE_RENDERER_UNIT_REPORT '+JSON.stringify({built,disposed,explicitOptIn:true,cacheBounded:true,boundsWithoutGPU:true,unsupportedFallback:true}));

@@ -11,6 +11,8 @@ const levatorExperiment=process.env.QA_LEVATOR_EXPERIMENT==="1";
 const levatorMaskFile=process.env.QA_LEVATOR_MASK_FILE;
 const levatorMasks=levatorMaskFile?JSON.parse(readFileSync(levatorMaskFile,"utf8")):null;
 const levatorSolidFrames=process.env.QA_LEVATOR_SOLID_FRAMES==="1";
+const levatorIntegration=process.env.QA_LEVATOR_INTEGRATION==="1";
+const levatorAppIntegration=process.env.QA_LEVATOR_APP_INTEGRATION==="1";
 const shoulderCompare=process.env.QA_SHOULDER_MUSCLE_COMPARE==="1"||levatorExperiment||levatorSolidFrames;
 const shoulderPreview=process.env.QA_SHOULDER_PREVIEW==="1";
 const previewFile=process.env.QA_PREVIEW_FILE||"test-results/v076-blend-preview/field.json";
@@ -89,7 +91,46 @@ let qaSkipDraw=false;const qaOriginalRender=render;render=()=>{if(!qaSkipDraw)qa
 const qaContactCurrent=v73Contact;let qaLegacyHead=false;
 v73Contact=(spec,b)=>{const c=qaContactCurrent(spec,b);return qaLegacyHead&&c?.unilateral?{...c,unilateral:false}:c};
 const qaExport=(f,id)=>{const B=f.binding,samples=[];for(let i=0;i<B.weights.length;i+=Math.max(1,Math.floor(B.weights.length/80))){const p=Array.from(B.rest.slice(i*3,i*3+3)),t=B.weights[i],l=B.lane[i],materialT=B.material[i],q=MuscleDeformation.point(f,p,t,l,materialT);samples.push({vertexId:i,p,t,l,materialT,q,originBlend:B.originBlend?.[i]||0})}return {id,name:B.definition.name,input:{side:v56Side,elev:settings.elev,plane:settings.plane,axial:settings.axial,elbow:settings.elbow,pronation:settings.pronation,sync:settings.sync},samples,state:{a:f.a,b:f.b,rest:Array.from(f.restFlat),now:Array.from(f.nowFlat),sheet:B.sheet,blendRange:B.blendRange,lanes:B.field.controls.length,tendonStart:B.definition.tissues.tendonStart,reference:B.reference,contact:f.contact,multiBone:!!f.originAt,originMix:f.originMix}}};
+let qaLevatorDraw=null,qaLevatorOptIn=false,qaLevatorCache=null,qaLevatorDraws=[];
+const qaOriginalMuscleDraw=v73DrawMuscle;
+function qaDisposeLevator(){if(qaLevatorCache){for(const k of ['vbo','nbo','ibo'])gl.deleteBuffer(qaLevatorCache.geometry[k]);qaLevatorCache=null}}
+v73DrawMuscle=(spec,m)=>{
+ if(spec.id!=='v58Levator'||!qaLevatorDraw)return qaOriginalMuscleDraw(spec,m);
+ const side=v56DrawMirror?'left':'right';
+ if(side!=='right'){qaLevatorDraws.push({side,ok:false,reason:'canonical-right-only'});return qaOriginalMuscleDraw(spec,m)}
+ const f=v73MuscleState(spec,m,side);
+ const bones=Object.fromEntries(['C1','C2','C3','C4'].map(k=>[k,v73NeckPose.transforms[k]]));
+ bones.scapula=f.b;
+ const pose={side,optIn:qaLevatorOptIn,elev:settings.elev,neck:v73NeckAngleValue(),plane:settings.plane,backend:window.__labShoulderV076().poseCanonicalRight.diagnostics.backend,scale:atlasScale,sourceOrigin:SOURCE_ORIGIN,bones};
+ const g=qaLevatorDraw.gate(pose);
+ if(!g.ok){qaDisposeLevator();qaLevatorDraws.push({side,...g});return qaOriginalMuscleDraw(spec,m)}
+ if(!qaLevatorCache||qaLevatorCache.index!==g.index){
+  qaDisposeLevator();
+  const a=qaLevatorDraw.asset,p=a.world(a.sample(pose.elev,pose.neck));
+  const vertices=Array.from({length:p.length/3},(_,i)=>Array.from(p.subarray(i*3,i*3+3)));
+  qaLevatorCache={index:g.index,geometry:gpu(mesh(vertices,Array.from(a.triangles)))};
+ }
+ gl.useProgram(program);
+ drawPart(qaLevatorCache.geometry,ID,OR,highlightColor(spec.id,[.67,.26,.30]),1,1);
+ qaLevatorDraws.push({side,...g,triangles:qaLevatorCache.geometry.count/3});return true;
+};
 window.__qa={
+ renderActualApp(){qaOriginalRender();return {state:window.__labNormalLevatorReference(),glError:gl.getError()};},
+ async installLevatorReference(url){
+  const {loadLevatorSurface}=await import('./engine/levator-stored-playback.mjs');
+  const {createLevatorPoseGate}=await import('./engine/levator-pose-gate.mjs');
+  const res=await fetch(url);if(!res.ok)throw Error('reference manifest unavailable');
+  const manifest=await res.json();
+  if(manifest.frameIndices.length!==161||!manifest.boneFrames.every(x=>x.backend==='validated-field'))throw Error('not full normal rig reference');
+  qaLevatorDraw={asset:await loadLevatorSurface(url),gate:createLevatorPoseGate(manifest)};
+  return {frames:manifest.frameIndices.length};
+ },
+ renderLevatorReference(enabled){
+  qaLevatorOptIn=enabled;qaLevatorDraws=[];
+  $('v58Levator').checked=true;$('v56Both').checked=true;$('v62Mode').value='common';
+  qaOriginalRender();
+  return {draws:qaLevatorDraws.slice(),glError:gl.getError(),cachedIndex:qaLevatorCache?.index??null};
+ },
  levatorSolidFrames(){
   const spec=V60_ALL.find(s=>s.id==='v58Levator'),m=v58Meshes.get(spec.id);
   const side=v56Side;
@@ -166,7 +207,7 @@ window.__qa={
  render(){render()},
 };
 `;
-await page.route("**/index.html", async (route) => {
+await page.route(/\/index\.html(?:\?.*)?$/, async (route) => {
   const originalHTML=readFileSync("index.html", "utf8");
   const sourceHTML=process.env.QA_SOURCE_MESH==="1"?originalHTML.replace("const key=p.map(x=>Math.round(x/grid)).join(',');","const key=p.join(',');"):originalHTML;
   const html = sourceHTML.replace(
@@ -180,7 +221,7 @@ await page.route("**/index.html", async (route) => {
   await route.fulfill({ body: html, contentType: "text/html" });
 });
 try {
-  await page.goto(process.env.QA_URL || server.url);
+  await page.goto(process.env.QA_URL || server.url+(levatorAppIntegration?"?developer=1":""));
   await page.waitForFunction(
     () =>
       window.__labDeepMuscles?.().loaded.length === 17 &&
@@ -194,6 +235,61 @@ try {
     .click({ timeout: 1000 })
     .catch(() => {});
   console.log("Actual atlas loaded");
+  if(levatorAppIntegration){
+    assert(!shoulderPreview&&!process.env.QA_URL);
+    await page.evaluate(()=>window.__qa.skipRender(true));
+    const state=()=>page.evaluate(()=>window.__labNormalLevatorReference());
+    assert.equal((await state()).enabled,false);
+    assert.equal((await state()).loaded,false);
+    await page.locator('#normalLevatorEnable').evaluate(el=>{el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}));});
+    await page.waitForFunction(()=>window.__labNormalLevatorReference().loaded,{},{timeout:90000});
+    const rows=[];
+    for(const [elev,neck,plane,expect] of [[0,0,40,true],[15,15,40,true],[39.75,39.75,40,true],[40.125,40.125,40,true],[48,48,40,true],[60,60,40,true],[60,59,40,false],[60,60,41,false],[59.99,59.99,40,false]]){
+      const r=await page.evaluate(({elev,neck,plane})=>{
+        window.__qa.both({elev,plane,axial:0,elbow:0,pronation:0},{elev:0,plane:0,axial:0,elbow:0,pronation:0});window.__qa.neck(neck);
+        document.querySelector('#v58Levator').checked=true;document.querySelector('#v56Both').checked=true;
+        return window.__qa.renderActualApp();
+      },{elev,neck,plane});
+      assert.equal(r.glError,0);assert.equal(r.state.rendered,expect,JSON.stringify(r));
+      assert.equal(r.state.cachedIndex,expect?Math.round(elev/.375):null);rows.push({elev,neck,plane,expect,...r});
+    }
+    await page.locator('#normalLevatorAngle').evaluate(el=>{el.value=33;el.dispatchEvent(new Event('input',{bubbles:true}));});
+    await page.locator('#normalLevatorApply').evaluate(el=>el.click());
+    const applied=await page.evaluate(()=>window.__qa.renderActualApp());assert.equal(applied.state.cachedIndex,88);assert.equal(applied.state.rendered,true);
+    await page.locator('#normalLevatorEnable').evaluate(el=>{el.checked=false;el.dispatchEvent(new Event('change',{bubbles:true}));});
+    const disabled=await page.evaluate(()=>window.__qa.renderActualApp());assert.equal(disabled.state.rendered,false);assert.equal(disabled.state.cachedIndex,null);
+    assert.deepEqual(errors,[]);
+    const report={actualAppRenderer:true,defaultOff:true,explicitApply:true,unsupportedFallback:true,disabledCacheReleased:true,productAccepted:false,realDeviceTested:false,rows,errors};
+    writeFileSync(join(out,'normal-app-integration.json'),JSON.stringify(report,null,2)+'\n');
+    console.log('LEVATOR_NORMAL_APP_REPORT '+JSON.stringify(report));await browser.close();if(server)await server.close();process.exit(0);
+  }
+  if(levatorIntegration){
+    assert(!shoulderPreview&&!process.env.QA_URL,'Integration must use the actual local normal rig');
+    await page.evaluate(()=>window.__qa.skipRender(true));
+    const manifest=process.env.QA_REFERENCE_URL||'/test-results/normal-reference/manifest.json';
+    assert.equal((await page.evaluate(u=>window.__qa.installLevatorReference(u),manifest)).frames,161);
+    const rows=[];
+    for(const [elev,neck,plane,enabled,expect] of [[0,0,40,true,true],[15,15,40,true,true],[39.75,39.75,40,true,true],[40.125,40.125,40,true,true],[48,48,40,true,true],[60,60,40,true,true],[60,59,40,true,false],[60,60,41,true,false],[59.99,59.99,40,true,false],[33,33,40,false,false],[33,33,40,true,true]]){
+      const result=await page.evaluate(({elev,neck,plane,enabled})=>{
+        window.__qa.both({elev,plane,axial:0,elbow:0,pronation:0},{elev:0,plane:0,axial:0,elbow:0,pronation:0});
+        window.__qa.neck(neck);
+        return window.__qa.renderLevatorReference(enabled);
+      },{elev,neck,plane,enabled});
+      assert.equal(result.glError,0,JSON.stringify(result));
+      const right=result.draws.find(x=>x.side==='right'),left=result.draws.find(x=>x.side==='left');
+      assert.ok(right&&left,JSON.stringify(result));
+      assert.equal(right.ok,expect,JSON.stringify({elev,neck,plane,enabled,result}));
+      assert.equal(left.ok,false);
+      if(expect){assert.equal(right.triangles,31230);assert.equal(result.cachedIndex,Math.round(elev/.375));}
+      else assert.equal(result.cachedIndex,null);
+      rows.push({elev,neck,plane,enabled,expect,...result});
+    }
+    assert.deepEqual(errors,[]);
+    const report={actualNormalRendererTested:true,experimentalTestHarnessOnly:true,productAccepted:false,realDeviceTested:false,rows,errors};
+    writeFileSync(join(out,'levator-render-integration.json'),JSON.stringify(report,null,2)+'\n');
+    console.log('LEVATOR_ACTUAL_RENDER_INTEGRATION_REPORT '+JSON.stringify(report));
+    await browser.close();if(server)await server.close();process.exit(0);
+  }
   if(levatorSolidFrames){
     await page.evaluate(()=>window.__qa.skipRender(true));
     const frames=[];

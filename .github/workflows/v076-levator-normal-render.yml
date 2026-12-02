@@ -1,0 +1,40 @@
+name: v0.76 gated normal renderer experiment
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths: ['.github/workflows/v076-levator-normal-render.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  actual-renderer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      QA_LEVATOR_INTEGRATION: '1'
+      QA_SHOULDER_PREVIEW: '0'
+      QA_NUMERIC_ONLY: '1'
+      QA_OUTPUT: test-results/normal-render-integration
+      QA_REFERENCE_URL: /test-results/normal-reference/manifest.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-normal-full-candidate
+          path: test-results/normal-reference/
+          run-id: 46561730614
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          export CHROME_PATH="$(node -e 'console.log(require("playwright").chromium.executablePath())')"
+          node tests/browser-v073.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: levator-normal-render-integration
+          path: test-results/normal-render-integration/

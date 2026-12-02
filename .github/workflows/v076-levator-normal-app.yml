@@ -1,0 +1,87 @@
+name: v0.76 verified normal reference app integration
+on:
+  push:
+    branches: [redesign/v076-shoulder]
+    paths: ['.github/workflows/v076-levator-normal-app.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/levator-reference-renderer.mjs
+  actual-app:
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      QA_LEVATOR_APP_INTEGRATION: '1'
+      QA_NUMERIC_ONLY: '1'
+      QA_SHOULDER_PREVIEW: '0'
+      QA_OUTPUT: test-results/normal-app-integration
+    steps:
+      - name: Require the completed depth and exact assembly gate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 160); do
+            status=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/46561730614 --jq '.status')
+            if [ "$status" = completed ]; then
+              test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/46561730614 --jq '.conclusion')" = success
+              gh api 'repos/'"$GITHUB_REPOSITORY"'/actions/runs/46561730614/jobs?per_page=100' > /tmp/depth-jobs.json
+              exit 0
+            fi
+            sleep 30
+          done
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: levator-normal-full-verified-reference
+          path: research-assets/levator-normal/
+          run-id: 46561730614
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Record the verified data scope
+        run: |
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          import {EXPECTED_MANIFEST} from './engine/levator-reference-renderer.mjs';
+          assert.match(EXPECTED_MANIFEST,/^[a-f0-9]{64}$/);
+          const jobs=JSON.parse(readFileSync('/tmp/depth-jobs.json','utf8')).jobs;
+          assert.equal(jobs.filter(j=>j.name.startsWith('depth')).length,35);
+          assert.ok(jobs.every(j=>j.conclusion==='success'));
+          assert.ok(jobs.some(j=>j.name==='accepted-reference'));
+          const root='research-assets/levator-normal/';
+          const raw=readFileSync(root+'manifest.json'),manifest=JSON.parse(raw);
+          const hash=createHash('sha256').update(raw).digest('hex');
+          assert.equal(hash,EXPECTED_MANIFEST);
+          assert.equal(manifest.frameIndices.length,161);
+          assert.ok(manifest.boneFrames.every(f=>f.backend==='validated-field'));
+          writeFileSync(root+'validation-status.json',JSON.stringify({kind:'normal-rig-reference-only',sourceRunId:46561730614,manifestSHA256:hash,depthJobsPassed:35,exactPoseMatches:161,guardMm:.1,productAccepted:false,absolutePenetrationFree:false,arbitraryPoseValidated:false,realDeviceTested:false},null,2)+'\n');
+          JS
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          export CHROME_PATH="$(node -e 'console.log(require("playwright").chromium.executablePath())')"
+          node tests/browser-v073.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: normal-reference-app-test
+          path: test-results/normal-app-integration/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: normal-reference-app-verified-assets
+          path: research-assets/levator-normal/
