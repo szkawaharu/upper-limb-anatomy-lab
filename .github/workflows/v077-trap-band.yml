@@ -1,0 +1,30 @@
+name: v0.77 upper trapezius local volume pilot
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'scripts/experimental/local_band_continuation.py'
+      - 'tests/reference-v077-trap-band.py'
+      - '.github/workflows/v077-trap-band.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r scripts/experimental/requirements-reference.txt
+      - run: python tests/reference-v077-trap-band.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-band
+          path: test-results/v077-trap-upper-band/
