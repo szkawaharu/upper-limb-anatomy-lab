@@ -42,7 +42,7 @@ async function setPose(side,elev,plane){
  },{side,elev,plane});
  await settle();
 }
-async function snapshot(name){
+async function snapshot(name,{requireInView=true}={}){
  const data=await page.evaluate(()=>{
   const camera=window.__labCamera(),bounds=window.__labBounds(),pose=window.__labUpperBody(),rig=window.__labShoulderV076();
   const [w,h]=camera.canvas,edge=document.body.classList.contains('edge-ui');
@@ -50,7 +50,7 @@ async function snapshot(name){
   return {camera,bounds,pads,arms:pose.poses,rig:{backend:rig.poseCanonicalRight.diagnostics.backend,motion:rig.motion,sourceBoneSafeguard:rig.sourceBoneSafeguard,connections:rig.connections}};
  });
  const [L,R,T,B]=data.pads,s=data.bounds;
- assert(s.minX>=L-.2&&s.maxX<=s.width-R+.2&&s.minY>=T-.2&&s.maxY<=s.height-B+.2,JSON.stringify({name,...data}));
+ if(requireInView)assert(s.minX>=L-.2&&s.maxX<=s.width-R+.2&&s.minY>=T-.2&&s.maxY<=s.height-B+.2,JSON.stringify({name,...data}));
  rows.push({name,...data});
  await page.screenshot({path:join(out,name+'.png'),timeout:120000});
  console.log(JSON.stringify({name,bounds:s,pads:data.pads,zoom:data.camera.zoom,backend:data.rig.backend}));
@@ -59,6 +59,18 @@ try{
  await page.goto(server.url,{waitUntil:'domcontentloaded',timeout:120000});
  await page.waitForFunction(()=>window.__labDeepMuscles?.().loaded.length===17&&window.__labCervicalV073?.().neckMuscles===6,null,{timeout:240000});
  await page.evaluate(()=>document.getElementById('resetCam').click());await settle();
+ const initial=await page.evaluate(()=>window.__labCamera());
+ assert.equal(initial.cameraAuto,false);assert.equal(initial.protectOnJointEnd,false);
+ // Default behavior: moving a joint must preserve the chosen camera, even if clipped.
+ await setPose('right',180,44);
+ const raised=await page.evaluate(()=>window.__labCamera());
+ assert.equal(raised.cameraAuto,false);assert.equal(raised.protectOnJointEnd,false);
+ assert.equal(raised.zoom,initial.zoom);assert.deepEqual(raised.target,initial.target);
+ await snapshot('default-off-right180',{requireInView:false});
+ await setPose('right',0,0);
+ await page.evaluate(()=>document.getElementById('resetCam').click());await settle();
+ // The clipping-protection replay deliberately opts in; this is not the default.
+ await page.evaluate(()=>{const el=document.getElementById('v572Fit');el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}));});await settle();
  assert((await page.evaluate(()=>window.__labCamera())).protectOnJointEnd);
  await snapshot('neutral');
  await setPose('right',70,39);await snapshot('right70-plane39');
@@ -73,6 +85,8 @@ try{
  const after=await page.evaluate(()=>window.__labCamera());
  assert.equal(after.zoom,manual.zoom);assert.deepEqual(after.target,manual.target);
  await page.evaluate(()=>document.getElementById('resetCam').click());await settle();
+ const reset=await page.evaluate(()=>window.__labCamera());
+ assert.equal(reset.cameraAuto,false);assert.equal(reset.protectOnJointEnd,false);
  await snapshot('explicit-refit');
  assert.deepEqual(errors,[]);assert.deepEqual(assetErrors,[]);
 }finally{
