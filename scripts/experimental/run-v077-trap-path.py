@@ -20,8 +20,10 @@ assert pilot['allDiscreteMaterialGuardsPassed'] and pilot['fixtureSha256']==meta
 target_path=out/'targets.json';grid=json.loads(target_path.read_text());poses=grid['poses']
 assert grid['fixtureMatch'] and grid['neck']==grid['axial']==0
 assert grid['id']==meta['id'] and grid['worldUnitsPerMm']==meta['worldUnitsPerMm']
-assert [p['index'] for p in poses]==list(range(25))
-assert all(p['elev']==p['index']*.375 and p['plane']==0 and p['backend']=='validated-field' for p in poses)
+step=grid.get('stepDeg',.375);assert step in (.375,.1875,.09375)
+end=int(9/step);stride=int(.375/step)
+assert [p['index'] for p in poses]==list(range(end+1))
+assert all(p['elev']==p['index']*step and p['plane']==0 and p['backend']=='validated-field' for p in poses)
 c=np.load(src/'reference/cage.npz');s=np.load(src/'reference/conforming.npz')
 rest=c['nodes'];faces=c['sourceFaces'];classes=c['classes'];fixed=np.flatnonzero(classes>=0)
 solid=Solid(rest,c['tets'],fixed,element_weights=c['weights'])
@@ -33,7 +35,7 @@ bones=atlas_bones(coverage,cal,center,scale)
 assert bones[0]['sha256']=='f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be'
 contact=ActualBoneContact(s,bones,center,scale)
 report=dict(sourceRunId=46894433693,fixtureSha256=meta['sha256'],frameGridSha256=hashlib.sha256(target_path.read_bytes()).hexdigest(),
-    actualRigGrid=True,stepDeg=.375,rangeDeg=[0,9],boneCoverage=coverage,productAccepted=False,
+    actualRigGrid=True,stepDeg=step,nominalStepDeg=.375,rangeDeg=[0,9],boneCoverage=coverage,productAccepted=False,
     allBonesValidated=False,continuousCollisionCertified=False,completed=False,rows=[],rejected=[])
 def save():
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
@@ -44,9 +46,44 @@ def write_frame(x,i,seq):
 def pins(i):
     return boundary_targets(rest,fixed,classes,poses[i],center,scale)
 assert np.max(np.linalg.norm(pins(0)-rest[fixed],axis=1))<1e-9
-x=rest.copy();prior=0;seen={0:x.copy()};report['initial']=write_frame(x,0,0);save()
-sequence=list(range(1,25))+list(range(23,-1,-1))
-for seq,i in enumerate(sequence,1):
+x=rest.copy();prior=0;seen={0:x.copy()}
+resume=os.environ.get('QA_RESUME')
+if resume:
+    folder=Path(resume);old=json.loads((folder/'report.json').read_text())
+    assert old['fixtureSha256']==meta['sha256'] and old['lastAcceptedIndex']==21 and old['acceptedCount']==21
+    assert not old['completed'] and old['rejected'][-1]['continuousJ']['unresolvedIds']==[34375]
+    oldgrid=json.loads((folder/'targets.json').read_text())
+    assert hashlib.sha256((folder/'targets.json').read_bytes()).hexdigest()==old['frameGridSha256']
+    assert oldgrid['id']==grid['id'] and oldgrid['calibrationSHA256']==grid['calibrationSHA256']
+    for p in oldgrid['poses']:
+        q=poses[int(p['elev']/step)]
+        for key in ('a','b','elev','plane','backend'):assert p[key]==q[key],key
+    prefix=[dict(old['initial'],index=0)]+old['rows']
+    for entry in prefix:
+        file=folder/entry['file'];assert hashlib.sha256(file.read_bytes()).hexdigest()==entry['sha256']
+        with np.load(file) as snapshot:
+            for key,value in [('rest',rest),('tets',solid.tets),('faces',faces),('fixed',fixed),('classes',classes),('center',center)]:
+                assert np.array_equal(snapshot[key],value),key
+            i=int(int(snapshot['index'])*old['stepDeg']/step)
+            assert int(snapshot['index'])==entry['index']
+            z=snapshot['nodes'].copy()
+        assert np.linalg.norm(z[fixed]-pins(i),axis=1).max()<1e-9
+        assert metrics(solid,z)['outsideVolumeCount']==0
+        seen[i]=z;prior=i;x=z
+    report['resumedFromRunId']=46905676608
+    report['resumeSourceReportSHA256']=hashlib.sha256((folder/'report.json').read_bytes()).hexdigest()
+    report['prefixAcceptedCount']=old['acceptedCount'];report['startIndex']=prior
+    # Retry the failed interval at half nominal step, then recover the nominal grid.
+    sequence=[prior+stride//2,prior+stride,*range(prior+2*stride,end+1,stride)]
+    assert stride>=2 and sequence[-1]==end
+    report['forwardOnly']=True
+else:
+    report['startIndex']=0
+    sequence=list(range(stride,end+1,stride))+list(range(end-stride,-1,-stride))
+report['initial']=write_frame(x,prior,0);save()
+pending=list(sequence);seq=0
+while pending:
+    i=pending.pop(0);seq+=1
     clock=time.monotonic()
     initial,predictor=coupled_boundary_predictor(solid,x,pins(i),1000.)
     row=dict(sequence=seq,fromIndex=prior,index=i,elev=poses[i]['elev'],predictor=predictor)
@@ -74,14 +111,19 @@ for seq,i in enumerate(sequence,1):
     if not row['passed']:
         report['rejected'].append(row);save()
         print('V077_TRAP_PATH_REJECTED '+json.dumps(row),flush=True)
+        distance=abs(i-prior)
+        if distance>1:
+            middle=prior+(1 if i>prior else -1)*(distance//2)
+            pending=[middle,i,*pending]
+            continue
         break
-    row.update(write_frame(z,i,seq));report['rows'].append(row)
+    row.update(write_frame(z,i,len(report['rows'])+1));report['rows'].append(row)
     x=z;prior=i;seen.setdefault(i,z.copy());save()
     print('V077_TRAP_PATH_FRAME '+json.dumps({k:v for k,v in row.items() if k not in ('solver','continuousJ','storedContinuousJ','predictor')}),flush=True)
-report['completed']=len(report['rows'])==len(sequence)
+report['completed']=not pending and bool(report['rows']) and prior==sequence[-1] and report['rows'][-1]['passed']
 report['lastAcceptedIndex']=prior
 report['acceptedCount']=len(report['rows'])
-report['neutralReturnMm']=float(np.linalg.norm(x[:n]-rest[:n],axis=1).max()) if report['completed'] else None
+report['neutralReturnMm']=float(np.linalg.norm(x[:n]-rest[:n],axis=1).max()) if report['completed'] and prior==0 else None
 save()
 print('V077_TRAP_PATH_SUMMARY '+json.dumps({k:v for k,v in report.items() if k not in ('rows','rejected')}),flush=True)
 if not report['completed']:raise SystemExit(2)
