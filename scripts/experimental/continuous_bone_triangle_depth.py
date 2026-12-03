@@ -12,8 +12,26 @@ def subdivide(x):
     return np.stack([np.stack([a,ab,ca],1),np.stack([ab,b,bc],1),
                      np.stack([ca,bc,c],1),np.stack([ab,bc,ca],1)],1).reshape(-1,3,3)
 
+def relative_motion_bounds(ra,rot,u,v,lo,hi,scale):
+    """Taylor bound in the moving bone chart, retaining velocity cancellation.
+    R(t)=Ra exp(t [rot]x), local=R(t)^T ((1-t)u+t v).
+    ||local''|| <= theta^2 max(||u||,||v||)+2 theta ||v-u||.
+    The midpoint Taylor remainder bounds every time and convex material point.
+    to_atlas must be a rigid coordinate map divided by scale (as before).
+    """
+    theta=np.linalg.norm(rot);mid=(lo+hi)*.5;dt=(hi-lo)*.5
+    R=ra*Rotation.from_rotvec(mid*rot)
+    def apply(z):return R.inv().apply(z.reshape(-1,3)).reshape(z.shape)
+    local=apply((1-mid)*u+mid*v)
+    delta=v-u
+    speed=(np.linalg.norm(delta,axis=-1)+theta*np.maximum(np.linalg.norm(u,axis=-1),np.linalg.norm(v,axis=-1)))/scale
+    accel=(theta**2*np.maximum(np.linalg.norm(u,axis=-1),np.linalg.norm(v,axis=-1))+2*theta*np.linalg.norm(delta,axis=-1))/scale
+    deriv=apply(delta)-np.cross(rot,local)
+    taylor=np.linalg.norm(deriv,axis=-1)/scale*dt+.5*accel*dt**2
+    return local,np.minimum(speed*dt,taylor)
+
 def screen_triangle_depth(rest,a,b,qa,qb,pa,pb,scale,to_atlas,signed_query,
-                          tolerance=.1,margin=1e-7,max_depth=12,max_cells=2000000):
+                          tolerance=.1,margin=1e-7,max_depth=12,max_cells=2000000,relative_bound=False):
     rest,a,b,pa,pb=map(lambda x:np.asarray(x,dtype=float),(rest,a,b,pa,pb))
     assert rest.shape==a.shape==b.shape and rest.ndim==3 and rest.shape[1:]==(3,3)
     assert all(np.isfinite(x).all() for x in (rest,a,b,pa,pb))
@@ -25,20 +43,23 @@ def screen_triangle_depth(rest,a,b,qa,qb,pa,pb,scale,to_atlas,signed_query,
     # also bounds the speed of every convex combination of the vertices.
     va,vb=a-pa,b-pb
     visited=0;passed=0;violations=0;unresolved=0;max_upper=0.;max_observed=0.
-    bad_ids=set();uncertain_ids=set()
+    bad_ids=set();uncertain_ids=set();budget_skipped=0;depth_skipped=0
     def walk(ids,r,u,v,lo,hi,depth):
-        nonlocal visited,passed,violations,unresolved,max_upper,max_observed
+        nonlocal visited,passed,violations,unresolved,max_upper,max_observed,budget_skipped,depth_skipped
         if not len(ids):return
         if visited+len(ids)>max_cells:
-            unresolved+=len(ids);uncertain_ids.update(map(int,ids));return
+            budget_skipped+=len(ids);unresolved+=len(ids);uncertain_ids.update(map(int,ids));return
         visited+=len(ids)
         mid=(lo+hi)/2;dt=(hi-lo)/2
-        local=(ra*Rotation.from_rotvec(mid*rot)).inv().apply(
-            ((1-mid)*u+mid*v).reshape(-1,3)).reshape(-1,3,3)
+        if relative_bound:
+            local,temporal=relative_motion_bounds(ra,rot,u,v,lo,hi,scale)
+        else:
+            local=(ra*Rotation.from_rotvec(mid*rot)).inv().apply(
+                ((1-mid)*u+mid*v).reshape(-1,3)).reshape(-1,3,3)
+            speed=(np.linalg.norm(v-u,axis=2)+theta*np.maximum(
+                np.linalg.norm(u,axis=2),np.linalg.norm(v,axis=2)))/scale
+            temporal=speed*dt
         cur=to_atlas(local.reshape(-1,3)).reshape(-1,3,3)
-        speed=(np.linalg.norm(v-u,axis=2)+theta*np.maximum(
-            np.linalg.norm(u,axis=2),np.linalg.norm(v,axis=2)))/scale
-        temporal=speed*dt
         # Bound 1: positive penetration depth is 1-Lipschitz. The
         # displacement of any point from its rest location is bounded
         # by the maximum of the three vertex displacement bounds.
@@ -73,7 +94,7 @@ def screen_triangle_depth(rest,a,b,qa,qb,pa,pb,scale,to_atlas,signed_query,
         more=~(good|failed)
         if not more.any():return
         if depth>=max_depth:
-            unresolved+=int(more.sum());uncertain_ids.update(map(int,ids[more]));return
+            depth_skipped+=int(more.sum());unresolved+=int(more.sum());uncertain_ids.update(map(int,ids[more]));return
         # Bisect time when temporal uncertainty dominates. Otherwise split
         # the barycentric triangle into four children, keeping material IDs.
         time=more&(tr>np.maximum(rr,cr))
@@ -88,6 +109,8 @@ def screen_triangle_depth(rest,a,b,qa,qb,pa,pb,scale,to_atlas,signed_query,
     return {'triangles':len(rest),'visitedCells':visited,'certifiedCells':passed,
             'violationCells':violations,'unresolvedCells':unresolved,
             'violationTriangles':len(bad_ids),'unresolvedTriangles':len(uncertain_ids),
+            'budgetSkippedCells':budget_skipped,'depthLimitCells':depth_skipped,'relativeTaylorBound':relative_bound,
+            'maxCells':max_cells,'maxDepth':max_depth,
             'violationExamples':sorted(bad_ids)[:20],'unresolvedExamples':sorted(uncertain_ids)[:20],
             'maxObservedIncreaseMm':max_observed,'maxCertifiedUpperIncreaseMm':max_upper,
             'allTriangleDepthIntervalsWithinGuard':not violations and not unresolved,
@@ -112,6 +135,23 @@ def synthetic():
     t=np.array([[[-2.,1.02,0],[-2.,1.02,.01],[-2.,1.03,0]]])
     r=screen_triangle_depth(t,t,t+[4,0,0],*args,max_depth=0)
     assert r['unresolvedTriangles']==1 and not r['allTriangleDepthIntervalsWithinGuard']
-    print('PASS whole triangle depth: hidden penetration, separated path, unchanged overlap, unresolved guard',flush=True)
+    # Independently sample noncommuting initial rotations and arbitrary linear
+    # world paths to verify the Taylor bound, including pure co-rotation.
+    rng=np.random.default_rng(77)
+    for _ in range(24):
+        ra=Rotation.random(random_state=rng);rot=rng.normal(size=3);rot*=rng.uniform(0,3)/np.linalg.norm(rot)
+        u=rng.normal(size=(17,3,3));v=rng.normal(size=u.shape)
+        lo,hi=sorted(rng.uniform(0,1,2))
+        mid,bound=relative_motion_bounds(ra,rot,u,v,lo,hi,1.)
+        for t in np.linspace(lo,hi,31):
+            exact=(ra*Rotation.from_rotvec(t*rot)).inv().apply(((1-t)*u+t*v).reshape(-1,3)).reshape(u.shape)
+            assert np.all(np.linalg.norm(exact-mid,axis=-1)<=bound+1e-12)
+    ra=Rotation.identity();rot=np.array([0.,0.,.01]);u=np.array([[[100.,0,0],[100.,.1,0],[100.,0,.1]]])
+    v=Rotation.from_rotvec(rot).apply(u.reshape(-1,3)).reshape(u.shape)
+    _,bound=relative_motion_bounds(ra,rot,u,v,0.,1.,1.)
+    assert bound.max()<.01
+    assert screen_triangle_depth(tri,tri,tri+[4,0,0],*args,relative_bound=True)['violationTriangles']==1
+    assert not screen_triangle_depth(t,t,t+[4,0,0],*args,max_depth=0,relative_bound=True)['allTriangleDepthIntervalsWithinGuard']
+    print('PASS whole triangle depth: hidden penetration, separated path, unchanged overlap, unresolved guard, relative-motion Taylor bound',flush=True)
 
 if __name__=='__main__':synthetic()
