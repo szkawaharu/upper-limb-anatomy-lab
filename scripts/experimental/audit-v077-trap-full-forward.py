@@ -36,7 +36,16 @@ for folder,entries,mul in [(prefix_dir,[dict(p['initial'],index=0)]+p['rows'],4)
 indices=sorted(nodes);assert indices==list(range(0,85,4))+[86,87,88,92,96]
 intervals=list(zip(indices,indices[1:]))
 group=int(os.environ['QA_GROUP']);assert group in range(5)
-selected=intervals[group*6:(group+1)*6];assert selected
+selected=intervals[group*6:(group+1)*6]
+retry=os.environ.get('QA_RETRY_UNRESOLVED','0')=='1'
+if retry:
+    # Prior completed audit: no observed violation, these intervals exhausted
+    # its work/depth budget. Recheck all triangles, not only sample IDs.
+    unresolved={36,40,44,48,52,68,72,76,80,88,92}
+    selected=[(i,j) for i,j in selected if i in unresolved]
+assert selected
+budget=int(os.environ.get('QA_MAX_CELLS','2000000'))
+assert budget in (2000000,8000000)
 cal=json.loads(Path('docs/validation/v076/source-bones/browser-numeric/rig-calibration.json').read_text());assert scale==cal['scale']
 path=Path('/tmp/upper-limb-atlas/FMA13322.stl')
 assert sha(path)=='f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be'
@@ -56,7 +65,7 @@ def signed_query(v):
     return signed
 synthetic()
 n=int(faces.max()+1);rest=solid.rest[:n];rows=[]
-report=dict(group=group,expectedIntervals=selected,sourceRuns=[46905676608,46982598494,47138184333],snapshotSha256=hashes,bone='clavicle',boneSha256=sha(path),
+report=dict(group=group,expectedIntervals=selected,relativeTaylorBound=retry,maxCells=budget,sourceRuns=[46905676608,46982598494,47138184333],snapshotSha256=hashes,bone='clavicle',boneSha256=sha(path),
     motion='stored float32 muscle vertices linear; clavicle endpoint SLERP',actualRigBetweenKnotsCertified=False,
     allBonesValidated=False,productAccepted=False,rows=rows)
 for i,j in selected:
@@ -65,7 +74,7 @@ for i,j in selected:
     assert poses[i]['a']==poses[j]['a']==poses[0]['a']
     to_mm=lambda local:(local+np.asarray(ba['rest'])-center)/scale
     result=screen_triangle_depth(rest[faces],(x[:n]*scale+center)[faces],(y[:n]*scale+center)[faces],
-        ba['q'],bb['q'],ba['p'],bb['p'],scale,to_mm,signed_query,max_cells=2000000)
+        ba['q'],bb['q'],ba['p'],bb['p'],scale,to_mm,signed_query,max_cells=budget,relative_bound=retry)
     J=certify(solid.edges(x)@solid.inverse,solid.edges(y)@solid.inverse)
     distinct=screen_linear_motion(x[:n],y[:n],faces)
     shared=audit_shared_motion(x[:n],y[:n],faces)
