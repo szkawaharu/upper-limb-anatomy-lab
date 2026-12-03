@@ -143,8 +143,8 @@ def synthetic():
         u=rng.normal(size=(17,3,3));v=rng.normal(size=u.shape)
         lo,hi=sorted(rng.uniform(0,1,2))
         mid,bound=relative_motion_bounds(ra,rot,u,v,lo,hi,1.)
-        for t in np.linspace(lo,hi,31):
-            exact=(ra*Rotation.from_rotvec(t*rot)).inv().apply(((1-t)*u+t*v).reshape(-1,3)).reshape(u.shape)
+        for sample_time in np.linspace(lo,hi,31):
+            exact=(ra*Rotation.from_rotvec(sample_time*rot)).inv().apply(((1-sample_time)*u+sample_time*v).reshape(-1,3)).reshape(u.shape)
             assert np.all(np.linalg.norm(exact-mid,axis=-1)<=bound+1e-12)
     ra=Rotation.identity();rot=np.array([0.,0.,.01]);u=np.array([[[100.,0,0],[100.,.1,0],[100.,0,.1]]])
     v=Rotation.from_rotvec(rot).apply(u.reshape(-1,3)).reshape(u.shape)
