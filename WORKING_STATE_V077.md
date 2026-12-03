@@ -4,6 +4,14 @@
 
 最優先は僧帽筋上部の局所変形と三角筋中部の局所体積。v0.76で検証した右肩甲挙筋の限定研究経路、ハイライト、自動フィット初期OFFを維持する。
 
+## 2026-12-04 07時：独立復路0°復帰合格、全面接触監査の合成試験修正
+
+CI47202995178 reverse/job144599442154成功、artifact15775271350。9→0°の26区間を独立再平衡し、全J帯、float32連続J/非隣接/共有feature、固定点、鎖骨頂点接触guard合格。往路同姿勢との最大表面差.000717881941mm、neutral return最大9.613043575e-8mm（guard.001mm）。最後のsnapshot accepted-026-index-000.npz sha256:c9f471f2ddb7950adfdad0ff94881a1d1a7ddefeb9e67cf4bf630901265c3c0a。実測精度や本番レンダリングの合格とはしない。
+
+CI47206729804の4jobはすべて合成試験で停止。Taylor boundのランダム時刻for変数tがnear-tangent三角形fixture tを上書きしshape assert失敗。実原型の新監査は実行されていない。de80747でsample_timeへ改名（判定条件変更なし）、98fd352でworkflow再起動かつ関連数値ファイルをtriggerへ追加。132017e/1bb5e93で独立復路の全26区間・全46402三角形の鎖骨深さ増加監査（同じTaylor上界、8百万cell、.1mm）を5並列jobへ登録。往路と復路のartifact・frame/geometryを照合。両監査の結果待ち。
+
+三角筋中部の既存90°参照のpacket SHAとsnapshot SHAをdocs/validation/v076/contact-reference/deltoid-90/comparison.jsonで確認。元のsnapshot df1c8cf43019ab23c98619c305f8319677c8a86096d31e39a970af68e32aeebc、JSON 9a66872e0b99753f1aa207a50294818fdb3965f0d74729ce2830ee4c79d3bcf8。実体の再取得は未完了、適用実験未実施。既存meshを同一化しないまま比較しない。全骨・全角度・局所伸長・実機・公開未達。
+
 ## 2026-12-04：往路全26区間の形状合格、全面鎖骨検査11区間再監査
 
 CI47202995178 forward-audit全5jobのログ確認。全26区間でfloat32連続J/非隣接/共有feature未解決0。全面鎖骨深さは15区間合格、11区間（開始index36,40,44,48,52,68,72,76,80,88,92）未解決。各区間の観測違反0、観測増加最大.000249369mm。全体の最大増加がその値だとはいわない。200万cellのwork budget近傍で未解決が残り、全域合格ではない。復路job144599442154は確認時実行中。
