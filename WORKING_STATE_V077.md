@@ -10,7 +10,9 @@
 
 独立のWebGL試験画面を開発ブランチに追加。[CI47559638722](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/47559638722)で、0→9→0°再生、スライダー、強調表示、視点回転、データ欠損時の停止をPC幅・スマホ幅のChromiumで検査し合格。強調と視点回転で実際の画素が変化し、0→9→0°が終了し、データ欠損時は操作を停止した。
 
-[CI47561717169](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/47561717169)で、別の描画エンジンWebKitのiPhone/iPad相当ビューポート・タッチ入力へ検査を追加。Linux上のエミュレーションであり、実機の代わりにはしない。通常レンダラー未接続、実機未実施、公開未変更。
+[CI47561717169](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/47561717169)で、別の描画エンジンWebKitのiPhone/iPad相当ビューポート・タッチ入力へ検査を追加。WebKitのiPhone/iPad相当レイアウトで描画・タッチ・往復再生・強調・幅の検査が合格。Linux上のエミュレーションであり実機の代わりにはしない。通常レンダラー未接続、通常公開版未変更。
+
+確認用の独立画面は本人だけが開ける別環境へ配置済み。iPhone/iPadのSafariで読み込み、往復再生、筋の強調、画面はみ出し・形の急な飛びを確認する。限定画面の合格は通常レンダラーの実機合格ではない。
 
 ## 2026-12-05：通常骨格に必要な接触余裕を算定
 
