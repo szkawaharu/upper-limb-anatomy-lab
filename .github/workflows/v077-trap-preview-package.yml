@@ -1,0 +1,59 @@
+name: v0.77 isolated trapezius preview package
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-trap-preview-package.yml'
+      - 'scripts/experimental/export-v077-trap-preview.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.5.5
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-actual-path
+          path: test-results/preview-input/prefix/
+          run-id: 46905676608
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-resumed-forward
+          path: test-results/preview-input/bridge/
+          run-id: 46982598494
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-path
+          path: test-results/preview-input/outbound/
+          run-id: 47505719050
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-reverse
+          path: test-results/preview-input/short/
+          run-id: 47509527583
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-neutral
+          path: test-results/preview-input/return/
+          run-id: 47518961327
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          python -m py_compile scripts/experimental/export-v077-trap-preview.py
+          python scripts/experimental/export-v077-trap-preview.py test-results/preview-input test-results/trap-preview-package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-preview-package
+          path: test-results/trap-preview-package/
+          if-no-files-found: error
