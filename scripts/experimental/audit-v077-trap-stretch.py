@@ -107,6 +107,15 @@ def audit(dirs):
     tets, rest = geometry["tets"], geometry["rest"]
     inv = np.linalg.inv(edges(rest, tets))
     fixed_counts = np.isin(tets, geometry["fixed"]).sum(axis=1)
+    # Classify by mesh connectivity, not by an anatomical-distance claim.
+    # "one edge" means a vertex shares a tetrahedron with a pinned vertex.
+    vertex_next_to_pin = np.zeros(len(rest), dtype=bool)
+    vertex_next_to_pin[tets[fixed_counts > 0]] = True
+    adjacent = vertex_next_to_pin[tets].any(axis=1)
+    layers = np.where(fixed_counts > 0, 0, np.where(adjacent, 1, 2))
+    layer_names = ("sharesPinnedVertex", "oneMeshEdgeFromPin", "other")
+    baseline_counts = np.bincount(layers, minlength=3)
+    rest_volume = np.abs(np.linalg.det(edges(rest, tets))) / 6
     stages = {}
     critical = set()
     for direction, frames in (("forward", forward), ("reverse", back)):
@@ -117,6 +126,8 @@ def audit(dirs):
         def sample(f, **location):
             row, outside = measure(f, fixed_counts)
             critical.update(np.flatnonzero(outside).tolist())
+            row["outsideByAttachmentLayer"] = np.bincount(layers[outside], minlength=3).tolist()
+            row["outlierRestVolumeFraction"] = float(rest_volume[outside].sum() / rest_volume.sum())
             return {**location, **row}
 
         for i, grad in grads.items():
@@ -126,7 +137,16 @@ def audit(dirs):
                 between.append(sample((1 - t)*grads[i] + t*grads[k], fromIndex=i, toIndex=k,
                                       t=t, deg=((1 - t)*i + t*k)*STEP_DEG))
         stages[direction] = {"knots": knots, "quarterSamples": between}
+    critical_ids = np.array(sorted(critical), dtype=int)
+    critical_counts = np.bincount(layers[critical_ids], minlength=3)
+    localization = [
+        {"layer": name, "meshCells": int(pop),
+         "everOutsideCells": int(n),
+         "everOutsideFractionWithinLayer": float(n / pop) if pop else None}
+        for name, pop, n in zip(layer_names, baseline_counts, critical_counts)
+    ]
     return {
+        "attachmentLocalization": localization,
         "sourceRuns": SOURCE_RUNS, "sourceReportSha256": digests,
         "frameGridSha256": reverse["frameGridSha256"], "tetrahedra": len(tets),
         "stretchDiagnosticBand": REFERENCE_BAND, "continuousStretchCertified": False,
@@ -142,6 +162,7 @@ def main():
     args = p.parse_args()
     report = audit([args.prefix, args.bridge, args.final, args.reverse])
     args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    print("V077_STRETCH_LOCALIZATION " + json.dumps(report["attachmentLocalization"]), flush=True)
 
 
 if __name__ == "__main__":
