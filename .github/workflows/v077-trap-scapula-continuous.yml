@@ -1,0 +1,51 @@
+name: v0.77 moving scapula continuous contact for trapezius
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-trap-scapula-continuous.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  depth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        direction: [outbound, return]
+        group: [0, 1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-preview-package
+          path: test-results/package/
+          run-id: 47550238118
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-scapula-bound
+          path: test-results/
+          run-id: 47578884750
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          curl --fail --retry 3 -L 'https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13395.stl' -o test-results/FMA13395.stl
+          python -m py_compile scripts/experimental/audit-v077-trap-scapula-continuous.py
+          python scripts/experimental/audit-v077-trap-scapula-continuous.py test-results/package test-results/trap-scapula-bound.json test-results/FMA13395.stl test-results/report.json ${{ matrix.direction }} ${{ matrix.group }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap-scapula-continuous-${{ matrix.direction }}-${{ matrix.group }}
+          path: test-results/report.json
+          if-no-files-found: error
