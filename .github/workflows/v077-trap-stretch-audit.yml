@@ -1,0 +1,70 @@
+name: v0.77 trapezius stretch diagnostics
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-trap-stretch-audit.yml'
+      - 'scripts/experimental/audit-v077-trap-stretch.py'
+      - 'tests/reference-v077-trap-stretch.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stretch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.5.5
+      - run: python tests/reference-v077-trap-stretch.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-actual-path
+          path: test-results/trap-prefix/
+          run-id: 46905676608
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-resumed-forward
+          path: test-results/trap-resumed/
+          run-id: 46982598494
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-path-constraint
+          path: test-results/trap-final/
+          run-id: 47138184333
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-independent-reverse
+          path: test-results/trap-reverse/
+          run-id: 47202995178
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Measure all knots and interval quarters
+        run: |
+          python scripts/experimental/audit-v077-trap-stretch.py \
+            test-results/trap-prefix test-results/trap-resumed \
+            test-results/trap-final test-results/trap-reverse \
+            test-results/trap-stretch.json
+          python - <<'PY'
+          import json
+          r = json.load(open("test-results/trap-stretch.json"))
+          for direction, stage in r["stages"].items():
+              samples = stage["knots"] + stage["quarterSamples"]
+              print(direction, "samples", len(samples), "elements", r["tetrahedra"],
+                    "min stretch", min(row["minPrincipalStretch"] for row in samples),
+                    "max stretch", max(row["maxPrincipalStretch"] for row in samples),
+                    "peak cells outside diagnostic band", max(row["outsideStretchCount"] for row in samples))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-stretch-diagnostics
+          path: test-results/trap-stretch.json
+          if-no-files-found: error
