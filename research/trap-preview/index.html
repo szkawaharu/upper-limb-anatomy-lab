@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>僧帽筋上部 | 上肢3D解剖ラボ 試験表示</title>
+<style>
+:root{color-scheme:dark;background:#101921;color:#eaf2f6;font:16px system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0}main{width:min(910px,100%);margin:auto;padding:clamp(14px,4vw,34px)}
+h1{font-size:clamp(24px,5vw,38px);margin:0}.muted{color:#b8c8d0}p{line-height:1.55}
+canvas{display:block;width:100%;height:clamp(265px,48vh,480px);background:#122431;border:1px solid #344e60;border-radius:16px;touch-action:pan-y}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}button{min-height:44px;padding:7px 14px;font:inherit;color:inherit;background:#243f50;border:1px solid #548096;border-radius:9px}button[aria-pressed=true]{color:#171206;background:#ffd078;border-color:#ffd078}button:disabled{opacity:.55}
+label{display:block;font-weight:600;margin-top:14px}input{width:100%;min-height:38px}output{font-variant-numeric:tabular-nums}
+p[role=status]{min-height:1.55em}a{color:#ffe0a3}
+</style>
+<main>
+<p class="muted">上肢3D解剖ラボ　v0.77 開発プレビュー</p>
+<h1>僧帽筋上部（右）</h1>
+<p>肩を0°から9°まで挙げて戻す、限定した動きの試験表示です。検証済みの筋形状だけを表示し、骨は表示しません。</p>
+<canvas id="view" aria-label="右の僧帽筋上部の3Dモデル"></canvas>
+<div class="controls">
+<button id="play" disabled>往復を再生</button>
+<button id="rotate" disabled>視点を回す</button>
+<button id="highlight" aria-pressed="true" disabled>僧帽筋上部を強調</button>
+</div>
+<label for="motion">動作位置　<output id="position"></output></label>
+<input id="motion" type="range" min="0" max="18" step="0.01" value="0" disabled>
+<p id="status" role="status" class="muted">試験データを読み込み中…</p>
+<p class="muted">授業用の数値モデルです。通常版・他の動き・実機での動作は未検証です。</p>
+</main>
+<script type="module">
+import {decodeTrapPreview} from '../../engine/experimental/trap-preview.mjs';
+const el=id=>document.getElementById(id);
+const canvas=el('view'), play=el('play'), motion=el('motion'), status=el('status'),
+  rotate=el('rotate'), highlight=el('highlight'), position=el('position');
+let mesh,xyz, yaw=-.54, selected=true, progress=0, animation=0, draw, observer;
+const load=async n=>{
+  const r=await fetch('./data/'+n);
+  if(!r.ok) throw Error('Preview data unavailable: '+r.status);
+  return r;
+};
+function fail(error){
+  console.error(error); cancelAnimationFrame(animation); animation=0;
+  for(const x of [play,motion,rotate,highlight]) x.disabled=true;
+  status.textContent='試験表示を開けませんでした。データの取得と3D表示に対応したブラウザーが必要です。';
+  status.dataset.state='error';
+}
+function createRenderer(){
+  const gl=canvas.getContext('webgl2',{antialias:true,alpha:false});
+  if(!gl) throw Error('WebGL 2 unavailable');
+  const shader=(type,code)=>{
+    const x=gl.createShader(type);gl.shaderSource(x,code);gl.compileShader(x);
+    if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x));
+    return x;
+  };
+  const program=gl.createProgram();
+  gl.attachShader(program,shader(gl.VERTEX_SHADER,`#version 300 es
+    in vec3 pos;uniform vec3 centre;uniform float turn;uniform vec2 stretch;out vec3 surfacePos;
+    void main(){
+      vec3 p=pos-centre;float c=cos(turn),s=sin(turn);
+      vec3 r=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);
+      r=vec3(r.x,.94*r.y-.342*r.z,.342*r.y+.94*r.z);
+      surfacePos=r;gl_Position=vec4(r.xy*stretch,r.z*min(stretch.x,stretch.y)*.45,1.);
+    }`));
+  gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`#version 300 es
+    precision highp float;in vec3 surfacePos;uniform vec3 tint;out vec4 color;
+    void main(){
+      vec3 n=normalize(cross(dFdx(surfacePos),dFdy(surfacePos)));
+      float light=.39+.61*abs(dot(n,normalize(vec3(-.4,.7,1.))));
+      color=vec4(tint*light,1.);
+    }`));
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
+  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);
+  gl.bufferData(gl.ARRAY_BUFFER,xyz.byteLength,gl.DYNAMIC_DRAW);
+  const pos=gl.getAttribLocation(program,'pos');gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos,3,gl.FLOAT,false,0,0);
+  const ix=Uint16Array.from(mesh.triangles()),ib=gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);
+  const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+  for(const [dir,angle] of [['outbound',0],['outbound',9],['return',0]]) {
+    mesh.sample(dir,angle,xyz);
+    xyz.forEach((x,i)=>{const j=i%3;lo[j]=Math.min(lo[j],x);hi[j]=Math.max(hi[j],x);});
+  }
+  const centre=lo.map((x,i)=>(x+hi[i])/2), radius=Math.hypot(...hi.map((x,i)=>x-centre[i]));
+  const uniform=n=>gl.getUniformLocation(program,n);
+  const loc=Object.fromEntries(['centre','turn','stretch','tint'].map(n=>[n,uniform(n)]));
+  gl.uniform3fv(loc.centre,centre);
+  return ()=>{
+    const ratio=Math.min(2,devicePixelRatio||1),w=Math.max(1,Math.round(canvas.clientWidth*ratio)),
+      h=Math.max(1,Math.round(canvas.clientHeight*ratio));
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+    gl.viewport(0,0,w,h);gl.clearColor(.071,.141,.192,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.uniform1f(loc.turn,yaw);const scale=.87/radius, small=Math.min(w,h);
+    gl.uniform2f(loc.stretch,scale*small/w,scale*small/h);
+    gl.uniform3fv(loc.tint,selected?[1,.61,.29]:[.53,.68,.76]);
+    gl.bufferSubData(gl.ARRAY_BUFFER,0,xyz);gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0);
+    const code=gl.getError();if(code!==gl.NO_ERROR) throw Error('WebGL draw failed: '+code);
+  };
+}
+function render(p){
+  progress=p;
+  const phase=p>9?'return':'outbound', angle=p>9?18-p:p;
+  mesh.sample(phase,angle,xyz);draw();
+  canvas.dataset.phase=phase;canvas.dataset.angle=angle.toFixed(2);
+  motion.value=p;position.textContent=(p===18?'終了':p>9?'復路':'往路')+' '+angle.toFixed(2)+'°';
+}
+try {
+  const [m,p,t]=await Promise.all([load('manifest.json').then(r=>r.json()),
+    load('positions.f32le').then(r=>r.arrayBuffer()),load('triangles.u32le').then(r=>r.arrayBuffer())]);
+  mesh=await decodeTrapPreview(m,p,t);xyz=new Float32Array(mesh.vertexCount*3);draw=createRenderer();
+  render(0);for(const x of [play,motion,rotate,highlight]) x.disabled=false;
+  status.textContent='試験表示の準備完了';status.dataset.state='ready';
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();observer?.disconnect();fail(Error('3D context lost'));});
+  observer=new ResizeObserver(()=>{if(status.dataset.state==='ready') render(progress);});observer.observe(canvas);
+  motion.addEventListener('input',()=>{cancelAnimationFrame(animation);animation=0;render(Number(motion.value));});
+  rotate.addEventListener('click',()=>{yaw+=Math.PI/4;render(progress);});
+  highlight.addEventListener('click',()=>{selected=!selected;highlight.setAttribute('aria-pressed',String(selected));render(progress);});
+  play.addEventListener('click',()=>{
+    cancelAnimationFrame(animation);const start=performance.now();render(0);
+    const tick=now=>{const p=Math.min(18,(now-start)*18/4500);render(p);animation=p<18?requestAnimationFrame(tick):0;};
+    animation=requestAnimationFrame(tick);
+  });
+} catch(error){fail(error);}
+</script>
+</html>
