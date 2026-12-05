@@ -40,8 +40,10 @@ if direction=='forward-normal':
     assert sha(prefix_dir/'report.json')==b['resumeSourceReportSHA256']
     assert sha(prefix_target)==p['frameGridSha256']
     coarse=json.loads(prefix_target.read_text())
-    assert coarse['stepDeg']==.375 and coarse['worldUnitsPerMm']==scale
+    assert p['stepDeg']==.375 and coarse.get('stepDeg',p['stepDeg'])==.375
+    assert coarse['worldUnitsPerMm']==scale and len(coarse['poses'])==25
     for k,v in enumerate(coarse['poses']):
+        assert v['elev']==k*p['stepDeg']
         assert v['a']==poses[4*k]['a'] and v['b']==poses[4*k]['b']
     indices=[*range(0,85,4),86,87,88,92,96]
     assert [row['index'] for row in p['rows']]==list(range(1,22))
