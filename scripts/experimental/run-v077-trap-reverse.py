@@ -16,11 +16,13 @@ from linear_swept_separation import screen_linear_motion
 from linear_shared_feature import audit_shared_motion
 
 profile=os.environ.get('QA_REVERSE_PROFILE','reference')
-assert profile in ('reference','strong-short')
-strong=profile=='strong-short'
+assert profile in ('reference','strong-short','strong-resume')
+strong=profile!='reference'
+resume=profile=='strong-resume'
+start_index=87 if resume else 96
 strength=1000. if strong else 100.
 source_run=47505719050 if strong else 47138184333
-target_index=87 if strong else 0
+target_index=87 if profile=='strong-short' else 0
 expected_seed=('b88fdbe455e59d5b90c4de1137120b899033cd6d720ca977e5ea2f2203f1a2b3' if strong else
     '7b75971f97976d3f1e05708dba2cb88bfbac2f7c85cea2b8b3d7c130cef8b7f4')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -49,10 +51,29 @@ center=c['centerWorld'];scale=float(c['worldUnitsPerMm']);n=len(c['sourcePoints'
 assert np.array_equal(rest[:n],s['points'])
 seed=final_dir/entry['file']
 assert sha(seed)==entry['sha256']==expected_seed
-with np.load(seed) as a:
+start_seed=seed
+resume_report_sha=None
+if resume:
+    short_dir=Path(os.environ['QA_SHORT'])
+    short_path=short_dir/'report.json'
+    resume_report_sha=sha(short_path)
+    assert resume_report_sha=='66fa956149d4126213ce83a05bfa8852ad4c78b665d57845da92be6cb56d8188'
+    short=json.loads(short_path.read_text())
+    assert short['reverseProfile']=='strong-short' and short['independentReverseSolve']
+    assert short['requestedSegmentCompleted'] and short['lastAcceptedIndex']==start_index
+    assert short['sourceRunId']==source_run and short['sourceReportSha256']==sha(final_dir/'report.json')
+    assert short['seedSha256']==expected_seed and short['frameGridSha256']==sha(target_path)
+    assert [(row['fromIndex'],row['index']) for row in short['rows']]==[(96,92),(92,88),(88,87)]
+    assert all(row['passed'] for row in short['rows'])
+    last=short['rows'][-1]
+    start_seed=short_dir/last['file']
+    assert sha(start_seed)==last['sha256']=='ffad8b12c9a05366490c304644315ef53fd492781b450ae5a41d082cd3250491'
+    active=set(last['solver']['pathActiveCellIds'])
+    assert 34375 in active
+with np.load(start_seed,allow_pickle=False) as a:
     for k,v in [('rest',rest),('tets',solid.tets),('faces',faces),('fixed',fixed),('classes',classes),('center',center)]:
         assert np.array_equal(a[k],v),k
-    assert int(a['index'])==96
+    assert int(a['index'])==start_index
     x=a['nodes'].copy()
 coverage=json.loads(Path('scripts/experimental/contact-bone-sets.json').read_text())['models'][meta['id']]
 cal=json.loads(Path('docs/validation/v076/source-bones/browser-numeric/rig-calibration.json').read_text())
@@ -60,11 +81,12 @@ bones=atlas_bones(coverage,cal,center,scale)
 assert bones[0]['sha256']=='f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be'
 contact=ActualBoneContact(s,bones,center,scale)
 def pins(i):return boundary_targets(rest,fixed,classes,poses[i],center,scale)
-assert np.linalg.norm(x[fixed]-pins(96),axis=1).max()<1e-9
+assert np.linalg.norm(x[fixed]-pins(start_index),axis=1).max()<1e-9
 assert metrics(solid,x)['outsideVolumeCount']==0
 # Record source geometry and actual condition without assuming a mesh defect.
-cell=next(iter(active));verts=solid.tets[cell];D=solid.Dm[cell]
-report=dict(sourceRunId=source_run,stretchStrength=strength,reverseProfile=profile,requestedEndIndex=target_index,sourceReportSha256=sha(final_dir/'report.json'),seedSha256=sha(seed),independentReverseSolve=True,
+cell=34375;verts=solid.tets[cell];D=solid.Dm[cell]
+report=dict(sourceRunId=source_run,stretchStrength=strength,reverseProfile=profile,requestedEndIndex=target_index,sourceReportSha256=sha(final_dir/'report.json'),seedSha256=sha(start_seed),forwardEndpointSha256=sha(seed),independentReverseSolve=True,
+    resumeRunId=47509527583 if resume else None,resumeReportSha256=resume_report_sha,
     frameGridSha256=sha(target_path),fixtureSha256=meta['sha256'],sourceCell=dict(id=cell,nodes=verts.tolist(),
     fixedNodes=int(np.isin(verts,fixed).sum()),restVolumeMm3=float(solid.volumes[cell]),
     restCondition=float(np.linalg.cond(D)),seedJ=float(np.linalg.det(solid.edges(x)[cell]@solid.inverse[cell]))),
@@ -98,9 +120,9 @@ for folder,entries,scale_index in [(prefix_dir,[dict(prefix['initial'],index=0)]
             assert np.linalg.norm(z[fixed]-pins(index),axis=1).max()<1e-9
             forward[index]=z
 assert sorted(forward)==list(range(0,85,4))+[86,87,88,92,96]
-prior=96;pending=[i for i in reversed(sorted(forward)[:-1]) if i>=target_index]
+prior=start_index;pending=[i for i in reversed(sorted(forward)) if target_index<=i<start_index]
 report['requestedIndices']=pending.copy()
-report['initial']=dict(index=96,sha256=sha(seed));save()
+report['initial']=dict(index=start_index,sha256=sha(start_seed));save()
 while pending:
     i=pending.pop(0);clock=time.monotonic()
     initial,predictor=coupled_boundary_predictor(solid,x,pins(i),1000.)
@@ -155,4 +177,4 @@ report['neutralReturnGuardMm']=.001
 report['neutralReturnPassed']=bool(report['completed'] and report['neutralReturnMm']<=.001)
 save()
 print('V077_REVERSE_SUMMARY '+json.dumps({k:v for k,v in report.items() if k not in ('rows','rejected')}),flush=True)
-if not report['requestedSegmentCompleted'] or (not strong and not report['neutralReturnPassed']):raise SystemExit(2)
+if not report['requestedSegmentCompleted'] or (target_index==0 and not report['neutralReturnPassed']):raise SystemExit(2)
