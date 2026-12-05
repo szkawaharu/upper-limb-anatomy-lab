@@ -1,0 +1,41 @@
+name: v0.77 full-interval normal rig discrepancy bound
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-trap-rig-bound.yml'
+      - 'scripts/experimental/audit-v077-trap-rig-bound.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bound:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-resumed-forward
+          path: test-results/trap-resumed/
+          run-id: 46982598494
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-rig-gap
+          path: test-results/
+          run-id: 47527291891
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          curl --fail --retry 3 -L 'https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13322.stl' -o test-results/clavicle.stl
+          node --check scripts/experimental/audit-v077-trap-rig-bound.mjs
+          node scripts/experimental/audit-v077-trap-rig-bound.mjs test-results/trap-resumed/targets.json test-results/clavicle.stl test-results/trap-rig-gap.json test-results/trap-rig-bound.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-rig-bound
+          path: test-results/trap-rig-bound.json
+          if-no-files-found: error
