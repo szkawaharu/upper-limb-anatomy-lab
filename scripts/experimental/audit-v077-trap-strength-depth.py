@@ -73,6 +73,24 @@ if direction=='reverse-neutral':
     group=int(os.environ['QA_GROUP']);assert group in range(4) and len(selected)==23
     selected=selected[group*6:(group+1)*6]
     assert selected
+normal_path=os.environ.get('QA_NORMAL_RIG_BOUND')
+reserve=0.
+bounds_sha=None
+if normal_path:
+    # Same neutral SC center and rigid mesh. If either depth is positive,
+    # the world query is within one mesh radius of SC, so the inverse-map
+    # discrepancy is bounded by the bound for rotations at that radius.
+    normal_path=Path(normal_path)
+    bounds_sha=sha(normal_path)
+    normal=json.loads(normal_path.read_text())
+    all_pairs=list(zip([*range(0,85,4),86,87,88,92],[*range(4,85,4),86,87,88,92,96]))
+    assert normal['intervals']==26 and normal['atlasVertices']==15336
+    assert 152.20 < normal['radiusMm'] < 152.22
+    assert [(e['fromIndex'],e['toIndex']) for e in normal['rows']]==all_pairs
+    assert all(0 < e['pointBoundMm'] < .018 for e in normal['rows'])
+    assert direction in ('reverse','reverse-neutral')
+    reserve=.018
+tolerance=.1-reserve
 retry=True
 budget=int(os.environ.get('QA_MAX_CELLS','8000000'))
 assert budget==8000000
@@ -97,14 +115,17 @@ synthetic()
 n=int(faces.max()+1);rest=solid.rest[:n];rows=[]
 report=dict(direction=direction,group=group,expectedIntervals=selected,relativeTaylorBound=retry,maxCells=budget,sourceRuns=source_runs,independentReverse=direction!='forward',neutralReportSha256=neutral_report_sha,sourceReverseReportSha256=sha(reverse_dir/'report.json'),snapshotSha256=hashes,bone='clavicle',boneSha256=sha(path),
     motion='stored float32 muscle vertices linear; clavicle endpoint SLERP',actualRigBetweenKnotsCertified=False,
+    normalRigBoundSha256=bounds_sha,normalRigDepthReserveMm=reserve,slerpDepthGuardMm=tolerance,
     allBonesValidated=False,productAccepted=False,rows=rows)
 for i,j in selected:
     x,y=nodes[i],nodes[j];ba,bb=poses[i]['b'],poses[j]['b'];assert ba['rest']==bb['rest']
+    if normal_path:
+        assert ba['p']==bb['p']==ba['rest']==cal['landmarks']['SC']
     # a=trunk identity for this grid, source and material charts coincide.
     assert poses[i]['a']==poses[j]['a']==poses[0]['a']
     to_mm=lambda local:(local+np.asarray(ba['rest'])-center)/scale
     result=screen_triangle_depth(rest[faces],(x[:n]*scale+center)[faces],(y[:n]*scale+center)[faces],
-        ba['q'],bb['q'],ba['p'],bb['p'],scale,to_mm,signed_query,max_cells=budget,relative_bound=retry)
+        ba['q'],bb['q'],ba['p'],bb['p'],scale,to_mm,signed_query,tolerance=tolerance,max_cells=budget,relative_bound=retry)
     J=certify(solid.edges(x)@solid.inverse,solid.edges(y)@solid.inverse)
     distinct=screen_linear_motion(x[:n],y[:n],faces)
     shared=audit_shared_motion(x[:n],y[:n],faces)
@@ -115,6 +136,7 @@ for i,j in selected:
         volumeUnresolved=J['unresolvedCount'],distinctUnresolved=distinct['unresolvedCount'],sharedUnresolved=sum(g['unresolvedCount'] for g in shared['groups']))),flush=True)
 assert len(rows)==len(selected)
 report['allIntervalsPassed']=all(r['passed'] for r in rows)
+report['normalRigClavicleDepthForStoredMusclePassed']=bool(normal_path and report['allIntervalsPassed'])
 (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
 print('V077_STRONG_DEPTH_SUMMARY '+json.dumps({k:v for k,v in report.items() if k not in ('rows','snapshotSha256')}),flush=True)
 if not report['allIntervalsPassed']:raise SystemExit(2)
