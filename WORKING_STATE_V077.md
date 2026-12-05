@@ -10,7 +10,7 @@ CI47202995178 reverse/job144599442154成功、artifact15775271350。9→0°の26
 
 CI47206729804の4jobはすべて合成試験で停止。Taylor boundのランダム時刻for変数tがnear-tangent三角形fixture tを上書きしshape assert失敗。実原型の新監査は実行されていない。de80747でsample_timeへ改名（判定条件変更なし）、98fd352でworkflow再起動かつ関連数値ファイルをtriggerへ追加。132017e/1bb5e93で独立復路の全26区間・全46402三角形の鎖骨深さ増加監査（同じTaylor上界、8百万cell、.1mm）を5並列jobへ登録。往路と復路のartifact・frame/geometryを照合。両監査の結果待ち。
 
-追記：CI47214911876全4job成功。未解決11区間の全三角形再監査が全て合格。未解決0、観測違反0。新Taylor上界で各区間65506〜82304 cell、旧約200万cellから約96%減。同じ.1mm guard、同じ保存座標・端点SLERPで、旧15合格と合わせ往路全26区間の鎖骨全面時間深さguard合格。復路全面監査CI47215167336は確認時実行中。全骨・一般動作・実機未達。
+追記：CI47214911876全4job成功。未解決11区間の全三角形再監査が全て合格。未解決0、観測違反0。新Taylor上界で各区間65506〜82304 cell、旧約200万cellから約96%減。同じ.1mm guard、同じ保存座標・端点SLERPで、旧15合格と合わせ往路全26区間の鎖骨全面時間深さguard合格。復路全面監査 [CI47215167336](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/47215167336) の5ジョブと区間ログを確認。9→0°の独立復路は全26区間・全46,402三角形で鎖骨深さ増加0.1mm guardに合格し、未解決0。保存float32の筋頂点の線形補間と鎖骨の端点SLERPに限る。実アプリの結節間軌道・鎖骨以外の骨・一般動作・実機・公開の合格ではない。
 
 三角筋中部の既存90°参照のpacket SHAとsnapshot SHAをdocs/validation/v076/contact-reference/deltoid-90/comparison.jsonで確認。元のsnapshot df1c8cf43019ab23c98619c305f8319677c8a86096d31e39a970af68e32aeebc、JSON 9a66872e0b99753f1aa207a50294818fdb3965f0d74729ce2830ee4c79d3bcf8。実体の再取得は未完了、適用実験未実施。既存meshを同一化しないまま比較しない。全骨・全角度・局所伸長・実機・公開未達。
 
