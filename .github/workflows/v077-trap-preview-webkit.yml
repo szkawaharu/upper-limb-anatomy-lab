@@ -1,0 +1,76 @@
+name: v0.77 trapezius preview WebKit touch layouts
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-trap-preview-webkit.yml'
+      - 'research/trap-preview/index.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-preview-package
+          path: research/trap-preview/data/
+          run-id: 47550238118
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: |
+          mkdir -p test-results/trap-browser
+          python3 -m http.server 8730 --bind 127.0.0.1 >test-results/trap-browser/server.log 2>&1 &
+          for i in {1..10}; do curl -fsS http://127.0.0.1:8730/research/trap-preview/ >/dev/null && break; sleep 1; done
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {webkit,devices} from 'playwright';
+          const browser=await webkit.launch({headless:false});
+          try{
+            for(const [name,device] of [['iphone-layout','iPhone 13'],['ipad-layout','iPad Mini']]){
+              const page=await browser.newPage(devices[device]);
+              const errors=[];page.on('pageerror',e=>errors.push(e.message));
+              await page.goto('http://127.0.0.1:8730/research/trap-preview/');
+              await page.waitForFunction(()=>document.querySelector('#status').dataset.state,{},{timeout:45000});
+              assert.equal(await page.locator('#status').getAttribute('data-state'),'ready');
+              const canvas=page.locator('#view'),button=page.locator('#highlight');
+              assert.equal(await canvas.getAttribute('data-angle'),'0.00');
+              const a=await canvas.screenshot();
+              await button.tap();assert.equal(await button.getAttribute('aria-pressed'),'false');
+              const b=await canvas.screenshot();assert.ok(!a.equals(b),'Highlight did not change pixels');
+              await button.tap();
+              await page.locator('#rotate').tap();assert.ok(!a.equals(await canvas.screenshot()),'View did not rotate');
+              const scrub=async n=>page.locator('#motion').evaluate((el,n)=>{el.value=n;el.dispatchEvent(new Event('input'));},n);
+              await scrub(9);assert.equal(await canvas.getAttribute('data-angle'),'9.00');
+              await scrub(13.5);assert.equal(await canvas.getAttribute('data-phase'),'return');
+              assert.equal(await canvas.getAttribute('data-angle'),'4.50');
+              await page.locator('#play').tap();
+              await page.waitForFunction(()=>document.querySelector('#view').dataset.phase==='return');
+              await page.waitForFunction(()=>document.querySelector('#position').textContent.startsWith('終了'));
+              assert.equal(await canvas.getAttribute('data-angle'),'0.00');
+              assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+              assert.deepEqual(errors,[]);
+              await page.screenshot({path:'test-results/trap-browser/'+name+'.png',fullPage:true});
+              await page.close();
+              console.log('V077_TRAP_BROWSER_PASS '+name);
+            }
+            const broken=await browser.newPage();
+            await broken.route('**/positions.f32le',r=>r.abort());
+            await broken.goto('http://127.0.0.1:8730/research/trap-preview/');
+            await broken.waitForFunction(()=>document.querySelector('#status').dataset.state==='error');
+            assert.ok(await broken.locator('#play').isDisabled());
+          }finally{await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap-webkit-screenshots
+          path: test-results/trap-browser/
