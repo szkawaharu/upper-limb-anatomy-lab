@@ -15,6 +15,14 @@ from linear_volume_band import certify,controls
 from linear_swept_separation import screen_linear_motion
 from linear_shared_feature import audit_shared_motion
 
+profile=os.environ.get('QA_REVERSE_PROFILE','reference')
+assert profile in ('reference','strong-short')
+strong=profile=='strong-short'
+strength=1000. if strong else 100.
+source_run=47505719050 if strong else 47138184333
+target_index=87 if strong else 0
+expected_seed=('b88fdbe455e59d5b90c4de1137120b899033cd6d720ca977e5ea2f2203f1a2b3' if strong else
+    '7b75971f97976d3f1e05708dba2cb88bfbac2f7c85cea2b8b3d7c130cef8b7f4')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 src=Path(os.environ['QA_INPUT']);prior_dir=Path(os.environ['QA_RESUME']);out=Path(os.environ['QA_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
 meta=json.loads(Path('tests/fixtures/v076-trap-upper-reference/metadata.json').read_text())
@@ -25,6 +33,7 @@ assert old['sourceRunId']==46894433693 and old['resumedFromRunId']==46905676608 
 assert old['fixtureSha256']==meta['sha256'] and old['lastAcceptedIndex']==87 and old['stepDeg']==.09375
 final_dir=Path(os.environ['QA_FINAL']);final=json.loads((final_dir/'report.json').read_text())
 assert final['completed'] and final['lastAcceptedIndex']==96 and final['sourceRunId']==46982598494
+assert float(final.get('stretchStrength',100.))==strength
 assert final['sourceReportSha256']==sha(prior_dir/'report.json') and final['fixtureSha256']==meta['sha256']
 assert [(r['fromIndex'],r['index']) for r in final['rows']]==[(87,88),(88,92),(92,96)]
 entry=final['rows'][-1];assert entry['passed']
@@ -39,7 +48,7 @@ solid=Solid(rest,c['tets'],fixed,element_weights=c['weights'])
 center=c['centerWorld'];scale=float(c['worldUnitsPerMm']);n=len(c['sourcePoints'])
 assert np.array_equal(rest[:n],s['points'])
 seed=final_dir/entry['file']
-assert sha(seed)==entry['sha256']=='7b75971f97976d3f1e05708dba2cb88bfbac2f7c85cea2b8b3d7c130cef8b7f4'
+assert sha(seed)==entry['sha256']==expected_seed
 with np.load(seed) as a:
     for k,v in [('rest',rest),('tets',solid.tets),('faces',faces),('fixed',fixed),('classes',classes),('center',center)]:
         assert np.array_equal(a[k],v),k
@@ -55,7 +64,7 @@ assert np.linalg.norm(x[fixed]-pins(96),axis=1).max()<1e-9
 assert metrics(solid,x)['outsideVolumeCount']==0
 # Record source geometry and actual condition without assuming a mesh defect.
 cell=next(iter(active));verts=solid.tets[cell];D=solid.Dm[cell]
-report=dict(sourceRunId=47138184333,sourceReportSha256=sha(final_dir/'report.json'),seedSha256=sha(seed),independentReverseSolve=True,
+report=dict(sourceRunId=source_run,stretchStrength=strength,reverseProfile=profile,requestedEndIndex=target_index,sourceReportSha256=sha(final_dir/'report.json'),seedSha256=sha(seed),independentReverseSolve=True,
     frameGridSha256=sha(target_path),fixtureSha256=meta['sha256'],sourceCell=dict(id=cell,nodes=verts.tolist(),
     fixedNodes=int(np.isin(verts,fixed).sum()),restVolumeMm3=float(solid.volumes[cell]),
     restCondition=float(np.linalg.cond(D)),seedJ=float(np.linalg.det(solid.edges(x)[cell]@solid.inverse[cell]))),
@@ -89,7 +98,7 @@ for folder,entries,scale_index in [(prefix_dir,[dict(prefix['initial'],index=0)]
             assert np.linalg.norm(z[fixed]-pins(index),axis=1).max()<1e-9
             forward[index]=z
 assert sorted(forward)==list(range(0,85,4))+[86,87,88,92,96]
-prior=96;pending=list(reversed(sorted(forward)[:-1]))
+prior=96;pending=[i for i in reversed(sorted(forward)[:-1]) if i>=target_index]
 report['requestedIndices']=pending.copy()
 report['initial']=dict(index=96,sha256=sha(seed));save()
 while pending:
@@ -99,7 +108,7 @@ while pending:
     if not np.isfinite(solid.evaluate(initial,1000.,False)[0]):
         row.update(passed=False,reason='nonpositive-predictor')
     else:
-        z,detail=solve_band(solid,initial,contact=contact,target=poses[i],path_reference=x,path_cells=active)
+        z,detail=solve_band(solid,initial,contact=contact,target=poses[i],path_reference=x,path_cells=active,stretch_strength=strength)
         row['solver']=detail
         if not detail['converged']:
             row.update(passed=False,reason=detail['reason'])
@@ -116,7 +125,13 @@ while pending:
                 constrainedCellDiagnostics=diagnostics(x,z,set(detail['pathActiveCellIds'])|active),
                 maxStepMm=float(np.linalg.norm(z[:n]-x[:n],axis=1).max()),
                 forwardComparisonMaxMm=None if i not in forward else float(np.linalg.norm(z[:n]-forward[i][:n],axis=1).max()))
-            row['passed']=bool(pin_error<1e-9 and not crossings and j['allElementsWithinGuard'] and j32['allElementsWithinGuard']
+            if strong:
+                stored_depth=max(r['maxDepthIncreaseMm'] for r in contact.scan(v,poses[i])[0])
+                row['storedVertexDepthIncreaseMm']=stored_depth
+                sv=np.linalg.svd(solid.edges(v)@solid.inverse,compute_uv=False)
+                row['storedStretchCount']=int(((sv<.5)|(sv>2.)).any(axis=1).sum())
+                row['storedPrincipalStretchRange']=[float(sv.min()),float(sv.max())]
+            row['passed']=bool(pin_error<1e-9 and row.get('storedVertexDepthIncreaseMm',0.)<=.1 and not crossings and j['allElementsWithinGuard'] and j32['allElementsWithinGuard']
                 and distinct['allNonadjacentPairsSeparatedByScreen'] and shared['allSharedPairsSeparatedBeyondSharedFeature'])
             row['reason']='accepted-path-constrained-candidate' if row['passed'] else 'geometry-guard-failed'
     row['seconds']=time.monotonic()-clock
@@ -135,8 +150,9 @@ while pending:
     print('V077_REVERSE_FRAME '+json.dumps({k:v for k,v in row.items() if k not in ('solver','distinct','shared','predictor','continuousJ','storedContinuousJ')}),flush=True)
 report['lastAcceptedIndex']=prior;report['lastAcceptedDeg']=poses[prior]['elev'];report['completed']=prior==0
 report['neutralReturnMm']=float(np.linalg.norm(x[:n]-rest[:n],axis=1).max()) if report['completed'] else None
+report['requestedSegmentCompleted']=prior==target_index
 report['neutralReturnGuardMm']=.001
 report['neutralReturnPassed']=bool(report['completed'] and report['neutralReturnMm']<=.001)
 save()
 print('V077_REVERSE_SUMMARY '+json.dumps({k:v for k,v in report.items() if k not in ('rows','rejected')}),flush=True)
-if not report['completed'] or not report['neutralReturnPassed']:raise SystemExit(2)
+if not report['requestedSegmentCompleted'] or (not strong and not report['neutralReturnPassed']):raise SystemExit(2)
