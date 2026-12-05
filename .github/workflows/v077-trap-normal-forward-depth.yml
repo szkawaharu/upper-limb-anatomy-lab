@@ -74,4 +74,5 @@ jobs:
         if: always()
         with:
           name: trap-normal-forward-depth-${{ matrix.group }}
-          path: test-results/trap-neutral-depth/
+          path: test-results/trap-normal-forward-depth/
+          if-no-files-found: error
