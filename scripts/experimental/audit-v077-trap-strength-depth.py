@@ -1,4 +1,4 @@
-"""Continuous clavicle triangle-depth audit of the six changed strong-path intervals.
+"""Continuous clavicle triangle-depth audit of verified stronger trapezius path intervals.
 Uses stored float32 linear muscle motion and endpoint SLERP, not live rig interpolation.
 """
 import os,json,hashlib
@@ -30,12 +30,30 @@ assert sha(target)==b['frameGridSha256']==f['frameGridSha256']==r['frameGridSha2
 grid=json.loads(target.read_text());poses=grid['poses'];scale=grid['worldUnitsPerMm']
 assert grid['stepDeg']==.09375 and len(poses)==97
 direction=os.environ['QA_DIRECTION']
-assert direction in ('forward','reverse')
-indices=[87,88,92,96] if direction=='forward' else [96,92,88,87]
-chain=f['rows'] if direction=='forward' else r['rows']
+assert direction in ('forward','reverse','reverse-neutral')
+source_runs=[46982598494,47505719050,47509527583]
+neutral_report_sha=None
+if direction=='reverse-neutral':
+    neutral_dir=Path(os.environ['QA_NEUTRAL'])
+    neutral_report=neutral_dir/'report.json'
+    neutral_report_sha=sha(neutral_report)
+    nr=json.loads(neutral_report.read_text())
+    assert nr['reverseProfile']=='strong-resume' and nr['stretchStrength']==1000
+    assert nr['independentReverseSolve'] and nr['completed'] and nr['neutralReturnPassed'] and nr['lastAcceptedIndex']==0
+    assert nr['resumeRunId']==47509527583 and nr['resumeReportSha256']==sha(reverse_dir/'report.json')
+    assert nr['sourceRunId']==47505719050 and nr['sourceReportSha256']==sha(final_dir/'report.json')
+    assert nr['seedSha256']==r['rows'][-1]['sha256'] and nr['frameGridSha256']==sha(target)
+    assert nr['rows'][-1]['sha256']=='17cdfa7c95f1e34f34e0351b6f9cfdbe20eb58b629a108847b8cf96210ab9559'
+    indices=[87,86,*reversed(range(0,85,4))]
+    chain=nr['rows']
+    sources=[(reverse_dir,r['rows'][-1]),*((neutral_dir,row) for row in chain)]
+    source_runs.append(47518961327)
+else:
+    indices=[87,88,92,96] if direction=='forward' else [96,92,88,87]
+    chain=f['rows'] if direction=='forward' else r['rows']
+    sources=[(bridge_dir,b['rows'][-1]),*((final_dir,row) for row in chain)] if direction=='forward' else [(final_dir,f['rows'][-1]),*((reverse_dir,row) for row in chain)]
 assert [(row['fromIndex'],row['index']) for row in chain]==list(zip(indices,indices[1:]))
 assert all(row['passed'] for row in chain)
-sources=[(bridge_dir,b['rows'][-1]),*((final_dir,row) for row in chain)] if direction=='forward' else [(final_dir,f['rows'][-1]),*((reverse_dir,row) for row in chain)]
 nodes={};solid=None;hashes={}
 for folder,e in sources:
     path=folder/e['file'];assert sha(path)==e['sha256']
@@ -50,6 +68,11 @@ for folder,e in sources:
         nodes[i]=z.astype(np.float32).astype(float);hashes[str(i)]=e['sha256']
 assert list(nodes)==indices
 selected=list(zip(indices,indices[1:]))
+group=None
+if direction=='reverse-neutral':
+    group=int(os.environ['QA_GROUP']);assert group in range(4) and len(selected)==23
+    selected=selected[group*6:(group+1)*6]
+    assert selected
 retry=True
 budget=int(os.environ.get('QA_MAX_CELLS','8000000'))
 assert budget==8000000
@@ -72,7 +95,7 @@ def signed_query(v):
     return signed
 synthetic()
 n=int(faces.max()+1);rest=solid.rest[:n];rows=[]
-report=dict(direction=direction,expectedIntervals=selected,relativeTaylorBound=retry,maxCells=budget,sourceRuns=[46982598494,47505719050,47509527583],independentReverse=direction=='reverse',sourceReverseReportSha256=sha(reverse_dir/'report.json'),snapshotSha256=hashes,bone='clavicle',boneSha256=sha(path),
+report=dict(direction=direction,group=group,expectedIntervals=selected,relativeTaylorBound=retry,maxCells=budget,sourceRuns=source_runs,independentReverse=direction!='forward',neutralReportSha256=neutral_report_sha,sourceReverseReportSha256=sha(reverse_dir/'report.json'),snapshotSha256=hashes,bone='clavicle',boneSha256=sha(path),
     motion='stored float32 muscle vertices linear; clavicle endpoint SLERP',actualRigBetweenKnotsCertified=False,
     allBonesValidated=False,productAccepted=False,rows=rows)
 for i,j in selected:
