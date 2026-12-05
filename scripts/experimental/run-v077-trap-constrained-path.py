@@ -15,6 +15,8 @@ from linear_volume_band import certify,controls
 from linear_swept_separation import screen_linear_motion
 from linear_shared_feature import audit_shared_motion
 
+stretch_strength=float(os.environ.get('QA_STRETCH','100'))
+assert np.isfinite(stretch_strength) and stretch_strength>0
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 src=Path(os.environ['QA_INPUT']);prior_dir=Path(os.environ['QA_RESUME']);out=Path(os.environ['QA_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
 meta=json.loads(Path('tests/fixtures/v076-trap-upper-reference/metadata.json').read_text())
@@ -53,7 +55,7 @@ assert np.linalg.norm(x[fixed]-pins(87),axis=1).max()<1e-9
 assert metrics(solid,x)['outsideVolumeCount']==0
 # Record source geometry and actual condition without assuming a mesh defect.
 cell=next(iter(active));verts=solid.tets[cell];D=solid.Dm[cell]
-report=dict(sourceRunId=46982598494,sourceReportSha256=sha(prior_dir/'report.json'),seedSha256=sha(seed),
+report=dict(stretchStrength=stretch_strength,sourceRunId=46982598494,sourceReportSha256=sha(prior_dir/'report.json'),seedSha256=sha(seed),
     frameGridSha256=sha(target_path),fixtureSha256=meta['sha256'],sourceCell=dict(id=cell,nodes=verts.tolist(),
     fixedNodes=int(np.isin(verts,fixed).sum()),restVolumeMm3=float(solid.volumes[cell]),
     restCondition=float(np.linalg.cond(D)),seedJ=float(np.linalg.det(solid.edges(x)[cell]@solid.inverse[cell]))),
@@ -78,7 +80,7 @@ while pending:
     if not np.isfinite(solid.evaluate(initial,1000.,False)[0]):
         row.update(passed=False,reason='nonpositive-predictor')
     else:
-        z,detail=solve_band(solid,initial,contact=contact,target=poses[i],path_reference=x,path_cells=active)
+        z,detail=solve_band(solid,initial,contact=contact,target=poses[i],path_reference=x,path_cells=active,stretch_strength=stretch_strength)
         row['solver']=detail
         if not detail['converged']:
             row.update(passed=False,reason=detail['reason'])
@@ -94,7 +96,12 @@ while pending:
                 continuousJ=j,storedContinuousJ=j32,distinct=distinct,shared=shared,
                 constrainedCellDiagnostics=diagnostics(x,z,set(detail['pathActiveCellIds'])|active),
                 maxStepMm=float(np.linalg.norm(z[:n]-x[:n],axis=1).max()))
-            row['passed']=bool(pin_error<1e-9 and not crossings and j['allElementsWithinGuard'] and j32['allElementsWithinGuard']
+            stored_depth=max(r['maxDepthIncreaseMm'] for r in contact.scan(v,poses[i])[0])
+            row['storedVertexDepthIncreaseMm']=stored_depth
+            stretches=np.linalg.svd(solid.edges(v)@solid.inverse,compute_uv=False)
+            row['storedStretchCount']=int(((stretches<.5)|(stretches>2.)).any(axis=1).sum())
+            row['storedPrincipalStretchRange']=[float(stretches.min()),float(stretches.max())]
+            row['passed']=bool(pin_error<1e-9 and stored_depth<=.1 and not crossings and j['allElementsWithinGuard'] and j32['allElementsWithinGuard']
                 and distinct['allNonadjacentPairsSeparatedByScreen'] and shared['allSharedPairsSeparatedBeyondSharedFeature'])
             row['reason']='accepted-path-constrained-candidate' if row['passed'] else 'geometry-guard-failed'
     row['seconds']=time.monotonic()-clock
