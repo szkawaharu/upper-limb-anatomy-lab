@@ -1,0 +1,66 @@
+name: v0.77 isolated trapezius preview reader
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-trap-preview-reader.yml'
+      - 'engine/experimental/trap-preview.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-preview-package
+          path: test-results/trap-preview-package/
+          run-id: 47550238118
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          node --check engine/experimental/trap-preview.mjs
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {decodeTrapPreview} from './engine/experimental/trap-preview.mjs';
+          const read=n=>readFileSync('test-results/trap-preview-package/'+n);
+          const m=JSON.parse(read('manifest.json'));
+          const data=read('positions.f32le'),tri=read('triangles.u32le');
+          const mesh=await decodeTrapPreview(m,data,tri);
+          const out=new Float32Array(mesh.vertexCount*3);
+          let knots=0,quarters=0;
+          for(const dir of ['outbound','return']){
+            const path=m.paths[dir];
+            for(let k=0;k<path.length;k++){
+              const row=path[k],off=row.frameOrdinal*out.length*4;
+              assert.equal(mesh.sample(dir,row.degrees,out),out);
+              for(let i=0;i<out.length;i++) assert.equal(out[i],data.readFloatLE(off+i*4));
+              knots++;
+              if(k===0) continue;
+              const prev=path[k-1],off0=prev.frameOrdinal*out.length*4;
+              for(const t of [.25,.5,.75]){
+                mesh.sample(dir,prev.degrees*(1-t)+row.degrees*t,out);
+                for(let i=0;i<out.length;i++) assert.equal(out[i],Math.fround(
+                  data.readFloatLE(off0+i*4)*(1-t)+data.readFloatLE(off+i*4)*t));
+                quarters++;
+              }
+            }
+          }
+          assert.deepEqual(mesh.sample('outbound',9),mesh.sample('return',9));
+          assert.throws(()=>mesh.sample('outbound',9.01),/outside/);
+          assert.throws(()=>mesh.sample('unknown',0),/outside/);
+          assert.throws(()=>mesh.sample('return',1,new Float32Array(0)),/buffer/);
+          const corrupt=Buffer.from(data);corrupt[123]^=1;
+          await assert.rejects(decodeTrapPreview(m,corrupt,tri),/checksum/);
+          const wrong=structuredClone(m);wrong.paths.return[0].frameOrdinal=0;
+          await assert.rejects(decodeTrapPreview(wrong,data,tri),/turnaround/);
+          assert.equal(mesh.triangles().length,46402*3);
+          console.log('V077_TRAP_READER '+JSON.stringify({knots,quarters,mesh:mesh.vertexCount,triangles:46402}));
+          JS
