@@ -22,7 +22,9 @@ def metrics(solid,x):
                 principalStretchRange=[float(s.min()),float(s.max())],
                 maxConditionF=float(np.max(s[:,0]/s[:,-1])))
 
-def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=None,target=None,path_reference=None,path_cells=()):
+def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=None,target=None,path_reference=None,path_cells=(),stretch_strength=100.):
+    if not np.isfinite(stretch_strength) or stretch_strength<=0:
+        raise ValueError('Stretch strength must be finite and positive')
     x=initial.copy()
     pins=x[solid.fixed].copy()
     baseline=metrics(solid,x)
@@ -48,7 +50,7 @@ def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=
     penalty=contact.initial_penalty if contact is not None else None
     def result(ok,reason):
         return (x.copy() if ok else initial.copy()),dict(
-            converged=ok,reason=reason,baseline=baseline,stages=rows,
+            converged=ok,reason=reason,baseline=baseline,stages=rows,stretchStrength=float(stretch_strength),
             fixedConflictCount=len(conflict),fixedConflictIds=conflict.tolist(),
             rolledBack=not ok,productAccepted=False,boneContactEvaluated=contact is not None,
             selfCollisionEvaluated=False,volumeGuard=[.95,1.05],
@@ -56,7 +58,7 @@ def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=
     if len(conflict):
         return result(False,'immutable-fixed-volume-conflict')
     multipliers=np.zeros((2,len(solid.tets)))
-    stretch=StretchBand(solid,100.)
+    stretch=StretchBand(solid,stretch_strength)
     for i in range(outer_steps):
         rho=(300.,1000.,3000.,10000.)[min(i,3)]
         band=VolumeBand(solid,rho,multipliers=multipliers)

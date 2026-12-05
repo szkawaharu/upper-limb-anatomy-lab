@@ -1,0 +1,62 @@
+name: v0.77 frozen trapezius stretch comparison
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-trap-frozen-stretch.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  frozen-stretch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        strength: [100, 300, 1000]
+    env:
+      QA_INPUT: test-results/trap-pilot
+      QA_RESUME: test-results/trap-resumed
+      QA_FINAL: test-results/trap-final
+      QA_STRETCH: '${{ matrix.strength }}'
+      QA_OUTPUT: test-results/trap-frozen-stretch
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-band
+          path: test-results/trap-pilot/
+          run-id: 46894433693
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-resumed-forward
+          path: test-results/trap-resumed/
+          run-id: 46982598494
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-path-constraint
+          path: test-results/trap-final/
+          run-id: 47138184333
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          mkdir -p /tmp/upper-limb-atlas
+          curl --fail --retry 3 -L 'https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13322.stl' -o /tmp/upper-limb-atlas/FMA13322.stl
+      - name: Run frozen 9-degree stretch comparison
+        run: |
+          python tests/reference-levator-stretch-band.py
+          python scripts/experimental/run-v077-trap-frozen-stretch.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap-frozen-stretch-${{ matrix.strength }}
+          path: test-results/trap-frozen-stretch/
