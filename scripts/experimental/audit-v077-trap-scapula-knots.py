@@ -47,9 +47,10 @@ def run(bundle, pose_file, stl, output):
             take = idx[start:start+128]
             result[take] = mesh_distances(bone,z[take])[0]
         return result
-    base = depth(x[manifest["paths"]["outbound"][0]["frameOrdinal"]])
     poses = {p["elev"]:p for p in motion["poses"]}
     assert tuple(poses)==(0,3,6,9)
+    R0,tr0 = material_to_bone(poses[0],"scapula",center,scale)
+    base = depth(x[manifest["paths"]["outbound"][0]["frameOrdinal"]] @ R0 + tr0)
     rows=[]
     for direction in ("outbound","return"):
         for entry in manifest["paths"][direction]:
