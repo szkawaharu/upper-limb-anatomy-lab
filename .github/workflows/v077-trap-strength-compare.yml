@@ -1,0 +1,78 @@
+name: v0.77 trapezius sampled stretch comparison
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-trap-strength-compare.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stretch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.5.5
+      - run: python tests/reference-v077-trap-stretch.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-actual-path
+          path: test-results/trap-prefix/
+          run-id: 46905676608
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-resumed-forward
+          path: test-results/trap-resumed/
+          run-id: 46982598494
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-path-constraint
+          path: test-results/trap-final/
+          run-id: 47138184333
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-independent-reverse
+          path: test-results/trap-reverse/
+          run-id: 47202995178
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-path
+          path: test-results/trap-strong-forward/
+          run-id: 47505719050
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-reverse
+          path: test-results/trap-strong-short/
+          run-id: 47509527583
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-neutral
+          path: test-results/trap-strong-neutral/
+          run-id: 47518961327
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Measure all knots and interval quarters
+        run: |
+          python scripts/experimental/audit-v077-trap-stretch.py \
+            test-results/trap-prefix test-results/trap-resumed \
+            test-results/trap-final test-results/trap-reverse \
+            test-results/trap-stretch.json
+          python -m py_compile scripts/experimental/audit-v077-trap-strength-compare.py
+          python scripts/experimental/audit-v077-trap-strength-compare.py test-results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-stretch-strength-comparison
+          path: test-results/trap-stretch-compare.json
+          if-no-files-found: error
