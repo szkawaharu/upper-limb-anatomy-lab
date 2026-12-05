@@ -20,7 +20,7 @@ assert.equal(grid.poses.length,97);
 assert.equal(grid.neck,0);
 assert.equal(grid.axial,0);
 const rig = new ShoulderKinematics.ShoulderModel(fixture);
-const {mix} = AnatomyMath;
+const mix = (a,b,t) => a.map((v,i)=>v*(1-t)+b[i]*t);
 const dot = (a,b) => a.reduce((s,x,i)=>s+x*b[i],0);
 const norm = v => Math.hypot(...v);
 const unit = q => q.map(v=>v/norm(q));
