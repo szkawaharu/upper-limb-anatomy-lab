@@ -1,0 +1,49 @@
+name: v0.77 trapezius to scapula sampled contact
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-trap-scapula-knots.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-resumed-forward
+          path: test-results/trap-resumed/
+          run-id: 46982598494
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-preview-package
+          path: test-results/trap-preview-package/
+          run-id: 47550238118
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          mkdir -p test-results/trap-scapula/
+          curl --fail --retry 3 -L 'https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13395.stl' -o test-results/FMA13395.stl
+          node scripts/experimental/export-v077-trap-scapula-frames.mjs test-results/trap-resumed/targets.json test-results/trap-scapula/poses.json
+          python -m py_compile scripts/experimental/audit-v077-trap-scapula-knots.py
+          python scripts/experimental/audit-v077-trap-scapula-knots.py test-results/trap-preview-package test-results/trap-scapula/poses.json test-results/FMA13395.stl test-results/trap-scapula/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap-scapula-knots
+          path: test-results/trap-scapula/
