@@ -1,0 +1,83 @@
+name: v0.77 anatomy lab trapezius reference integration
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-lab-integration.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-preview-package
+          path: test-results/trap-preview-package/
+          run-id: 47550238118
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Build normal and opt-in artifacts, then exercise the lab menu
+        run: |
+          set -euo pipefail
+          npm run build:pages
+          test ! -e _site/research/trap-preview
+          ! grep -q 'id="trapStudyReference"' _site/index.html
+          cp _site/index.html /tmp/v077-normal-index.html
+          LAB_TRAP_REFERENCE_DATA=test-results/trap-preview-package npm run build:pages
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const active=readFileSync('_site/index.html','utf8');
+          assert.equal(active.replace(/<p><a id="trapStudyReference"[^<]*<\/a><\/p>/,''),
+            readFileSync('/tmp/v077-normal-index.html','utf8'));
+          JS
+          mkdir -p test-results/trap-integration
+          python3 -m http.server 8730 --bind 127.0.0.1 --directory _site >test-results/trap-integration/server.log 2>&1 &
+          for i in {1..10}; do curl -fsS http://127.0.0.1:8730/ >/dev/null && break; sleep 1; done
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {chromium,devices} from 'playwright';
+          const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+          try {
+            const page=await browser.newPage(devices['iPhone 13']);
+            await page.goto('http://127.0.0.1:8730/',{waitUntil:'domcontentloaded'});
+            const menu=page.locator('#edgeMenuButton');
+            if(await menu.isVisible()) await menu.tap();
+            const fold=page.locator('#medicalStudyPanel > summary');
+            await fold.tap();
+            const ref=page.locator('#trapStudyReference');
+            await ref.waitFor({state:'visible'});
+            await ref.tap();
+            await page.waitForURL('**/research/trap-preview/');
+            await page.waitForFunction(()=>document.querySelector('#status').dataset.state==='ready');
+            const view=page.locator('#view');
+            await page.locator('#play').tap();
+            await page.waitForFunction(()=>document.querySelector('#view').dataset.phase==='return');
+            await page.waitForFunction(()=>document.querySelector('#position').textContent.startsWith('終了'));
+            assert.equal(await view.getAttribute('data-angle'),'0.00');
+            const geometry=await page.evaluate(()=>({readout:document.querySelector('#position').getBoundingClientRect().bottom,
+                model:document.querySelector('#view').getBoundingClientRect().top}));
+            assert.ok(geometry.readout<geometry.model);
+            await page.screenshot({path:'test-results/trap-integration/mobile.png',fullPage:true});
+            await page.locator('#returnToLab').tap();
+            await page.waitForURL('http://127.0.0.1:8730/');
+            console.log('V077_TRAP_INTEGRATION_PASS');
+          } finally {await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab-trap-integration-preview
+          path: _site/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-trap-integration-test-report
+          path: test-results/trap-integration/
