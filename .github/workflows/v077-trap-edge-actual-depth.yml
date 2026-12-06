@@ -1,0 +1,66 @@
+name: v0.77 actual-rig reserve contact audit of the 9-to-10 degree extension
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-trap-edge-actual-depth.yml'
+      - 'scripts/experimental/audit-v077-trap-edge-actual-depth.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  full-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        bone: [b, scapula]
+        group: [0, 1, 2]
+    env:
+      QA_SEED: test-results/trap-final
+      QA_EXTENSION: test-results/trap-edge-extend
+      QA_OUTPUT: test-results/trap-edge-actual-depth
+      QA_BONE: ${{ matrix.bone }}
+      QA_RIG_BOUND: test-results/trap-edge-rig-bounds
+      QA_GROUP: ${{ matrix.group }}
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-path
+          path: test-results/trap-final/
+          run-id: 47505719050
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-extend
+          path: test-results/trap-edge-extend/
+          run-id: 47635927220
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: trap-edge-rig-bound-*
+          merge-multiple: true
+          path: test-results/trap-edge-rig-bounds/
+          run-id: 47651650034
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          mkdir -p /tmp/upper-limb-atlas
+          case "$QA_BONE" in b) file=FMA13322.stl;; scapula) file=FMA13395.stl;; *) exit 2;; esac
+          curl --fail --retry 3 -L "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$file" -o "/tmp/upper-limb-atlas/$file"
+          python -m py_compile scripts/experimental/audit-v077-trap-edge-actual-depth.py
+          python scripts/experimental/audit-v077-trap-edge-actual-depth.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap-edge-actual-depth-${{ matrix.bone }}-${{ matrix.group }}
+          path: test-results/trap-edge-actual-depth/report.json
+          if-no-files-found: warn
