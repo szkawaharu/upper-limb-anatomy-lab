@@ -1,0 +1,117 @@
+name: v0.77 compare stretch outliers with the visible trapezius edge
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-edge-locality-overlay.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  overlay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-path
+          path: test-results/seed
+          run-id: 47505719050
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-preview-package
+          path: test-results/preview
+          run-id: 47550238118
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-stretch-locality
+          path: test-results/locality
+          run-id: 47661946712
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-switch-diagnostic
+          path: test-results/diagnostic
+          run-id: 47630115086
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install numpy==2.2.6
+      - run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          import numpy as np
+
+          root = Path('test-results')
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+
+          seed_dir = root/'seed'
+          locality = json.loads((root/'locality/stretch-locality.json').read_text())
+          seed = json.loads((seed_dir/'report.json').read_text())['rows'][-1]
+          p = seed_dir/seed['file']
+          assert p.parent == seed_dir
+          assert sha(p) == seed['sha256'] == locality['seedSha256'] == 'b88fdbe455e59d5b90c4de1137120b899033cd6d720ca977e5ea2f2203f1a2b3'
+          assert locality['endSha256'] == 'd6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6'
+          row = locality['intervals'][-1]
+          assert row['angle'] == 10 and row['added'] == 28
+          ids = np.array([a['id'] for a in row['addedCells']])
+          assert len(ids) == len(set(ids)) == 28
+          with np.load(p, allow_pickle=False) as a:
+              rest, t = a['rest'], a['tets']
+              assert len(t) == locality['elementCount'] == 80265
+              assert ids.min() >= 0 and ids.max() < len(t)
+              centroids = rest[t].mean(axis=1)
+              np.testing.assert_allclose(centroids[ids], [a['restCentroidMm'] for a in row['addedCells']], atol=1e-9, rtol=0)
+
+          pos, = (root/'preview').rglob('positions.f32le')
+          manifest = pos.with_name('manifest.json')
+          assert sha(pos) == '0ed2316db1a6d7d211af6676d214650417187ece09ed0df086b65d8ce1d2675c'
+          assert sha(manifest) == '05a99ed1b91136b2e7e0d831eb0ecd6d086a290e785eae46372b81302221bc4c'
+          m = json.loads(manifest.read_text())
+          n = next(k['frameOrdinal'] for k in m['paths']['outbound'] if k['degrees']==0)
+          neutral = np.fromfile(pos,dtype='<f4').reshape(53,23187,3)[n].astype(float)
+          neutral_delta = float(np.linalg.norm(neutral-rest[:len(neutral)],axis=1).max())
+          print('V077_EDGE_COORDINATE_ERROR_MM '+str(neutral_delta),flush=True)
+          assert neutral_delta < .001, 'neutral frame and cage rest do not align'
+          lower, span = neutral.min(axis=0), np.ptp(neutral,axis=0)
+          assert np.all(span > 0)
+
+          candidates = [json.loads(p.read_text()) for p in (root/'diagnostic').rglob('*.json')]
+          d, = [j for j in candidates if isinstance(j,dict) and j.get('schema')=='v077/trap-switch-nearest-vertex/1']
+          worst = d['switchLocalization']['verifiedToLegacy']['worst']
+          picked = [p['vertex'] for p in worst]
+          assert picked == [13,5,15]
+          np.testing.assert_allclose((neutral[picked]-lower)/span, [p['neutralRelativeXYZ'] for p in worst], atol=1e-5, rtol=0)
+
+          def edge(q):
+              f = (q-lower)/span
+              return (f[...,0] >= .75) & (f[...,1] <= .06)
+
+          in_edge = edge(centroids)
+          has_edge_vertex = edge(rest[t]).any(axis=1)
+          distances = np.linalg.norm(centroids[ids,None,:]-neutral[picked][None,:,:],axis=2).min(axis=1)
+          report = dict(diagnosticOnly=True, releaseAccepted=False, elementCount=len(t),
+                        newStretchOutliers=len(ids), neutralCageMaxDifferenceMm=neutral_delta,
+                        shoulderEdgeRegion=dict(minX=.75,maxY=.06),
+                        allCentroidsInRegion=int(in_edge.sum()),
+                        outlierCentroidsInRegion=int(in_edge[ids].sum()),
+                        allTetsWithVertexInRegion=int(has_edge_vertex.sum()),
+                        outlierTetsWithVertexInRegion=int(has_edge_vertex[ids].sum()),
+                        closestToWorstVisibleEdgeMm=float(distances.min()),
+                        medianToWorstVisibleEdgeMm=float(np.median(distances)),
+                        furthestFromWorstVisibleEdgeMm=float(distances.max()))
+          print('V077_EDGE_OVERLAY '+json.dumps(report,allow_nan=False),flush=True)
+          (root/'edge-overlay.json').write_text(json.dumps(report,allow_nan=False,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-edge-locality-overlay
+          path: test-results/edge-overlay.json
+          if-no-files-found: error
