@@ -1,0 +1,119 @@
+name: v0.77 localize stretch changes from 9 to 10 degrees
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-edge-stretch-locality.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-path
+          path: test-results/seed
+          run-id: 47505719050
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-extend
+          path: test-results/extension
+          run-id: 47635927220
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install numpy==2.2.6
+      - run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          import numpy as np
+
+          root = Path('test-results')
+          s, e = root/'seed', root/'extension'
+          seed = json.loads((s/'report.json').read_text())['rows'][-1]
+          report = json.loads((e/'report.json').read_text())
+          rows = report['rows']
+          assert seed['index'] == 96 and seed['passed']
+          assert seed['sha256'] == 'b88fdbe455e59d5b90c4de1137120b899033cd6d720ca977e5ea2f2203f1a2b3'
+          assert report['completed'] and report['stretchStrength'] == 1000
+          assert [r['index'] for r in rows] == list(range(1,7))
+          assert rows[-1]['sha256'] == 'd6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6'
+
+          def load(folder, row):
+              p = folder/row['file']
+              assert p.parent == folder
+              assert hashlib.sha256(p.read_bytes()).hexdigest() == row['sha256']
+              with np.load(p, allow_pickle=False) as z:
+                  assert int(z['index']) == row['index']
+                  return {k:z[k] for k in ['nodes','rest','tets','fixed','classes','center','faces']}
+
+          def edges(points, tets):
+              p = points[tets]
+              return np.swapaxes(p[:,1:] - p[:,:1], 1, 2)
+
+          a = load(s, seed)
+          rest, t, fixed = a['rest'], a['tets'], a['fixed']
+          assert len(t) == 80265 and np.array_equal(fixed,np.flatnonzero(a['classes']>=0))
+          inverse = np.linalg.inv(edges(rest, t))
+          centroids = rest[t].mean(axis=1)
+          fixed_counts = np.isin(t, fixed).sum(axis=1)
+
+          def evaluate(nodes):
+              q = np.linalg.svd(edges(nodes, t) @ inverse, compute_uv=False)
+              assert np.isfinite(q).all()
+              return q[:,2], q[:,0]
+
+          def outside(lo, hi):
+              return (lo < .5) | (hi > 2.)
+
+          lo0, hi0 = evaluate(a['nodes'])
+          base = outside(lo0, hi0)
+          assert int(base.sum()) == 47
+          intervals = []
+          for row in rows:
+              f = load(e, row)
+              for k in a.keys()-{'nodes'}:
+                  assert np.array_equal(a[k], f[k]), k
+              lo, hi = evaluate(f['nodes'])
+              mask = outside(lo, hi)
+              assert int(mask.sum()) == row['storedStretchCount']
+              added = np.flatnonzero(mask & ~base)
+              resolved = np.flatnonzero(base & ~mask)
+              cells = []
+              for i in added:
+                  pts = t[i]
+                  cls = a['classes'][pts]
+                  nearest = np.linalg.norm(rest[fixed] - centroids[i], axis=1)
+                  j = int(np.argmin(nearest))
+                  cells.append(dict(id=int(i), min=float(lo[i]), max=float(hi[i]),
+                                    minAt9=float(lo0[i]), maxAt9=float(hi0[i]),
+                                    restCentroidMm=centroids[i].tolist(),
+                                    nominalAttachmentClasses=cls[cls>=0].tolist(),
+                                    nearestFixedClass=int(a['classes'][fixed[j]]),
+                                    centroidToFixedVertexMm=float(nearest[j])))
+              r = dict(angle=row['elev'], total=int(mask.sum()),
+                       added=len(added), resolved=resolved.tolist(),
+                       addedFixedVertexHistogram=np.bincount(fixed_counts[added],minlength=5).tolist(),
+                       addedCells=cells)
+              intervals.append(r)
+              print('V077_STRETCH_LOCALITY '+json.dumps({k:v for k,v in r.items() if k!='addedCells'}))
+          assert intervals[-1]['total'] == 74
+          (root/'stretch-locality.json').write_text(json.dumps(dict(
+              diagnosticBand=[.5,2.], elementCount=len(t), startCount=int(base.sum()),
+              seedSha256=seed['sha256'], endSha256=rows[-1]['sha256'], intervals=intervals
+          ),indent=2,allow_nan=False)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-edge-stretch-locality
+          path: test-results/stretch-locality.json
+          if-no-files-found: error
