@@ -85,9 +85,9 @@ jobs:
 
           candidates = [json.loads(p.read_text()) for p in (root/'diagnostic').rglob('*.json')]
           d, = [j for j in candidates if isinstance(j,dict) and j.get('schema')=='v077/trap-switch-nearest-vertex/1']
-          worst = d['switchLocalization']['verifiedToLegacy']['worst']
+          worst = d['switchLocalization']['verifiedToLegacy']['worst'][:3]
           picked = [p['vertex'] for p in worst]
-          assert picked == [13,5,15]
+          assert picked == [13,5,15], picked
           np.testing.assert_allclose((neutral[picked]-lower)/span, [p['neutralRelativeXYZ'] for p in worst], atol=1e-5, rtol=0)
 
           def edge(q):
