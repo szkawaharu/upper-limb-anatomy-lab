@@ -264,7 +264,20 @@ try {
   },angle,{timeout:20000});
   samples.push(await p.evaluate(()=>window.__trapEdgeContactSample()));
  }
- await writeFile(dir+'/edge-contact-input.json',JSON.stringify({schema:'v077/edge-contact-input/1',samples})+'\n');
+ // Retain the existing contact-screen input unchanged. The additional
+ // snapshots are for same-point surface diagnostics, not contact approval.
+ assert.deepEqual(samples[0].faces,z.variants.faces);
+ const legacyFrames=[z,e,n,t].map(({angle,legacy,rendered,scale})=>{
+   assert.equal(legacy.length,13455*3);
+   assert.equal(Boolean(rendered),angle<=9);
+   return {angle,scale,verifiedWasRendered:Boolean(rendered),positions:legacy};
+ });
+ await writeFile(dir+'/edge-contact-input.json',JSON.stringify({
+   schema:'v077/edge-contact-input/1',samples,
+   legacyReference:{schema:'v077/legacy-cpu-surface-samples/1',diagnosticOnly:true,
+     description:'Browser CPU evaluation of the legacy deformation; not GPU readback or a deployment artifact',
+     frames:legacyFrames},
+ })+'\n');
  report.edgeTrialRendered={posesDegrees:[10,11,30,9,10],testedExcludedPlaneDegrees:10,
   hiddenRespected:true,productionAccepted:false};
  await writeFile(dir+'/boundary-report.json',JSON.stringify(report,null,2)+'\n');
