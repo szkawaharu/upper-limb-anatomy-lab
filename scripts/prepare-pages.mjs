@@ -52,17 +52,25 @@ if (trapDirectory) {
       sha(positions) !== manifest.files.positions.sha256 ||
       sha(triangles) !== manifest.files.triangles.sha256)
     throw Error("Unverified trapezius preview package");
-  const anchor = '<p><a href="./levator-reference.html" style="color:#79b5b8">肩甲挙筋と骨格の参照表示（研究版）</a></p>';
-  if (html.split(anchor).length !== 2) throw Error("Reference entry point is missing or ambiguous");
-  html = html.replace(anchor, anchor + '<p><a id="trapStudyReference" href="./research/trap-preview/" style="color:#79b5b8">僧帽筋上部（右）の参照表示（0°→9°→0°・研究版）</a></p>');
+  const unique = (needle, replacement) => {
+    if (html.split(needle).length !== 2) throw Error("Missing or ambiguous integration point: "+needle);
+    html = html.replace(needle, () => replacement);
+  };
+  const control = '<label class="switch"><input id="v59TrapUpper" type="checkbox" checked>僧帽筋 上部</label>';
+  unique(control, control + '<details class="control-fold"><summary>右の僧帽筋上部：検証済み形状</summary><div class="fold-body"><p>右の肩を0〜9°まで挙げると、他の筋や骨と同じ人体模型の上で動きます。挙上面・軸回旋・首の回旋は0°。条件外では通常の形状を表示します。</p><label class="switch"><input id="normalTrapEnable" type="checkbox" autocomplete="off">検証済みの形状を使う（試験）</label><p id="normalTrapStatus" role="status">未使用</p></div></details>');
+  const draw = "  if(v73Enabled()){if(!v73DrawMuscle(spec,m))";
+  unique(draw, "  if(v77TrapDraw(spec))continue;\n" + draw);
+  const bounds = "  if(v73Enabled()&&m.common){const f=v73MuscleState(spec,m),p=[];";
+  unique(bounds, "  const trapBox=v77TrapBounds(spec,side);if(trapBox){pts.push(...v62BoxCorners(trapBox[0],trapBox[1]));continue;}\n" + bounds);
+  unique("function drawScene(){\n v76NormalRendered=false;", "function drawScene(){\n v77TrapRendered=false;v76NormalRendered=false;");
+  unique(" if(SOFTWARE)drawSoftware();\n if(v76NormalReference", " if(SOFTWARE)drawSoftware();\n v77TrapFinishFrame();\n if(v76NormalReference");
+  const boot = "v76InitDiagnostics();initMuscleHighlight();";
+  const hook = readFileSync("scripts/experimental/trap-lab-hook.js","utf8");
+  if (/<\\/script/i.test(hook)) throw Error("Unsafe trap hook markup");
+  unique(boot, hook+"\n"+boot);
   writeFileSync(indexPath, html);
   const viewer = resolve(output, "research/trap-preview");
   mkdirSync(resolve(viewer, "data"), { recursive: true });
-  let page = readFileSync("research/trap-preview/index.html", "utf8");
-  if (!page.includes("<main>") || !page.includes("</main>")) throw Error("Missing preview structure");
-  page = page.replace("<main>", '<main><a id="returnToLab" href="../../">上肢3D解剖ラボに戻る</a>');
-  page = page.replace("</main>", '<p class="muted">原型：<a href="https://lifesciencedb.jp/bp3d/">BodyParts3D</a> © The Database Center for Life Science（<a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 JP</a>、抽出・変形）</p></main>');
-  writeFileSync(resolve(viewer, "index.html"), page);
   writeFileSync(resolve(viewer, "data/manifest.json"), manifestRaw);
   writeFileSync(resolve(viewer, "data/positions.f32le"), positions);
   writeFileSync(resolve(viewer, "data/triangles.u32le"), triangles);
