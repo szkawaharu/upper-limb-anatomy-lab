@@ -1,0 +1,116 @@
+name: v0.77 find a feasible fixed-pose trapezius join without replacing shapes
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-return-midpoint-diagnostic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-path
+          path: test-results/seed
+          run-id: 47505719050
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-return-tight
+          path: test-results/tight
+          run-id: 47688844235
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          python - <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          import numpy as np
+          from scipy.optimize import minimize
+          sys.path.insert(0,'scripts/experimental')
+          from linear_volume_band import certify, controls, synthetic
+          synthetic()
+          root=Path('test-results')
+          def load(name,index,digest):
+              folder=root/name
+              r=json.loads((folder/'report.json').read_text())
+              row,=[a for a in r['rows'] if a['index']==index]
+              p=folder/row['file']
+              assert p.parent==folder and row['passed'] and row['elev']==9
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256']==digest
+              with np.load(p,allow_pickle=False) as z:
+                  return {k:z[k] for k in ('rest','tets','fixed','classes','faces','nodes')}
+          a=load('tight',6,'69999547eee149bddd5bc000007a31647a1b3831c45f654fa46bc9f566a0c432')
+          b=load('seed',96,'b88fdbe455e59d5b90c4de1137120b899033cd6d720ca977e5ea2f2203f1a2b3')
+          for k in a.keys()-{'nodes'}:
+              assert np.array_equal(a[k],b[k]),k
+          A,B=a['nodes'],b['nodes']
+          t,fixed=a['tets'],a['fixed']
+          assert np.array_equal(A[fixed],B[fixed]) and 11020 in t[34375]
+          M=(A+B)*.5
+          M[fixed]=A[fixed]
+          def edges(x,t):
+              p=x[t]
+              return np.swapaxes(p[:,1:]-p[:,:1],1,2)
+          inv=np.linalg.inv(edges(a['rest'],t))
+          FA,FB=edges(A,t)@inv,edges(B,t)@inv
+          assert certify(FA,FB)['unresolvedIds']==[34375]
+          results=[]
+          winner=None
+          for one_ring in (False,True):
+              allowed=t[34375]
+              if one_ring: allowed=np.unique(t[np.isin(t,allowed).any(axis=1)])
+              free=np.setdiff1d(allowed,fixed)
+              assert 11020 in free
+              ids=np.flatnonzero(np.isin(t,free).any(axis=1))
+              bt,bi=t[ids],inv[ids]
+              lo,hi=.9501,1.0499
+              def midpoint(d):
+                  x=M.copy()
+                  x[free]+=d.reshape(-1,3)
+                  return x
+              def constraints(d):
+                  FM=edges(midpoint(d),bt)@bi
+                  c=np.concatenate([controls(FA[ids],FM),controls(FM,FB[ids])],axis=1)
+                  return np.concatenate([(c-lo).ravel(),(hi-c).ravel()])
+              z=minimize(lambda x: .5*np.dot(x,x),np.zeros(3*len(free)),jac=lambda x:x,
+                         constraints=[dict(type='ineq',fun=constraints)],bounds=[(-.2,.2)]*(3*len(free)),
+                         method='SLSQP',options=dict(maxiter=90,ftol=1e-11))
+              trial=midpoint(z.x)
+              assert np.array_equal(trial[fixed],A[fixed])
+              report=dict(oneRing=one_ring,freeNodes=len(free),affectedElements=len(ids),
+                          optimizationSucceeded=bool(z.success),detail=str(z.message),
+                          minimumConstraintMargin=float(constraints(z.x).min()),
+                          maxMidpointOffsetMm=float(np.linalg.norm(trial-M,axis=1).max()))
+              for label,points in (('real',(A,trial,B)),('stored',tuple(x.astype(np.float32).astype(float) for x in (A,trial,B)))):
+                  fs=[edges(x,t)@inv for x in points]
+                  report[label]=[certify(x,y)['unresolvedIds'] for x,y in zip(fs,fs[1:])]
+              results.append(report)
+              print('V077_RETURN_MIDPOINT '+json.dumps(report,allow_nan=False),flush=True)
+              if z.success and all(not q for label in ('real','stored') for q in report[label]):
+                  winner=trial
+                  break
+          if winner is not None:
+              np.savez_compressed(root/'join-midpoint.npz',nodes=winner)
+          (root/'join-midpoint.json').write_text(json.dumps(dict(diagnosticOnly=True,
+              geometryFeasible=winner is not None,productAccepted=False,equilibriumChecked=False,
+              collisionChecked=False,boneContactChecked=False,results=results),allow_nan=False,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-return-midpoint-diagnostic
+          path: |
+            test-results/join-midpoint.json
+            test-results/join-midpoint.npz
+          if-no-files-found: error
