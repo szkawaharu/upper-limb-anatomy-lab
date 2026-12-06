@@ -39,6 +39,17 @@ function v77EdgeTrialFinish(){
   v76DeleteGeometry(v77EdgeTrialGeometry.g);v77EdgeTrialGeometry=null;
  }
 }
+window.__trapEdgeContactSample=()=>{
+ const angle=settings.elev;
+ const spec=V60_ALL.find(s=>s.id==='v59TrapUpper'),m=v58Meshes.get(spec.id);
+ const pose=m?.common&&v73MuscleState(spec,m,'right');
+ if(!pose||!realReady||v56Side!=='right'||settings.plane!==0||settings.axial!==0||v73NeckAngleValue()!==0)throw Error('Unexpected contact pose');
+ return {angle,scale:atlasScale, atlasOrigin:atlasToWorld([0,0,0]),
+   positions:Array.from({length:pose.binding.weights.length},(_,i)=>v77EdgeBase(pose,i)).flat(),
+   ...(angle===0?{faces:Array.from(pose.binding.faces),fixed:Array.from(pose.binding.weights).flatMap((w,i)=>w===0||w===1?[i]:[])}:{}),
+   bones:Object.fromEntries(['clavicle','scapula'].map(name=>[name,v58Anchor(name)])),
+   drawn:v77EdgeTrialRendered,qualified:v77TrapRendered};
+};
 window.__trapEdgeTrial=(enable)=>{
  if(typeof enable==='boolean'){v77EdgeTrialOn=enable;request();}
  return {on:v77EdgeTrialOn,rendered:v77EdgeTrialRendered,angle:settings.elev,
@@ -242,6 +253,18 @@ try {
  await change('v59TrapUpper',false);
  await p.waitForFunction(()=>!window.__trapEdgeTrial().rendered);
  await p.evaluate(()=>window.__trapEdgeTrial(false));
+ // Freeze the actual candidate vertices and bone transforms before contact QA.
+ await change('v59TrapUpper',true);
+ await p.evaluate(()=>window.__trapEdgeTrial(true));
+ const samples=[];
+ for(const angle of [0,9,10,11,30]){
+  await change('elev',angle);
+  await p.waitForFunction(a=>{
+   const r=window.__trapEdgeTrial();return r.angle===a&&(a>9?r.rendered:r.qualified);
+  },angle,{timeout:20000});
+  samples.push(await p.evaluate(()=>window.__trapEdgeContactSample()));
+ }
+ await writeFile(dir+'/edge-contact-input.json',JSON.stringify({schema:'v077/edge-contact-input/1',samples})+'\n');
  report.edgeTrialRendered={posesDegrees:[10,11,30,9,10],testedExcludedPlaneDegrees:10,
   hiddenRespected:true,productionAccepted:false};
  await writeFile(dir+'/boundary-report.json',JSON.stringify(report,null,2)+'\n');

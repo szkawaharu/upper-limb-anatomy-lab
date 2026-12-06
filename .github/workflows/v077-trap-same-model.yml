@@ -9,6 +9,7 @@ on:
       - 'engine/experimental/trap-lab-package.mjs'
       - 'scripts/prepare-pages.mjs'
       - 'tests/reference-v077-trap-switch.mjs'
+      - 'scripts/experimental/audit-v077-trap-edge-contact.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -120,6 +121,28 @@ jobs:
           name: trap-switch-diagnostic
           path: test-results/trap-same-model/boundary-report.json
           if-no-files-found: error
+      - uses: actions/setup-python@v5
+        if: matrix.engine == 'chromium'
+        with:
+          python-version: '3.13'
+      - name: Screen the edge candidate against actual clavicle and scapula
+        if: matrix.engine == 'chromium'
+        run: |
+          set -euo pipefail
+          python -m pip install -r scripts/calibration/requirements.txt
+          bones=test-results/trap-same-model
+          for id in FMA13322 FMA13395; do
+            curl --fail --retry 3 -L "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$id.stl" -o "$bones/$id.stl"
+          done
+          python scripts/experimental/audit-v077-trap-edge-contact.py "$bones"
+      - uses: actions/upload-artifact@v4
+        if: matrix.engine == 'chromium' && !cancelled()
+        with:
+          name: trap-edge-contact-screen
+          path: |
+            test-results/trap-same-model/edge-contact-input.json
+            test-results/trap-same-model/edge-contact-report.json
+          if-no-files-found: warn
       - name: Reject altered reference data in the builder
         if: matrix.engine == 'chromium'
         run: |
