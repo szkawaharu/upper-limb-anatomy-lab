@@ -22,9 +22,11 @@ def metrics(solid,x):
                 principalStretchRange=[float(s.min()),float(s.max())],
                 maxConditionF=float(np.max(s[:,0]/s[:,-1])))
 
-def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=None,target=None,path_reference=None,path_cells=(),stretch_strength=100.):
+def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=None,target=None,path_reference=None,path_cells=(),stretch_strength=100.,equilibrium_tolerance_mm=.001):
     if not np.isfinite(stretch_strength) or stretch_strength<=0:
         raise ValueError('Stretch strength must be finite and positive')
+    if not np.isfinite(equilibrium_tolerance_mm) or not 0 < equilibrium_tolerance_mm <= .001:
+        raise ValueError('Equilibrium tolerance must be positive and no looser than 0.001 mm')
     x=initial.copy()
     pins=x[solid.fixed].copy()
     baseline=metrics(solid,x)
@@ -54,7 +56,7 @@ def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=
             fixedConflictCount=len(conflict),fixedConflictIds=conflict.tolist(),
             rolledBack=not ok,productAccepted=False,boneContactEvaluated=contact is not None,
             selfCollisionEvaluated=False,volumeGuard=[.95,1.05],
-            residualGuardMm=.001,pathConstraintEnabled=path_enabled,pathActiveCellIds=sorted(active),pathSampleTimes=list(path_times) if path_enabled else [])
+            residualGuardMm=float(equilibrium_tolerance_mm),pathConstraintEnabled=path_enabled,pathActiveCellIds=sorted(active),pathSampleTimes=list(path_times) if path_enabled else [])
     if len(conflict):
         return result(False,'immutable-fixed-volume-conflict')
     multipliers=np.zeros((2,len(solid.tets)))
@@ -79,7 +81,7 @@ def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=
             potentials.append(bone)
         try:
             trial,info=minimize(AugmentedSolid(solid,potentials),x,
-                                bulk=bulk,iterations=iterations,tolerance_mm=.001)
+                                bulk=bulk,iterations=iterations,tolerance_mm=equilibrium_tolerance_mm)
         except Exception as error:
             if contact is None or not isinstance(error,FixedContactConflict):raise
             rows.append({'fixedContactConflict':error.detail})
@@ -103,7 +105,7 @@ def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=
         row=dict(iteration=i+1,rho=rho,residualMm=residual,
                  innerConverged=bool(info['converged']),maxDepthIncreaseMm=depth,contactPenalty=penalty,**metrics(solid,trial))
         rows.append(row)
-        if not info['converged'] or not np.isfinite(residual) or residual>=.001:
+        if not info['converged'] or not np.isfinite(residual) or residual>=equilibrium_tolerance_mm:
             return result(False,'equilibrium-failed')
         x=trial
         multipliers=pp
