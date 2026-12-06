@@ -1,0 +1,118 @@
+name: v0.77 identify the persistent trapezius return hotspot
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-edge-return-hotspot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-path
+          path: test-results/seed
+          run-id: 47505719050
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-return
+          path: test-results/default
+          run-id: 47679688900
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-return-tight
+          path: test-results/tight
+          run-id: 47688844235
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install numpy==2.2.6
+      - run: |
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          import numpy as np
+
+          root=Path('test-results')
+          refs={'seed':'b88fdbe455e59d5b90c4de1137120b899033cd6d720ca977e5ea2f2203f1a2b3',
+                'default':'f753d4c6d530aaabed960434d8e6be59aa71be3c8f7e60a01075dfabf6618e7a',
+                'tight':'69999547eee149bddd5bc000007a31647a1b3831c45f654fa46bc9f566a0c432'}
+          reports={}
+          rows={}
+          samples={}
+          for label,digest in refs.items():
+              source=root/label
+              reports[label]=json.loads((source/'report.json').read_text())
+              row=reports[label]['rows'][-1]
+              rows[label]=row
+              p=source/row['file']
+              assert p.parent==source and row['passed']
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256']==digest
+              with np.load(p,allow_pickle=False) as z:
+                  assert int(z['index'])==row['index']
+                  samples[label]={k:z[k] for k in ('rest','nodes','tets','faces','classes','fixed')}
+          assert reports['tight']['equilibriumToleranceMm']==.0002
+          assert reports['default']['seedSha256']==reports['tight']['seedSha256']
+          for label in ('default','tight'):
+              assert rows[label]['elev']==9 and not reports[label]['join9']['passed']
+              for k in samples['seed'].keys()-{'nodes'}:
+                  assert np.array_equal(samples[label][k],samples['seed'][k]),k
+          seed=samples['seed']
+          rest,T=seed['rest'],seed['tets']
+          faces=seed['faces']
+          n=23187
+          assert faces.max()==n-1
+          xyz={l:d['nodes'] for l,d in samples.items()}
+          gaps={l:np.linalg.norm(xyz[l][:n]-xyz['seed'][:n],axis=1) for l in ('default','tight')}
+          worst={l:int(np.argmax(v)) for l,v in gaps.items()}
+          hot=np.unique(np.concatenate([np.argsort(-v,kind='stable')[:25] for v in gaps.values()]))
+          index=np.flatnonzero(np.isin(T,hot).any(axis=1))
+          block=T[index]
+          def edges(x):
+              p=x[block]
+              return np.swapaxes(p[:,1:]-p[:,:1],1,2)
+          D=edges(rest)
+          inv=np.linalg.inv(D)
+          vol=np.linalg.det(D)/6
+          F={l:edges(x)@inv for l,x in xyz.items()}
+          J={l:np.linalg.det(f) for l,f in F.items()}
+          stretch={l:np.linalg.svd(f,compute_uv=False) for l,f in F.items()}
+          active={l:set(rows[l]['solver']['pathActiveCellIds']) for l in rows}
+          def describe(i):
+              cells=np.flatnonzero((block==i).any(axis=1))
+              neighbors=np.setdiff1d(np.unique(block[cells]),[i])
+              assert len(cells)>0
+              return dict(id=int(i),incidentTets=len(cells),neighbors=len(neighbors),
+                          fixedNeighbors=int(np.isin(neighbors,seed['fixed']).sum()),
+                          incidentSurfaceFaces=int((faces==i).any(axis=1).sum()),
+                          shortestRestEdgeMm=float(np.linalg.norm(rest[neighbors]-rest[i],axis=1).min()),
+                          restVolumesMm3=[float(vol[cells].min()),float(vol[cells].max())],
+                          signedDisplacementMm={l:(x[i]-xyz['seed'][i]).tolist() for l,x in xyz.items()},
+                          incidentJ={l:[float(q[cells].min()),float(q[cells].max())] for l,q in J.items()},
+                          incidentStretch={l:[float(q[cells].min()),float(q[cells].max())] for l,q in stretch.items()},
+                          activeIncidentTets={l:sorted(int(j) for j in index[cells] if j in a) for l,a in active.items()})
+          hot_stats=[describe(i) for i in hot]
+          summary=dict(sharedWorst=worst['default']==worst['tight'],worstIds=worst,
+                       worstLocations=[r for r in hot_stats if r['id'] in worst.values()],
+                       defaultTightSurfaceDiffMaxMm=float(np.linalg.norm(xyz['default'][:n]-xyz['tight'][:n],axis=1).max()),
+                       endpointResidualMm={l:rows[l]['solver']['stages'][-1]['residualMm'] for l in ('default','tight')},
+                       differentFromSeedOver001={l:int((v>.001).sum()) for l,v in gaps.items()})
+          print('V077_RETURN_HOTSPOT '+json.dumps(summary,allow_nan=False),flush=True)
+          (root/'return-hotspot.json').write_text(json.dumps(dict(summary=summary,hotspots=hot_stats,
+              productAccepted=False),allow_nan=False,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-return-hotspot
+          path: test-results/return-hotspot.json
+          if-no-files-found: error
