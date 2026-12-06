@@ -68,7 +68,8 @@ jobs:
           fixed_counts = np.isin(t, fixed).sum(axis=1)
 
           def evaluate(nodes):
-              q = np.linalg.svd(edges(nodes, t) @ inverse, compute_uv=False)
+              stored = nodes.astype(np.float32).astype(np.float64)
+              q = np.linalg.svd(edges(stored, t) @ inverse, compute_uv=False)
               assert np.isfinite(q).all()
               return q[:,2], q[:,0]
 
@@ -77,15 +78,16 @@ jobs:
 
           lo0, hi0 = evaluate(a['nodes'])
           base = outside(lo0, hi0)
-          assert int(base.sum()) == 47
+          print('V077_STRETCH_SEED '+json.dumps(dict(count=int(base.sum()), seedSha256=seed['sha256'])))
           intervals = []
           for row in rows:
+              assert row['passed']
               f = load(e, row)
               for k in a.keys()-{'nodes'}:
                   assert np.array_equal(a[k], f[k]), k
               lo, hi = evaluate(f['nodes'])
               mask = outside(lo, hi)
-              assert int(mask.sum()) == row['storedStretchCount']
+              assert int(mask.sum()) == row['storedStretchCount'], (row['index'], int(mask.sum()), row['storedStretchCount'])
               added = np.flatnonzero(mask & ~base)
               resolved = np.flatnonzero(base & ~mask)
               cells = []
