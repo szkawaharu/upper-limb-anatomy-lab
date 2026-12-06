@@ -24,7 +24,7 @@
 
 確認用の独立画面は本人だけが開ける別環境へ配置済み。iPhone/iPadのSafariで読み込み、往復再生、筋の強調、画面はみ出し・形の急な飛びを確認する。限定画面の合格は通常レンダラーの実機合格ではない。
 
-本人からのiPhone録画2本で、試験画面の表示・往復再生の完走・視点回転を確認。確認した範囲では再生中の明らかな形状飛びなし。アプリ内閲覧の「質問・編集」が画面下側の角度表示に重なったため、85bfd8aで角度・操作部を3D表示より上へ移した。[Chromium](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/47605296586)と[WebKit](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/47605296522)で改修後の回帰検査が合格し、本人限定サイトへ反映済み。新配置のiPhone実機、iPad実機、強調切替の実機確認は未完。通常版は変更しない。
+本人からのiPhone録画2本で、試験画面の表示・往復再生の完走・視点回転を確認。確認した範囲では再生中の明らかな形状飛びなし。アプリ内閲覧の「質問・編集」が画面下側の角度表示に重なったため、85bfd8aで角度・操作部を3D表示より上へ移した。[Chromium](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/47605296586)と[WebKit](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/47605296522)で改修後の回帰検査が合格し、本人限定サイトへ反映済み。新配置は本人のiPhone録画で、角度・操作部が「質問・編集」に隠れず、視点違いの往復再生が0.00°で終わることを確認。iPad実機、強調切替の実機確認は未完。通常版は変更しない。
 
 ## 2026-12-05：通常骨格に必要な接触余裕を算定
 
