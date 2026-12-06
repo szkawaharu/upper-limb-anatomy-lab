@@ -1,0 +1,87 @@
+name: v0.77 freeze regenerated deltoid comparison cage
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-deltoid-cage-baseline.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  cage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 68a9424b6f7b335b068d050a2173ac920d9f4d7d
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: deltoid-recovered-inputs
+          path: test-results/
+          run-id: 47595120823
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt tetgen==0.8.4
+      - name: Freeze a new paired-comparison input, not a recovered historical snapshot
+        run: |
+          set -euo pipefail
+          echo 'ab92985be84e098a42bd5786a254d276ba15c7272ff95aa1ccd4c6e087f96cd0  test-results/v076-source-refit/bindings.json' | sha256sum -c
+          echo '7e652541ecf73f7c8d62544537cfef9cc7e9cb7d073af4827d36724217da1be7  test-results/v076-acromial-harmonic/bindings.json' | sha256sum -c
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          a=json.loads(Path('test-results/v076-acromial-candidate/report.json').read_text())
+          b=json.loads(Path('docs/validation/v076/attachment-boundaries/v076-acromial-candidate--report.json').read_text())
+          assert a['candidateOriginVertices']==497 and a['candidateIndices']==b['candidateIndices']
+          assert a['oppositeFootprintUnchanged'] and not a['verticesAndFacesChanged']
+          PY
+          python scripts/experimental/build-volumetric-reference.py
+          node scripts/experimental/export-volumetric-targets.mjs
+          python scripts/experimental/prepare-boundary-volume-input.py test-results/v076-volumetric test-results/v076-acromial-harmonic/bindings.json test-results/v076-acromial-volume-input
+          python scripts/experimental/prepare-constrained-cage.py test-results/v076-acromial-volume-input 18 test-results/v076-plc-mid-acromial-18
+          python scripts/experimental/refine-attachment-supports.py test-results/v076-plc-mid-acromial-18 test-results/v076-plc-surface-refined-mid-acromial-18
+          python scripts/experimental/audit-fixed-support.py test-results/v076-plc-surface-refined-mid-acromial-18
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          import numpy as np
+          root=Path('test-results/v076-plc-surface-refined-mid-acromial-18')
+          def read(name):return json.loads((root/name).read_text())
+          prep=read('preparation.json')
+          bounds=read('fixed-support-audit.json')
+          surface=read('conforming.json')
+          contact=json.loads(Path('docs/validation/v076/contact-reference/deltoid-contact.json').read_text())
+          pose=next(r for r in read('targets.json')['poses'] if r['elev']==90 and r['plane']==0)
+          assert pose['backend']=='validated-field'
+          for bone in ('a','b'):
+              for field in ('q','p','rest'):
+                  assert np.allclose(pose[bone][field],contact['target'][bone][field],rtol=0,atol=1e-12)
+          files={n:hashlib.sha256((root/n).read_bytes()).hexdigest() for n in ('cage.npz','conforming.npz','targets.json','preparation.json')}
+          invariant=(prep['nodes']==3044 and prep['tets']==18124 and
+            prep['fixedFacetsExact'] and prep['parentCellDensityPreserved'] and
+            bounds['declaredFixedSurfaceVertices']==993 and bounds['unlabelledWithNoFreeSupport']==0 and
+            surface['conformingVertices']==38712 and surface['conformingTriangles']==77420 and
+            surface['edgeMultiplicities']=={'2':116130})
+          report=dict(inputRecoveryRun=47595120823,historicalByteIdentity=files==contact['inputSha256'],
+            candidateAndControlMustUseTheseSHA=files,topologyAndBoundarySanityPassed=bool(invariant),
+            sameHistoricalOriginIDs=True,historicalPoseMatched=True,newSolveStarted=False,
+            productAccepted=False,nodes=prep['nodes'],tets=prep['tets'],
+            fixed=bounds['declaredFixedSurfaceVertices'],unlabelledRigid=bounds['unlabelledWithNoFreeSupport'])
+          (root/'v077-frozen-input.json').write_text(json.dumps(report,indent=2)+'\n')
+          print('V077_DELTOID_FROZEN '+json.dumps(report),flush=True)
+          assert invariant,'Regenerated shape differs from structural references; hold for inspection'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-deltoid-frozen-input
+          path: test-results/v076-plc-surface-refined-mid-acromial-18/
