@@ -1,0 +1,94 @@
+name: v0.77 test the volume constraint at the 9-degree return join
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-return-join-volume.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-path
+          path: test-results/seed
+          run-id: 47505719050
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-return-tight
+          path: test-results/tight
+          run-id: 47688844235
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install numpy==2.2.6
+      - run: |
+          python - <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          import numpy as np
+          sys.path.insert(0,'scripts/experimental')
+          from linear_volume_band import certify, controls, synthetic
+          synthetic()
+          root=Path('test-results')
+          def get(name,elev,digest):
+              folder=root/name
+              r=json.loads((folder/'report.json').read_text())
+              row,=[q for q in r['rows'] if q['index']==96] if name=='seed' else [q for q in r['rows'] if q['elev']==elev]
+              if name=='tight':
+                  assert r['completed'] and r['direction']=='independent-return' and not r['join9']['passed']
+              assert row['passed'] and row['elev']==elev
+              p=folder/row['file']
+              assert p.parent==folder and hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256']==digest
+              with np.load(p,allow_pickle=False) as z:
+                  assert int(z['index'])==row['index']
+                  return {k:z[k] for k in ('rest','tets','fixed','classes','nodes')}
+          ref=get('seed',9,'b88fdbe455e59d5b90c4de1137120b899033cd6d720ca977e5ea2f2203f1a2b3')
+          previous=get('tight',9.1875,'6ba8b5db72bd7ac1bab7842675b9a6908ae2916c2002dcf69fd3050cf51af035')
+          endpoint=get('tight',9,'69999547eee149bddd5bc000007a31647a1b3831c45f654fa46bc9f566a0c432')
+          for a in (previous,endpoint):
+              for k in ref.keys()-{'nodes'}:
+                  assert np.array_equal(a[k],ref[k]),k
+          assert np.array_equal(ref['nodes'][ref['fixed']],endpoint['nodes'][ref['fixed']])
+          T=ref['tets']
+          assert 11020 in T[34375]
+          def E(x):
+              p=x[T]
+              return np.swapaxes(p[:,1:]-p[:,:1],1,2)
+          inverse=np.linalg.inv(E(ref['rest']))
+          def build(x,stored):
+              return E(x.astype(np.float32).astype(float) if stored else x)@inverse
+          def check(a,b,stored):
+              F,G=build(a['nodes'],stored),build(b['nodes'],stored)
+              report=certify(F,G)
+              p=controls(F[34375:34376],G[34375:34376])[0]
+              poly=np.polynomial.Polynomial([p[0],3*(p[1]-p[0]),3*(p[2]-2*p[1]+p[0]),p[3]-3*p[2]+3*p[1]-p[0]])
+              angles=[0.,1.,*[float(t.real) for t in poly.deriv().roots() if abs(t.imag)<1e-12 and 0<t.real<1]]
+              js=poly(angles)
+              return dict(certified=report['allElementsWithinGuard'],unresolvedIds=report['unresolvedIds'],
+                          element34375MinJ=float(js.min()),element34375MaxJ=float(js.max()),
+                          element34375CriticalFractions=angles,element34375CriticalJ=js.tolist())
+          paths={'observedReturn':(previous,endpoint),'hypotheticalDirectJoin':(previous,ref),
+                 'hypotheticalFixedPoseBridge':(endpoint,ref)}
+          result={}
+          for name,(a,b) in paths.items():
+              result[name]={label:check(a,b,stored) for label,stored in (('float64',False),('stored',True))}
+              print('V077_RETURN_JOIN_VOLUME '+json.dumps({name:result[name]},allow_nan=False),flush=True)
+          assert all(r['certified'] for r in result['observedReturn'].values())
+          (root/'join-volume.json').write_text(json.dumps(dict(diagnosticOnly=True,productAccepted=False,
+               collisionChecked=False,boneContactChecked=False,paths=result),allow_nan=False,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-return-join-volume
+          path: test-results/join-volume.json
+          if-no-files-found: error
