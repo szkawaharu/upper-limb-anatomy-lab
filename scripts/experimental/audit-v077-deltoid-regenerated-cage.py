@@ -68,12 +68,15 @@ def audit(root):
     assert err_area<1e-9
     u,v,z=(src-src.mean(axis=0))[src_faces].transpose(1,0,2)
     vol=np.einsum("ij,ij->i",u,np.cross(v,z)).sum()/6
-    volume_gap=abs(float(w.sum())/vol-1)
-    assert vol>0 and volume_gap<1e-9
+    prep=json.loads((root/"preparation.json").read_text())
+    assert prep["fixedFacetsExact"] and prep["parentCellDensityPreserved"]
+    volume_gap=abs(prep["materialQuadrature"]["sourceVolumeMm3"]/vol-1)
+    weight_gap=abs(float(w.sum())-1)
+    assert vol>0 and volume_gap<1e-9 and weight_gap<1e-12
     return dict(pairedInputsSha256=hashes,historicalIdentity=False,originVertices=497,
         fixedVertices=len(j),positiveCells=len(det),minimumTetVolumeMm3=float(det.min()/6),
         maxEmbeddingErrorMm=float(err),maxSourceAreaRelativeError=float(err_area),
-        materialIntegrationVolumeRelativeError=volume_gap,experimentalControlAndCandidateInput=True,
+        materialSourceVolumeRelativeError=volume_gap,normalizedIntegrationWeightError=weight_gap,experimentalControlAndCandidateInput=True,
         solved=False,productAccepted=False)
 
 
