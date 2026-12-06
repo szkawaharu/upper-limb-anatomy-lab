@@ -14,6 +14,9 @@ from linear_shared_feature import audit_shared_motion
 
 stretch_strength=float(os.environ.get('QA_STRETCH','100'))
 assert np.isfinite(stretch_strength) and stretch_strength>0
+residual_mm=float(os.environ.get('QA_EQUILIBRIUM_MM','.001'))
+inner_iterations=int(os.environ.get('QA_INNER_ITERATIONS','150'))
+assert np.isfinite(residual_mm) and 0<residual_mm<=.001 and 150<=inner_iterations<=500
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 src=Path(os.environ['QA_INPUT']);prior_dir=Path(os.environ['QA_RESUME']);out=Path(os.environ['QA_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
 meta=json.loads(Path('tests/fixtures/v076-trap-upper-reference/metadata.json').read_text())
@@ -85,6 +88,7 @@ assert max(r['maxDepthIncreaseMm'] for r in seedContact)<=.1
 report=dict(stretchStrength=stretch_strength,sourceRunId=47635927220 if is_return else 47505719050,
     sourceReportSha256=sha((forward if is_return else prior_dir)/'report.json'),seedSha256=sha(seed),
     direction='independent-return' if is_return else 'forward',
+    equilibriumToleranceMm=residual_mm,innerIterations=inner_iterations,
     frameGridSha256=sha(target_path),fixtureSha256=meta['sha256'],seedContact=seedContact,
     productAccepted=False,continuousBoneDepthCertified=False,boneCoverage=coverage,rows=[],rejected=[],completed=False)
 def save():
@@ -105,7 +109,8 @@ while pending:
     if not np.isfinite(solid.evaluate(initial,1000.,False)[0]):
         row.update(passed=False,reason='nonpositive-predictor')
     else:
-        z,detail=solve_band(solid,initial,contact=contact,target=poses[i],path_reference=x,path_cells=active,stretch_strength=stretch_strength)
+        z,detail=solve_band(solid,initial,contact=contact,target=poses[i],path_reference=x,path_cells=active,stretch_strength=stretch_strength,
+                            iterations=inner_iterations,equilibrium_tolerance_mm=residual_mm)
         row['solver']=detail
         if not detail['converged']:
             row.update(passed=False,reason=detail['reason'])
