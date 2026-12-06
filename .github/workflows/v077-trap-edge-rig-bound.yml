@@ -1,0 +1,43 @@
+name: v0.77 actual rig error bounds for the edge extension
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-trap-edge-rig-bound.yml'
+      - 'scripts/experimental/audit-v077-trap-edge-rig-bound.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bounds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        bone: [clavicle, scapula]
+    env:
+      QA_BONE: ${{ matrix.bone }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-extend
+          path: test-results/trap-edge-extend/
+          run-id: 47635927220
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          set -euo pipefail
+          case "$QA_BONE" in clavicle) file=FMA13322.stl;; scapula) file=FMA13395.stl;; *) exit 2;; esac
+          curl --fail --retry 3 -L "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$file" -o "test-results/$file"
+          node --check scripts/experimental/audit-v077-trap-edge-rig-bound.mjs
+          node scripts/experimental/audit-v077-trap-edge-rig-bound.mjs test-results/trap-edge-extend/targets.json "test-results/$file" "$QA_BONE" "test-results/rig-bound-$QA_BONE.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-edge-rig-bound-${{ matrix.bone }}
+          path: test-results/rig-bound-${{ matrix.bone }}.json
+          if-no-files-found: error
