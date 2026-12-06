@@ -1,0 +1,86 @@
+# Independent continuous depth screen of the stored 9-to-10 degree path.
+# Motion is linear surface interpolation plus bone endpoint SLERP, not full rig motion.
+import os,json,hashlib
+from pathlib import Path
+import numpy as np
+import trimesh
+from continuous_bone_triangle_depth import screen_triangle_depth,synthetic
+from linear_swept_separation import screen_linear_motion
+from linear_shared_feature import audit_shared_motion
+from linear_volume_band import certify
+from volumetric_reference import Solid
+from material_pose import boundary_targets
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+seed_dir=Path(os.environ['QA_SEED']); ext=Path(os.environ['QA_EXTENSION'])
+out=Path(os.environ['QA_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
+p,f=[json.loads((d/'report.json').read_text()) for d in (seed_dir,ext)]
+assert p['completed'] and p['lastAcceptedDeg']==9 and f['completed'] and f['lastAcceptedDeg']==10
+assert f['sourceReportSha256']==sha(seed_dir/'report.json')
+target=ext/'targets.json';assert sha(target)==f['frameGridSha256']
+grid=json.loads(target.read_text());poses=grid['poses'];scale=grid['worldUnitsPerMm']
+assert [t['elev'] for t in poses]==[9,9.1875,9.375,9.5625,9.75,9.875,10]
+nodes={};solid=None;hashes={}
+initial=p['rows'][-1];assert f['seedSha256']==initial['sha256']=='b88fdbe455e59d5b90c4de1137120b899033cd6d720ca977e5ea2f2203f1a2b3'
+assert f['rows'][-1]['sha256']=='d6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6'
+for i,(folder,e) in enumerate([(seed_dir,initial)]+[(ext,r) for r in f['rows']]):
+    path=folder/e['file'];assert sha(path)==e['sha256'] and e['passed']
+    with np.load(path,allow_pickle=False) as a:
+        assert int(a['index'])==e['index'] and e['index']==(96 if i==0 else i)
+        if solid is None:
+            solid=Solid(a['rest'],a['tets'],a['fixed']);faces=a['faces'].copy();center=a['center'].copy();classes=a['classes'].copy()
+        for k,v in [('rest',solid.rest),('tets',solid.tets),('fixed',solid.fixed),('faces',faces),('center',center),('classes',classes)]:assert np.array_equal(a[k],v),k
+        z=a['nodes'].copy()
+        assert np.linalg.norm(z[solid.fixed]-boundary_targets(solid.rest,solid.fixed,classes,poses[i],center,scale),axis=1).max()<1e-9
+        nodes[i]=z.astype(np.float32).astype(float);hashes[str(i)]=e['sha256']
+assert sorted(nodes)==list(range(7))
+intervals=list(zip(range(6),range(1,7)))
+group=int(os.environ['QA_GROUP']);assert group in range(3)
+selected=intervals[2*group:2*group+2]
+retry=True
+budget=2000000
+cal=json.loads(Path('docs/validation/v076/source-bones/browser-numeric/rig-calibration.json').read_text());assert scale==cal['scale']
+bone_key=os.environ['QA_BONE']
+bones={'b':('FMA13322.stl','f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be'),
+       'scapula':('FMA13395.stl','c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b')}
+filename,expected=bones[bone_key]
+path=Path('/tmp/upper-limb-atlas')/filename
+assert sha(path)==expected
+bone=trimesh.load_mesh(path,process=True);assert bone.is_watertight and bone.is_winding_consistent
+Q=np.array([[-1,0,0],[0,0,1],[0,1,0]],float)
+offset=np.asarray(cal['landmarks']['SC'])/scale-Q@np.array([-14.91024,-129.66467,1341.37453])
+bone.vertices=np.asarray(bone.vertices)@Q.T+offset-center/scale
+def signed_query(v):
+    lo,hi=bone.bounds
+    box=np.linalg.norm(np.maximum(np.maximum(lo-v,v-hi),0),axis=1)
+    signed=-box
+    ids=np.flatnonzero(box==0)
+    for k in range(0,len(ids),128):
+        use=ids[k:k+128]
+        _,d,_=trimesh.proximity.closest_point(bone,v[use])
+        signed[use]=np.where(bone.contains(v[use]),d,-d)
+    return signed
+synthetic()
+n=int(faces.max()+1);rest=solid.rest[:n];rows=[]
+report=dict(group=group,expectedIntervals=selected,relativeTaylorBound=retry,maxCells=budget,sourceRuns=[47505719050,47635927220],snapshotSha256=hashes,bone=bone_key,boneSha256=sha(path),
+    motion='stored float32 muscle vertices linear; bone endpoint SLERP',actualRigBetweenKnotsCertified=False,
+    allBonesValidated=False,productAccepted=False,rows=rows)
+for i,j in selected:
+    x,y=nodes[i],nodes[j];ba,bb=poses[i][bone_key],poses[j][bone_key];assert ba['rest']==bb['rest']
+    # a=trunk identity for this grid, source and material charts coincide.
+    assert poses[i]['a']==poses[j]['a']==poses[0]['a']
+    to_mm=lambda local:(local+np.asarray(ba['rest'])-center)/scale
+    result=screen_triangle_depth(rest[faces],(x[:n]*scale+center)[faces],(y[:n]*scale+center)[faces],
+        ba['q'],bb['q'],ba['p'],bb['p'],scale,to_mm,signed_query,max_cells=budget,relative_bound=retry)
+    J=certify(solid.edges(x)@solid.inverse,solid.edges(y)@solid.inverse)
+    distinct=screen_linear_motion(x[:n],y[:n],faces)
+    shared=audit_shared_motion(x[:n],y[:n],faces)
+    row=dict(fromIndex=i,toIndex=j,fromDeg=poses[i]['elev'],toDeg=poses[j]['elev'],boneDepth=result,volume=J,distinct=distinct,shared=shared,
+        passed=bool(result['allTriangleDepthIntervalsWithinGuard'] and J['allElementsWithinGuard'] and distinct['allNonadjacentPairsSeparatedByScreen'] and shared['allSharedPairsSeparatedBeyondSharedFeature']))
+    rows.append(row);(out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
+    print('V077_FORWARD_FULL_AUDIT '+json.dumps(dict(fromIndex=i,toIndex=j,passed=row['passed'],boneDepth=result,
+        volumeUnresolved=J['unresolvedCount'],distinctUnresolved=distinct['unresolvedCount'],sharedUnresolved=sum(g['unresolvedCount'] for g in shared['groups']))),flush=True)
+assert len(rows)==len(selected)
+report['allIntervalsPassed']=all(r['passed'] for r in rows)
+(out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
+print('V077_FORWARD_FULL_SUMMARY '+json.dumps({k:v for k,v in report.items() if k not in ('rows','snapshotSha256')}),flush=True)
+if not report['allIntervalsPassed']:raise SystemExit(2)
