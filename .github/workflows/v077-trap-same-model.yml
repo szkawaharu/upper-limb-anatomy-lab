@@ -1,0 +1,88 @@
+name: v0.77 trapezius same-model rendering
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-trap-same-model.yml'
+      - 'scripts/experimental/trap-lab-hook.js'
+      - 'engine/experimental/trap-lab-reference.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  normal-renderer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-preview-package
+          path: test-results/trap-preview-package/
+          run-id: 47550238118
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Exercise same-model preview and fallback with actual lab renderer
+        run: |
+          set -euo pipefail
+          node --check scripts/experimental/trap-lab-hook.js
+          node --check engine/experimental/trap-lab-reference.mjs
+          npm run build:pages
+          test ! -e _site/research/trap-preview
+          ! grep -q 'id="normalTrapEnable"' _site/index.html
+          LAB_TRAP_REFERENCE_DATA=test-results/trap-preview-package npm run build:pages
+          test ! -e _site/research/trap-preview/index.html
+          mkdir -p test-results/trap-same-model
+          python3 -m http.server 8730 --bind 127.0.0.1 --directory _site >test-results/trap-same-model/server.log 2>&1 &
+          for i in {1..10}; do curl -fsS http://127.0.0.1:8730/ >/dev/null && break; sleep 1; done
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {chromium,devices} from 'playwright';
+          const b=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+          try{
+            const p=await b.newPage(devices['iPhone 13']);
+            p.on('pageerror',e=>console.log('NORMAL_RENDERER_ERROR',e.message));
+            await p.goto('http://127.0.0.1:8730/',{waitUntil:'domcontentloaded'});
+            await p.waitForFunction(()=>typeof window.__labNormalTrapReference==='function');
+            const val=()=>p.evaluate(()=>window.__labNormalTrapReference());
+            const change=(id,v)=>p.locator('#'+id).evaluate((x,v)=>{
+              if(typeof v==='boolean')x.checked=v;else x.value=String(v);
+              x.dispatchEvent(new Event('input',{bubbles:true}));
+              x.dispatchEvent(new Event('change',{bubbles:true}));
+            },v);
+            assert.equal((await val()).enabled,false);
+            await change('normalTrapEnable',true);
+            await p.waitForFunction(()=>window.__labNormalTrapReference().loaded,{},{timeout:45000});
+            await p.waitForFunction(()=>window.__labNormalTrapReference().rendered,{},{timeout:90000});
+            for(const angle of [3,6,9,6,0]){
+              await change('elev',angle);
+              await p.waitForFunction(a=>window.__labNormalTrapReference().angle===a,angle,{timeout:15000});
+              assert.ok((await val()).rendered);
+            }
+            await change('elev',10);
+            await p.waitForFunction(()=>!window.__labNormalTrapReference().rendered);
+            await change('elev',6);
+            await p.waitForFunction(()=>window.__labNormalTrapReference().rendered);
+            await change('plane',10);
+            await p.waitForFunction(()=>!window.__labNormalTrapReference().rendered);
+            await change('plane',0);
+            await p.waitForFunction(()=>window.__labNormalTrapReference().rendered);
+            await change('v59TrapUpper',false);
+            await p.waitForFunction(()=>!window.__labNormalTrapReference().rendered);
+            await change('normalTrapEnable',false);
+            assert.equal((await val()).angle,null);
+            console.log('V077_TRAP_SAME_MODEL_PASS');
+          } catch(e){console.log('TRAP_GATE_STATE',await b.contexts()[0]?.pages()[0]?.evaluate(()=>({
+            ref:window.__labNormalTrapReference?.(),status:document.querySelector('#normalTrapStatus')?.textContent,
+            muscles:document.querySelector('#v58Status')?.textContent,body:document.body.className})));throw e;}
+          finally{await b.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab-trap-same-model-preview
+          path: _site/
+          if-no-files-found: error
