@@ -1,0 +1,113 @@
+name: v0.77 test moving joins around the static trapezius solution
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-static9-joins.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-path
+          path: test-results/seed
+          run-id: 47505719050
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-extend
+          path: test-results/forward
+          run-id: 47635927220
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-return-tight
+          path: test-results/return
+          run-id: 47688844235
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-static9-return
+          path: test-results/static
+          run-id: 47707520622
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          python - <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          import numpy as np
+          sys.path.insert(0,'scripts/experimental')
+          from linear_volume_band import certify, synthetic
+          from linear_swept_separation import screen_linear_motion
+          from linear_shared_feature import audit_shared_motion
+          synthetic()
+          root=Path('test-results')
+          def read(folder,index,degree,digest):
+              folder=root/folder
+              row,=[a for a in json.loads((folder/'report.json').read_text())['rows'] if a['index']==index]
+              p=folder/row['file']
+              assert p.parent==folder and row['passed'] and row['elev']==degree and row['sha256']==digest
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==digest
+              with np.load(p,allow_pickle=False) as z:
+                  assert int(z['index'])==index
+                  return {k:z[k] for k in ('rest','faces','fixed','tets','nodes')}
+          a=read('seed',92,8.625,'b586ba0e1286a0c5c74202568d1800c50c56c9c6920e4a9066f870a714ca5827')
+          b=read('seed',96,9,'b88fdbe455e59d5b90c4de1137120b899033cd6d720ca977e5ea2f2203f1a2b3')
+          c=read('forward',1,9.1875,'fb39e2fe946c0b1fbd20b626126515e2c5deb23649edea48990dbed6737e5e88')
+          d=read('return',5,9.1875,'6ba8b5db72bd7ac1bab7842675b9a6908ae2916c2002dcf69fd3050cf51af035')
+          e=read('return',6,9,'69999547eee149bddd5bc000007a31647a1b3831c45f654fa46bc9f566a0c432')
+          for x in (a,c,d,e):
+              for k in b.keys()-{'nodes'}:assert np.array_equal(b[k],x[k]),k
+          st=root/'static'/'static9.npz'
+          sm=json.loads(st.with_suffix('.json').read_text())
+          assert sm['converged'] and sm['start']=='return' and not sm['productAccepted']
+          assert sm['surfaceCrossingCount']==0 and sm['pinErrorMm']<1e-9 and sm['storedMaxDepthIncreaseMm']<=.1
+          with np.load(st,allow_pickle=False) as z: s=z['nodes']
+          t,faces,fixed=b['tets'],b['faces'],b['fixed']
+          n=int(faces.max()+1)
+          assert n==23187 and s.shape==b['nodes'].shape and np.isfinite(s).all()
+          assert np.linalg.norm(s[fixed]-b['nodes'][fixed],axis=1).max()<1e-9
+          np.testing.assert_allclose(np.linalg.norm(s[:n]-b['nodes'][:n],axis=1).max(),sm['maxOriginalDeltaMm'],atol=1e-12,rtol=0)
+          np.testing.assert_allclose(np.linalg.norm(s[:n]-e['nodes'][:n],axis=1).max(),sm['maxStartDeltaMm'],atol=1e-12,rtol=0)
+          def edges(x):
+              p=x[t]
+              return np.swapaxes(p[:,1:]-p[:,:1],1,2)
+          inv=np.linalg.inv(edges(b['rest']))
+          tests={}
+          for name,x,y in (('historicalInto9',a['nodes'],b['nodes']),('historicalIntoStatic9',a['nodes'],s),
+                           ('static9TowardForward',s,c['nodes']),('returnIntoStatic9',d['nodes'],s)):
+              q,h=[u.astype(np.float32).astype(float) for u in (x,y)]
+              real=certify(edges(x)@inv,edges(y)@inv)
+              saved=certify(edges(q)@inv,edges(h)@inv)
+              report=dict(realVolumeUnresolved=real['unresolvedIds'],storedVolumeUnresolved=saved['unresolvedIds'],
+                          surfaceStepMaxMm=float(np.linalg.norm(q[:n]-h[:n],axis=1).max()))
+              if not real['unresolvedCount'] and not saved['unresolvedCount']:
+                  u=screen_linear_motion(q[:n],h[:n],faces)
+                  v=audit_shared_motion(q[:n],h[:n],faces)
+                  report.update(nonadjacentUnresolved=u['unresolvedCount'],
+                      sharedUnresolved=sum(g['unresolvedCount'] for g in v['groups']),
+                      numericalSweptSelfCrossingPass=u['allNonadjacentPairsSeparatedByScreen'] and v['allSharedPairsSeparatedBeyondSharedFeature'])
+              print('V077_STATIC9_JOIN '+json.dumps({name:report},allow_nan=False),flush=True)
+              tests[name]=report
+          assert not tests['historicalInto9']['storedVolumeUnresolved']
+          (root/'static9-joins.json').write_text(json.dumps(dict(diagnosticOnly=True,productAccepted=False,boneContactChecked=False,
+             staticSnapshotSha256=hashlib.sha256(st.read_bytes()).hexdigest(),tests=tests),allow_nan=False,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-static9-joins
+          path: test-results/static9-joins.json
+          if-no-files-found: error
