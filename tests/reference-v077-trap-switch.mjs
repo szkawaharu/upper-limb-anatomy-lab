@@ -8,6 +8,42 @@ const html=await readFile('_site/index.html','utf8');
 const anchor='v76InitDiagnostics();initMuscleHighlight();';
 assert.equal(html.split(anchor).length,2);
 const probe=`
+// Test page only. No override is staged for the distributable build.
+let v77EdgeTrialOn=false,v77EdgeTrialRendered=false,v77EdgeTrialGeometry=null;
+const v77EdgeTrialEnabled=()=>v77EdgeTrialOn&&v77TrapRef&&$('normalTrapEnable').checked&&v73Enabled()&&realReady&&
+  !v56DrawMirror&&v56Side==='right'&&settings.sync&&settings.plane===0&&
+  settings.axial===0&&v73NeckAngleValue()===0&&Number.isFinite(settings.elev)&&settings.elev>9;
+function v77EdgeBase(pose,i){
+ const B=pose.binding,p=B.rest.subarray(3*i,3*i+3),t=B.weights[i],A=AnatomyMath;
+ const a=pose.originAt?pose.originAt(p):pose.a;
+ const skin=A.mix(A.apply(a,p),A.apply(pose.b,p),t);
+ return t>0&&t<1?ContactConstraint.project(p,skin,t,pose.contact):skin;
+}
+function v77EdgeTrialDraw(spec,m){
+ if(spec.id!=='v59TrapUpper'||!m.common||!v77EdgeTrialEnabled())return false;
+ const pose=v73MuscleState(spec,m,'right');
+ if(!pose)return false;
+ if(v77EdgeTrialGeometry?.key!==pose.key){
+  const vertices=Array.from({length:pose.binding.weights.length},(_,i)=>v77EdgeBase(pose,i));
+  if(v77EdgeTrialGeometry)v76DeleteGeometry(v77EdgeTrialGeometry.g);
+  v77EdgeTrialGeometry=null;
+  const g=gpu(mesh(vertices,pose.binding.faces));
+  v77EdgeTrialGeometry={key:pose.key,g};
+ }
+ gl.useProgram(program);
+ drawPart(v77EdgeTrialGeometry.g,ID,OR,highlightColor(spec.id,[.67,.26,.30]),1,1);
+ v77EdgeTrialRendered=true;return true;
+}
+function v77EdgeTrialFinish(){
+ if(!v77EdgeTrialRendered&&v77EdgeTrialGeometry){
+  v76DeleteGeometry(v77EdgeTrialGeometry.g);v77EdgeTrialGeometry=null;
+ }
+}
+window.__trapEdgeTrial=(enable)=>{
+ if(typeof enable==='boolean'){v77EdgeTrialOn=enable;request();}
+ return {on:v77EdgeTrialOn,rendered:v77EdgeTrialRendered,angle:settings.elev,
+   qualified:!!v77TrapRendered};
+};
 window.__trapBoundaryProbe=()=>{
  if(!realReady||!v73Enabled()||SOFTWARE||v56Side!=='right'||!v77TrapRef)return null;
  const spec=V60_ALL.find(s=>s.id==='v59TrapUpper'),m=v58Meshes.get(spec.id);
@@ -29,7 +65,7 @@ window.__trapBoundaryProbe=()=>{
    if(!active)fixed.push(i);
    const original=legacy.slice(3*i,3*i+3);
    noContact.push(...field);
-   base.push(...(active?applyContact(skin):original));
+   base.push(...(active?v77EdgeBase(pose,i):original));
    bounded.push(...(active?applyContact(controlled):original));
   }
   variants={base,bounded,noContact,fixed,faces:angle===0?Array.from(B.faces):null,contact:!!pose.contact};
@@ -39,7 +75,16 @@ window.__trapBoundaryProbe=()=>{
    verified:angle<=9?v77TrapRef.geometry(angle).vertices.flat():null};
 };
 `;
-await writeFile(diagnostic,html.replace(anchor,probe+anchor),{flag:'wx'});
+let instrumented=html;
+const inject=(from,to)=>{
+ assert.equal(instrumented.split(from).length,2,'Missing or ambiguous test injection: '+from);
+ instrumented=instrumented.replace(from,()=>to);
+};
+inject(anchor,probe+anchor);
+inject('  if(v77TrapDraw(spec))continue;', '  if(v77EdgeTrialDraw(spec,m))continue;\n  if(v77TrapDraw(spec))continue;');
+inject(' v77TrapRendered=false;v76NormalRendered=false;',' v77EdgeTrialRendered=false;v77TrapRendered=false;v76NormalRendered=false;');
+inject(' v77TrapFinishFrame();',' v77EdgeTrialFinish();v77TrapFinishFrame();');
+await writeFile(diagnostic,instrumented,{flag:'wx'});
 
 function tree(points, indices, depth=0){
  if(!indices.length)return null;
@@ -181,6 +226,24 @@ try {
     verifiedToLegacy:regionalDistance(z.verified,z.legacy,n.verified,n.legacy,n.scale),
     legacyToVerified:regionalDistance(z.legacy,z.verified,n.legacy,n.verified,n.scale),
    }};
+ // Compare the measured base with the actual same-scene renderer. This is
+ // an internal trial only; it makes no broader contact or volume claim.
+ await p.evaluate(()=>window.__trapEdgeTrial(true));
+ for(const [angle,on,verified] of [[10,true,false],[11,true,false],[30,true,false],[9,false,true],[10,true,false]]){
+  await change('elev',angle);
+  await p.waitForFunction(([a,b,c])=>{
+   const s=window.__trapEdgeTrial();return s.angle===a&&s.rendered===b&&s.qualified===c;
+  },[angle,on,verified],{timeout:20000});
+ }
+ await change('plane',10);
+ await p.waitForFunction(()=>!window.__trapEdgeTrial().rendered);
+ await change('plane',0);
+ await p.waitForFunction(()=>window.__trapEdgeTrial().rendered);
+ await change('v59TrapUpper',false);
+ await p.waitForFunction(()=>!window.__trapEdgeTrial().rendered);
+ await p.evaluate(()=>window.__trapEdgeTrial(false));
+ report.edgeTrialRendered={posesDegrees:[10,11,30,9,10],testedExcludedPlaneDegrees:10,
+  hiddenRespected:true,productionAccepted:false};
  await writeFile(dir+'/boundary-report.json',JSON.stringify(report,null,2)+'\n');
  console.log('V077_TRAP_SWITCH_DIAGNOSTIC',JSON.stringify({...report,switchLocalization:
    Object.fromEntries(Object.entries(report.switchLocalization).map(([k,v])=>[k,{
