@@ -8,6 +8,7 @@ on:
       - 'engine/experimental/trap-lab-reference.mjs'
       - 'engine/experimental/trap-lab-package.mjs'
       - 'scripts/prepare-pages.mjs'
+      - 'tests/reference-v077-trap-switch.mjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -103,6 +104,22 @@ jobs:
             muscles:document.querySelector('#v58Status')?.textContent,body:document.body.className})));throw e;}
           finally{await b.close();}
           JS
+      - name: Measure visible-path geometry around the 9-degree switch
+        if: matrix.engine == 'chromium'
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8730 --bind 127.0.0.1 --directory _site >test-results/trap-same-model/boundary-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..10}; do curl -fsS http://127.0.0.1:8730/ >/dev/null && break; sleep 1; done
+          node tests/reference-v077-trap-switch.mjs
+          test ! -e _site/trap-switch-test.html
+      - uses: actions/upload-artifact@v4
+        if: matrix.engine == 'chromium'
+        with:
+          name: trap-switch-diagnostic
+          path: test-results/trap-same-model/boundary-report.json
+          if-no-files-found: error
       - name: Reject altered reference data in the builder
         if: matrix.engine == 'chromium'
         run: |
