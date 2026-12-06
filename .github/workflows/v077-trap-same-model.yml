@@ -6,6 +6,7 @@ on:
       - '.github/workflows/v077-trap-same-model.yml'
       - 'scripts/experimental/trap-lab-hook.js'
       - 'engine/experimental/trap-lab-reference.mjs'
+      - 'engine/experimental/trap-lab-package.mjs'
       - 'scripts/prepare-pages.mjs'
   workflow_dispatch:
 permissions:
@@ -43,6 +44,7 @@ jobs:
           node --check scripts/prepare-pages.mjs
           node --check scripts/experimental/trap-lab-hook.js
           node --check engine/experimental/trap-lab-reference.mjs
+          node --check engine/experimental/trap-lab-package.mjs
           npm run build:pages
           test ! -e _site/research/trap-preview
           ! grep -q 'id="normalTrapEnable"' _site/index.html
@@ -101,6 +103,32 @@ jobs:
             muscles:document.querySelector('#v58Status')?.textContent,body:document.body.className})));throw e;}
           finally{await b.close();}
           JS
+      - name: Reject altered reference data in the builder
+        if: matrix.engine == 'chromium'
+        run: |
+          set -euo pipefail
+          fixture=$(mktemp -d)
+          trap 'rm -rf "$fixture"' EXIT
+          cp test-results/trap-preview-package/* "$fixture/"
+          # Retain the verified build for the upload step; the rejection test
+          # fails before data staging but still recreates the output directory.
+          mv _site "$fixture/site"
+          printf ' ' >> "$fixture/manifest.json"
+          if LAB_TRAP_REFERENCE_DATA="$fixture" npm run build:pages > "$fixture/log" 2>&1; then
+            echo "Altered manifest was accepted" >&2
+            exit 1
+          fi
+          grep -q 'Unverified trapezius manifest' "$fixture/log"
+          cp test-results/trap-preview-package/manifest.json "$fixture/manifest.json"
+          python3 -c 'import sys; p=sys.argv[1]; f=open(p,"r+b"); b=f.read(1); f.seek(0); f.write(bytes([b[0]^1])); f.close()' "$fixture/triangles.u32le"
+          if LAB_TRAP_REFERENCE_DATA="$fixture" npm run build:pages > "$fixture/log" 2>&1; then
+            echo "Altered triangle bytes were accepted" >&2
+            exit 1
+          fi
+          grep -q 'Unverified trapezius preview package' "$fixture/log"
+          test ! -e _site/research/trap-preview
+          rm -r _site
+          mv "$fixture/site" _site
       - uses: actions/upload-artifact@v4
         if: matrix.engine == 'chromium'
         with:

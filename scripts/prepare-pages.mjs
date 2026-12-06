@@ -11,6 +11,7 @@ import {
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
+import { TRAP_LAB_PACKAGE } from "../engine/experimental/trap-lab-package.mjs";
 
 const output = resolve("_site");
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
@@ -42,13 +43,15 @@ if (trapDirectory) {
   const src = resolve(trapDirectory);
   const sha = bytes => createHash("sha256").update(bytes).digest("hex");
   const manifestRaw = readFileSync(resolve(src, "manifest.json"));
+  if (sha(manifestRaw) !== TRAP_LAB_PACKAGE.manifest) throw Error("Unverified trapezius manifest");
   const manifest = JSON.parse(manifestRaw);
   const positions = readFileSync(resolve(src, "positions.f32le"));
   const triangles = readFileSync(resolve(src, "triangles.u32le"));
   if (manifest.schema !== "upper-limb-lab/trap-preview/1" ||
       manifest.experimental !== true || manifest.productAccepted !== false ||
       positions.length !== 14746932 || triangles.length !== 556824 ||
-      sha(positions) !== "0ed2316db1a6d7d211af6676d214650417187ece09ed0df086b65d8ce1d2675c" ||
+      sha(positions) !== TRAP_LAB_PACKAGE.positions ||
+      sha(triangles) !== TRAP_LAB_PACKAGE.triangles ||
       sha(positions) !== manifest.files.positions.sha256 ||
       sha(triangles) !== manifest.files.triangles.sha256)
     throw Error("Unverified trapezius preview package");

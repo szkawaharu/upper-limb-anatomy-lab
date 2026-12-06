@@ -1,4 +1,5 @@
 import {decodeTrapPreview} from './trap-preview.mjs';
+import {TRAP_LAB_PACKAGE} from './trap-lab-package.mjs';
 
 const near=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&
   a.every((x,i)=>Number.isFinite(x)&&Math.abs(x-b[i])<=1e-8);
@@ -16,8 +17,13 @@ export async function loadTrapLabReference(folder){
     const r=await fetch(new URL(name,folder));if(!r.ok)throw Error('Missing reference '+name);
     return r;
   };
-  const [m,p,t]=await Promise.all([get('manifest.json').then(r=>r.json()),
+  const [raw,p,t]=await Promise.all([get('manifest.json').then(r=>r.arrayBuffer()),
     get('positions.f32le').then(r=>r.arrayBuffer()),get('triangles.u32le').then(r=>r.arrayBuffer())]);
+  const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',raw))]
+    .map(n=>n.toString(16).padStart(2,'0')).join('');
+  if(digest!==TRAP_LAB_PACKAGE.manifest)throw Error('Unverified trapezius manifest');
+  const m=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
+  // The exact manifest pins the triangle hash, which the reader verifies.
   const asset=await decodeTrapPreview(m,p,t), xyz=new Float32Array(asset.vertexCount*3);
   const indices=asset.triangles(),scale=asset.worldUnitsPerMm,center=asset.worldCenter;
   let previous=-1,data=null;
