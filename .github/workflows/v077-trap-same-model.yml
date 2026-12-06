@@ -15,6 +15,13 @@ jobs:
   normal-renderer:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {engine: chromium, device: 'iPhone 13'}
+          - {engine: webkit, device: 'iPhone 13'}
+          - {engine: webkit, device: 'iPad (gen 7)'}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,8 +33,11 @@ jobs:
           path: test-results/trap-preview-package/
           run-id: 47550238118
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      - run: npm ci && npx playwright install --with-deps chromium
+      - run: npm ci && npx playwright install --with-deps ${{ matrix.engine }}
       - name: Exercise same-model preview and fallback with actual lab renderer
+        env:
+          LAB_TEST_BROWSER: ${{ matrix.engine }}
+          LAB_TEST_DEVICE: ${{ matrix.device }}
         run: |
           set -euo pipefail
           node --check scripts/prepare-pages.mjs
@@ -43,10 +53,12 @@ jobs:
           for i in {1..10}; do curl -fsS http://127.0.0.1:8730/ >/dev/null && break; sleep 1; done
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
-          import {chromium,devices} from 'playwright';
-          const b=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+          import {chromium,webkit,devices} from 'playwright';
+          const engine=process.env.LAB_TEST_BROWSER, device=process.env.LAB_TEST_DEVICE;
+          assert.ok(devices[device], 'Unknown Playwright layout: '+device);
+          const b=engine==='webkit'?await webkit.launch():await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
           try{
-            const p=await b.newPage(devices['iPhone 13']);
+            const p=await b.newPage(devices[device]);
             p.on('pageerror',e=>console.log('NORMAL_RENDERER_ERROR',e.message));
             await p.goto('http://127.0.0.1:8730/',{waitUntil:'domcontentloaded'});
             await p.waitForFunction(()=>typeof window.__labNormalTrapReference==='function');
@@ -57,6 +69,7 @@ jobs:
               x.dispatchEvent(new Event('change',{bubbles:true}));
             },v);
             assert.equal((await val()).enabled,false);
+            assert.equal(await p.locator('#cameraAuto').isChecked(),false,'camera auto-fit must stay off by default');
             await change('normalTrapEnable',true);
             await p.waitForFunction(()=>window.__labNormalTrapReference().loaded,{},{timeout:45000});
             await p.waitForFunction(()=>window.__labNormalTrapReference().rendered,{},{timeout:90000});
@@ -73,17 +86,23 @@ jobs:
             await p.waitForFunction(()=>!window.__labNormalTrapReference().rendered);
             await change('plane',0);
             await p.waitForFunction(()=>window.__labNormalTrapReference().rendered);
+            await change('muscleHighlightSide','right');
+            await change('muscleHighlightSelect','atlas:v59TrapUpper');
+            await p.waitForFunction(()=>window.__labNormalTrapReference().rendered &&
+              window.__labMuscleHighlight().selected==='atlas:v59TrapUpper' &&
+              window.__labMuscleHighlight().drawn>0);
             await change('v59TrapUpper',false);
             await p.waitForFunction(()=>!window.__labNormalTrapReference().rendered);
             await change('normalTrapEnable',false);
             assert.equal((await val()).angle,null);
-            console.log('V077_TRAP_SAME_MODEL_PASS');
+            console.log('V077_TRAP_SAME_MODEL_PASS',engine,device);
           } catch(e){console.log('TRAP_GATE_STATE',await b.contexts()[0]?.pages()[0]?.evaluate(()=>({
             ref:window.__labNormalTrapReference?.(),status:document.querySelector('#normalTrapStatus')?.textContent,
             muscles:document.querySelector('#v58Status')?.textContent,body:document.body.className})));throw e;}
           finally{await b.close();}
           JS
       - uses: actions/upload-artifact@v4
+        if: matrix.engine == 'chromium'
         with:
           name: lab-trap-same-model-preview
           path: _site/
