@@ -6,6 +6,7 @@ on:
       - '.github/workflows/v077-trap-same-model.yml'
       - 'scripts/experimental/trap-lab-hook.js'
       - 'engine/experimental/trap-lab-reference.mjs'
+      - 'scripts/prepare-pages.mjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +30,7 @@ jobs:
       - name: Exercise same-model preview and fallback with actual lab renderer
         run: |
           set -euo pipefail
+          node --check scripts/prepare-pages.mjs
           node --check scripts/experimental/trap-lab-hook.js
           node --check engine/experimental/trap-lab-reference.mjs
           npm run build:pages
