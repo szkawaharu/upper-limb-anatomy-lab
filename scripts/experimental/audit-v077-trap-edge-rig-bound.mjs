@@ -1,0 +1,131 @@
+// Bound the right clavicle and scapula interpolation error over the six new intervals.
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+for (const f of ['engine/math','anatomy/shoulder-rig-data','engine/joint-frames',
+  'engine/pose-field','anatomy/shoulder-pose-field-v076','anatomy/thorax-contact-data-v076',
+  'engine/convex-contact','engine/shoulder-kinematics']) await import('../../'+f+'.js');
+
+const [gridPath,meshPath,bone,outPath]=process.argv.slice(2);
+const source=readFileSync(gridPath),stl=readFileSync(meshPath);
+const sha = data => createHash('sha256').update(data).digest('hex');
+assert.equal(sha(source),'652c1e414cab20ba391a85854c7435dc98a1033d57272f0368b1ca360cdcf673');
+const scap=bone==='scapula';
+assert.ok(scap||bone==='clavicle');
+assert.equal(sha(stl),scap?'c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b':'f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be');
+const grid=JSON.parse(source);
+assert.deepEqual(grid.poses.map(p=>p.elev),[9,9.1875,9.375,9.5625,9.75,9.875,10]);
+assert.equal(grid.neck,0);assert.equal(grid.axial,0);
+const intervals=grid.poses.slice(1).map((_,i)=>[i,i+1]);
+const sampled={rows:intervals.flatMap(([i,j])=>Array.from({length:15},(_,n)=>{
+  const t=(n+1)/16,elev=grid.poses[i].elev*(1-t)+grid.poses[j].elev*t;
+  return {fromIndex:i,toIndex:j,t,elev};
+}))};
+const raw=readFileSync('docs/validation/v076/contact-rms/rig-calibration.json');
+assert.equal(JSON.parse(raw).scale,grid.worldUnitsPerMm);
+const fixture=JSON.parse(raw),rig=new ShoulderKinematics.ShoulderModel(fixture);
+const f=rig.field,E=f.elevationKnots,P=f.planeKnots;
+assert.equal(P[0],0);
+const rad=Math.PI/180;
+const norm=v=>Math.hypot(...v);
+const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+const {SC,AC}=fixture.landmarks;
+const delta=sub(AC,SC).map(x=>x/fixture.scale);
+const acFromScMm=norm(delta);
+// Inverse of the verified atlas map (x,y,z) -> (-x,z,y).
+const origin=scap?[-14.91024-delta[0],-129.66467+delta[2],1341.37453+delta[1]]:[-14.91024,-129.66467,1341.37453];
+const mix=(a,b,t)=>a.map((x,i)=>x*(1-t)+b[i]*t);
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const unit=q=>q.map(x=>x/norm(q));
+function align(a,b){return dot(a,b)<0?b.map(x=>-x):b;}
+function gap(a,b){a=unit(a);b=align(a,unit(b));return 4*Math.asin(norm(sub(a,b))/2);}
+function slerp(a,b,t){
+  a=unit(a);b=align(a,unit(b));
+  const omega=Math.acos(Math.max(0,Math.min(1,dot(a,b))));
+  if(omega<1e-5) return unit(mix(a,b,t));
+  return unit(a.map((x,i)=>(x*Math.sin((1-t)*omega)+b[i]*Math.sin(t*omega))/Math.sin(omega)));
+}
+const byIndex=new Map();
+let radiusMm=0,vertexCount=0;
+function vertex(v) {
+  assert.ok(v.length===3 && v.every(Number.isFinite));
+  radiusMm=Math.max(radiusMm,norm(sub(v,origin)));vertexCount++;
+}
+// The atlas-to-rig basis is orthonormal; subtract the calibrated AC pivot
+// in source coordinates before taking the maximum over every facet vertex.
+if(stl.length>=84 && stl.length===84+50*stl.readUInt32LE(80)){
+  for(let p=84;p<stl.length;p+=50)
+    for(let v=p+12;v<p+48;v+=12) vertex([0,4,8].map(k=>stl.readFloatLE(v+k)));
+}else {
+  for(const m of stl.toString('ascii').matchAll(/^\s*vertex\s+(\S+)\s+(\S+)\s+(\S+)\s*$/gim))
+    vertex(m.slice(1).map(Number));
+}
+assert.ok(vertexCount>0 && vertexCount%3===0 && radiusMm>0 && radiusMm<300);
+
+const at=(e,c)=>f.values[(Math.max(0,Math.min(E.length-1,e))*P.length)*6+c];
+function cubic(k,c){
+  const h=E[k+1]-E[k], y=at(k,c),z=at(k+1,c);
+  const m=k===0?0:(z-at(k-1,c))*h/(E[k+1]-E[k-1]);
+  const n=k===E.length-2?0:(at(k+2,c)-y)*h/(E[k+2]-E[k]);
+  return {h,y,m,a:3*(z-y)-2*m-n,b:2*(y-z)+m+n};
+}
+function limits(k,c,lo,hi){
+  const {h,m,a,b}=cubic(k,c), u=(lo-E[k])/h,v=(hi-E[k])/h;
+  const candidate=[u,v], stationary=b===0?Infinity:-a/(3*b);
+  if(stationary>u&&stationary<v) candidate.push(stationary);
+  return [Math.max(...candidate.map(t=>Math.abs(m+t*(2*a+t*3*b))))*rad/h,
+    Math.max(...[u,v].map(t=>Math.abs(2*a+t*6*b)))*rad/(h*h)];
+}
+for(const row of sampled.rows){
+  const k=E.findIndex((x,i)=>x<=row.elev&&row.elev<E[i+1]);
+  assert.ok(k>=0);
+  const model=rig.pose({elev:row.elev,plane:0});
+  assert.equal(model.diagnostics.backend,'validated-field');
+  assert.deepEqual(model.bones[bone].rest,scap?AC:SC);
+  if(!scap)assert.deepEqual(model.bones.clavicle.p,SC);
+  for(let c=0;c<(scap?6:3);c++){
+    const {h,y,m,a,b}=cubic(k,c),u=(row.elev-E[k])/h;
+    assert.ok(Math.abs(y+u*(m+u*(a+u*b))-model.parameters[c])<1e-10);
+  }
+}
+function knot(i){
+  if(!byIndex.has(i)){
+    const saved=grid.poses[i],actual=rig.pose({elev:saved.elev,plane:0});
+    assert.equal(actual.diagnostics.backend,'validated-field');
+    assert.deepEqual(actual.bones.clavicle,saved.b);
+    assert.deepEqual(actual.bones.scapula,saved.scapula);
+    const frame=actual.bones[bone];
+    assert.deepEqual(frame.rest,scap?AC:SC);
+    if(!scap)assert.deepEqual(frame.p,SC);
+    byIndex.set(i,frame);
+  }
+  return byIndex.get(i);
+}
+const rows=[];
+for(const ids of intervals){
+  const [i,j]=ids,x=grid.poses[i],y=grid.poses[j],h=y.elev-x.elev;
+  const k=E.findIndex((v,k)=>v<=x.elev&&y.elev<=E[k+1]);
+  assert.ok(k>=0 && h>0,'interval crosses a pose-field cell boundary');
+  const l=(scap?[0,1,2,3,4,5]:[0,1,2]).map(c=>limits(k,c,x.elev,y.elev));
+  const accel=ls=>ls.reduce((s,d)=>s+d[1],0)+ls.reduce((s,d)=>s+d[0],0)**2;
+  const a=knot(i), b=knot(j);
+  const pivotBoundMm=scap?acFromScMm*h*h*accel(l.slice(0,3))/8:0;
+  const theta=gap(a.q,b.q);
+  const angularChordBound=(h*h*accel(l)+theta*theta)/8;
+  const pointBoundMm=pivotBoundMm+radiusMm*angularChordBound+1e-8;
+  const sampleMaxMm=sampled.rows.filter(s=>s.fromIndex===i&&s.toIndex===j)
+    .reduce((m,s)=>{
+      const actual=rig.pose({elev:s.elev,plane:0}).bones[bone];
+      return Math.max(m,norm(sub(actual.p,mix(a.p,b.p,s.t)))/fixture.scale+
+        radiusMm*2*Math.sin(gap(actual.q,slerp(a.q,b.q,s.t))/2));
+    },0);
+  assert.ok(pointBoundMm>=sampleMaxMm && Number.isFinite(pointBoundMm));
+  rows.push({fromIndex:i,toIndex:j,pointBoundMm,pivotBoundMm,sampleMaxMm});
+}
+assert.equal(rows.length,6);
+const summary={bone,gridSha256:sha(source),intervals:rows.length,atlasVertices:vertexCount,radiusMm,acFromScMm,
+  worst:rows.reduce((a,b)=>b.pointBoundMm>a.pointBoundMm?b:a),
+  derivation:'linked SC/AC cubic Hermite derivatives and rotation-matrix chord bound',
+  quaternionAndFieldFloatingPointExact:false,normalRigContactPassed:false,productAccepted:false};
+writeFileSync(outPath,JSON.stringify({...summary,rows,poses:Object.fromEntries(byIndex)},null,2)+'\n');
+console.log('V077_EDGE_RIG_BOUND '+JSON.stringify(summary));
