@@ -14,7 +14,27 @@ window.__trapBoundaryProbe=()=>{
  const pose=m?.common&&v73MuscleState(spec,m,'right');
  if(!pose)return null;
  const angle=settings.elev,legacy=Array.from(MuscleDeformation.deform(pose));
- return {angle,legacy,scale:atlasScale,
+ let variants=null;
+ if([0,5,9,10].includes(angle)){
+  const B=pose.binding,base=[],bounded=[],noContact=[],fixed=[];
+  const A=AnatomyMath,free={...pose,contact:null};
+  for(let i=0;i<B.weights.length;i++){
+   const p=B.rest.subarray(3*i,3*i+3),t=B.weights[i],a=pose.originAt?pose.originAt(p):pose.a;
+   const skin=A.mix(A.apply(a,p),A.apply(pose.b,p),t);
+   const field=MuscleDeformation.point(free,p,t,B.lane[i],B.material[i]);
+   const offset=A.sub(field,skin),magnitude=A.len(offset),limit=2*atlasScale;
+   const controlled=A.add(skin,A.mul(offset,magnitude>limit?limit/magnitude:1));
+   const applyContact=x=>ContactConstraint.project(p,x,t,pose.contact);
+   const active=t>0&&t<1;
+   if(!active)fixed.push(i);
+   const original=legacy.slice(3*i,3*i+3);
+   noContact.push(...field);
+   base.push(...(active?applyContact(skin):original));
+   bounded.push(...(active?applyContact(controlled):original));
+  }
+  variants={base,bounded,noContact,fixed,faces:angle===0?Array.from(B.faces):null,contact:!!pose.contact};
+ }
+ return {angle,legacy,variants,scale:atlasScale,
    rendered:v77TrapRendered,cacheAngle:v77TrapCache?.angle??null,
    verified:angle<=9?v77TrapRef.geometry(angle).vertices.flat():null};
 };
@@ -110,6 +130,42 @@ try {
  assert.deepEqual(back.verified,n.verified);
  assert.deepEqual(back.legacy,n.legacy);
  const measure=(label,a,bb)=>({label,forward:stats(nearest(a,bb,n.scale).map(x=>x.mm)),reverse:stats(nearest(bb,a,n.scale).map(x=>x.mm))});
+ const edgeRatios=(rest,now,faces)=>{
+   const d=[];
+   for(let i=0;i<faces.length;i+=3)for(let j=0;j<3;j++){
+    const ia=3*faces[i+j],ib=3*faces[i+((j+1)%3)];
+    const edge=p=>Math.hypot(p[ia]-p[ib],p[ia+1]-p[ib+1],p[ia+2]-p[ib+2]);
+    const base=edge(rest);
+    if(base>1e-6)d.push(edge(now)/base);
+   }
+   const s=stats(d);
+   return {count:s.count,median:s.medianMm,p95:s.p95Mm,p99:s.p99Mm,max:s.maxMm};
+ };
+ const alternatives={};
+ for(const p of [five,n,t]){
+   const {variants:v}=p;
+   for(const key of ['base','bounded','noContact']){
+    assert.equal(v[key].length,p.legacy.length);
+    assert.ok(v[key].every(Number.isFinite));
+    for(const i of v.fixed)assert.ok(point(v[key],i).every((x,k)=>Math.abs(x-p.legacy[3*i+k])<1e-6));
+   }
+   const edges=shape=>edgeRatios(z.legacy,shape,z.variants.faces);
+   alternatives[p.angle]={
+     fixedVertices:v.fixed.length,
+     contactEnabled:v.contact,
+     noContactDeltaMaxMm:v.noContact.reduce((max,x,i)=>Math.max(max,Math.abs(x-p.legacy[i])/p.scale),0),
+     edgeStretch:{legacy:edges(p.legacy),base:edges(v.base),bounded2Mm:edges(v.bounded)},
+     ...(p.verified?{samePose:[
+       measure('legacy vs verified',p.legacy,p.verified),
+       measure('base vs verified',v.base,p.verified),
+       measure('bounded vs verified',v.bounded,p.verified),
+     ]}:{actualSwitch:[
+       measure('verified 9° to legacy 10°',n.verified,p.legacy),
+       measure('verified 9° to base 10°',n.verified,v.base),
+       measure('verified 9° to bounded 10°',n.verified,v.bounded),
+     ]}),
+   };
+ }
  const report={schema:'v077/trap-switch-nearest-vertex/1',diagnosticOnly:true,
    methodology:'bidirectional nearest surface-vertex distances in model mm; not continuous surface distance, collision certification or actual device result',
    comparisons:[
@@ -119,6 +175,7 @@ try {
     measure('legacy motion: 9° to 10°',n.legacy,t.legacy),
     measure('mixed display: verified 9° to legacy 10°',n.verified,t.legacy),
    ],
+   edgeVariantsDiagnosticOnly:alternatives,
    regionNote:'Neutral mutual nearest pairs below 0.15 model mm are diagnostics, not anatomical point correspondences. XYZ quartiles are neutral bounding-box fractions.',
    switchLocalization:{
     verifiedToLegacy:regionalDistance(z.verified,z.legacy,n.verified,n.legacy,n.scale),
