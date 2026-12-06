@@ -1,0 +1,48 @@
+name: v0.77 qualify a neutral surface correspondence for the trapezius seam
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-seam-map.yml', 'scripts/experimental/audit-v077-trap-seam-map.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-preview-package
+          path: test-results/seam-preview
+          run-id: 47550238118
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-contact-screen
+          path: test-results/seam-browser
+          run-id: 47634700983
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t positions < <(find test-results/seam-preview -type f -name positions.f32le)
+          mapfile -t inputs < <(find test-results/seam-browser -type f -name edge-contact-input.json)
+          test "${#positions[@]}" -eq 1
+          test "${#inputs[@]}" -eq 1
+          python scripts/experimental/audit-v077-trap-seam-map.py --self-test
+          python scripts/experimental/audit-v077-trap-seam-map.py "${inputs[0]}" "$(dirname "${positions[0]}")" test-results/trap-seam-map
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-seam-map
+          path: test-results/trap-seam-map/
+          if-no-files-found: error
