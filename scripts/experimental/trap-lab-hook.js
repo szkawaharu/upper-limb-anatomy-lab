@@ -59,6 +59,7 @@ $('normalTrapEnable').addEventListener('change',async()=>{
    v77TrapRef=ref;v77TrapGate=m.eligibleTrapPose;
   }
   if(epoch!==v77TrapEpoch)return;
+  for(const id of ['v56Back','v59TrapUpper'])if(!$(id).checked){$(id).checked=true;$(id).dispatchEvent(new Event('change'));}
   v77TrapStatus('読み込み完了');request();
  }catch(e){
   if(epoch!==v77TrapEpoch)return;
