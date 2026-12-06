@@ -5,6 +5,7 @@
 :root{color-scheme:dark;background:#101921;color:#eaf2f6;font:16px system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0}main{width:min(910px,100%);margin:auto;padding:clamp(14px,4vw,34px)}
 h1{font-size:clamp(24px,5vw,38px);margin:0}.muted{color:#b8c8d0}p{line-height:1.55}
+fieldset{border:0;padding:0;margin:0 0 9px;min-width:0}output{color:#ffd078}
 canvas{display:block;width:100%;height:clamp(265px,48vh,480px);background:#122431;border:1px solid #344e60;border-radius:16px;touch-action:pan-y}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}button{min-height:44px;padding:7px 14px;font:inherit;color:inherit;background:#243f50;border:1px solid #548096;border-radius:9px}button[aria-pressed=true]{color:#171206;background:#ffd078;border-color:#ffd078}button:disabled{opacity:.55}
 label{display:block;font-weight:600;margin-top:14px}input{width:100%;min-height:38px}output{font-variant-numeric:tabular-nums}
@@ -14,14 +15,16 @@ p[role=status]{min-height:1.55em}a{color:#ffe0a3}
 <p class="muted">上肢3D解剖ラボ　v0.77 開発プレビュー</p>
 <h1>僧帽筋上部（右）</h1>
 <p>肩を0°から9°まで挙げて戻す、限定した動きの試験表示です。検証済みの筋形状だけを表示し、骨は表示しません。</p>
-<canvas id="view" aria-label="右の僧帽筋上部の3Dモデル"></canvas>
+<fieldset aria-label="試験表示の操作">
 <div class="controls">
 <button id="play" disabled>往復を再生</button>
 <button id="rotate" disabled>視点を回す</button>
 <button id="highlight" aria-pressed="true" disabled>僧帽筋上部を強調</button>
 </div>
-<label for="motion">動作位置　<output id="position"></output></label>
+<label for="motion">動作位置　<output id="position" aria-live="off"></output></label>
 <input id="motion" type="range" min="0" max="18" step="0.01" value="0" disabled>
+</fieldset>
+<canvas id="view" aria-label="右の僧帽筋上部の3Dモデル"></canvas>
 <p id="status" role="status" class="muted">試験データを読み込み中…</p>
 <p class="muted">授業用の数値モデルです。通常版・他の動き・実機での動作は未検証です。</p>
 </main>
