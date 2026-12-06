@@ -26,9 +26,28 @@ entry=old['rows'][-1]
 assert entry['index']==96 and entry['passed']
 active=set(entry['solver']['pathActiveCellIds'])
 assert 34375 in active
+return_dir=os.environ.get('QA_RETURN_FROM')
+is_return=return_dir is not None
 target_path=out/'targets.json'
+expected=[9,9.1875,9.375,9.5625,9.75,9.875,10]
+if is_return:
+    forward=Path(return_dir)
+    forward_target=forward/'targets.json'
+    assert sha(forward_target)=='652c1e414cab20ba391a85854c7435dc98a1033d57272f0368b1ca360cdcf673'
+    grid=json.loads(forward_target.read_text())
+    forward_report=json.loads((forward/'report.json').read_text())
+    assert forward_report['completed'] and forward_report['stretchStrength']==stretch_strength==1000
+    assert forward_report['fixtureSha256']==meta['sha256'] and forward_report['frameGridSha256']==sha(forward_target)
+    assert forward_report['seedSha256']==entry['sha256']
+    assert [r['index'] for r in forward_report['rows']]==list(range(1,7))
+    assert all(r['passed'] for r in forward_report['rows'])
+    for row in forward_report['rows']:
+        active.update(row['solver']['pathActiveCellIds'])
+    grid['poses']=list(reversed(grid['poses']))
+    target_path.write_text(json.dumps(grid,indent=2)+'\n')
+    expected.reverse()
 grid=json.loads(target_path.read_text());poses=grid['poses']
-assert grid['id']==meta['id'] and [p['elev'] for p in poses]==[9,9.1875,9.375,9.5625,9.75,9.875,10]
+assert grid['id']==meta['id'] and [p['elev'] for p in poses]==expected
 c=np.load(src/'reference/cage.npz');s=np.load(src/'reference/conforming.npz')
 rest=c['nodes'];faces=c['sourceFaces'];classes=c['classes'];fixed=np.flatnonzero(classes>=0)
 solid=Solid(rest,c['tets'],fixed,element_weights=c['weights'])
@@ -36,11 +55,21 @@ center=c['centerWorld'];scale=float(c['worldUnitsPerMm']);n=len(c['sourcePoints'
 assert np.array_equal(rest[:n],s['points'])
 seed=prior_dir/entry['file']
 assert sha(seed)==entry['sha256']=='b88fdbe455e59d5b90c4de1137120b899033cd6d720ca977e5ea2f2203f1a2b3'
-with np.load(seed,allow_pickle=False) as a:
-    for k,v in [('rest',rest),('tets',solid.tets),('faces',faces),('fixed',fixed),('classes',classes),('center',center)]:
-        assert np.array_equal(a[k],v),k
-    assert int(a['index'])==96
-    x=a['nodes'].copy()
+def frozen_nodes(path,index):
+    with np.load(path,allow_pickle=False) as a:
+        for k,v in [('rest',rest),('tets',solid.tets),('faces',faces),('fixed',fixed),('classes',classes),('center',center)]:
+            assert np.array_equal(a[k],v),k
+        assert int(a['index'])==index
+        return a['nodes'].copy()
+join9=frozen_nodes(seed,96)
+if is_return:
+    finish=forward_report['rows'][-1]
+    seed=forward/finish['file']
+    assert seed.parent==forward
+    assert sha(seed)==finish['sha256']=='d6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6'
+    x=frozen_nodes(seed,6)
+else:
+    x=join9.copy()
 coverage={'bones':[{'key':'b','boneId':'clavicle','file':'FMA13322.stl'},
                    {'key':'scapula','boneId':'scapula','file':'FMA13395.stl'}]}
 cal=json.loads(Path('docs/validation/v076/source-bones/browser-numeric/rig-calibration.json').read_text())
@@ -53,7 +82,9 @@ assert np.linalg.norm(x[fixed]-pins(0),axis=1).max()<1e-9
 assert metrics(solid,x)['outsideVolumeCount']==0
 seedContact=contact.scan(x.astype(np.float32).astype(float),poses[0])[0]
 assert max(r['maxDepthIncreaseMm'] for r in seedContact)<=.1
-report=dict(stretchStrength=stretch_strength,sourceRunId=47505719050,sourceReportSha256=sha(prior_dir/'report.json'),seedSha256=sha(seed),
+report=dict(stretchStrength=stretch_strength,sourceRunId=47635927220 if is_return else 47505719050,
+    sourceReportSha256=sha((forward if is_return else prior_dir)/'report.json'),seedSha256=sha(seed),
+    direction='independent-return' if is_return else 'forward',
     frameGridSha256=sha(target_path),fixtureSha256=meta['sha256'],seedContact=seedContact,
     productAccepted=False,continuousBoneDepthCertified=False,boneCoverage=coverage,rows=[],rejected=[],completed=False)
 def save():
@@ -116,3 +147,14 @@ report['lastAcceptedIndex']=prior;report['lastAcceptedDeg']=poses[prior]['elev']
 save()
 print('V077_PATH_CONSTRAINT_SUMMARY '+json.dumps({k:v for k,v in report.items() if k not in ('rows','rejected')}),flush=True)
 if not report['completed']:raise SystemExit(2)
+if is_return:
+    diff=np.linalg.norm(x[:n]-join9[:n],axis=1)
+    volume_diff=np.linalg.norm(x-join9,axis=1)
+    report['join9']=dict(maxSurfaceDifferenceMm=float(diff.max()),
+        maxVolumeNodeDifferenceMm=float(volume_diff.max()),
+        maxStoredSurfaceDifferenceMm=float(np.linalg.norm(x[:n].astype(np.float32).astype(float)-
+          join9[:n].astype(np.float32).astype(float),axis=1).max()),
+        guardMm=.001, passed=bool(diff.max()<=.001))
+    save()
+    print('V077_EDGE_RETURN_JOIN '+json.dumps(report['join9']),flush=True)
+    if not report['join9']['passed']:raise SystemExit(3)
