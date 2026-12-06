@@ -66,7 +66,7 @@ if (trapDirectory) {
   unique(" if(SOFTWARE)drawSoftware();\n if(v76NormalReference", " if(SOFTWARE)drawSoftware();\n v77TrapFinishFrame();\n if(v76NormalReference");
   const boot = "v76InitDiagnostics();initMuscleHighlight();";
   const hook = readFileSync("scripts/experimental/trap-lab-hook.js","utf8");
-  if (/<\\/script/i.test(hook)) throw Error("Unsafe trap hook markup");
+  if (hook.toLowerCase().includes("</"+"script")) throw Error("Unsafe trap hook markup");
   unique(boot, hook+"\n"+boot);
   writeFileSync(indexPath, html);
   const viewer = resolve(output, "research/trap-preview");
