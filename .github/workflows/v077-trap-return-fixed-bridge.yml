@@ -1,0 +1,57 @@
+name: v0.77 audit the diagnostic trapezius bridge at fixed 9 degrees
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-return-fixed-bridge.yml','scripts/experimental/audit-v077-trap-return-fixed-bridge.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        bone: [b, scapula]
+    env:
+      QA_BONE: ${{ matrix.bone }}
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-path
+          path: test-results/seed
+          run-id: 47505719050
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-return-tight
+          path: test-results/tight
+          run-id: 47688844235
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-return-midpoint-diagnostic
+          path: test-results/mid
+          run-id: 47701139615
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          mkdir -p /tmp/upper-limb-atlas
+          case "$QA_BONE" in b) file=FMA13322.stl;; scapula) file=FMA13395.stl;; *) exit 2;; esac
+          curl --fail --retry 3 -L "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$file" -o "/tmp/upper-limb-atlas/$file"
+          python -m py_compile scripts/experimental/audit-v077-trap-return-fixed-bridge.py
+          python scripts/experimental/audit-v077-trap-return-fixed-bridge.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap-return-fixed-bridge-${{ matrix.bone }}
+          path: test-results/join-audit/fixed-bridge.json
+          if-no-files-found: warn
