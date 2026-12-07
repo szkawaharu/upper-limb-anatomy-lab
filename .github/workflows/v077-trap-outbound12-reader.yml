@@ -1,0 +1,53 @@
+name: v0.77 verify trap12 reader and interpolation without enabling public rendering
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['engine/experimental/trap-outbound12.mjs', '.github/workflows/v077-trap-outbound12-reader.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-outbound-12-geometry
+          path: test-results/trap12/
+          run-id: 47867747545
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          node --check engine/experimental/trap-outbound12.mjs
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync as read} from 'node:fs';
+          import {decodeTrapOutbound12 as decode} from './engine/experimental/trap-outbound12.mjs';
+          const [m,p,t]=['manifest.json','positions.f32le','triangles.u32le'].map(path=>read('test-results/trap12/'+path));
+          const cov=await decode(m,p,t), angles=JSON.parse(m).angles, width=cov.vertexCount*3, out=new Float32Array(width);
+          const view=new DataView(p.buffer,p.byteOffset,p.byteLength);
+          for(let j=0;j<angles.length;j++){
+            assert.equal(cov.sample(angles[j],out),out);
+            for(let i=0;i<width;i++)assert.equal(out[i],view.getFloat32(4*(j*width+i),true));
+            if(j===0)continue;
+            const midpoint=(angles[j-1]+angles[j])*.5;
+            cov.sample(midpoint,out);
+            for(let i=0;i<width;i++)assert.equal(out[i],Math.fround(
+               (view.getFloat32(4*((j-1)*width+i),true)+view.getFloat32(4*(j*width+i),true))*.5));
+          }
+          const top=cov.sample(12);
+          cov.sample(0,out);cov.sample(12,out);assert.deepEqual(out,top);
+          const internal=cov.triangles(), first=internal[0];internal[0]=0xffffffff;assert.equal(cov.triangles()[0],first);
+          for(const angle of [-.01,12.01,NaN,Infinity])assert.throws(()=>cov.sample(angle),/outside/);
+          assert.throws(()=>cov.sample(3,new Float32Array(1)),/buffer/);
+          for(let i=0;i<3;i++){
+            const pack=[m,p,t],copy=Buffer.from(pack[i]);copy[copy.length-1]^=1;pack[i]=copy;
+            await assert.rejects(decode(...pack),/Unverified/);
+          }
+          console.log('V077_OUTBOUND12_READER_PASS',JSON.stringify({knots:angles.length,midpoints:angles.length-1,refusedMutations:3}));
+          JS
