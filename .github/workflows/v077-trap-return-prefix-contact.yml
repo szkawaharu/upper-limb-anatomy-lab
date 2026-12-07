@@ -1,0 +1,70 @@
+name: v0.77 full true-rig contact audit of independent return from 12 to 11 degrees
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-return-prefix-contact.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  full-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        bone: [b, scapula]
+        group: [0, 1]
+    env:
+      QA_BONE: ${{ matrix.bone }}
+      QA_SEED: test-results/trap-at-10
+      QA_EXTENSION: test-results/trap-pilot-saved
+      QA_GROUP: ${{ matrix.group }}
+      QA_RETURN12_PREFIX: '1'
+      QA_OUTPUT: test-results/trap-pilot-full-contact
+      QA_RIG_BOUND: test-results/rig-bounds
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-extend-12
+          path: test-results/trap-at-10
+          run-id: 47780876267
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-return-11
+          path: test-results/trap-pilot-saved
+          run-id: 47802513316
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - name: Bound the rig interpolation error and check stored surface
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/upper-limb-atlas "$QA_RIG_BOUND"
+          case "$QA_BONE" in
+            b) bone=clavicle; file=FMA13322.stl ;;
+            scapula) bone=scapula; file=FMA13395.stl ;;
+            *) exit 2 ;;
+          esac
+          curl --fail --retry 3 -L "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$file" -o "/tmp/upper-limb-atlas/$file"
+          node --check scripts/experimental/audit-v077-trap-edge-rig-bound.mjs
+          node scripts/experimental/audit-v077-trap-edge-rig-bound.mjs "$QA_SEED/targets.json" "/tmp/upper-limb-atlas/$file" "$bone" "$QA_RIG_BOUND/rig-bound-$bone.json" --10-to-12-pilot
+          python -m py_compile scripts/experimental/audit-v077-trap-edge-actual-depth.py
+          python scripts/experimental/audit-v077-trap-edge-actual-depth.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap-pilot-full-contact-${{ matrix.bone }}-${{ matrix.group }}
+          path: |
+            test-results/rig-bounds/
+            test-results/trap-pilot-full-contact/
