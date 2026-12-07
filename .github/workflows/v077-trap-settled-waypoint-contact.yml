@@ -1,0 +1,95 @@
+name: v0.77 reaudit continuous contact after two-sided trapezius equilibrium
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-settled-waypoint-contact.yml', 'scripts/experimental/audit-v077-trap-settled-waypoint-contact.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        bone: [b, scapula]
+    env:
+      QA_BONE: ${{ matrix.bone }}
+      QA_RIG_BOUND: test-results/bounds
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-path
+          path: test-results/seed
+          run-id: 47505719050
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-extend
+          path: test-results/forward
+          run-id: 47635927220
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-return-tight
+          path: test-results/return
+          run-id: 47688844235
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-static9-return
+          path: test-results/static
+          run-id: 47707520622
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-band
+          path: test-results/pilot
+          run-id: 46894433693
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-moving-waypoints
+          path: test-results/waypoints
+          run-id: 47713580251
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-moving-waypoint-settle-into9
+          path: test-results/settled-into9
+          run-id: 47722893958
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-moving-waypoint-settle-out9
+          path: test-results/settled-out9
+          run-id: 47722893958
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          mkdir -p /tmp/upper-limb-atlas test-results/bounds
+          cp test-results/waypoints/moving-targets.json test-results/moving-targets.json
+          case "$QA_BONE" in b) file=FMA13322.stl; bone=clavicle;; scapula) file=FMA13395.stl; bone=scapula;; *) exit 2;; esac
+          curl --fail --retry 3 -L "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$file" -o "/tmp/upper-limb-atlas/$file"
+          node scripts/experimental/audit-v077-trap-edge-rig-bound.mjs test-results/moving-targets.json "/tmp/upper-limb-atlas/$file" "$bone" "test-results/bounds/rig-bound-$bone.json" --moving-waypoints
+          python -m py_compile scripts/experimental/audit-v077-trap-settled-waypoint-contact.py
+          python scripts/experimental/audit-v077-trap-settled-waypoint-contact.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap-settled-waypoint-contact-${{ matrix.bone }}
+          path: |
+            test-results/bounds/*.json
+            test-results/audit/report.json
+          if-no-files-found: warn
