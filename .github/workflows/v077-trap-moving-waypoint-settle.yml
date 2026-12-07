@@ -1,0 +1,77 @@
+name: v0.77 test equilibrium of both moving trapezius waypoints
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-moving-waypoint-settle.yml', 'scripts/experimental/audit-v077-trap-moving-waypoint-settle.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: [into9, out9]
+    env:
+      QA_STAGE: ${{ matrix.stage }}
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-path
+          path: test-results/seed
+          run-id: 47505719050
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-extend
+          path: test-results/forward
+          run-id: 47635927220
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-return-tight
+          path: test-results/return
+          run-id: 47688844235
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-static9-return
+          path: test-results/static
+          run-id: 47707520622
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-band
+          path: test-results/pilot
+          run-id: 46894433693
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-moving-waypoints
+          path: test-results/waypoints
+          run-id: 47713580251
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          mkdir -p /tmp/upper-limb-atlas
+          cp test-results/waypoints/moving-targets.json test-results/moving-targets.json
+          for file in FMA13322.stl FMA13395.stl; do
+            curl --fail --retry 3 -L "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$file" -o "/tmp/upper-limb-atlas/$file"
+          done
+          python -m py_compile scripts/experimental/audit-v077-trap-moving-waypoint-settle.py
+          python scripts/experimental/audit-v077-trap-moving-waypoint-settle.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap-moving-waypoint-settle-${{ matrix.stage }}
+          path: test-results/settle/
+          if-no-files-found: warn
