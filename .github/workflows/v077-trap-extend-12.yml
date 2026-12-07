@@ -18,6 +18,8 @@ jobs:
       QA_STRETCH: '1000'
       QA_OUTPUT: test-results/trap-extend-12
       QA_CONTINUE_FROM: test-results/trap-at-10
+      QA_INNER_ITERATIONS: '300'
+      QA_PILOT_RESUME_1025: test-results/trap-pilot-resume
       OPENBLAS_NUM_THREADS: '1'
       OMP_NUM_THREADS: '1'
     steps:
@@ -51,6 +53,12 @@ jobs:
           name: trap-edge-extend
           path: test-results/trap-at-10/
           run-id: 47635927220
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-extend-12
+          path: test-results/trap-pilot-resume/
+          run-id: 47760670391
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - run: python -m pip install -r scripts/calibration/requirements.txt
       - run: |
