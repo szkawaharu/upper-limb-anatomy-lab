@@ -147,6 +147,45 @@ if resume_dir:
                                previousInnerIterations=old_pilot['innerIterations'])
     save()
     print('V077_PILOT_RESUME '+json.dumps(report['resumedFrom']),flush=True)
+timeout_dir=os.environ.get('QA_PILOT_RESUME_1175')
+if timeout_dir:
+    assert not resume_dir and is_extension and inner_iterations==300
+    resume=Path(timeout_dir)
+    old_report_path=resume/'report.json'
+    old_pilot=json.loads(old_report_path.read_text())
+    assert sha(resume/'targets.json')==sha(target_path)=='6dd3ae1570761993d6a6d65fe06658c1b038a6057e8d1a99d22d205f51fc8e8d'
+    for k in ('seedSha256','sourceReportSha256','fixtureSha256','frameGridSha256','stretchStrength','equilibriumToleranceMm','innerIterations'):
+        assert old_pilot[k]==report[k],k
+    assert not old_pilot['completed'] and not old_pilot['rejected']
+    assert old_pilot['resumedFrom']['runId']==47760670391
+    hashes=(
+              'afd2f0999a49ef5edcaec94e88f070edf2f214fa9c6d4fe1b10e3be7a2204316',
+              '81a888e8d25134eb5c128eaf473ca54b3ed3cbd1b2ed2c27dde944355c423702',
+              'e3907dbe81b33665148789dab2789caea6e7fe38f4979eb7e5bd50eaf6c3e969',
+              'b1696fa1fe433971d8a317664db659a1351fb71746be476a7c56cf805871d2a2',
+              '5ebf1bae9c8abf2ca7dc248b72d2666d09215824bb3db33865a703894a113211',
+              '60bce34480c3756ac0c7e938649da07c4cae67c948001481b73e4d0041b4ec8b',
+              '6e137692efe079428bcf2c234751186b895fcd15eef4c8a82405b4f097bd21b3',
+    )
+    assert len(old_pilot['rows'])==len(hashes)
+    for i,(accepted,digest) in enumerate(zip(old_pilot['rows'],hashes),1):
+        assert accepted['passed'] and accepted['index']==i and accepted['fromIndex']==i-1
+        assert accepted['elev']==poses[i]['elev'] and accepted['file']==f'accepted-{i:03d}-index-{i:03d}.npz'
+        src_frame=resume/accepted['file']
+        assert sha(src_frame)==accepted['sha256']==digest
+        x=frozen_nodes(src_frame,i)
+        assert np.linalg.norm(x[fixed]-pins(i),axis=1).max()<1e-9
+        assert metrics(solid,x)['outsideVolumeCount']==0
+        shutil.copyfile(src_frame,out/accepted['file'])
+        active.update(accepted['solver']['pathActiveCellIds'])
+        report['rows'].append(accepted)
+        prior=i
+    assert prior==7 and poses[prior]['elev']==11.75
+    assert max(r['maxDepthIncreaseMm'] for r in contact.scan(x.astype(np.float32).astype(float),poses[prior])[0])<=.1
+    report['resumedFrom']=dict(runId=47764257134,reportSha256=sha(old_report_path),lastAcceptedIndex=prior,
+                               previousInnerIterations=old_pilot['innerIterations'],disposition='runner-time-limit')
+    save()
+    print('V077_PILOT_RESUME '+json.dumps(report['resumedFrom']),flush=True)
 pending=list(range(prior+1,len(poses)))
 while pending:
     i=pending.pop(0);clock=time.monotonic()
