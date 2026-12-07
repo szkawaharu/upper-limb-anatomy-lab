@@ -1,0 +1,170 @@
+name: v0.77 assemble continuous outbound validation geometry from 0 to 12 degrees
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-outbound-12-package.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-preview-package
+          path: test-results/outbound-input/low/
+          run-id: 47550238118
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-high-angle-preview-slice
+          path: test-results/outbound-input/upper/
+          run-id: 47861438369
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-extend
+          path: test-results/outbound-input/cover/
+          run-id: 47635927220
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-path
+          path: test-results/outbound-input/base/
+          run-id: 47505719050
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-moving-waypoint-settle-into9
+          path: test-results/outbound-input/into9/
+          run-id: 47722893958
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-moving-waypoint-settle-out9
+          path: test-results/outbound-input/out9/
+          run-id: 47722893958
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-static9-return
+          path: test-results/outbound-input/static/
+          run-id: 47707520622
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-moving-waypoints
+          path: test-results/outbound-input/moving/
+          run-id: 47713580251
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-settled-waypoint-contact-b
+          path: test-results/outbound-input/audit-b/
+          run-id: 47726312827
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-settled-waypoint-contact-scapula
+          path: test-results/outbound-input/audit-scapula/
+          run-id: 47726312827
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install 'numpy==2.2.6'
+      - run: |
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          import numpy as np
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          root=Path('test-results/outbound-input')
+          def only(d,name):
+              p,=(root/d).rglob(name)
+              return p
+          lowp=only('low','positions.f32le');lowm=only('low','manifest.json');lowt=only('low','triangles.u32le')
+          upp=only('upper','positions.f32le');upm=only('upper','manifest.json');upt=only('upper','triangles.u32le')
+          assert sha(lowm)=='05a99ed1b91136b2e7e0d831eb0ecd6d086a290e785eae46372b81302221bc4c'
+          assert sha(lowp)=='0ed2316db1a6d7d211af6676d214650417187ece09ed0df086b65d8ce1d2675c'
+          assert sha(upm)=='546ce4efdef8caa7807f104c3c5bc41ca2dd7c4702d034595bc9309a9f3b4c57'
+          assert sha(upp)=='3ce1468d9aadadaaf8d3378700ff5668fd43e926cec7a1cf4f5465165a6ad74e'
+          assert sha(lowt)==sha(upt)=='0cae72ca0aee75e4d6a596f043f64eb9d7280e788361014e9de33ef906413f61'
+          low,upper=[json.loads(p.read_text()) for p in (lowm,upm)]
+          assert low['coordinates']['worldUnitsPerMm']==upper['worldUnitsPerMm']==.00555
+          assert low['coordinates']['worldCenter']==upper['worldCenter']
+          n=23187
+          faces=np.fromfile(lowt,dtype='<u4').reshape(-1,3)
+          assert len(faces)==46402
+          lowpos=np.fromfile(lowp,dtype='<f4').reshape(53,n,3)
+          uppos=np.fromfile(upp,dtype='<f4').reshape(20,n,3)
+          before=[e for e in low['paths']['outbound'] if e['degrees']<=8.625]
+          assert before[0]['degrees']==0 and before[-1]['degrees']==8.625
+          angles=[e['degrees'] for e in before]
+          xs=[lowpos[r['frameOrdinal']] for r in before]
+          provenance=[{'runId':47550238118,'frameOrdinal':r['frameOrdinal']} for r in before]
+          def append(angle,verts,source):
+              assert angle>angles[-1] and verts.shape==(n,3) and np.isfinite(verts).all()
+              angles.append(angle);xs.append(verts);provenance.append(source)
+          def snapshot(dir,report_row,angle,pin):
+              r,=[r for r in json.loads(only(dir,'report.json').read_text())['rows'] if r['elev']==angle and r['index']==report_row]
+              p=root/dir/r['file']
+              assert p.parent==root/dir and r['passed'] and sha(p)==r['sha256']==pin
+              return p
+          base=snapshot('base',92,8.625,'b586ba0e1286a0c5c74202568d1800c50c56c9c6920e4a9066f870a714ca5827')
+          with np.load(base,allow_pickle=False) as z:
+              assert np.array_equal(z['faces'],faces) and z['center'].tolist()==upper['worldCenter']
+              assert np.array_equal(np.asarray(z['nodes'][:n],dtype='<f4'),xs[-1])
+              common={k:z[k].copy() for k in ['faces','center','tets','fixed','rest','classes']}
+          audit=[]
+          for side in ('b','scapula'):
+              report=json.loads(only('audit-'+side,'report.json').read_text())
+              assert [(r['summary']['fromDeg'],r['summary']['toDeg']) for r in report['rows']]==[(8.625,8.8125),(8.8125,9),(9,9.09375),(9.09375,9.1875)]
+              assert all(r['summary']['passed'] for r in report['rows'])
+              audit.append(report['waypointSha256'])
+          assert audit[0]==audit[1]
+          moving=json.loads(only('moving','moving-waypoints.json').read_text())
+          for angle,dir,label,run in [(8.8125,'into9','settled.npz',47722893958),(9,'static','static9.npz',47707520622),(9.09375,'out9','settled.npz',47722893958)]:
+              file=only(dir,label)
+              assert sha(file)==(moving['static9Sha256'] if dir=='static' else audit[0][dir])
+              with np.load(file,allow_pickle=False) as z:
+                  assert z['nodes'].shape==common['rest'].shape
+                  for k in common.keys()&set(z.files):
+                      assert np.array_equal(z[k],common[k])
+                  append(angle,np.asarray(z['nodes'][:n],dtype='<f4'),{'runId':run,'snapshotSha256':sha(file)})
+          rows=json.loads(only('cover','report.json').read_text())['rows']
+          assert [r['elev'] for r in rows]==[9.1875,9.375,9.5625,9.75,9.875,10]
+          assert rows[0]['sha256']=='fb39e2fe946c0b1fbd20b626126515e2c5deb23649edea48990dbed6737e5e88'
+          for row in rows:
+              p=snapshot('cover',row['index'],row['elev'],row['sha256'])
+              with np.load(p,allow_pickle=False) as z:
+                  assert all(np.array_equal(z[k],v) for k,v in common.items())
+                  append(row['elev'],np.asarray(z['nodes'][:n],dtype='<f4'),{'runId':47635927220,'snapshotSha256':sha(p)})
+          assert np.array_equal(xs[-1],uppos[0]) and angles[-1]==10
+          for i in upper['outboundOrdinals'][1:]:
+              row=upper['frames'][i]
+              append(row['angle'],uppos[i],{'runId':row['sourceRun'],'snapshotSha256':row['sourceSnapshotSha256']})
+          assert angles[-1]==12
+          out=Path('test-results/outbound-12');out.mkdir()
+          packed=np.stack(xs)
+          xyzpath=out/'positions.f32le';packed.tofile(xyzpath)
+          tripath=out/'triangles.u32le';faces.tofile(tripath)
+          assert np.array_equal(np.fromfile(xyzpath,dtype='<f4').reshape(packed.shape),packed)
+          manifest=dict(schema='v077/outbound-validation-geometry/1',productAccepted=False,previewOnly=True,
+              side='right',plane=0,neck=0,axial=0,vertexCount=n,triangleCount=len(faces),
+              worldUnitsPerMm=.00555,worldCenter=upper['worldCenter'],angles=angles,provenance=provenance,
+              positionsSha256=sha(xyzpath),trianglesSha256=sha(tripath),
+              numericAudits=[47544544284,47726312827,47654508133,47768632781,47772274256,47785604478,47790911468])
+          (out/'manifest.json').write_text(json.dumps(manifest,indent=2,allow_nan=False)+'\n')
+          print('V077_OUTBOUND_12 '+json.dumps(dict(angles=angles,manifestSha256=sha(out/'manifest.json'),
+                  positionsSha256=sha(xyzpath),trianglesSha256=sha(tripath))))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-outbound-12-geometry
+          path: test-results/outbound-12/
+          if-no-files-found: error
