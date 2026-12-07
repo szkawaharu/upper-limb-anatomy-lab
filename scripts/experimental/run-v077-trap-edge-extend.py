@@ -41,7 +41,9 @@ resume_return12=resume_return11 or os.environ.get('QA_RESUME_RETURN_FROM_115')
 assert not resume_return12 or is_return12
 below10_dir=os.environ.get('QA_RETURN_BELOW_10')
 is_below10=below10_dir is not None
-assert sum([is_return,is_extension,is_return12,is_below10])<=1
+beyond12_dir=os.environ.get('QA_BEYOND_12_FROM')
+is_beyond12=beyond12_dir is not None
+assert sum([is_return,is_extension,is_return12,is_below10,is_beyond12])<=1
 target_path=out/'targets.json'
 expected=[9,9.1875,9.375,9.5625,9.75,9.875,10]
 if is_return:
@@ -97,6 +99,30 @@ elif is_return12:
     expected=[12,11.75,11.5,11.25,11,10.75,10.5,10.25,10] if resume_return11 else [12,11.75,11.5,11.25,11] if resume_return12 else [12,11.75,11.5]
     grid['poses']=[dict(p,index=i) for i,p in enumerate(reversed(grid['poses'][-len(expected):]))]
     target_path.write_text(json.dumps(grid,indent=2)+'\n')
+elif is_beyond12:
+    assert inner_iterations==300 and stretch_strength==1000 and residual_mm==.001
+    forward=Path(beyond12_dir)
+    forward_target=forward/'targets.json'
+    assert sha(forward_target)=='6dd3ae1570761993d6a6d65fe06658c1b038a6057e8d1a99d22d205f51fc8e8d'
+    forward_report=json.loads((forward/'report.json').read_text())
+    assert forward_report['completed'] and not forward_report['rejected'] and not forward_report['productAccepted']
+    assert forward_report['fixtureSha256']==meta['sha256'] and forward_report['frameGridSha256']==sha(forward_target)
+    assert forward_report['direction']=='forward' and forward_report['stretchStrength']==stretch_strength
+    assert forward_report['lastAcceptedIndex']==8 and forward_report['lastAcceptedDeg']==12
+    assert [r['index'] for r in forward_report['rows']]==list(range(1,9))
+    assert all(r['passed'] for r in forward_report['rows'])
+    for row in forward_report['rows']:
+        active.update(row['solver']['pathActiveCellIds'])
+    incoming=Path(os.environ['QA_BEYOND_12_GRID'])
+    assert sha(incoming)=='d62a9905d0b1f2fdb3071c3f6608a1de1b458015f00bb7d22c021743f7c35c85'
+    grid=json.loads(incoming.read_text())
+    old_grid=json.loads(forward_target.read_text())
+    assert {k:v for k,v in grid.items() if k!='poses'}=={k:v for k,v in old_grid.items() if k!='poses'}
+    assert {**grid['poses'][0],'index':8}==old_grid['poses'][-1]
+    assert [p['elev'] for p in grid['poses']]==[12,12.125,12.25]
+    grid['poses']=grid['poses'][:2]
+    expected=[12,12.125]
+    target_path.write_text(json.dumps(grid,indent=2)+'\n')
 elif is_extension:
     expected=[10,10.25,10.5,10.75,11,11.25,11.5,11.75,12]
     forward=Path(continue_dir)
@@ -128,12 +154,12 @@ def frozen_nodes(path,index):
         assert int(a['index'])==index
         return a['nodes'].copy()
 join9=frozen_nodes(seed,96)
-if is_return or is_extension or is_return12 or is_below10:
+if is_return or is_extension or is_return12 or is_below10 or is_beyond12:
     finish=forward_report['rows'][-1]
     seed=forward/finish['file']
     assert seed.parent==forward
-    assert sha(seed)==finish['sha256']==('eb0c9e8fac9bdddf3adb32ef4b7df837cc7abfd6eb88f8c03ed7b9d48dea02b2' if is_below10 else '8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a' if is_return12 else 'd6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6')
-    x=frozen_nodes(seed,8 if (is_return12 or is_below10) else 6)
+    assert sha(seed)==finish['sha256']==('eb0c9e8fac9bdddf3adb32ef4b7df837cc7abfd6eb88f8c03ed7b9d48dea02b2' if is_below10 else '8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a' if (is_return12 or is_beyond12) else 'd6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6')
+    x=frozen_nodes(seed,8 if (is_return12 or is_below10 or is_beyond12) else 6)
 else:
     x=join9.copy()
 coverage={'bones':[{'key':'b','boneId':'clavicle','file':'FMA13322.stl'},
@@ -148,8 +174,8 @@ assert np.linalg.norm(x[fixed]-pins(0),axis=1).max()<1e-9
 assert metrics(solid,x)['outsideVolumeCount']==0
 seedContact=contact.scan(x.astype(np.float32).astype(float),poses[0])[0]
 assert max(r['maxDepthIncreaseMm'] for r in seedContact)<=.1
-report=dict(stretchStrength=stretch_strength,sourceRunId=47811008886 if is_below10 else 47780876267 if is_return12 else 47635927220 if (is_return or is_extension) else 47505719050,
-    sourceReportSha256=sha((forward if (is_return or is_extension or is_return12 or is_below10) else prior_dir)/'report.json'),seedSha256=sha(seed),
+report=dict(stretchStrength=stretch_strength,sourceRunId=47811008886 if is_below10 else 47780876267 if (is_return12 or is_beyond12) else 47635927220 if (is_return or is_extension) else 47505719050,
+    sourceReportSha256=sha((forward if (is_return or is_extension or is_return12 or is_below10 or is_beyond12) else prior_dir)/'report.json'),seedSha256=sha(seed),
     direction='independent-return' if (is_return or is_return12 or is_below10) else 'forward',
     equilibriumToleranceMm=residual_mm,innerIterations=inner_iterations,
     frameGridSha256=sha(target_path),fixtureSha256=meta['sha256'],seedContact=seedContact,
