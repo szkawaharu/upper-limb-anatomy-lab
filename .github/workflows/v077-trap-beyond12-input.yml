@@ -1,0 +1,81 @@
+name: v0.77 trapezius above-12-degree input preflight
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-trap-beyond12-input.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stretch-path:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-extend-12
+          path: test-results/trap-at-12/
+          run-id: 47780876267
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify accepted snapshot and export a short actual rig grid without solving
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          import assert from 'node:assert/strict';
+          const hash = data => createHash('sha256').update(data).digest('hex');
+          const path = 'test-results/trap-at-12';
+          const raw = readFileSync(path+'/targets.json');
+          const grid = JSON.parse(raw);
+          assert.equal(hash(raw),'6dd3ae1570761993d6a6d65fe06658c1b038a6057e8d1a99d22d205f51fc8e8d');
+          const report = JSON.parse(readFileSync(path+'/report.json'));
+          assert.ok(report.completed && !report.rejected && report.productAccepted === false);
+          assert.equal(report.frameGridSha256,hash(raw));
+          assert.equal(report.lastAcceptedDeg,12);
+          assert.ok(report.rows.every(row => row.passed));
+          const last = report.rows.at(-1);
+          assert.equal(last.elev,12);
+          assert.equal(last.index,8);
+          assert.equal(last.file,'accepted-008-index-008.npz');
+          const seedHash = hash(readFileSync(path+'/'+last.file));
+          assert.equal(seedHash,last.sha256);
+          assert.equal(seedHash,'8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a');
+          for(const f of ['engine/math','anatomy/shoulder-rig-data','engine/joint-frames','engine/pose-field',
+            'anatomy/shoulder-pose-field-v076','anatomy/thorax-contact-data-v076','engine/convex-contact','engine/shoulder-kinematics'])
+            await import('./'+f+'.js');
+          const fixture = JSON.parse(readFileSync('docs/validation/v076/contact-rms/rig-calibration.json'));
+          const ref = JSON.parse(readFileSync('tests/fixtures/v076-trap-upper-reference/metadata.json'));
+          assert.equal(report.fixtureSha256,ref.sha256);
+          assert.equal(fixture.scale,ref.worldUnitsPerMm);
+          const rig = new ShoulderKinematics.ShoulderModel(fixture);
+          const poses = [12,12.125,12.25].map((elev,index)=>{
+            const p = rig.pose({elev,plane:0,axial:0,sync:true});
+            assert.equal(p.diagnostics.backend,'validated-field');
+            assert.ok(p.bones.clavicle && p.bones.scapula);
+            return {index,elev,plane:0,a:AnatomyMath.identity(),b:p.bones.clavicle,scapula:p.bones.scapula,backend:p.diagnostics.backend};
+          });
+          assert.deepEqual({...poses[0],index:8},grid.poses.at(-1));
+          for(const [i,pose] of poses.entries()) if (i>0) {
+            assert.notDeepEqual(pose.b,poses[i-1].b);
+            assert.notDeepEqual(pose.scapula,poses[i-1].scapula);
+          }
+          const out = 'test-results/trap-beyond12-input';
+          mkdirSync(out,{recursive:true});
+          const targets = JSON.stringify({...grid,poses},null,2);
+          writeFileSync(out+'/targets.json',targets);
+          const result = {seedHash,gridHash:hash(targets),angles:poses.map(p=>p.elev),
+            sameStartPose:true,solved:false,productAccepted:false};
+          writeFileSync(out+'/preflight.json',JSON.stringify(result,null,2)+'\n');
+          console.log('V077_BEYOND12_PREFLIGHT '+JSON.stringify(result));
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-beyond12-input
+          path: test-results/trap-beyond12-input/
+          if-no-files-found: error
