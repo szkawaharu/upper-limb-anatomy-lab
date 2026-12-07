@@ -75,10 +75,11 @@ assert [b['sha256'] for b in bones]==['f340050375ea4397a85082fb7bd68ea553d52f471
 contact=ActualBoneContact(s,bones,center,scale)
 initial=nodes[i]
 z,info=solve_band(solid,initial,contact=contact,target=pose,stretch_strength=1000,
-    iterations=350,equilibrium_tolerance_mm=.0002,path_reference=nodes[back],path_cells=(34375,))
+    iterations=350,equilibrium_tolerance_mm=.0002,path_reference=nodes[back],path_destination=nodes[forward],path_cells=(34375,))
+assert info['pathConstraintSides']==2
 out=root/'settle';out.mkdir(parents=True,exist_ok=True)
 report=dict(case=label,angle=pose['elev'],settled=bool(info['converged']),reason=info['reason'],
-   waypointSha256=hashes[label],continuousFaceBoneDepthChecked=False,productAccepted=False)
+   waypointSha256=hashes[label],solverExplicitPathSides=2,continuousFaceBoneDepthChecked=False,productAccepted=False)
 if info['converged']:
     r=lambda u:u.astype(np.float32).astype(float)
     U,V,W=map(r,(nodes[back],z,nodes[forward]))
