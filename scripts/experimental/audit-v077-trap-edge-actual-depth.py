@@ -58,7 +58,11 @@ assert bounds['quaternionAndFieldFloatingPointExact'] is False
 reserves={}
 for r in bounds['rows']:
     key=(r['fromIndex'],r['toIndex'])
-    assert key not in reserves and 0<r['pointBoundMm']<0.01
+    bound=r['pointBoundMm']
+    assert key not in reserves and np.isfinite(bound) and bound>0
+    # The partial audit certifies only the selected interval, not the later grid.
+    if not const_start or key in selected:
+        assert bound<.01, (key,bound)
     reserves[key]=np.ceil(r['pointBoundMm']*1000)/1000
 assert sorted(reserves)==intervals
 bone=trimesh.load_mesh(path,process=True);assert bone.is_watertight and bone.is_winding_consistent
