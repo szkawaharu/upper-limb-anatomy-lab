@@ -1,4 +1,4 @@
-"""Trial extension from the accepted 9-degree state; not a release candidate."""
+"""Trial extension from a pinned accepted state; not a release candidate."""
 import os,json,hashlib,time
 from pathlib import Path
 import numpy as np
@@ -31,6 +31,9 @@ active=set(entry['solver']['pathActiveCellIds'])
 assert 34375 in active
 return_dir=os.environ.get('QA_RETURN_FROM')
 is_return=return_dir is not None
+continue_dir=os.environ.get('QA_CONTINUE_FROM')
+is_extension=continue_dir is not None
+assert not (is_return and is_extension)
 target_path=out/'targets.json'
 expected=[9,9.1875,9.375,9.5625,9.75,9.875,10]
 if is_return:
@@ -49,8 +52,23 @@ if is_return:
     grid['poses']=list(reversed(grid['poses']))
     target_path.write_text(json.dumps(grid,indent=2)+'\n')
     expected.reverse()
+elif is_extension:
+    expected=[10,10.25,10.5,10.75,11,11.25,11.5,11.75,12]
+    forward=Path(continue_dir)
+    forward_target=forward/'targets.json'
+    assert sha(forward_target)=='652c1e414cab20ba391a85854c7435dc98a1033d57272f0368b1ca360cdcf673'
+    forward_report=json.loads((forward/'report.json').read_text())
+    assert forward_report['completed'] and forward_report['stretchStrength']==stretch_strength==1000
+    assert forward_report['fixtureSha256']==meta['sha256'] and forward_report['frameGridSha256']==sha(forward_target)
+    assert forward_report['seedSha256']==entry['sha256']
+    assert [r['index'] for r in forward_report['rows']]==list(range(1,7))
+    assert all(r['passed'] for r in forward_report['rows'])
+    for row in forward_report['rows']:
+        active.update(row['solver']['pathActiveCellIds'])
 grid=json.loads(target_path.read_text());poses=grid['poses']
 assert grid['id']==meta['id'] and [p['elev'] for p in poses]==expected
+if is_extension:
+    assert {**poses[0],'index':6}==json.loads(forward_target.read_text())['poses'][-1]
 c=np.load(src/'reference/cage.npz');s=np.load(src/'reference/conforming.npz')
 rest=c['nodes'];faces=c['sourceFaces'];classes=c['classes'];fixed=np.flatnonzero(classes>=0)
 solid=Solid(rest,c['tets'],fixed,element_weights=c['weights'])
@@ -65,7 +83,7 @@ def frozen_nodes(path,index):
         assert int(a['index'])==index
         return a['nodes'].copy()
 join9=frozen_nodes(seed,96)
-if is_return:
+if is_return or is_extension:
     finish=forward_report['rows'][-1]
     seed=forward/finish['file']
     assert seed.parent==forward
@@ -85,8 +103,8 @@ assert np.linalg.norm(x[fixed]-pins(0),axis=1).max()<1e-9
 assert metrics(solid,x)['outsideVolumeCount']==0
 seedContact=contact.scan(x.astype(np.float32).astype(float),poses[0])[0]
 assert max(r['maxDepthIncreaseMm'] for r in seedContact)<=.1
-report=dict(stretchStrength=stretch_strength,sourceRunId=47635927220 if is_return else 47505719050,
-    sourceReportSha256=sha((forward if is_return else prior_dir)/'report.json'),seedSha256=sha(seed),
+report=dict(stretchStrength=stretch_strength,sourceRunId=47635927220 if (is_return or is_extension) else 47505719050,
+    sourceReportSha256=sha((forward if (is_return or is_extension) else prior_dir)/'report.json'),seedSha256=sha(seed),
     direction='independent-return' if is_return else 'forward',
     equilibriumToleranceMm=residual_mm,innerIterations=inner_iterations,
     frameGridSha256=sha(target_path),fixtureSha256=meta['sha256'],seedContact=seedContact,
