@@ -35,6 +35,8 @@ continue_dir=os.environ.get('QA_CONTINUE_FROM')
 is_extension=continue_dir is not None
 return12_dir=os.environ.get('QA_RETURN_FROM_12')
 is_return12=return12_dir is not None
+resume_return12=os.environ.get('QA_RESUME_RETURN_FROM_115')
+assert not resume_return12 or is_return12
 assert sum([is_return,is_extension,is_return12])<=1
 target_path=out/'targets.json'
 expected=[9,9.1875,9.375,9.5625,9.75,9.875,10]
@@ -67,8 +69,8 @@ elif is_return12:
     assert all(r['passed'] for r in forward_report['rows'])
     for row in forward_report['rows']:
         active.update(row['solver']['pathActiveCellIds'])
-    expected=[12,11.75,11.5]
-    grid['poses']=[dict(p,index=i) for i,p in enumerate(reversed(grid['poses'][-3:]))]
+    expected=[12,11.75,11.5,11.25,11] if resume_return12 else [12,11.75,11.5]
+    grid['poses']=[dict(p,index=i) for i,p in enumerate(reversed(grid['poses'][-len(expected):]))]
     target_path.write_text(json.dumps(grid,indent=2)+'\n')
 elif is_extension:
     expected=[10,10.25,10.5,10.75,11,11.25,11.5,11.75,12]
@@ -138,6 +140,37 @@ def diagnostics(a,b,cell_ids):
         for i,c,f,g in zip(ids,controls(F,G),F,G)]
 save()
 prior=0
+if resume_return12:
+    resume=Path(resume_return12)
+    prior_target=resume/'targets.json'
+    assert sha(prior_target)=='a86fd799dbb19bf3a973bbd834f4ef6fc646cbaad9dee15f88ecd64abfe0b516'
+    old_grid=json.loads(prior_target.read_text())
+    assert old_grid=={**grid,'poses':poses[:3]}
+    report_path=resume/'report.json'
+    old_return=json.loads(report_path.read_text())
+    assert old_return['completed'] and old_return['lastAcceptedIndex']==2 and old_return['lastAcceptedDeg']==11.5
+    assert old_return['frameGridSha256']==sha(prior_target) and not old_return['rejected']
+    for k in ('seedSha256','sourceReportSha256','fixtureSha256','stretchStrength','equilibriumToleranceMm','innerIterations','direction'):
+        assert old_return[k]==report[k],k
+    digests=['671be6204bd7544d1b12ea625e82180c47d9331ac8fa4da03411f1f66137acc8',
+             '3cb4f7b3fb10180b9ee9640b751a319c30e040a062acbed4271e1b1affb74031']
+    assert len(old_return['rows'])==len(digests)
+    for i,(accepted,digest) in enumerate(zip(old_return['rows'],digests),1):
+        assert accepted['passed'] and accepted['index']==i and accepted['fromIndex']==i-1 and accepted['elev']==poses[i]['elev']
+        assert accepted['file']==f'accepted-{i:03d}-index-{i:03d}.npz'
+        src_frame=resume/accepted['file']
+        assert sha(src_frame)==accepted['sha256']==digest
+        x=frozen_nodes(src_frame,i)
+        assert np.linalg.norm(x[fixed]-pins(i),axis=1).max()<1e-9
+        assert metrics(solid,x)['outsideVolumeCount']==0
+        shutil.copyfile(src_frame,out/accepted['file'])
+        active.update(accepted['solver']['pathActiveCellIds'])
+        report['rows'].append(accepted)
+        prior=i
+    assert max(r['maxDepthIncreaseMm'] for r in contact.scan(x.astype(np.float32).astype(float),poses[prior])[0])<=.1
+    report['resumedFrom']=dict(runId=47795834962,reportSha256=sha(report_path),lastAcceptedIndex=prior)
+    save()
+    print('V077_RETURN_12_RESUME '+json.dumps(report['resumedFrom']),flush=True)
 resume_dir=os.environ.get('QA_PILOT_RESUME_1025')
 if resume_dir:
     assert is_extension and inner_iterations==300
