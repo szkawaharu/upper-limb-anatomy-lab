@@ -2,7 +2,9 @@ name: v0.77 full true-rig contact audit and fixed-pose join below 10 degrees
 on:
   push:
     branches: [redesign/v077-muscle]
-    paths: ['.github/workflows/v077-trap-return-below10-contact.yml']
+    paths:
+      - '.github/workflows/v077-trap-return-below10-contact.yml'
+      - 'scripts/experimental/audit-v077-trap-return-below10-contact.py'
   workflow_dispatch:
 permissions:
   contents: read
