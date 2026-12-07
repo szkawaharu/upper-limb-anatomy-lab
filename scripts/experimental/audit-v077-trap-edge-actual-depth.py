@@ -1,4 +1,4 @@
-# Independent continuous depth screen of the stored 9-to-10 degree path.
+# Independent continuous depth screen of stored right trapezius intervals.
 # Motion is linear surface interpolation plus bone endpoint SLERP, not full rig motion.
 import os,json,hashlib
 from pathlib import Path
@@ -14,28 +14,32 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 seed_dir=Path(os.environ['QA_SEED']); ext=Path(os.environ['QA_EXTENSION'])
 out=Path(os.environ['QA_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
 p,f=[json.loads((d/'report.json').read_text()) for d in (seed_dir,ext)]
-assert p['completed'] and p['lastAcceptedDeg']==9 and f['completed'] and f['lastAcceptedDeg']==10
+const_start=os.environ.get('QA_PILOT_FIRST_INTERVAL')=='1'
+assert p['completed'] and p['lastAcceptedDeg']==(10 if const_start else 9)
+assert (not f['completed'] and f['lastAcceptedDeg']==10.25) if const_start else (f['completed'] and f['lastAcceptedDeg']==10)
 assert f['sourceReportSha256']==sha(seed_dir/'report.json')
 target=ext/'targets.json';assert sha(target)==f['frameGridSha256']
 grid=json.loads(target.read_text());poses=grid['poses'];scale=grid['worldUnitsPerMm']
-assert [t['elev'] for t in poses]==[9,9.1875,9.375,9.5625,9.75,9.875,10]
+assert [t['elev'] for t in poses]==([10,10.25,10.5,10.75,11,11.25,11.5,11.75,12] if const_start else [9,9.1875,9.375,9.5625,9.75,9.875,10])
 nodes={};solid=None;hashes={}
-initial=p['rows'][-1];assert f['seedSha256']==initial['sha256']=='b88fdbe455e59d5b90c4de1137120b899033cd6d720ca977e5ea2f2203f1a2b3'
-assert f['rows'][-1]['sha256']=='d6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6'
+initial=p['rows'][-1]
+seed10='d6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6'
+assert f['seedSha256']==initial['sha256']==(seed10 if const_start else 'b88fdbe455e59d5b90c4de1137120b899033cd6d720ca977e5ea2f2203f1a2b3')
+assert f['rows'][-1]['sha256']==('afd2f0999a49ef5edcaec94e88f070edf2f214fa9c6d4fe1b10e3be7a2204316' if const_start else seed10)
 for i,(folder,e) in enumerate([(seed_dir,initial)]+[(ext,r) for r in f['rows']]):
     path=folder/e['file'];assert sha(path)==e['sha256'] and e['passed']
     with np.load(path,allow_pickle=False) as a:
-        assert int(a['index'])==e['index'] and e['index']==(96 if i==0 else i)
+        assert int(a['index'])==e['index'] and e['index']==((6 if const_start else 96) if i==0 else i)
         if solid is None:
             solid=Solid(a['rest'],a['tets'],a['fixed']);faces=a['faces'].copy();center=a['center'].copy();classes=a['classes'].copy()
         for k,v in [('rest',solid.rest),('tets',solid.tets),('fixed',solid.fixed),('faces',faces),('center',center),('classes',classes)]:assert np.array_equal(a[k],v),k
         z=a['nodes'].copy()
         assert np.linalg.norm(z[solid.fixed]-boundary_targets(solid.rest,solid.fixed,classes,poses[i],center,scale),axis=1).max()<1e-9
         nodes[i]=z.astype(np.float32).astype(float);hashes[str(i)]=e['sha256']
-assert sorted(nodes)==list(range(7))
-intervals=list(zip(range(6),range(1,7)))
-group=int(os.environ['QA_GROUP']);assert group in range(3)
-selected=intervals[2*group:2*group+2]
+assert sorted(nodes)==list(range(2 if const_start else 7))
+intervals=list(zip(range(len(poses)-1),range(1,len(poses))))
+group=int(os.environ['QA_GROUP']);assert group in range(1 if const_start else 3)
+selected=intervals[:1] if const_start else intervals[2*group:2*group+2]
 retry=True
 budget=2000000
 cal=json.loads(Path('docs/validation/v076/source-bones/browser-numeric/rig-calibration.json').read_text());assert scale==cal['scale']
@@ -49,7 +53,7 @@ motion_bone='clavicle' if bone_key=='b' else 'scapula'
 bound_path=Path(os.environ['QA_RIG_BOUND'])/f'rig-bound-{motion_bone}.json'
 bounds=json.loads(bound_path.read_text())
 assert bounds['bone']==motion_bone and bounds['gridSha256']==sha(target)
-assert bounds['intervals']==6 and bounds['atlasVertices']>0
+assert bounds['intervals']==len(intervals) and bounds['atlasVertices']>0
 assert bounds['quaternionAndFieldFloatingPointExact'] is False
 reserves={}
 for r in bounds['rows']:
@@ -73,7 +77,7 @@ def signed_query(v):
     return signed
 synthetic()
 n=int(faces.max()+1);rest=solid.rest[:n];rows=[]
-report=dict(group=group,expectedIntervals=selected,relativeTaylorBound=retry,maxCells=budget,sourceRuns=[47505719050,47635927220],snapshotSha256=hashes,bone=bone_key,boneSha256=sha(path),
+report=dict(group=group,expectedIntervals=selected,relativeTaylorBound=retry,maxCells=budget,sourceRuns=([47635927220,47760670391] if const_start else [47505719050,47635927220]),snapshotSha256=hashes,bone=bone_key,boneSha256=sha(path),
     motion='stored float32 muscle vertices linear; bone endpoint SLERP',actualRigUpperBoundApplied=True,rigBoundSha256=sha(bound_path),allFiguresNumericalModelOnly=True,
     allBonesValidated=False,productAccepted=False,rows=rows)
 for i,j in selected:
