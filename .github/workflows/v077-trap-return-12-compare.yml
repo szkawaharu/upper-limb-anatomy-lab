@@ -1,0 +1,85 @@
+name: v0.77 measure same-pose trapezius outbound and independent return consistency
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-return-12-compare.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-extend-12
+          path: test-results/trap-compare-forward
+          run-id: 47780876267
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-return-12
+          path: test-results/trap-compare-return
+          run-id: 47795834962
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install 'numpy==2.2.6'
+      - run: |
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          import numpy as np
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          a,b=map(Path,['test-results/trap-compare-forward','test-results/trap-compare-return'])
+          f,r=[json.loads((d/'report.json').read_text()) for d in (a,b)]
+          assert f['completed'] and r['completed'] and not f['rejected'] and not r['rejected']
+          assert f['lastAcceptedDeg']==12 and r['lastAcceptedDeg']==11.5
+          assert r['direction']=='independent-return' and r['sourceRunId']==47780876267
+          assert r['sourceReportSha256']==sha(a/'report.json') and r['fixtureSha256']==f['fixtureSha256']
+          assert r['seedSha256']==f['rows'][-1]['sha256']=='8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a'
+          expected_grids=['6dd3ae1570761993d6a6d65fe06658c1b038a6057e8d1a99d22d205f51fc8e8d','a86fd799dbb19bf3a973bbd834f4ef6fc646cbaad9dee15f88ecd64abfe0b516']
+          for d,rep,pin in zip((a,b),(f,r),expected_grids):
+              assert sha(d/'targets.json')==rep['frameGridSha256']==pin
+          fg,rg=[json.loads((d/'targets.json').read_text()) for d in (a,b)]
+          assert rg=={**fg,'poses':[dict(p,index=i) for i,p in enumerate(reversed(fg['poses'][-3:]))]}
+          known={
+              11.75:('6e137692efe079428bcf2c234751186b895fcd15eef4c8a82405b4f097bd21b3','671be6204bd7544d1b12ea625e82180c47d9331ac8fa4da03411f1f66137acc8'),
+              11.5:('60bce34480c3756ac0c7e938649da07c4cae67c948001481b73e4d0041b4ec8b','3cb4f7b3fb10180b9ee9640b751a319c30e040a062acbed4271e1b1affb74031'),
+          }
+          rows=[]
+          for angle,pins in known.items():
+              files=[]
+              for folder,rep,digest in zip((a,b),(f,r),pins):
+                  row,=[v for v in rep['rows'] if v['elev']==angle]
+                  p=folder/row['file'];assert p.parent==folder and row['passed'] and sha(p)==row['sha256']==digest
+                  files.append((p,row['index']))
+              with np.load(files[0][0],allow_pickle=False) as u,np.load(files[1][0],allow_pickle=False) as v:
+                  assert (int(u['index']),int(v['index']))==(files[0][1],files[1][1])
+                  for k in ['rest','tets','faces','fixed','classes','center']:assert np.array_equal(u[k],v[k]),k
+                  n=int(u['faces'].max()+1);assert n==23187
+                  neutral=u['rest'][:n]
+                  q=(neutral-neutral.min(axis=0))/np.ptp(neutral,axis=0)
+                  edge=(q[:,0]>=.75)&(q[:,1]<=.06)
+                  assert int(edge.sum())==1054
+                  x=u['nodes'];y=v['nodes']
+                  raw=np.linalg.norm(x-y,axis=1)
+                  saved=np.linalg.norm(x.astype(np.float32).astype(float)-y.astype(np.float32).astype(float),axis=1)
+                  assert np.isfinite(saved).all() and raw[u['fixed']].max()<1e-9
+              def stats(values):
+                  return dict(maxMm=float(values.max()),p95Mm=float(np.percentile(values,95)))
+              rows.append(dict(angle=angle,shapeSha256=pins,surface=stats(saved[:n]),shoulderEdge=stats(saved[:n][edge]),
+                  volumeNodes=stats(saved),rawMaxMm=float(raw.max()),maxSurfaceVertex=int(saved[:n].argmax())))
+          out=dict(diagnosticOnly=True,productAccepted=False,numericalModelOnly=True,sameAngleComparison=True,rows=rows)
+          Path('test-results/trap-return-same-pose.json').write_text(json.dumps(out,indent=2,allow_nan=False)+'\n')
+          print('V077_RETURN_SAME_POSE '+json.dumps(out))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-return-same-pose
+          path: test-results/trap-return-same-pose.json
+          if-no-files-found: error
