@@ -1,0 +1,96 @@
+name: v0.77 audit the independently solved 9-to-0-degree trapezius return
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-new-lower-return-contact.yml','scripts/experimental/audit-v077-trap-new-lower-return-contact.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        bone: [b, scapula]
+        group: [0, 1, 2, 3]
+    env:
+      QA_BONE: ${{ matrix.bone }}
+      QA_GROUP: ${{ matrix.group }}
+      QA_RIG_BOUND: test-results/bounds
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-band
+          path: test-results/pilot
+          run-id: 46894433693
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-static9-return
+          path: test-results/static
+          run-id: 47707520622
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-lower-independent-return
+          path: test-results/low
+          run-id: 47729467744
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-continued-return
+          path: test-results/mid
+          run-id: 47732606695
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-continued-neutral
+          path: test-results/neutral
+          run-id: 47736021207
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          mkdir -p /tmp/upper-limb-atlas test-results/bounds
+          case "$QA_BONE" in b) file=FMA13322.stl; bone=clavicle;; scapula) file=FMA13395.stl; bone=scapula;; *) exit 2;; esac
+          curl --fail --retry 3 -L "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$file" -o "/tmp/upper-limb-atlas/$file"
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          for(const f of ['engine/math','anatomy/shoulder-rig-data','engine/joint-frames','engine/pose-field',
+            'anatomy/shoulder-pose-field-v076','anatomy/thorax-contact-data-v076','engine/convex-contact','engine/shoulder-kinematics'])
+            await import('./'+f+'.js');
+          const fixture=JSON.parse(readFileSync('docs/validation/v076/contact-rms/rig-calibration.json'));
+          const rig=new ShoulderKinematics.ShoulderModel(fixture);
+          const angles=[...Array.from({length:22},(_,i)=>i*.375),8.0625,8.15625,8.25,8.625,8.8125,9];
+          assert.equal(angles.length,28);
+          const poses=angles.map((elev,index)=>{
+            const plane=0,p=rig.pose({elev,plane,axial:0,sync:true});
+            assert.equal(p.diagnostics.backend,'validated-field');
+            return {index,elev,plane,a:AnatomyMath.identity(),b:p.bones.clavicle,scapula:p.bones.scapula,backend:p.diagnostics.backend};
+          });
+          writeFileSync('test-results/lower-return-targets.json',JSON.stringify({scale:fixture.scale,poses,
+            descendingInputsReorderedForAudit:true},null,2));
+          JS
+          node scripts/experimental/audit-v077-trap-edge-rig-bound.mjs test-results/lower-return-targets.json "/tmp/upper-limb-atlas/$file" "$bone" "test-results/bounds/rig-bound-$bone.json" --lower-return
+          python -m py_compile scripts/experimental/audit-v077-trap-new-lower-return-contact.py
+          python scripts/experimental/audit-v077-trap-new-lower-return-contact.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap-new-lower-return-contact-${{ matrix.bone }}-${{ matrix.group }}
+          path: |
+            test-results/bounds/*.json
+            test-results/return-contact/report.json
+          if-no-files-found: warn
