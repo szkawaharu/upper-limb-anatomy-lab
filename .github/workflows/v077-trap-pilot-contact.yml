@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bone: [b, scapula]
+        bone: ${{ fromJSON(github.event_name == 'push' && '["scapula"]' || '["b","scapula"]') }}
     env:
       QA_BONE: ${{ matrix.bone }}
       QA_SEED: test-results/trap-at-10
