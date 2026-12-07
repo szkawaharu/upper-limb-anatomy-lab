@@ -1,4 +1,5 @@
 // Optional normal-renderer hook, embedded only by the opt-in preview build.
+const v77Trap12 = document.getElementById('normalTrapEnable').dataset.range==='12';
 let v77TrapRef=null,v77TrapGate=null,v77TrapCache=null,v77TrapEpoch=0,v77TrapRendered=false;
 function v77TrapRelease(){
  if(v77TrapCache){v76DeleteGeometry(v77TrapCache.g);v77TrapCache=null;}
@@ -14,7 +15,8 @@ function v77TrapPose(side){
  const p=shoulderPoseFor(elev,plane,axial,settings.sync);
  return v77TrapGate({side,elev,plane,axial,neck,scale:atlasScale,
    backend:p.diagnostics.backend,signature:v76ShoulderModel().field?.signature,
-   calibrated:p.bones.clavicle,actual:v58Anchor('clavicle')})?elev:null;
+   calibrated:p.bones.clavicle,actual:v58Anchor('clavicle'),
+   calibratedScapula:p.bones.scapula,actualScapula:v77Trap12&&realPose.scapula?v58Anchor('scapula'):null},v77Trap12?12:9)?elev:null;
 }
 function v77TrapGeometry(side){
  const angle=v77TrapPose(side);
@@ -24,13 +26,17 @@ function v77TrapGeometry(side){
  v77TrapRelease();v77TrapCache={angle,g};
  return g;
 }
+function v77TrapSuppress(spec,side){
+ return v77Trap12&&!!v77TrapRef&&$('normalTrapEnable').checked&&side==='right'&&
+        spec.id==='v59TrapUpper'&&v73Enabled()&&v77TrapPose(side)===null;
+}
 function v77TrapDraw(spec){
  if(spec.id!=='v59TrapUpper'||v56DrawMirror||!v73Enabled())return false;
  try{
-  const g=v77TrapGeometry('right');if(!g)return false;
+  const g=v77TrapGeometry('right');if(!g)return v77TrapSuppress(spec,'right');
   gl.useProgram(program);drawPart(g,ID,OR,highlightColor(spec.id,[.67,.26,.30]),1,1);
   v77TrapRendered=true;return true;
- }catch(e){v77TrapRelease();return false;}
+ }catch(e){v77TrapRelease();return v77Trap12;}
 }
 function v77TrapBounds(spec,side){
  if(spec.id!=='v59TrapUpper'||!v73Enabled())return null;
@@ -40,10 +46,10 @@ function v77TrapBounds(spec,side){
 function v77TrapFinishFrame(){
  if(!v77TrapRef||!$('normalTrapEnable').checked)return;
  if(!v77TrapRendered)v77TrapRelease();
- v77TrapStatus(v77TrapRendered?'右の僧帽筋上部：検証済み形状':'通常の形状：対応する姿勢または表示条件の範囲外');
+ v77TrapStatus(v77TrapRendered?'右の僧帽筋上部：検証済み形状':v77Trap12?'試験範囲外または非表示：右の僧帽筋上部の試験表示を停止':'通常の形状：対応する姿勢または表示条件の範囲外');
 }
 window.__labNormalTrapReference=()=>({enabled:$('normalTrapEnable').checked,
- loaded:!!v77TrapRef,rendered:v77TrapRendered,angle:v77TrapCache?.angle??null,productAccepted:false});
+ loaded:!!v77TrapRef,rangeMax:v77Trap12?12:9,suppressed:v77TrapSuppress({id:'v59TrapUpper'},'right'),rendered:v77TrapRendered,angle:v77TrapCache?.angle??null,productAccepted:false});
 $('normalTrapEnable').addEventListener('change',async()=>{
  const epoch=++v77TrapEpoch;
  if(!$('normalTrapEnable').checked){
@@ -54,7 +60,7 @@ $('normalTrapEnable').addEventListener('change',async()=>{
  try{
   if(!v77TrapRef){
    const m=await import('./engine/experimental/trap-lab-reference.mjs');
-   const ref=await m.loadTrapLabReference(new URL('./research/trap-preview/data/',location.href));
+   const ref=await m.loadTrapLabReference(new URL('./research/trap-preview/data/',location.href),v77Trap12);
    if(epoch!==v77TrapEpoch)return;
    v77TrapRef=ref;v77TrapGate=m.eligibleTrapPose;
   }

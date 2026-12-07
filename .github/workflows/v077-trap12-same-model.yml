@@ -1,0 +1,121 @@
+name: v0.77 trapezius 12-degree same-model validation build
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap12-same-model.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  normal-renderer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {engine: chromium, device: 'iPhone 13'}
+          - {engine: webkit, device: 'iPhone 13'}
+          - {engine: webkit, device: 'iPad (gen 7)'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-outbound-12-geometry
+          path: test-results/trap12/
+          run-id: 47867747545
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm ci && npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Exercise same-model preview and fallback with actual lab renderer
+        env:
+          LAB_TEST_BROWSER: ${{ matrix.engine }}
+          LAB_TEST_DEVICE: ${{ matrix.device }}
+        run: |
+          set -euo pipefail
+          node --check scripts/prepare-pages.mjs
+          node --check scripts/experimental/trap-lab-hook.js
+          node --check engine/experimental/trap-lab-reference.mjs
+          node --check engine/experimental/trap-lab-package.mjs
+          npm run build:pages
+          test ! -e _site/research/trap-preview
+          ! grep -q 'id="normalTrapEnable"' _site/index.html
+          test ! -e _site/engine/experimental/trap-outbound12.mjs
+          LAB_TRAP_REFERENCE12_DATA=test-results/trap12 npm run build:pages
+          test ! -e _site/research/trap-preview/index.html
+          mkdir -p test-results/trap-same-model
+          python3 -m http.server 8730 --bind 127.0.0.1 --directory _site >test-results/trap-same-model/server.log 2>&1 &
+          for i in {1..10}; do curl -fsS http://127.0.0.1:8730/ >/dev/null && break; sleep 1; done
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {chromium,webkit,devices} from 'playwright';
+          const engine=process.env.LAB_TEST_BROWSER, device=process.env.LAB_TEST_DEVICE;
+          assert.ok(devices[device], 'Unknown Playwright layout: '+device);
+          const b=engine==='webkit'?await webkit.launch():await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+          let phase='open preview';
+          try{
+            const p=await b.newPage(devices[device]);
+            p.on('pageerror',e=>console.log('NORMAL_RENDERER_ERROR',e.message));
+            p.on('requestfailed',r=>console.log('NORMAL_RENDERER_REQUEST_FAILED',new URL(r.url()).pathname,r.failure()?.errorText));
+            await p.goto('http://127.0.0.1:8730/',{waitUntil:'domcontentloaded'});
+            await p.waitForFunction(()=>typeof window.__labNormalTrapReference==='function');
+            const val=()=>p.evaluate(()=>window.__labNormalTrapReference());
+            const change=(id,v)=>p.locator('#'+id).evaluate((x,v)=>{
+              if(typeof v==='boolean')x.checked=v;else x.value=String(v);
+              x.dispatchEvent(new Event('input',{bubbles:true}));
+              x.dispatchEvent(new Event('change',{bubbles:true}));
+            },v);
+            assert.equal((await val()).enabled,false);
+            assert.equal((await val()).rangeMax,12);
+            assert.equal(await p.locator('#cameraAuto').isChecked(),false,'camera auto-fit must stay off by default');
+            await change('normalTrapEnable',true);
+            await p.waitForFunction(()=>window.__labNormalTrapReference().loaded,{},{timeout:45000});
+            await p.waitForFunction(()=>window.__labNormalTrapReference().rendered,{},{timeout:90000});
+            // Do not measure the control response while the atlas is still loading.
+            phase='wait for the shoulder muscle atlas';
+            await p.waitForFunction(()=>{
+              const text=document.querySelector('#v58Status')?.textContent??'';
+              return text.includes('取得済み')&&!text.includes('取得中');
+            },{},{timeout:180000});
+            for(const angle of [3,6,8,9,10,11,12,11,10,9,6,0]){
+              phase='request elevation '+angle;
+              await change('elev',angle);
+              await p.waitForFunction(a=>window.__labNormalTrapReference().angle===a,angle,{timeout:15000});
+              assert.ok((await val()).rendered);
+            }
+            phase='test fallback outside the verified range';
+            await change('elev',13);
+            await p.waitForFunction(()=>{const s=window.__labNormalTrapReference();return s.suppressed&&!s.rendered;});
+            await change('elev',6);
+            await p.waitForFunction(()=>window.__labNormalTrapReference().rendered);
+            await change('plane',10);
+            await p.waitForFunction(()=>!window.__labNormalTrapReference().rendered);
+            await change('plane',0);
+            await p.waitForFunction(()=>window.__labNormalTrapReference().rendered);
+            phase='test highlight in the normal renderer';
+            await change('muscleHighlightSide','right');
+            await change('muscleHighlightSelect','atlas:v59TrapUpper');
+            await p.waitForFunction(()=>window.__labNormalTrapReference().rendered &&
+              window.__labMuscleHighlight().selected==='atlas:v59TrapUpper' &&
+              window.__labMuscleHighlight().drawn>0);
+            await change('v59TrapUpper',false);
+            await p.waitForFunction(()=>!window.__labNormalTrapReference().rendered);
+            await change('normalTrapEnable',false);
+            assert.equal((await val()).angle,null);
+            console.log('V077_TRAP12_SAME_MODEL_PASS',engine,device);
+          } catch(e){console.log('TRAP_GATE_STATE',phase,await b.contexts()[0]?.pages()[0]?.evaluate(()=>({
+            slider:document.querySelector('#elev')?.value,
+            ref:window.__labNormalTrapReference?.(),status:document.querySelector('#normalTrapStatus')?.textContent,
+            muscles:document.querySelector('#v58Status')?.textContent,body:document.body.className})));throw e;}
+          finally{await b.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: matrix.engine == 'chromium' && success()
+        with:
+          name: trap12-same-model-test-only
+          path: _site/
+          include-hidden-files: true
+          if-no-files-found: error

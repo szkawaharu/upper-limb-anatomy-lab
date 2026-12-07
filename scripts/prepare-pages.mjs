@@ -11,6 +11,7 @@ import {
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
+import { TRAP12_PACKAGE } from "../engine/experimental/trap-outbound12.mjs";
 import { TRAP_LAB_PACKAGE } from "../engine/experimental/trap-lab-package.mjs";
 
 const output = resolve("_site");
@@ -37,34 +38,41 @@ writeFileSync(resolve(output, "build-info.json"), JSON.stringify({
 
 const indexPath = resolve(output, "index.html");
 let html = readFileSync(indexPath, "utf8");
-const trapDirectory = process.env.LAB_TRAP_REFERENCE_DATA;
+const trapMode12 = !!process.env.LAB_TRAP_REFERENCE12_DATA;
+if (trapMode12 && process.env.LAB_TRAP_REFERENCE_DATA) throw Error('Choose one trapezius experiment');
+if (!trapMode12) rmSync(resolve(output,'engine/experimental/trap-outbound12.mjs'),{force:true});
+const trapDirectory = process.env.LAB_TRAP_REFERENCE12_DATA || process.env.LAB_TRAP_REFERENCE_DATA;
 if (trapDirectory) {
   // Opt-in artifact only. Normal builds have no link, bundled data, or renderer changes.
   const src = resolve(trapDirectory);
   const sha = bytes => createHash("sha256").update(bytes).digest("hex");
   const manifestRaw = readFileSync(resolve(src, "manifest.json"));
-  if (sha(manifestRaw) !== TRAP_LAB_PACKAGE.manifest) throw Error("Unverified trapezius manifest");
+  const pins=trapMode12?TRAP12_PACKAGE:TRAP_LAB_PACKAGE;
+  if (sha(manifestRaw) !== pins.manifest) throw Error("Unverified trapezius manifest");
   const manifest = JSON.parse(manifestRaw);
   const positions = readFileSync(resolve(src, "positions.f32le"));
   const triangles = readFileSync(resolve(src, "triangles.u32le"));
-  if (manifest.schema !== "upper-limb-lab/trap-preview/1" ||
-      manifest.experimental !== true || manifest.productAccepted !== false ||
-      positions.length !== 14746932 || triangles.length !== 556824 ||
-      sha(positions) !== TRAP_LAB_PACKAGE.positions ||
-      sha(triangles) !== TRAP_LAB_PACKAGE.triangles ||
-      sha(positions) !== manifest.files.positions.sha256 ||
-      sha(triangles) !== manifest.files.triangles.sha256)
+  const validSchema=trapMode12
+    ? manifest.schema==="v077/outbound-validation-geometry/1"&&manifest.previewOnly===true&&
+      manifest.angles.length===43&&positions.length===43*23187*12
+    : manifest.schema==="upper-limb-lab/trap-preview/1"&&manifest.experimental===true&&positions.length===14746932;
+  if (!validSchema || manifest.productAccepted !== false || triangles.length !== 556824 ||
+      sha(positions) !== pins.positions || sha(triangles) !== pins.triangles ||
+      sha(positions) !== (trapMode12?manifest.positionsSha256:manifest.files.positions.sha256) ||
+      sha(triangles) !== (trapMode12?manifest.trianglesSha256:manifest.files.triangles.sha256))
     throw Error("Unverified trapezius preview package");
   const unique = (needle, replacement) => {
     if (html.split(needle).length !== 2) throw Error("Missing or ambiguous integration point: "+needle);
     html = html.replace(needle, () => replacement);
   };
   const control = '<label class="switch"><input id="v59TrapUpper" type="checkbox" checked>僧帽筋 上部</label>';
-  unique(control, control + '<details class="control-fold"><summary>右の僧帽筋上部：検証済み形状</summary><div class="fold-body"><p>右の肩を0〜9°まで挙げると、他の筋や骨と同じ人体模型の上で動きます。挙上面・軸回旋・首の回旋は0°。条件外では通常の形状を表示します。</p><label class="switch"><input id="normalTrapEnable" type="checkbox" autocomplete="off">検証済みの形状を使う（試験）</label><p id="normalTrapStatus" role="status">未使用</p></div></details>');
+  const existingControl='<details class="control-fold"><summary>右の僧帽筋上部：検証済み形状</summary><div class="fold-body"><p>右の肩を0〜9°まで挙げると、他の筋や骨と同じ人体模型の上で動きます。挙上面・軸回旋・首の回旋は0°。条件外では通常の形状を表示します。</p><label class="switch"><input id="normalTrapEnable" type="checkbox" autocomplete="off">検証済みの形状を使う（試験）</label><p id="normalTrapStatus" role="status">未使用</p></div></details>';
+  const lab12Control='<details class="control-fold"><summary>右の僧帽筋上部：0〜12°表示試験</summary><div class="fold-body"><p>同じ人体模型で右肩の挙上を0〜12°まで試します。挙上面・軸回旋・首の回旋は0°。範囲外では試験中の右僧帽筋だけを一時停止します。通常表示に戻すにはチェックを外してください。</p><label class="switch"><input id="normalTrapEnable" data-range="12" type="checkbox" autocomplete="off">試験表示を使う</label><p id="normalTrapStatus" role="status">未使用</p></div></details>';
+  unique(control,control+(trapMode12?lab12Control:existingControl));
   const draw = "  if(v73Enabled()){if(!v73DrawMuscle(spec,m))";
   unique(draw, "  if(v77TrapDraw(spec))continue;\n" + draw);
   const bounds = "  if(v73Enabled()&&m.common){const f=v73MuscleState(spec,m),p=[];";
-  unique(bounds, "  const trapBox=v77TrapBounds(spec,side);if(trapBox){pts.push(...v62BoxCorners(trapBox[0],trapBox[1]));continue;}\n" + bounds);
+  unique(bounds, "  const trapBox=v77TrapBounds(spec,side);if(trapBox){pts.push(...v62BoxCorners(trapBox[0],trapBox[1]));continue;}\n  if(v77TrapSuppress(spec,side))continue;\n" + bounds);
   unique("function drawScene(){\n v76NormalRendered=false;", "function drawScene(){\n v77TrapRendered=false;v76NormalRendered=false;");
   unique(" if(SOFTWARE)drawSoftware();\n if(v76NormalReference", " if(SOFTWARE)drawSoftware();\n v77TrapFinishFrame();\n if(v76NormalReference");
   const boot = "v76InitDiagnostics();initMuscleHighlight();";
