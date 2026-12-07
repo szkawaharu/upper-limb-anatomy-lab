@@ -83,7 +83,8 @@ jobs:
           pinned=cKDTree(solid.rest[m['fixed']])
           pin_dist,pin_i=pinned.query(neutral)
           neighbors=[set() for _ in range(n)]
-          for a,b,c in faces:
+          for face in faces:
+              a,b,c=map(int,face)
               for i,j,k in [(a,b,c),(b,c,a),(c,a,b)]:neighbors[i].update((j,k))
           unmatched=set(map(int,np.flatnonzero(dist[:n]>.001)))
           pending=unmatched.copy();components=[]
