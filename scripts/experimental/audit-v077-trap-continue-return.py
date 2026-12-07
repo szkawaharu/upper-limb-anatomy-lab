@@ -45,6 +45,13 @@ with np.load(historical,allow_pickle=False) as z:
     for k,v in [('rest',rest),('tets',solid.tets),('faces',faces),('fixed',fixed),('classes',classes),('center',center)]:
         assert np.array_equal(z[k],v),k
     previous_low=z['nodes']
+coverage={'bones':[{'key':'b','boneId':'clavicle','file':'FMA13322.stl'},
+                   {'key':'scapula','boneId':'scapula','file':'FMA13395.stl'}]}
+cal=json.loads(Path('docs/validation/v076/source-bones/browser-numeric/rig-calibration.json').read_text())
+bones=atlas_bones(coverage,cal,center,scale)
+assert [b['sha256'] for b in bones]==['f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be',
+    'c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b']
+contact=ActualBoneContact(s,bones,center,scale)
 out=root/'continue-return';out.mkdir(parents=True,exist_ok=True)
 rows=[];active={34375}
 before=angles[0]
