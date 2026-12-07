@@ -1,0 +1,96 @@
+name: v0.77 locate accumulated trapezius stretch through 12 degrees
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-stretch-12.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-extend
+          path: test-results/stretch-base
+          run-id: 47635927220
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-extend-12
+          path: test-results/stretch-extended
+          run-id: 47780876267
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          PYTHONPATH=scripts/experimental python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          import numpy as np
+          from scipy.spatial import cKDTree
+          from volumetric_reference import Solid
+          def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+          base=Path('test-results/stretch-base')
+          ext=Path('test-results/stretch-extended')
+          b,f=[json.loads((p/'report.json').read_text()) for p in (base,ext)]
+          assert b['completed'] and f['completed'] and not f['rejected']
+          assert b['fixtureSha256']==f['fixtureSha256']
+          assert f['sourceReportSha256']==sha(base/'report.json')
+          assert f['frameGridSha256']==sha(ext/'targets.json')=='6dd3ae1570761993d6a6d65fe06658c1b038a6057e8d1a99d22d205f51fc8e8d'
+          assert b['rows'][-1]['sha256']==f['seedSha256']=='d6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6'
+          assert f['rows'][-1]['sha256']=='8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a'
+          entries=[(base,b['rows'][-1])]+[(ext,r) for r in f['rows']]
+          assert [r['elev'] for _,r in entries]==[10,10.25,10.5,10.75,11,11.25,11.5,11.75,12]
+          rows=[]; baseline=None; geometry=None
+          for folder,r in entries:
+              path=folder/r['file']
+              assert path.parent==folder and r['passed'] and sha(path)==r['sha256']
+              with np.load(path,allow_pickle=False) as a:
+                  assert int(a['index'])==r['index']
+                  if geometry is None:
+                      geometry={k:a[k].copy() for k in ['rest','tets','faces','fixed','classes','center']}
+                      rest,tets,faces,fixed=(geometry[k] for k in ['rest','tets','faces','fixed'])
+                      solid=Solid(rest,tets,fixed)
+                      assert len(tets)==80265 and len(faces)==46402
+                      surface=rest[:faces.max()+1]
+                      xyz=rest[tets].mean(axis=1)
+                      normalized=(xyz-surface.min(axis=0))/np.ptp(surface,axis=0)
+                      edge=(normalized[:,0]>=.75)&(normalized[:,1]<=.06)
+                      pins=np.isin(tets,fixed).sum(axis=1)
+                      min_vertex_to_pin=cKDTree(rest[fixed]).query(rest)[0][tets].min(axis=1)
+                  else:
+                      assert all(np.array_equal(a[k],v) for k,v in geometry.items())
+                  x=a['nodes'].astype(np.float32).astype(float)
+                  sv=np.linalg.svd(solid.edges(x)@solid.inverse,compute_uv=False)
+              bad=((sv<.5)|(sv>2)).any(axis=1)
+              assert int(bad.sum())==r['storedStretchCount']
+              if baseline is None: baseline=bad.copy()
+              new=bad & ~baseline
+              severity=np.maximum(.5/np.min(sv,axis=1),np.max(sv,axis=1)/2)
+              ids=np.flatnonzero(new)
+              top=sorted(ids,key=lambda i:(-severity[i],i))[:12]
+              rows.append(dict(angle=r['elev'],snapshotSha256=r['sha256'],total=int(bad.sum()),
+                  added=int(new.sum()),cleared=int((baseline & ~bad).sum()),
+                  addedAtShoulderEdge=int((new & edge).sum()),addedWithPinnedVertex=int((new & (pins>0)).sum()),
+                  addedWithin2MmOfPin=int((new & (min_vertex_to_pin<=2)).sum()),
+                  worstAdded=[dict(cell=int(i),centerMm=xyz[i].tolist(),range=sv[i,[2,0]].tolist(),
+                      shoulderEdge=bool(edge[i]),pinnedVertices=int(pins[i]),minVertexDistanceToPinMm=float(min_vertex_to_pin[i])) for i in top]))
+          report=dict(diagnosticOnly=True,productAccepted=False,pointRelativeToNeutral=True,stretchDiagnosticBand=[.5,2],rows=rows)
+          Path('test-results/stretch-localization-12.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
+          print('V077_STRETCH_12_SUMMARY '+json.dumps([{k:v for k,v in row.items() if k!='worstAdded'} for row in rows]))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-stretch-localization-12
+          path: test-results/stretch-localization-12.json
+          if-no-files-found: error
