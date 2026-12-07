@@ -1,0 +1,75 @@
+name: v0.77 continue the independently solved trapezius return from 6.75 degrees to neutral
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-continue-neutral.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  continue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 125
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      QA_TO_NEUTRAL: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-band
+          path: test-results/pilot
+          run-id: 46894433693
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-continued-return
+          path: test-results/mid-new
+          run-id: 47732606695
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-neutral
+          path: test-results/neutral-old
+          run-id: 47518961327
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          mkdir -p /tmp/upper-limb-atlas
+          for file in FMA13322.stl FMA13395.stl; do
+            curl --fail --retry 3 -L "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$file" -o "/tmp/upper-limb-atlas/$file"
+          done
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          for(const f of ['engine/math','anatomy/shoulder-rig-data','engine/joint-frames','engine/pose-field',
+            'anatomy/shoulder-pose-field-v076','anatomy/thorax-contact-data-v076','engine/convex-contact','engine/shoulder-kinematics'])
+            await import('./'+f+'.js');
+          const fixture=JSON.parse(readFileSync('docs/validation/v076/contact-rms/rig-calibration.json'));
+          const rig=new ShoulderKinematics.ShoulderModel(fixture);
+          const poses=Array.from({length:19},(_,i)=>(18-i)*.375).map((elev,index)=>{
+            const plane=0,p=rig.pose({elev,plane,axial:0,sync:true});
+            assert.equal(p.diagnostics.backend,'validated-field');
+            assert.ok(p.bones.clavicle&&p.bones.scapula);
+            return {index,elev,plane,a:AnatomyMath.identity(),b:p.bones.clavicle,scapula:p.bones.scapula,backend:p.diagnostics.backend};
+          });
+          writeFileSync('test-results/continuation-targets.json',JSON.stringify({scale:fixture.scale,poses},null,2));
+          JS
+          python -m py_compile scripts/experimental/audit-v077-trap-continue-return.py
+          python scripts/experimental/audit-v077-trap-continue-return.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap-continued-neutral
+          path: |
+            test-results/continuation-targets.json
+            test-results/continue-return/
+          if-no-files-found: warn
