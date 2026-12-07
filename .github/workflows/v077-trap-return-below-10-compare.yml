@@ -1,0 +1,87 @@
+name: v0.77 compare old and new trapezius return below 10 degrees
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-return-below-10-compare.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-return-tight
+          path: test-results/trap-compare-forward
+          run-id: 47688844235
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-return-below-10
+          path: test-results/trap-compare-return
+          run-id: 47836743442
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install 'numpy==2.2.6'
+      - run: |
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          import numpy as np
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          a,b=map(Path,['test-results/trap-compare-forward','test-results/trap-compare-return'])
+          f,r=[json.loads((d/'report.json').read_text()) for d in (a,b)]
+          assert f['completed'] and r['completed'] and not f['rejected'] and not r['rejected']
+          assert f['lastAcceptedDeg']==9 and r['lastAcceptedDeg']==9.75
+          assert f['direction']==r['direction']=='independent-return' and r['sourceRunId']==47811008886 and f['sourceRunId']==47635927220
+          assert r['fixtureSha256']==f['fixtureSha256']
+          assert r['seedSha256']=='eb0c9e8fac9bdddf3adb32ef4b7df837cc7abfd6eb88f8c03ed7b9d48dea02b2' and f['seedSha256']=='d6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6'
+          expected_grids=['f4641acd2a05cff32999532c9b9babfe4bf4b29f3e6d72cd62a9074075d08681','51b9a62a8ff6527decd57be0657999822e9e8a133abeb89bc666be31a02156f8']
+          for d,rep,pin in zip((a,b),(f,r),expected_grids):
+              assert sha(d/'targets.json')==rep['frameGridSha256']==pin
+          fg,rg=[json.loads((d/'targets.json').read_text()) for d in (a,b)]
+          assert rg=={**fg,'poses':[dict(p,index=i) for i,p in enumerate(fg['poses'][:3])]}
+          known={
+              9.875:('e6a5bc00347b27f62ae5a484ae48ea8a98c16afb593ded9e3dec3f27d9811666','715e84f7783657e382357a82bc43c0ba7d6c1b5fe828cd9a17b230a2ec3bb443'),
+              9.75:('07bd41537fe721f64bc749418c8129d3b948e1620120c0c7cbb82a63382c43cd','3823441b49a8d08096fb9d6ffc2e11680129575efe4bed7c28e7519f56870c0d'),
+          }
+          rows=[]
+          for angle,pins in known.items():
+              files=[]
+              for folder,rep,digest in zip((a,b),(f,r),pins):
+                  row,=[v for v in rep['rows'] if v['elev']==angle]
+                  p=folder/row['file'];assert p.parent==folder and row['passed'] and sha(p)==row['sha256']==digest
+                  files.append((p,row['index']))
+              with np.load(files[0][0],allow_pickle=False) as u,np.load(files[1][0],allow_pickle=False) as v:
+                  assert (int(u['index']),int(v['index']))==(files[0][1],files[1][1])
+                  for k in ['rest','tets','faces','fixed','classes','center']:assert np.array_equal(u[k],v[k]),k
+                  n=int(u['faces'].max()+1);assert n==23187
+                  neutral=u['rest'][:n]
+                  q=(neutral-neutral.min(axis=0))/np.ptp(neutral,axis=0)
+                  edge=(q[:,0]>=.75)&(q[:,1]<=.06)
+                  assert int(edge.sum())==1054
+                  x=u['nodes'];y=v['nodes']
+                  raw=np.linalg.norm(x-y,axis=1)
+                  saved=np.linalg.norm(x.astype(np.float32).astype(float)-y.astype(np.float32).astype(float),axis=1)
+                  assert np.isfinite(saved).all() and raw[u['fixed']].max()<1e-9
+              def stats(values):
+                  return dict(maxMm=float(values.max()),p95Mm=float(np.percentile(values,95)))
+              rows.append(dict(angle=angle,shapeSha256=pins,surface=stats(saved[:n]),shoulderEdge=stats(saved[:n][edge]),
+                  volumeNodes=stats(saved),rawMaxMm=float(raw.max()),maxSurfaceVertex=int(saved[:n].argmax()),
+                  earlierPeakVerticesMm={str(i):float(saved[i]) for i in (11020,11021)},
+                  surfaceWithinJoinGuard=bool(saved[:n].max()<=.001)))
+          out=dict(diagnosticOnly=True,productAccepted=False,numericalModelOnly=True,sameAngleComparison=True,rows=rows)
+          Path('test-results/trap-below-10-comparison.json').write_text(json.dumps(out,indent=2,allow_nan=False)+'\n')
+          print('V077_BELOW_10_COMPARE '+json.dumps(out))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-below-10-comparison
+          path: test-results/trap-below-10-comparison.json
+          if-no-files-found: error
