@@ -1,5 +1,5 @@
 """Trial extension from a pinned accepted state; not a release candidate."""
-import os,json,hashlib,time
+import os,json,hashlib,time,shutil
 from pathlib import Path
 import numpy as np
 from volumetric_reference import Solid
@@ -119,7 +119,35 @@ def diagnostics(a,b,cell_ids):
         maxNodeDisplacementMm=float(np.linalg.norm(b[solid.tets[i]]-a[solid.tets[i]],axis=1).max()))
         for i,c,f,g in zip(ids,controls(F,G),F,G)]
 save()
-prior=0;pending=list(range(1,len(poses)))
+prior=0
+resume_dir=os.environ.get('QA_PILOT_RESUME_1025')
+if resume_dir:
+    assert is_extension and inner_iterations==300
+    resume=Path(resume_dir)
+    old_pilot=json.loads((resume/'report.json').read_text())
+    resume_grid=resume/'targets.json'
+    assert sha(resume_grid)==sha(target_path)=='6dd3ae1570761993d6a6d65fe06658c1b038a6057e8d1a99d22d205f51fc8e8d'
+    for k in ('seedSha256','sourceReportSha256','fixtureSha256','frameGridSha256','stretchStrength','equilibriumToleranceMm'):
+        assert old_pilot[k]==report[k],k
+    assert not old_pilot['completed'] and old_pilot['lastAcceptedIndex']==1 and old_pilot['lastAcceptedDeg']==10.25
+    accepted,=old_pilot['rows']
+    assert accepted['passed'] and accepted['index']==1 and accepted['elev']==10.25
+    assert accepted['file']=='accepted-001-index-001.npz'
+    src_frame=resume/accepted['file']
+    assert sha(src_frame)==accepted['sha256']=='afd2f0999a49ef5edcaec94e88f070edf2f214fa9c6d4fe1b10e3be7a2204316'
+    x=frozen_nodes(src_frame,1)
+    assert np.linalg.norm(x[fixed]-pins(1),axis=1).max()<1e-9
+    assert metrics(solid,x)['outsideVolumeCount']==0
+    assert max(r['maxDepthIncreaseMm'] for r in contact.scan(x.astype(np.float32).astype(float),poses[1])[0])<=.1
+    shutil.copyfile(src_frame,out/accepted['file'])
+    active.update(accepted['solver']['pathActiveCellIds'])
+    prior=1
+    report['rows'].append(accepted)
+    report['resumedFrom']=dict(runId=47760670391,reportSha256=sha(resume/'report.json'),lastAcceptedIndex=prior,
+                               previousInnerIterations=old_pilot['innerIterations'])
+    save()
+    print('V077_PILOT_RESUME '+json.dumps(report['resumedFrom']),flush=True)
+pending=list(range(prior+1,len(poses)))
 while pending:
     i=pending.pop(0);clock=time.monotonic()
     initial,predictor=coupled_boundary_predictor(solid,x,pins(i),1000.)
