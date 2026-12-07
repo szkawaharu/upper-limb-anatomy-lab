@@ -16,11 +16,16 @@ out=Path(os.environ['QA_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
 p,f=[json.loads((d/'report.json').read_text()) for d in (seed_dir,ext)]
 const_start=os.environ.get('QA_PILOT_FIRST_INTERVAL')=='1'
 pilot_prefix=os.environ.get('QA_PILOT_SIX_INTERVALS')=='1'
-assert not (const_start and pilot_prefix)
-pilot=const_start or pilot_prefix
+pilot_final=os.environ.get('QA_PILOT_FINAL_INTERVAL')=='1'
+assert sum([const_start,pilot_prefix,pilot_final])<=1
+pilot_tail=pilot_prefix or pilot_final
+pilot=const_start or pilot_tail
 assert p['completed'] and p['lastAcceptedDeg']==(10 if pilot else 9)
-if pilot_prefix:
-    assert not f['completed'] and not f['rejected'] and f['resumedFrom']['runId']==47760670391
+if pilot_tail:
+    assert not f['rejected']
+    assert f['completed']==pilot_final
+    assert f['resumedFrom']['runId']==(47764257134 if pilot_final else 47760670391)
+    if pilot_final: assert f['lastAcceptedIndex']==8 and f['lastAcceptedDeg']==12
     assert [r['sha256'] for r in f['rows']]==[
         'afd2f0999a49ef5edcaec94e88f070edf2f214fa9c6d4fe1b10e3be7a2204316',
         '81a888e8d25134eb5c128eaf473ca54b3ed3cbd1b2ed2c27dde944355c423702',
@@ -29,7 +34,7 @@ if pilot_prefix:
         '5ebf1bae9c8abf2ca7dc248b72d2666d09215824bb3db33865a703894a113211',
         '60bce34480c3756ac0c7e938649da07c4cae67c948001481b73e4d0041b4ec8b',
         '6e137692efe079428bcf2c234751186b895fcd15eef4c8a82405b4f097bd21b3',
-    ]
+    ] + (['8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a'] if pilot_final else [])
 else:
     assert (not f['completed'] and f['lastAcceptedDeg']==10.25) if const_start else (f['completed'] and f['lastAcceptedDeg']==10)
 assert f['sourceReportSha256']==sha(seed_dir/'report.json')
@@ -40,10 +45,10 @@ nodes={};solid=None;hashes={}
 initial=p['rows'][-1]
 seed10='d6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6'
 assert f['seedSha256']==initial['sha256']==(seed10 if pilot else 'b88fdbe455e59d5b90c4de1137120b899033cd6d720ca977e5ea2f2203f1a2b3')
-if not pilot_prefix: assert f['rows'][-1]['sha256']==('afd2f0999a49ef5edcaec94e88f070edf2f214fa9c6d4fe1b10e3be7a2204316' if const_start else seed10)
+if not pilot_tail: assert f['rows'][-1]['sha256']==('afd2f0999a49ef5edcaec94e88f070edf2f214fa9c6d4fe1b10e3be7a2204316' if const_start else seed10)
 for i,(folder,e) in enumerate([(seed_dir,initial)]+[(ext,r) for r in f['rows']]):
     path=folder/e['file'];assert path.parent==folder and sha(path)==e['sha256'] and e['passed']
-    if i and pilot_prefix: assert e['fromIndex']==i-1 and e['elev']==poses[i]['elev']
+    if i and pilot_tail: assert e['fromIndex']==i-1 and e['elev']==poses[i]['elev']
     with np.load(path,allow_pickle=False) as a:
         assert int(a['index'])==e['index'] and e['index']==((6 if pilot else 96) if i==0 else i)
         if solid is None:
@@ -52,10 +57,10 @@ for i,(folder,e) in enumerate([(seed_dir,initial)]+[(ext,r) for r in f['rows']])
         z=a['nodes'].copy()
         assert np.linalg.norm(z[solid.fixed]-boundary_targets(solid.rest,solid.fixed,classes,poses[i],center,scale),axis=1).max()<1e-9
         nodes[i]=z.astype(np.float32).astype(float);hashes[str(i)]=e['sha256']
-assert sorted(nodes)==list(range(8 if pilot_prefix else 2 if const_start else 7))
+assert sorted(nodes)==list(range(9 if pilot_final else 8 if pilot_prefix else 2 if const_start else 7))
 intervals=list(zip(range(len(poses)-1),range(1,len(poses))))
-group=int(os.environ['QA_GROUP']);assert group in range(1 if const_start else 3)
-selected=intervals[1+2*group:3+2*group] if pilot_prefix else intervals[:1] if const_start else intervals[2*group:2*group+2]
+group=int(os.environ['QA_GROUP']);assert group in range(1 if (const_start or pilot_final) else 3)
+selected=intervals[-1:] if pilot_final else intervals[1+2*group:3+2*group] if pilot_prefix else intervals[:1] if const_start else intervals[2*group:2*group+2]
 retry=True
 budget=2000000
 cal=json.loads(Path('docs/validation/v076/source-bones/browser-numeric/rig-calibration.json').read_text());assert scale==cal['scale']
@@ -77,7 +82,7 @@ for r in bounds['rows']:
     bound=r['pointBoundMm']
     assert key not in reserves and np.isfinite(bound) and bound>0
     # The partial audit certifies only the selected interval, not the later grid.
-    if not pilot_prefix and (not const_start or key in selected):
+    if not pilot_tail and (not const_start or key in selected):
         assert bound<.01, (key,bound)
     reserves[key]=np.ceil(r['pointBoundMm']*1000)/1000
 assert sorted(reserves)==intervals
@@ -98,7 +103,7 @@ def signed_query(v):
     return signed
 synthetic()
 n=int(faces.max()+1);rest=solid.rest[:n];rows=[]
-report=dict(group=group,expectedIntervals=selected,relativeTaylorBound=retry,maxCells=budget,sourceRuns=([47635927220,47764257134] if pilot_prefix else [47635927220,47760670391] if const_start else [47505719050,47635927220]),snapshotSha256=hashes,bone=bone_key,boneSha256=sha(path),
+report=dict(group=group,expectedIntervals=selected,relativeTaylorBound=retry,maxCells=budget,sourceRuns=([47635927220,47780876267] if pilot_final else [47635927220,47764257134] if pilot_prefix else [47635927220,47760670391] if const_start else [47505719050,47635927220]),snapshotSha256=hashes,bone=bone_key,boneSha256=sha(path),
     motion='stored float32 muscle vertices linear; bone endpoint SLERP',actualRigUpperBoundApplied=True,rigBoundSha256=sha(bound_path),allFiguresNumericalModelOnly=True,
     allBonesValidated=False,productAccepted=False,rows=rows)
 for i,j in selected:
