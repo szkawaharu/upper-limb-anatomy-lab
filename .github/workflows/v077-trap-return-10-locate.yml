@@ -1,0 +1,118 @@
+name: v0.77 locate the discrepancy at the fixed 10 degree return join
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-return-10-locate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-extend
+          path: test-results/older-return-seed
+          run-id: 47635927220
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-return-10
+          path: test-results/new-return-end
+          run-id: 47811008886
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - name: Localize the discrepancy without changing either saved shape
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts/experimental python - <<'PY'
+          import os,json,hashlib
+          from pathlib import Path
+          import numpy as np
+          from scipy.spatial import cKDTree
+          from volumetric_reference import Solid
+          from material_pose import boundary_targets
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          root=Path('test-results')
+          dirs=[root/'new-return-end',root/'older-return-seed']
+          pins=['eb0c9e8fac9bdddf3adb32ef4b7df837cc7abfd6eb88f8c03ed7b9d48dea02b2','d6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6']
+          grid_pins=['3f7d9b1e95182cf9f86db90f63877c7bac8f8b8f8f39dd4f3aa0fb80c4674f14','652c1e414cab20ba391a85854c7435dc98a1033d57272f0368b1ca360cdcf673']
+          meta=[];st=[];frames=[]
+          for d,digest,gh,index in zip(dirs,pins,grid_pins,(8,6)):
+              report=json.loads((d/'report.json').read_text())
+              assert report['completed'] and report['lastAcceptedDeg']==10 and not report['rejected']
+              assert report['lastAcceptedIndex']==index
+              row=report['rows'][-1];path=d/row['file'];assert path.parent==d
+              assert row['passed'] and row['elev']==10 and row['index']==index
+              assert sha(path)==row['sha256']==digest
+              tgt=d/'targets.json';assert sha(tgt)==report['frameGridSha256']==gh
+              grid=json.loads(tgt.read_text());pose=grid['poses'][-1]
+              frames.append({k:v for k,v in pose.items() if k!='index'})
+              meta.append((grid['id'],grid['worldUnitsPerMm'],report['fixtureSha256']))
+              with np.load(path,allow_pickle=False) as a:
+                  assert int(a['index'])==index
+                  st.append({k:a[k].copy() for k in ['rest','tets','fixed','faces','center','classes','nodes']})
+          assert frames[0]==frames[1] and meta[0]==meta[1]
+          m,o=st;assert all(np.array_equal(m[k],o[k]) for k in m if k!='nodes')
+          center=m['center'];scale=meta[0][1];pose=frames[0];faces=m['faces']
+          solid=Solid(m['rest'],m['tets'],m['fixed'])
+          target=boundary_targets(solid.rest,solid.fixed,m['classes'],pose,center,scale)
+          assert all(np.linalg.norm(n['nodes'][solid.fixed]-target,axis=1).max()<1e-9 for n in st)
+          x,y=(n['nodes'].astype(np.float32).astype(float) for n in st)
+          n=int(faces.max()+1);assert n==23187 and len(faces)==46402
+          neutral=solid.rest[:n];q=(neutral-neutral.min(axis=0))/np.ptp(neutral,axis=0)
+          edge=(q[:,0]>=.75)&(q[:,1]<=.06)
+          dist=np.linalg.norm(x-y,axis=1)
+          assert np.isfinite(dist).all() and edge.any()
+          if float(dist[:n].max())<=.001: raise AssertionError('expected rejected join reference')
+          assert abs(float(dist[:n].max())-.1069661897595201)<1e-8
+          delta=x-y
+          sv=[np.linalg.svd(solid.edges(z)@solid.inverse,compute_uv=False) for z in (x,y)]
+          J=[np.linalg.det(solid.edges(z)@solid.inverse) for z in (x,y)]
+          pins_set=set(map(int,m['fixed']))
+          pinned=cKDTree(solid.rest[m['fixed']])
+          pin_dist,pin_i=pinned.query(neutral)
+          neighbors=[set() for _ in range(n)]
+          for a,b,c in faces:
+              for i,j,k in [(a,b,c),(b,c,a),(c,a,b)]:neighbors[i].update((j,k))
+          unmatched=set(map(int,np.flatnonzero(dist[:n]>.001)))
+          pending=unmatched.copy();components=[]
+          while pending:
+              seed=min(pending);pending.remove(seed);front=[seed];part=[seed]
+              while front:
+                  u=front.pop();add=neighbors[u]&pending
+                  pending.difference_update(add);part.extend(add);front.extend(add)
+              peak=max(part,key=lambda u:(dist[u],-u));components.append(dict(size=len(part),peak=peak,maxMm=float(dist[peak])))
+          ranked=sorted(unmatched,key=lambda i:(-dist[i],i))[:16]
+          top=[]
+          for i in ranked:
+              cells=np.flatnonzero(np.any(solid.tets==i,axis=1))
+              assert len(cells)>0
+              adjacent=[dict(cell=int(j),pinnedVertices=sum(int(k) in pins_set for k in solid.tets[j]),
+                             volumeRatios=[float(z[j]) for z in J],
+                             minMaxStretches=[z[j,[2,0]].tolist() for z in sv]) for j in cells]
+              top.append(dict(vertex=int(i),distanceMm=float(dist[i]),neutralPointMm=neutral[i].tolist(),
+                  normalizedLocation=q[i].tolist(),shoulderEdge=bool(edge[i]),deltaMm=delta[i].tolist(),
+                  nearestFixedMm=float(pin_dist[i]),nearestFixedVertex=int(m['fixed'][pin_i[i]]),adjacentCells=adjacent))
+          counts={str(k):int(np.count_nonzero(dist[:n]>k)) for k in (.001,.01,.05,.1)}
+          report=dict(diagnosticOnly=True,productAccepted=False,angle=10,snapshots=pins,
+                      surfaceCountsAboveMm=counts,edgeAboveJoinGuard=int(np.count_nonzero(dist[:n][edge]>.001)),
+                      components=sorted(components,key=lambda v:(-v['maxMm'],v['peak'])),top=top)
+          (root/'trap-return-10-location.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
+          print('V077_FIXED_RETURN_LOCATION '+json.dumps({**report,'components':report['components'][:8],'top':top[:2]}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-return-10-location
+          path: test-results/trap-return-10-location.json
+          if-no-files-found: error
