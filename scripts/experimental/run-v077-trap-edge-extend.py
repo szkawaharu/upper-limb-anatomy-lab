@@ -39,7 +39,9 @@ resume_return11=os.environ.get('QA_RESUME_RETURN_FROM_11')
 assert not (resume_return11 and os.environ.get('QA_RESUME_RETURN_FROM_115'))
 resume_return12=resume_return11 or os.environ.get('QA_RESUME_RETURN_FROM_115')
 assert not resume_return12 or is_return12
-assert sum([is_return,is_extension,is_return12])<=1
+below10_dir=os.environ.get('QA_RETURN_BELOW_10')
+is_below10=below10_dir is not None
+assert sum([is_return,is_extension,is_return12,is_below10])<=1
 target_path=out/'targets.json'
 expected=[9,9.1875,9.375,9.5625,9.75,9.875,10]
 if is_return:
@@ -58,6 +60,27 @@ if is_return:
     grid['poses']=list(reversed(grid['poses']))
     target_path.write_text(json.dumps(grid,indent=2)+'\n')
     expected.reverse()
+elif is_below10:
+    forward=Path(below10_dir)
+    forward_target=forward/'targets.json'
+    assert sha(forward_target)=='3f7d9b1e95182cf9f86db90f63877c7bac8f8b8f8f39dd4f3aa0fb80c4674f14'
+    high_grid=json.loads(forward_target.read_text())
+    forward_report=json.loads((forward/'report.json').read_text())
+    assert forward_report['completed'] and forward_report['lastAcceptedIndex']==8 and forward_report['lastAcceptedDeg']==10
+    assert forward_report['direction']=='independent-return' and not forward_report['rejected']
+    assert forward_report['stretchStrength']==stretch_strength==1000 and forward_report['frameGridSha256']==sha(forward_target)
+    assert forward_report['fixtureSha256']==meta['sha256']
+    incoming=Path(os.environ['QA_BELOW_10_GRID'])
+    assert sha(incoming)=='652c1e414cab20ba391a85854c7435dc98a1033d57272f0368b1ca360cdcf673'
+    grid=json.loads(incoming.read_text())
+    assert {**high_grid['poses'][-1],'index':6}==grid['poses'][-1]
+    assert high_grid['id']==grid['id']==meta['id'] and high_grid['worldUnitsPerMm']==grid['worldUnitsPerMm']
+    expected=[10,9.875,9.75]
+    grid['poses']=[dict(p,index=i) for i,p in enumerate(reversed(grid['poses'][-3:]))]
+    assert all(r['passed'] for r in forward_report['rows'])
+    for row in forward_report['rows']:
+        active.update(row['solver']['pathActiveCellIds'])
+    target_path.write_text(json.dumps(grid,indent=2)+'\n')
 elif is_return12:
     forward=Path(return12_dir)
     forward_target=forward/'targets.json'
@@ -105,12 +128,12 @@ def frozen_nodes(path,index):
         assert int(a['index'])==index
         return a['nodes'].copy()
 join9=frozen_nodes(seed,96)
-if is_return or is_extension or is_return12:
+if is_return or is_extension or is_return12 or is_below10:
     finish=forward_report['rows'][-1]
     seed=forward/finish['file']
     assert seed.parent==forward
-    assert sha(seed)==finish['sha256']==('8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a' if is_return12 else 'd6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6')
-    x=frozen_nodes(seed,8 if is_return12 else 6)
+    assert sha(seed)==finish['sha256']==('eb0c9e8fac9bdddf3adb32ef4b7df837cc7abfd6eb88f8c03ed7b9d48dea02b2' if is_below10 else '8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a' if is_return12 else 'd6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6')
+    x=frozen_nodes(seed,8 if (is_return12 or is_below10) else 6)
 else:
     x=join9.copy()
 coverage={'bones':[{'key':'b','boneId':'clavicle','file':'FMA13322.stl'},
@@ -125,9 +148,9 @@ assert np.linalg.norm(x[fixed]-pins(0),axis=1).max()<1e-9
 assert metrics(solid,x)['outsideVolumeCount']==0
 seedContact=contact.scan(x.astype(np.float32).astype(float),poses[0])[0]
 assert max(r['maxDepthIncreaseMm'] for r in seedContact)<=.1
-report=dict(stretchStrength=stretch_strength,sourceRunId=47780876267 if is_return12 else 47635927220 if (is_return or is_extension) else 47505719050,
-    sourceReportSha256=sha((forward if (is_return or is_extension or is_return12) else prior_dir)/'report.json'),seedSha256=sha(seed),
-    direction='independent-return' if (is_return or is_return12) else 'forward',
+report=dict(stretchStrength=stretch_strength,sourceRunId=47811008886 if is_below10 else 47780876267 if is_return12 else 47635927220 if (is_return or is_extension) else 47505719050,
+    sourceReportSha256=sha((forward if (is_return or is_extension or is_return12 or is_below10) else prior_dir)/'report.json'),seedSha256=sha(seed),
+    direction='independent-return' if (is_return or is_return12 or is_below10) else 'forward',
     equilibriumToleranceMm=residual_mm,innerIterations=inner_iterations,
     frameGridSha256=sha(target_path),fixtureSha256=meta['sha256'],seedContact=seedContact,
     productAccepted=False,continuousBoneDepthCertified=False,boneCoverage=coverage,rows=[],rejected=[],completed=False)
