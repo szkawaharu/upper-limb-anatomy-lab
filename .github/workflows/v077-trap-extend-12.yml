@@ -19,7 +19,7 @@ jobs:
       QA_OUTPUT: test-results/trap-extend-12
       QA_CONTINUE_FROM: test-results/trap-at-10
       QA_INNER_ITERATIONS: '300'
-      QA_PILOT_RESUME_1025: test-results/trap-pilot-resume
+      QA_PILOT_RESUME_1175: test-results/trap-pilot-resume
       OPENBLAS_NUM_THREADS: '1'
       OMP_NUM_THREADS: '1'
     steps:
@@ -58,7 +58,7 @@ jobs:
         with:
           name: trap-extend-12
           path: test-results/trap-pilot-resume/
-          run-id: 47760670391
+          run-id: 47764257134
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - run: python -m pip install -r scripts/calibration/requirements.txt
       - run: |
