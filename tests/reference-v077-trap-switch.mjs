@@ -185,6 +185,21 @@ try {
  const [z,one,three,five,seven,e,n,t,back]=snapshots;
  assert.deepEqual(back.verified,n.verified);
  assert.deepEqual(back.legacy,n.legacy);
+ // Sample beyond the extension endpoint before enabling any candidate renderer.
+ const later=[];
+ for(const angle of [11,12,15,20,30]){
+   await change('elev',angle);
+   await p.waitForFunction(a=>{
+     const s=window.__trapBoundaryProbe();
+     return s?.angle===a&&!s.rendered&&s.verified===null;
+   },angle,{timeout:20000});
+   const sample=await p.evaluate(()=>window.__trapBoundaryProbe());
+   assert.equal(sample.angle,angle);
+   assert.equal(sample.scale,z.scale);
+   assert.equal(sample.legacy.length,z.legacy.length);
+   assert.ok(sample.legacy.every(Number.isFinite));
+   later.push({angle,scale:sample.scale,positions:sample.legacy});
+ }
  const measure=(label,a,bb)=>({label,forward:stats(nearest(a,bb,n.scale).map(x=>x.mm)),reverse:stats(nearest(bb,a,n.scale).map(x=>x.mm))});
  const edgeRatios=(rest,now,faces)=>{
    const d=[];
@@ -276,7 +291,7 @@ try {
    schema:'v077/edge-contact-input/1',samples,
    legacyReference:{schema:'v077/legacy-cpu-surface-samples/1',diagnosticOnly:true,
      description:'Browser CPU evaluation of the legacy deformation; not GPU readback or a deployment artifact',
-     frames:legacyFrames},
+     frames:legacyFrames,laterFrames:later},
  })+'\n');
  report.edgeTrialRendered={posesDegrees:[10,11,30,9,10],testedExcludedPlaneDegrees:10,
   hiddenRespected:true,productionAccepted:false};
