@@ -125,7 +125,7 @@ jobs:
         if: matrix.engine == 'chromium'
         with:
           python-version: '3.13'
-      - name: Screen the edge candidate against actual clavicle and scapula
+      - name: Confirm the rejected edge-control fixture still fails the bone guard
         if: matrix.engine == 'chromium'
         run: |
           set -euo pipefail
@@ -134,7 +134,32 @@ jobs:
           for id in FMA13322 FMA13395; do
             curl --fail --retry 3 -L "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$id.stl" -o "$bones/$id.stl"
           done
-          python scripts/experimental/audit-v077-trap-edge-contact.py "$bones"
+          # Negative control only: the unmodified base/edge trial must be
+          # rejected; parse its report so runner/script errors stay red.
+          status=0
+          python scripts/experimental/audit-v077-trap-edge-contact.py "$bones" || status=$?
+          if [ "$status" -ne 2 ]; then
+            echo "::error::Expected the negative-control bone guard to reject with exit 2; got $status"
+            exit 1
+          fi
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path('test-results/trap-same-model')
+          source = (root/'edge-contact-input.json').read_bytes()
+          d = json.loads((root/'edge-contact-report.json').read_text())
+          assert d['inputSha256'] == hashlib.sha256(source).hexdigest()
+          assert d['sampledPassed'] is False and d['productAccepted'] is False
+          assert d['continuousCertified'] is False and d['positiveDepthIncreaseGuardMm'] == .1
+          expected = {(b,a) for b in ('clavicle','scapula') for a in (0,9,10,11,30)}
+          assert len(d['rows']) == len(expected) and {(r['bone'],r['angle']) for r in d['rows']} == expected
+          row, = (v for v in d['rows'] if v['bone']=='clavicle' and v['angle']==10)
+          assert row['maxVertexIncreaseMm'] > .1 and row['vertexViolations'] > 0
+          assert row['maxCentroidIncreaseMm'] > .1 and row['centroidViolations'] > 0
+          assert all(r['fixedVertexViolations']==0 for r in d['rows'])
+          assert all(r['vertexViolations']==r['centroidViolations']==0 for r in d['rows'] if r['bone']=='scapula')
+          print('V077_NEGATIVE_CONTROL_REJECTED geometry not approved for display or release')
+          PY
       - uses: actions/upload-artifact@v4
         if: matrix.engine == 'chromium' && !cancelled()
         with:
