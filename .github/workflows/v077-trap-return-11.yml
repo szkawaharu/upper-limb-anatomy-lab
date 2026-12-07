@@ -1,0 +1,85 @@
+name: v0.77 trapezius 12 to 11 degree independent return pilot
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-trap-return-11.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stretch-path:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      QA_INPUT: test-results/trap-pilot
+      QA_RESUME: test-results/trap-final
+      QA_STRETCH: '1000'
+      QA_OUTPUT: test-results/trap-return-11
+      QA_INNER_ITERATIONS: '300'
+      QA_RETURN_FROM_12: test-results/trap-at-12
+      QA_RESUME_RETURN_FROM_115: test-results/trap-return-at-115
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-band
+          path: test-results/trap-pilot/
+          run-id: 46894433693
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-resumed-forward
+          path: test-results/trap-resumed/
+          run-id: 46982598494
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-path
+          path: test-results/trap-final/
+          run-id: 47505719050
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-extend
+          path: test-results/trap-at-10/
+          run-id: 47635927220
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-extend-12
+          path: test-results/trap-at-12/
+          run-id: 47780876267
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-return-12
+          path: test-results/trap-return-at-115/
+          run-id: 47795834962
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          mkdir -p /tmp/upper-limb-atlas
+          curl --fail --retry 3 -L 'https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13322.stl' -o /tmp/upper-limb-atlas/FMA13322.stl
+          curl --fail --retry 3 -L 'https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13395.stl' -o /tmp/upper-limb-atlas/FMA13395.stl
+      - name: Verify path term derivatives and invalid trial handling
+        run: python scripts/experimental/interpolated_volume_band.py
+      - name: Recheck interval guard algebra
+        run: python scripts/experimental/linear_volume_band.py
+      - run: |
+          python tests/reference-levator-stretch-band.py
+          python scripts/experimental/run-v077-trap-edge-extend.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap-return-11
+          path: test-results/trap-return-11/
