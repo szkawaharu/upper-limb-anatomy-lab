@@ -33,7 +33,9 @@ return_dir=os.environ.get('QA_RETURN_FROM')
 is_return=return_dir is not None
 continue_dir=os.environ.get('QA_CONTINUE_FROM')
 is_extension=continue_dir is not None
-assert not (is_return and is_extension)
+return12_dir=os.environ.get('QA_RETURN_FROM_12')
+is_return12=return12_dir is not None
+assert sum([is_return,is_extension,is_return12])<=1
 target_path=out/'targets.json'
 expected=[9,9.1875,9.375,9.5625,9.75,9.875,10]
 if is_return:
@@ -52,6 +54,22 @@ if is_return:
     grid['poses']=list(reversed(grid['poses']))
     target_path.write_text(json.dumps(grid,indent=2)+'\n')
     expected.reverse()
+elif is_return12:
+    forward=Path(return12_dir)
+    forward_target=forward/'targets.json'
+    assert sha(forward_target)=='6dd3ae1570761993d6a6d65fe06658c1b038a6057e8d1a99d22d205f51fc8e8d'
+    grid=json.loads(forward_target.read_text())
+    forward_report=json.loads((forward/'report.json').read_text())
+    assert forward_report['completed'] and forward_report['lastAcceptedIndex']==8 and forward_report['lastAcceptedDeg']==12
+    assert forward_report['stretchStrength']==stretch_strength==1000 and forward_report['frameGridSha256']==sha(forward_target)
+    assert forward_report['fixtureSha256']==meta['sha256'] and not forward_report['rejected']
+    assert [r['index'] for r in forward_report['rows']]==list(range(1,9))
+    assert all(r['passed'] for r in forward_report['rows'])
+    for row in forward_report['rows']:
+        active.update(row['solver']['pathActiveCellIds'])
+    expected=[12,11.75,11.5]
+    grid['poses']=[dict(p,index=i) for i,p in enumerate(reversed(grid['poses'][-3:]))]
+    target_path.write_text(json.dumps(grid,indent=2)+'\n')
 elif is_extension:
     expected=[10,10.25,10.5,10.75,11,11.25,11.5,11.75,12]
     forward=Path(continue_dir)
@@ -83,12 +101,12 @@ def frozen_nodes(path,index):
         assert int(a['index'])==index
         return a['nodes'].copy()
 join9=frozen_nodes(seed,96)
-if is_return or is_extension:
+if is_return or is_extension or is_return12:
     finish=forward_report['rows'][-1]
     seed=forward/finish['file']
     assert seed.parent==forward
-    assert sha(seed)==finish['sha256']=='d6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6'
-    x=frozen_nodes(seed,6)
+    assert sha(seed)==finish['sha256']==('8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a' if is_return12 else 'd6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6')
+    x=frozen_nodes(seed,8 if is_return12 else 6)
 else:
     x=join9.copy()
 coverage={'bones':[{'key':'b','boneId':'clavicle','file':'FMA13322.stl'},
@@ -103,9 +121,9 @@ assert np.linalg.norm(x[fixed]-pins(0),axis=1).max()<1e-9
 assert metrics(solid,x)['outsideVolumeCount']==0
 seedContact=contact.scan(x.astype(np.float32).astype(float),poses[0])[0]
 assert max(r['maxDepthIncreaseMm'] for r in seedContact)<=.1
-report=dict(stretchStrength=stretch_strength,sourceRunId=47635927220 if (is_return or is_extension) else 47505719050,
-    sourceReportSha256=sha((forward if (is_return or is_extension) else prior_dir)/'report.json'),seedSha256=sha(seed),
-    direction='independent-return' if is_return else 'forward',
+report=dict(stretchStrength=stretch_strength,sourceRunId=47780876267 if is_return12 else 47635927220 if (is_return or is_extension) else 47505719050,
+    sourceReportSha256=sha((forward if (is_return or is_extension or is_return12) else prior_dir)/'report.json'),seedSha256=sha(seed),
+    direction='independent-return' if (is_return or is_return12) else 'forward',
     equilibriumToleranceMm=residual_mm,innerIterations=inner_iterations,
     frameGridSha256=sha(target_path),fixtureSha256=meta['sha256'],seedContact=seedContact,
     productAccepted=False,continuousBoneDepthCertified=False,boneCoverage=coverage,rows=[],rejected=[],completed=False)
