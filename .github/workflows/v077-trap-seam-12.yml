@@ -1,0 +1,113 @@
+name: v0.77 measure the 12-degree trapezius extension seam
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-seam-12.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-contact-screen
+          path: test-results/seam-browser
+          run-id: 47753295844
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-outbound-12-geometry
+          path: test-results/seam-verified12
+          run-id: 47867747545
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          python - <<'PY'
+          import json, runpy
+          from pathlib import Path
+          import numpy as np
+
+          m = runpy.run_path('scripts/experimental/audit-v077-trap-seam-map.py')
+          m['self_test']()
+          sha = m['sha']
+          root = Path('test-results')
+          pos, = (root/'seam-verified12').rglob('positions.f32le')
+          manifest = pos.with_name('manifest.json')
+          assert sha(pos.read_bytes()) == 'caecec2f049331df8c51a12cde3fc73a7fd837d6071c83c3252f8fa48bc5555a'
+          assert sha(manifest.read_bytes()) == '2f896acc955d89f5d0d06d41f362aca7a54a722bb7ff48146c1700bb959f545d'
+          meta = json.loads(manifest.read_text())
+          assert meta['schema'] == 'v077/outbound-validation-geometry/1' and meta['previewOnly'] and not meta['productAccepted']
+          assert (meta['side'],meta['plane'],meta['neck'],meta['axial']) == ('right',0,0,0)
+          scale = meta['worldUnitsPerMm']
+          center = np.asarray(meta['worldCenter'],dtype=float)/scale
+          angles = meta['angles']
+          assert len(angles)==43 and angles[0]==0 and angles[-1]==12 and 11 in angles
+          ref_all = np.fromfile(pos,dtype='<f4').reshape(43,23187,3).astype(float)
+          assert np.isfinite(ref_all).all()
+          def at(a):
+              return ref_all[angles.index(a)]
+
+          p, = (root/'seam-browser').rglob('edge-contact-input.json')
+          d = json.loads(p.read_text())
+          l = d['legacyReference']
+          assert l['schema']=='v077/legacy-cpu-surface-samples/1' and l['diagnosticOnly']
+          assert [r['angle'] for r in l['frames']] == [0,8,9,10]
+          assert [r['verifiedWasRendered'] for r in l['frames']] == [True,True,True,False]
+          assert [r['angle'] for r in l['laterFrames']] == [11,12,15,20,30]
+          frames = l['frames'] + l['laterFrames']
+          assert all(r['scale']==scale==.00555 for r in frames)
+          legacy = {r['angle']:np.asarray(r['positions']).reshape(13455,3)/scale-center for r in frames}
+          assert all(np.isfinite(v).all() for v in legacy.values())
+          faces = np.asarray(d['samples'][0]['faces'],dtype=np.int64).reshape(-1,3)
+          assert faces.min()>=0 and faces.max()<13455
+          idx, w, distance = m['map_surface'](legacy[0],faces,at(0))
+          assert distance.max()<1, 'unreliable neutral registration'
+          mapped = {a:np.einsum('ij,ijk->ik',w,lv[faces[idx]]) for a,lv in legacy.items()}
+
+          gap12 = mapped[12]-at(12)
+          legacy_12_to_15 = mapped[15]-mapped[12]
+          mixed_12_to_15 = mapped[15]-at(12)
+          np.testing.assert_allclose(gap12+legacy_12_to_15,mixed_12_to_15,atol=1e-12,rtol=0)
+          neutral = at(0)
+          q = (neutral-neutral.min(axis=0))/np.ptp(neutral,axis=0)
+          edge = (q[:,0]>=.75)&(q[:,1]<=.06)
+          assert edge.any()
+          def stats(v):
+              delta=np.linalg.norm(v,axis=1)
+              return {'all':m['stats'](delta),'shoulderLowerEdge':m['stats'](delta[edge])}
+          report = dict(
+              diagnosticOnly=True, productAccepted=False,
+              method='neutral barycentric correspondence; not a collision or acceptance check',
+              legacyCpuSampleSha256=sha(p.read_bytes()),
+              verifiedPositionSha256=sha(pos.read_bytes()),
+              neutralRegistration=m['stats'](distance),
+              sameAngleMethodGap12=stats(gap12),
+              verified11To12=stats(at(12)-at(11)),
+              legacy11To12=stats(mapped[12]-mapped[11]),
+              legacy12To15=stats(legacy_12_to_15),
+              mixedVerified12ToLegacy15=stats(mixed_12_to_15),
+              exact12GapByAxisMm={axis:m['stats'](np.abs(gap12[edge,i])) for i,axis in enumerate('xyz')})
+          print('V077_SEAM12_COMPARE '+json.dumps(report,allow_nan=False),flush=True)
+          (root/'seam12-report.json').write_text(json.dumps(report,allow_nan=False,indent=2)+'\n')
+          np.savez_compressed(root/'seam12-map.npz',face_ids=idx,barycentric=w,
+                              neutral_distance_mm=distance,method_gap12=gap12,
+                              legacy_12_to_15=legacy_12_to_15,edge_mask=edge)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-seam12-map
+          path: |
+            test-results/seam12-report.json
+            test-results/seam12-map.npz
+          if-no-files-found: error
