@@ -70,6 +70,7 @@ jobs:
             },v);
             assert.equal((await val()).enabled,false);
             assert.equal((await val()).rangeMax,12);
+            assert.equal(await p.locator('[data-trap12-angle="10"]').isDisabled(),true);
             assert.equal(await p.locator('#cameraAuto').isChecked(),false,'camera auto-fit must stay off by default');
             await change('normalTrapEnable',true);
             await p.waitForFunction(()=>window.__labNormalTrapReference().loaded,{},{timeout:45000});
@@ -86,7 +87,16 @@ jobs:
               await p.waitForFunction(a=>window.__labNormalTrapReference().angle===a,angle,{timeout:15000});
               assert.ok((await val()).rendered);
             }
-            phase='test fallback outside the verified range';
+            phase='use the preset angle controls and return to neutral';
+            for(const angle of [8,9,10,11,12,10,9,0]){
+              const control=p.locator('[data-trap12-angle="'+angle+'"]');
+              assert.equal(await control.isEnabled(),true);
+              await control.evaluate(b=>b.click());
+              await p.waitForFunction(a=>window.__labNormalTrapReference().angle===a,angle,{timeout:15000});
+              assert.equal(await control.getAttribute('aria-pressed'),'true');
+              assert.equal(await p.locator('#trap12ActualAngle').textContent(),'挙上角度：'+angle+'°');
+            }
+            phase='test bounded preview outside the verified range';
             await change('elev',13);
             await p.waitForFunction(()=>{const s=window.__labNormalTrapReference();return s.suppressed&&!s.rendered;});
             await change('elev',6);
@@ -105,6 +115,7 @@ jobs:
             await p.waitForFunction(()=>!window.__labNormalTrapReference().rendered);
             await change('normalTrapEnable',false);
             assert.equal((await val()).angle,null);
+            assert.equal(await p.locator('[data-trap12-angle="10"]').isDisabled(),true);
             console.log('V077_TRAP12_SAME_MODEL_PASS',engine,device);
           } catch(e){console.log('TRAP_GATE_STATE',phase,await b.contexts()[0]?.pages()[0]?.evaluate(()=>({
             slider:document.querySelector('#elev')?.value,

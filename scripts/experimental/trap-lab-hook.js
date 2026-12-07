@@ -44,16 +44,39 @@ function v77TrapBounds(spec,side){
  return angle===null?null:v77TrapRef.geometry(angle).box;
 }
 function v77TrapFinishFrame(){
+ v77TrapUpdatePresets();
  if(!v77TrapRef||!$('normalTrapEnable').checked)return;
  if(!v77TrapRendered)v77TrapRelease();
  v77TrapStatus(v77TrapRendered?'右の僧帽筋上部：検証済み形状':v77Trap12?'試験範囲外または非表示：右の僧帽筋上部の試験表示を停止':'通常の形状：対応する姿勢または表示条件の範囲外');
 }
+function v77TrapUpdatePresets(){
+ if(!v77Trap12)return;
+ const active=!!v77TrapRef&&$('normalTrapEnable').checked;
+ const angle=active&&Number.isFinite(settings.elev)?settings.elev:null;
+ const target=$('trap12ActualAngle');
+ const label=angle===null?'挙上角度：未使用':'挙上角度：'+angle+'°';
+ if(target.textContent!==label)target.textContent=label;
+ for(const button of $('trap12CheckAngles').querySelectorAll('button')){
+  button.disabled=!active;
+  const state=String(angle!==null&&Number(button.dataset.trap12Angle)===angle);
+  if(button.getAttribute('aria-pressed')!==state)button.setAttribute('aria-pressed',state);
+ }
+}
+if(v77Trap12)$('trap12CheckAngles').addEventListener('click',e=>{
+ const button=e.target.closest('button[data-trap12-angle]');
+ if(!button||button.disabled||!v77TrapRef||!$('normalTrapEnable').checked)return;
+ const angle=Number(button.dataset.trap12Angle);
+ if(![0,8,9,10,11,12].includes(angle))return;
+ const slider=$('elev');slider.value=String(angle);
+ slider.dispatchEvent(new Event('input',{bubbles:true}));
+ slider.dispatchEvent(new Event('change',{bubbles:true}));
+});
 window.__labNormalTrapReference=()=>({enabled:$('normalTrapEnable').checked,
  loaded:!!v77TrapRef,rangeMax:v77Trap12?12:9,suppressed:v77TrapSuppress({id:'v59TrapUpper'},'right'),rendered:v77TrapRendered,angle:v77TrapCache?.angle??null,productAccepted:false});
 $('normalTrapEnable').addEventListener('change',async()=>{
  const epoch=++v77TrapEpoch;
  if(!$('normalTrapEnable').checked){
-  v77TrapRelease();v77TrapRendered=false;v77TrapStatus('未使用');request();return;
+  v77TrapRelease();v77TrapRendered=false;v77TrapStatus('未使用');v77TrapUpdatePresets();request();return;
  }
  if(SOFTWARE){$('normalTrapEnable').checked=false;v77TrapStatus('通常描画：WebGLが必要');return;}
  v77TrapStatus('検証済みの形状を読み込み中');
