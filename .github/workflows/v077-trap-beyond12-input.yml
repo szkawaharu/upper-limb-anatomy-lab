@@ -35,10 +35,13 @@ jobs:
           const grid = JSON.parse(raw);
           assert.equal(hash(raw),'6dd3ae1570761993d6a6d65fe06658c1b038a6057e8d1a99d22d205f51fc8e8d');
           const report = JSON.parse(readFileSync(path+'/report.json'));
-          assert.ok(report.completed && !report.rejected && report.productAccepted === false);
+          assert.equal(report.completed,true);
+          assert.equal(report.productAccepted,false);
+          assert.deepEqual(report.rejected,[],'the source must have zero rejected steps');
           assert.equal(report.frameGridSha256,hash(raw));
           assert.equal(report.lastAcceptedDeg,12);
-          assert.ok(report.rows.every(row => row.passed));
+          assert.deepEqual(report.rows.map(row=>row.index),[1,2,3,4,5,6,7,8]);
+          assert.ok(report.rows.every(row => row.passed === true));
           const last = report.rows.at(-1);
           assert.equal(last.elev,12);
           assert.equal(last.index,8);
