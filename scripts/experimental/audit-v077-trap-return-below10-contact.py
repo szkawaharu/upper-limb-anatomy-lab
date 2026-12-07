@@ -58,11 +58,15 @@ left=[(up,u,10,'eb0c9e8fac9bdddf3adb32ef4b7df837cc7abfd6eb88f8c03ed7b9d48dea02b2
       (trial,t,9.75,'3823441b49a8d08096fb9d6ffc2e11680129575efe4bed7c28e7519f56870c0d',2)]
 assert t['seedSha256']==left[0][3]
 anchor='07bd41537fe721f64bc749418c8129d3b948e1620120c0c7cbb82a63382c43cd'
-left.append((old,r,9.75,anchor,4))
+old_grid=json.loads((old/'targets.json').read_text())
+assert old_grid['poses']==list(reversed(poses))
+assert old_grid['poses'][2]['elev']==9.75 and old_grid['poses'][2]['index']==4
+# Snapshot indices are traversal ordinals, unlike the original rig IDs.
+left.append((old,r,9.75,anchor,2))
 for i,(folder,rep,ang,digest,index) in enumerate(left):
     row=row_at(rep,ang)
     path=folder/row['file']
-    assert path.parent==folder and row['sha256']==digest and row['index']==index
+    assert path.parent==folder and row['sha256']==digest and row['index']==index, (folder.name,ang,row['index'],index,row['sha256'])
     if i==3: new=nodes[ang]
     read(path,ang,digest,index)
 stable=nodes[9.75]
