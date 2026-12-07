@@ -61,9 +61,11 @@ jobs:
           const engine=process.env.LAB_TEST_BROWSER, device=process.env.LAB_TEST_DEVICE;
           assert.ok(devices[device], 'Unknown Playwright layout: '+device);
           const b=engine==='webkit'?await webkit.launch():await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+          let phase='open preview';
           try{
             const p=await b.newPage(devices[device]);
             p.on('pageerror',e=>console.log('NORMAL_RENDERER_ERROR',e.message));
+            p.on('requestfailed',r=>console.log('NORMAL_RENDERER_REQUEST_FAILED',new URL(r.url()).pathname,r.failure()?.errorText));
             await p.goto('http://127.0.0.1:8730/',{waitUntil:'domcontentloaded'});
             await p.waitForFunction(()=>typeof window.__labNormalTrapReference==='function');
             const val=()=>p.evaluate(()=>window.__labNormalTrapReference());
@@ -77,11 +79,19 @@ jobs:
             await change('normalTrapEnable',true);
             await p.waitForFunction(()=>window.__labNormalTrapReference().loaded,{},{timeout:45000});
             await p.waitForFunction(()=>window.__labNormalTrapReference().rendered,{},{timeout:90000});
+            // Do not measure the control response while the atlas is still loading.
+            phase='wait for the shoulder muscle atlas';
+            await p.waitForFunction(()=>{
+              const text=document.querySelector('#v58Status')?.textContent??'';
+              return text.includes('取得済み')&&!text.includes('取得中');
+            },{},{timeout:180000});
             for(const angle of [3,6,9,6,0]){
+              phase='request elevation '+angle;
               await change('elev',angle);
               await p.waitForFunction(a=>window.__labNormalTrapReference().angle===a,angle,{timeout:15000});
               assert.ok((await val()).rendered);
             }
+            phase='test fallback outside the verified range';
             await change('elev',10);
             await p.waitForFunction(()=>!window.__labNormalTrapReference().rendered);
             await change('elev',6);
@@ -90,6 +100,7 @@ jobs:
             await p.waitForFunction(()=>!window.__labNormalTrapReference().rendered);
             await change('plane',0);
             await p.waitForFunction(()=>window.__labNormalTrapReference().rendered);
+            phase='test highlight in the normal renderer';
             await change('muscleHighlightSide','right');
             await change('muscleHighlightSelect','atlas:v59TrapUpper');
             await p.waitForFunction(()=>window.__labNormalTrapReference().rendered &&
@@ -100,7 +111,8 @@ jobs:
             await change('normalTrapEnable',false);
             assert.equal((await val()).angle,null);
             console.log('V077_TRAP_SAME_MODEL_PASS',engine,device);
-          } catch(e){console.log('TRAP_GATE_STATE',await b.contexts()[0]?.pages()[0]?.evaluate(()=>({
+          } catch(e){console.log('TRAP_GATE_STATE',phase,await b.contexts()[0]?.pages()[0]?.evaluate(()=>({
+            slider:document.querySelector('#elev')?.value,
             ref:window.__labNormalTrapReference?.(),status:document.querySelector('#normalTrapStatus')?.textContent,
             muscles:document.querySelector('#v58Status')?.textContent,body:document.body.className})));throw e;}
           finally{await b.close();}
