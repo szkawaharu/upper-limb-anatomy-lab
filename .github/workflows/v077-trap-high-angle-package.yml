@@ -1,0 +1,123 @@
+name: v0.77 materialize checksummed high-angle trapezius preview slice
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-high-angle-package.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-extend
+          path: test-results/high/s0/
+          run-id: 47635927220
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-extend-12
+          path: test-results/high/s1/
+          run-id: 47780876267
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-return-10
+          path: test-results/high/s2/
+          run-id: 47811008886
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-return-below-10
+          path: test-results/high/s3/
+          run-id: 47836743442
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-edge-return-tight
+          path: test-results/high/s4/
+          run-id: 47688844235
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install 'numpy==2.2.6'
+      - run: |
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          import numpy as np
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          root=Path('test-results/high')
+          dirs=[root/f's{i}' for i in range(5)]
+          reports=[json.loads((d/'report.json').read_text()) for d in dirs]
+          grids=[json.loads((d/'targets.json').read_text()) for d in dirs]
+          assert all(r['completed'] and sha(d/'targets.json')==r['frameGridSha256'] for r,d in zip(reports,dirs))
+          assert len(set(r['fixtureSha256'] for r in reports))==1
+          assert all(grids[0][k]==g[k] for g in grids for k in ['id','worldUnitsPerMm'])
+          assert reports[1]['sourceReportSha256']==sha(dirs[0]/'report.json')
+          assert reports[2]['sourceReportSha256']==sha(dirs[1]/'report.json')
+          assert reports[3]['sourceReportSha256']==sha(dirs[2]/'report.json')
+          assert reports[4]['sourceReportSha256']==sha(dirs[0]/'report.json')
+          for i,pin in enumerate([
+              'd6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6',
+              '8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a',
+              'eb0c9e8fac9bdddf3adb32ef4b7df837cc7abfd6eb88f8c03ed7b9d48dea02b2',
+          ]):
+              assert reports[i]['rows'][-1]['sha256']==reports[i+1]['seedSha256']==pin
+          old=next(row for row in reports[4]['rows'] if row['elev']==9.75)
+          assert old['sha256']=='07bd41537fe721f64bc749418c8129d3b948e1620120c0c7cbb82a63382c43cd'
+          assert reports[3]['rows'][-1]['sha256']=='3823441b49a8d08096fb9d6ffc2e11680129575efe4bed7c28e7519f56870c0d'
+          entries=[(0,reports[0]['rows'][-1]),*[(i,row) for i in (1,2,3) for row in reports[i]['rows']],(4,old)]
+          expected=[10,10.25,10.5,10.75,11,11.25,11.5,11.75,12,11.75,11.5,11.25,11,10.75,10.5,10.25,10,9.875,9.75,9.75]
+          assert [r['elev'] for _,r in entries]==expected
+          run_ids=[47635927220,47780876267,47811008886,47836743442,47688844235]
+          frames=[];pos=[];reference=None;pose_by_angle={}
+          for s,row in entries:
+              file=dirs[s]/row['file']
+              assert file.parent==dirs[s] and row['passed'] and sha(file)==row['sha256']
+              pose,=[v for v in grids[s]['poses'] if v['elev']==row['elev']]
+              pose={k:v for k,v in pose.items() if k!='index'}
+              assert pose['plane']==0 and pose['backend']=='validated-field'
+              assert pose_by_angle.setdefault(row['elev'],pose)==pose
+              with np.load(file,allow_pickle=False) as a:
+                  assert int(a['index'])==row['index']
+                  if reference is None:
+                      reference={k:a[k].copy() for k in ['rest','faces','fixed','tets','classes','center']}
+                      n=int(reference['faces'].max()+1)
+                      assert n==23187 and len(reference['faces'])==46402
+                  assert all(np.array_equal(a[k],v) for k,v in reference.items())
+                  points=np.asarray(a['nodes'][:n],dtype='<f4')
+                  assert np.isfinite(points).all()
+                  pos.append(points)
+              frames.append(dict(angle=row['elev'],ordinal=len(frames),sourceRun=run_ids[s],sourceSnapshotSha256=row['sha256']))
+          delta=np.linalg.norm(pos[-1].astype(float)-pos[-2].astype(float),axis=1)
+          assert 0<=delta.max()<=.001
+          out=root/'slice';out.mkdir()
+          packed=np.stack(pos)
+          path=out/'positions.f32le';packed.tofile(path)
+          tri=out/'triangles.u32le';reference['faces'].astype('<u4').tofile(tri)
+          assert np.array_equal(np.fromfile(path,dtype='<f4').reshape(packed.shape),packed)
+          assert np.array_equal(np.fromfile(tri,dtype='<u4').reshape(-1,3),reference['faces'])
+          manifest=dict(schema='v077/high-angle-preview-slice/1',diagnosticOnly=True,productAccepted=False,
+              side='right',plane=0,neck=0,axial=0,vertexCount=n,triangleCount=len(reference['faces']),
+              frames=frames,outboundOrdinals=list(range(9)),returnOrdinals=list(range(8,20)),
+              fixedPoseJoin=dict(fromOrdinal=18,toOrdinal=19,angle=9.75,maxMm=float(delta.max())),
+              worldUnitsPerMm=grids[0]['worldUnitsPerMm'],worldCenter=reference['center'].tolist(),
+              positionsSha256=sha(path),trianglesSha256=sha(tri),
+              certifiedPathAuditRuns=[47654508133,47768632781,47772274256,47785604478,47790911468,
+                                     47815740516,47820959358,47854710998])
+          (out/'manifest.json').write_text(json.dumps(manifest,indent=2,allow_nan=False)+'\n')
+          print('V077_HIGH_ANGLE_PACKAGE '+json.dumps(dict(frames=len(frames),fixedPoseJoin=manifest['fixedPoseJoin'],
+                manifestSha256=sha(out/'manifest.json'),positionsSha256=sha(path),trianglesSha256=sha(tri))))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-high-angle-preview-slice
+          path: test-results/high/slice/
+          if-no-files-found: error
