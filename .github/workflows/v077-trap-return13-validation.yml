@@ -1,0 +1,115 @@
+name: v0.77 audit independent 13 to 12 degree return and 12 degree shape join
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-return13-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  full-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        bone: [b, scapula]
+        group: [0]
+    env:
+      QA_BONE: ${{ matrix.bone }}
+      QA_SEED: test-results/trap-start-13
+      QA_EXTENSION: test-results/trap-return-13
+      QA_GROUP: ${{ matrix.group }}
+      QA_REVERSE13_FULL: '1'
+      QA_OUTPUT: test-results/trap-return13-full-contact
+      QA_RIG_BOUND: test-results/rig-bounds
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-advance-13
+          path: test-results/trap-start-13
+          run-id: 47979225194
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-return-13
+          path: test-results/trap-return-13
+          run-id: 48045281383
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-return13-rig-bound-${{ matrix.bone }}
+          path: test-results/rig-bounds
+          run-id: 48055520548
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - name: Use pinned rig bounds and check stored surface
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/upper-limb-atlas "$QA_RIG_BOUND"
+          case "$QA_BONE" in
+            b) bone=clavicle; file=FMA13322.stl ;;
+            scapula) bone=scapula; file=FMA13395.stl ;;
+            *) exit 2 ;;
+          esac
+          curl --fail --retry 3 -L "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$file" -o "/tmp/upper-limb-atlas/$file"
+          python -m py_compile scripts/experimental/audit-v077-trap-edge-actual-depth.py
+          python scripts/experimental/audit-v077-trap-edge-actual-depth.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap-return13-full-contact-${{ matrix.bone }}-${{ matrix.group }}
+          path: |
+            test-results/rig-bounds/
+            test-results/trap-return13-full-contact/
+  join-shape:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-return-13
+          path: test-results/trap-return-13
+          run-id: 48045281383
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-extend-12
+          path: test-results/old-start-12
+          run-id: 47780876267
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-return-12
+          path: test-results/old-return-12
+          run-id: 47795834962
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - name: Check the fixed-pose saved shape discrepancy at 12 degrees
+        run: |
+          python scripts/experimental/audit-v077-trap-return13-join12.py --self-test
+          python scripts/experimental/audit-v077-trap-return13-join12.py \
+            --new test-results/trap-return-13 --baseline test-results/old-start-12 \
+            --old-return test-results/old-return-12 \
+            --new-sha 6835037ab89a30591a78dd20c8cb116ecc924f392282d5232dcf090c7c2f84a6 \
+            --output test-results/trap-return13-join12.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap-return13-join12
+          path: test-results/trap-return13-join12.json
+          if-no-files-found: error
