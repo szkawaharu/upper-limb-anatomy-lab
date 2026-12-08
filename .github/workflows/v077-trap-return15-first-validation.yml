@@ -1,0 +1,244 @@
+name: v0.77 verify the independent trapezius return from 15 to 14.75 degrees
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-return15-first-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ready:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      solver-passed: ${{ steps.solver.outputs.passed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: |
+          python -m py_compile scripts/experimental/audit-v077-trap-edge-actual-depth.py
+          python scripts/experimental/trap15_audit_inputs.py
+      - uses: actions/github-script@v7
+        id: solver
+        with:
+          script: |
+            const {data:r} = await github.rest.actions.getWorkflowRun({...context.repo,run_id:48165745425});
+            if (r.head_sha !== '5ace1d9aea36b6f92a5d41cd75fb47e39b3bd9bc' ||
+                r.head_branch !== 'redesign/v077-muscle') throw new Error('Unexpected source run');
+            core.info(`Pinned solve: ${r.status} / ${r.conclusion}`);
+            core.setOutput('passed', r.status==='completed' && r.conclusion==='success' ? 'true' : 'false');
+  contact:
+    needs: ready
+    if: needs.ready.outputs.solver-passed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        bone: [b, scapula]
+    env:
+      QA_BONE: ${{ matrix.bone }}
+      QA_SEED: test-results/trap15-seed
+      QA_EXTENSION: test-results/trap15-result
+      QA_RIG_BOUND: test-results/trap15-rig
+      QA_GROUP: '0'
+      QA_RETURN15_FIRST: '1'
+      QA_OUTPUT: test-results/trap15-contact
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-ramp
+          path: test-results/trap15-seed
+          run-id: 48148738717
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-return-first
+          path: test-results/trap15-result
+          run-id: 48165745425
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-15-return-input
+          path: test-results/trap15-rig
+          run-id: 48082412035
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          set -euo pipefail
+          mkdir -p /tmp/upper-limb-atlas
+          case "$QA_BONE" in
+            b) file=FMA13322.stl ;;
+            scapula) file=FMA13395.stl ;;
+            *) exit 2 ;;
+          esac
+          curl --fail --retry 3 -sSL "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$file" -o "/tmp/upper-limb-atlas/$file"
+          python scripts/experimental/audit-v077-trap-edge-actual-depth.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap15-return-first-contact-${{ matrix.bone }}
+          path: test-results/trap15-contact/
+  tangent:
+    needs: ready
+    if: needs.ready.outputs.solver-passed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-ramp
+          path: test-results/trap15-seed
+          run-id: 48148738717
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-return-first
+          path: test-results/trap15-result
+          run-id: 48165745425
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          PYTHONPATH=scripts/experimental python - <<'PY'
+          import json
+          from pathlib import Path
+          import numpy as np
+          from scipy.spatial import cKDTree
+          from trap15_audit_inputs import return15_first as entries, RETURN15_ANGLES as ANGLES, sha
+          entries,pairs=entries(Path('test-results/trap15-seed'),Path('test-results/trap15-result'))
+          rest=None; frames={}; fixed=None
+          for folder,r in entries:
+              path=folder/r['file']
+              assert path.parent==folder and r['passed'] and sha(path)==r['sha256']
+              with np.load(path,allow_pickle=False) as a:
+                  assert int(a['index'])==r['index']
+                  if rest is None: rest,faces,fixed=a['rest'].copy(),a['faces'].copy(),a['fixed'].copy()
+                  assert np.array_equal(rest,a['rest']) and np.array_equal(faces,a['faces']) and np.array_equal(fixed,a['fixed'])
+                  frames[r['elev']]=a['nodes'].astype(np.float32).astype(float)
+          assert len(faces)==46402
+          assert 0<=fixed.min()<=fixed.max()<len(rest)
+          fixedTree=cKDTree(rest[fixed]); rest=rest[:faces.max()+1]
+          def edges(x):
+              t=x[faces]
+              return t[:,1]-t[:,0],t[:,2]-t[:,0]
+          def unit(v):
+              n=np.linalg.norm(v,axis=1)
+              assert np.isfinite(n).all() and (n>0).all()
+              return v/n[:,None]
+          def dot(a,b):return np.einsum('ij,ij->i',a,b)
+          a,b=edges(rest)
+          t=unit(a)
+          along=dot(b,t)
+          across=np.linalg.norm(b-along[:,None]*t,axis=1)
+          reference=np.zeros((len(faces),2,2))
+          reference[:,0,0]=np.linalg.norm(a,axis=1)
+          reference[:,0,1]=along
+          reference[:,1,1]=across
+          inv=np.linalg.inv(reference)
+          c=rest[faces].mean(axis=1)
+          q=(c-rest.min(axis=0))/np.ptp(rest,axis=0)
+          lower=(q[:,0]>=.75)&(q[:,1]<=.06)
+          assert lower.any()
+          def tangents(x):
+              a,b=edges(x)
+              return np.stack((a,b),axis=-1)@inv
+          neutral=tangents(rest)
+          np.testing.assert_allclose(np.linalg.svd(neutral,compute_uv=False),1,atol=1e-12,rtol=0)
+          margin=1e-7
+          max_depth=8
+          def gram(a,b):return a.swapaxes(-1,-2)@b
+          def certify(a,b):
+              # The quadratic Bernstein coefficients of F(t)^T F(t).
+              qa=gram(a,a)
+              qb=(gram(a,b)+gram(b,a))/2
+              qc=gram(b,b)
+              ids=np.arange(len(a))
+              flags_bad=np.zeros(len(a),bool)
+              flags_unresolved=np.zeros(len(a),bool)
+              global_lo=4.;global_hi=.25;cells=0;depth_used=0
+              for depth in range(max_depth+1):
+                  if not len(ids):break
+                  cells+=len(ids);depth_used=depth
+                  A,B,C=[np.linalg.eigvalsh(m) for m in (qa,qb,qc)]
+                  lo=np.minimum(np.minimum(A[:,0],B[:,0]),C[:,0])
+                  hi=np.maximum(np.maximum(A[:,1],B[:,1]),C[:,1])
+                  ok=(lo>=.25+margin)&(hi<=4.-margin)
+                  if ok.any():
+                      global_lo=min(global_lo,float(lo[ok].min()-margin))
+                      global_hi=max(global_hi,float(hi[ok].max()+margin))
+                  pending=~ok
+                  qa,qb,qc,ids=qa[pending],qb[pending],qc[pending],ids[pending]
+                  if not len(ids):break
+                  left=(qa+qb)/2
+                  right=(qb+qc)/2
+                  mid=(left+right)/2
+                  sampled=np.stack((A[pending],np.linalg.eigvalsh(mid),C[pending]),axis=1)
+                  bad=(sampled[:,:,0]<.25-margin).any(axis=1)|(sampled[:,:,1]>4.+margin).any(axis=1)
+                  flags_bad[ids[bad]]=True
+                  keep=~bad
+                  if depth==max_depth:
+                      flags_unresolved[ids[keep]]=True
+                      break
+                  stationary=(np.max(np.abs(qa-qb),axis=(1,2))<margin/16)&(np.max(np.abs(qb-qc),axis=(1,2))<margin/16)
+                  flags_unresolved[ids[keep&stationary]]=True
+                  keep &= ~stationary
+                  qa,qb,qc,ids=(np.concatenate((qa[keep],mid[keep])),np.concatenate((left[keep],right[keep])),
+                                  np.concatenate((mid[keep],qc[keep])),np.tile(ids[keep],2))
+              flags_unresolved &= ~flags_bad
+              return flags_bad,flags_unresolved,global_lo,global_hi,cells,depth_used
+          I=np.eye(2)[None,:,:]
+          test=certify(I,I)
+          assert not test[0].any() and not test[1].any()
+          np.testing.assert_allclose(gram(I,I),gram(-I,-I))
+          assert certify(I,-I)[0].tolist()==[True]  # endpoints look fine; the middle collapses
+          assert certify(I/2,I/2)[1].tolist()==[True]  # on the limit, not robustly inside
+          assert not certify(I,I*1.9)[0].any() and not certify(I,I*1.9)[1].any()
+          pinDist=fixedTree.query(c)[0]
+          restCond=np.linalg.cond(reference)
+          assert np.isfinite(restCond).all() and np.isfinite(pinDist).all()
+          assert faces[37012].tolist()==[4815,4801,4816] and faces[45387].tolist()==[557,553,556]
+          watch=np.array([37012,45387])
+          rows=[]
+          for start,end in [(ANGLES[i],ANGLES[j]) for i,j in pairs[-1:]]:
+              a,b=tangents(frames[start]),tangents(frames[end])
+              bad,unresolved,lo,hi,n,depth=certify(a,b)
+              idx=np.unique(np.r_[watch,np.flatnonzero(bad)[:12],np.flatnonzero(unresolved)[:12],
+                  np.flatnonzero(bad&lower)[:12],np.flatnonzero(unresolved&lower)[:12]])
+              sa,sm,sb=(np.linalg.svd(x,compute_uv=False) for x in (a[idx],(a[idx]+b[idx])/2,b[idx]))
+              detail=[dict(face=int(i),violates=bool(bad[i]),unresolved=bool(unresolved[i]),
+                  lowerEdge=bool(lower[i]),restCondition=float(restCond[i]),pinnedCentroidDistanceMm=float(pinDist[i]),
+                  sampledMinStretch=[float(sa[k,1]),float(sm[k,1]),float(sb[k,1])],
+                  sampledMaxStretch=[float(sa[k,0]),float(sm[k,0]),float(sb[k,0])]) for k,i in enumerate(idx)]
+              passed=not (bad|unresolved).any()
+              rows.append(dict(fromDeg=start,toDeg=end,faces=len(faces),violations=int(bad.sum()),
+                  unresolved=int(unresolved.sum()),faceDetails=detail,lowerEdgeViolations=int((bad&lower).sum()),
+                  lowerEdgeUnresolved=int((unresolved&lower).sum()),visitedCells=n,depth=depth,passed=bool(passed),
+                  minStretchLower=float(np.sqrt(lo)) if passed else None,
+                  maxStretchUpper=float(np.sqrt(hi)) if passed else None))
+          report=dict(diagnosticOnly=True,productAccepted=False,limit=[.5,2.],gramFloatingPointMargin=margin,
+              exactArithmetic=False,scope='linear interpolation of saved float32 surface vertices',rows=rows)
+          Path('test-results/trap-surface-bound-15.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
+          print('V077_TRAP_SURFACE_BOUND_15 '+json.dumps(report,allow_nan=False),flush=True)
+          if not all(r['passed'] for r in rows):raise SystemExit(2)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap15-return-first-surface-strain
+          path: test-results/trap-surface-bound-15.json

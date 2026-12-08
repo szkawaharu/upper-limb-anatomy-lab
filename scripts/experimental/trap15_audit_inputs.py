@@ -120,3 +120,31 @@ def selftest():
 
 if __name__=='__main__':
     selftest()
+
+RETURN15_RUN=48165745425
+RETURN15_GRID='52ea055ba75b84c16da98ebfd867eea35854ec651cd1cb7d09308ba94f9bec44'
+RETURN15_SEED='5b84d7e7f84a7b6e205fb05c936ee48b0075653aab04a8785b465a379cae1040'
+RETURN15_ANGLES=list(reversed(ANGLES))
+
+
+def return15_first(seed,ext):
+    a,b=[json.loads((d/'report.json').read_text()) for d in (seed,ext)]
+    assert a['completed'] and not a['productAccepted'] and a['lastAcceptedIndex']==8 and a['lastAcceptedDeg']==15
+    assert a['frameGridSha256']==sha(seed/'targets.json')==GRID_SHA
+    assert b['frameGridSha256']==sha(ext/'targets.json')==RETURN15_GRID
+    assert b['sourceRunId']==FINAL15_RUN and b['sourceReportSha256']==sha(seed/'report.json')
+    assert b['direction']=='independent-return' and not b['productAccepted'] and not b['completed']
+    assert b['boundedTargetIndex']==1 and b['boundedStageCompleted'] is True and b['lastAcceptedDeg']==14.75 and b['lastAcceptedIndex']==1
+    assert b['forwardAuditRunId']==48160514851 and not b['rejected']
+    assert b['fixtureSha256']==a['fixtureSha256'] and b['equilibriumToleranceMm']==.001
+    assert b['stretchStrength']==1000 and b['innerIterations']==300
+    assert b['rhoSchedule']==[300.,1000.,3000.,5000.,7500.,10000.]
+    seedrow=a['rows'][-1]
+    row,=b['rows']
+    assert seedrow['passed'] and seedrow['index']==8 and seedrow['elev']==15
+    assert seedrow['sha256']==b['seedSha256']==RETURN15_SEED
+    assert (row['fromIndex'],row['index'],row['elev'],row['passed'])==(0,1,14.75,True)
+    for root,entry in ((seed,seedrow),(ext,row)):
+        path=root/entry['file']
+        assert path.parent==root and sha(path)==entry['sha256']
+    return [(seed,seedrow),(ext,row)],[(0,1)]
