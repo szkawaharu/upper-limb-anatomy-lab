@@ -25,8 +25,8 @@ jobs:
         id: solver
         with:
           script: |
-            const {data:r} = await github.rest.actions.getWorkflowRun({...context.repo,run_id:48165745425});
-            if (r.head_sha !== '5ace1d9aea36b6f92a5d41cd75fb47e39b3bd9bc' ||
+            const {data:r} = await github.rest.actions.getWorkflowRun({...context.repo,run_id:48182411912});
+            if (r.head_sha !== 'adcb2fbb100c84bb32df3176d506f1539e079b49' ||
                 r.head_branch !== 'redesign/v077-muscle') throw new Error('Unexpected source run');
             core.info(`Pinned solve: ${r.status} / ${r.conclusion}`);
             core.setOutput('passed', r.status==='completed' && r.conclusion==='success' ? 'true' : 'false');
@@ -64,7 +64,7 @@ jobs:
         with:
           name: trap15-return-first
           path: test-results/trap15-result
-          run-id: 48165745425
+          run-id: 48182411912
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/download-artifact@v4
         with:
@@ -111,7 +111,7 @@ jobs:
         with:
           name: trap15-return-first
           path: test-results/trap15-result
-          run-id: 48165745425
+          run-id: 48182411912
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - run: python -m pip install -r scripts/calibration/requirements.txt
       - run: |
@@ -231,7 +231,20 @@ jobs:
                   lowerEdgeUnresolved=int((unresolved&lower).sum()),visitedCells=n,depth=depth,passed=bool(passed),
                   minStretchLower=float(np.sqrt(lo)) if passed else None,
                   maxStretchUpper=float(np.sqrt(hi)) if passed else None))
-          report=dict(diagnosticOnly=True,productAccepted=False,limit=[.5,2.],gramFloatingPointMargin=margin,
+          outward=Path('test-results/trap15-seed')/'accepted-004-index-007.npz'
+          assert sha(outward)=='e4d298447816c0535a3edd83978887dfd6b876d5540901fe6ef6182a8d108c3b'
+          with np.load(outward,allow_pickle=False) as a:
+              assert int(a['index'])==7 and np.array_equal(a['faces'],faces) and np.array_equal(a['fixed'],fixed)
+              assert np.array_equal(a['rest'][:len(rest)],rest)
+              delta=np.linalg.norm(a['nodes'][:len(rest)].astype(np.float32).astype(float)-frames[14.75][:len(rest)],axis=1)
+          assert np.isfinite(delta).all()
+          qv=(rest-rest.min(axis=0))/np.ptp(rest,axis=0)
+          shoulder=(qv[:,0]>=.75)&(qv[:,1]<=.06)
+          edge=delta[shoulder]
+          samePose=dict(diagnosticOnly=True,notAJoinGate=True,elevation=14.75,
+              wholeMaxMm=float(delta.max()),wholeP95Mm=float(np.quantile(delta,.95)),
+              shoulderMaxMm=float(edge.max()),shoulderP95Mm=float(np.quantile(edge,.95)))
+          report=dict(samePoseOutboundReturnOffset=samePose,diagnosticOnly=True,productAccepted=False,limit=[.5,2.],gramFloatingPointMargin=margin,
               exactArithmetic=False,scope='linear interpolation of saved float32 surface vertices',rows=rows)
           Path('test-results/trap-surface-bound-15.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
           print('V077_TRAP_SURFACE_BOUND_15 '+json.dumps(report,allow_nan=False),flush=True)
