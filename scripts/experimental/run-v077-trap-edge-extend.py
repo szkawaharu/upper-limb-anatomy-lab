@@ -43,9 +43,11 @@ below10_dir=os.environ.get('QA_RETURN_BELOW_10')
 is_below10=below10_dir is not None
 beyond12_dir=os.environ.get('QA_BEYOND_12_FROM')
 is_beyond12=beyond12_dir is not None
+up_to13_dir=os.environ.get('QA_ADVANCE_TO_13_FROM')
+is_advance13=up_to13_dir is not None
 resume12125=os.environ.get('QA_RESUME_FROM_12125')
 assert not resume12125 or is_beyond12
-assert sum([is_return,is_extension,is_return12,is_below10,is_beyond12])<=1
+assert sum([is_return,is_extension,is_return12,is_below10,is_beyond12,is_advance13])<=1
 target_path=out/'targets.json'
 expected=[9,9.1875,9.375,9.5625,9.75,9.875,10]
 if is_return:
@@ -101,6 +103,33 @@ elif is_return12:
     expected=[12,11.75,11.5,11.25,11,10.75,10.5,10.25,10] if resume_return11 else [12,11.75,11.5,11.25,11] if resume_return12 else [12,11.75,11.5]
     grid['poses']=[dict(p,index=i) for i,p in enumerate(reversed(grid['poses'][-len(expected):]))]
     target_path.write_text(json.dumps(grid,indent=2)+'\n')
+elif is_advance13:
+    assert inner_iterations==300 and stretch_strength==1000 and residual_mm==.001
+    forward=Path(up_to13_dir)
+    forward_target=forward/'targets.json'
+    assert sha(forward_target)=='f715360bf2cbb20503cf93f81e79f2f19ea897da91f468d78e00ebfde0a6871b'
+    forward_report=json.loads((forward/'report.json').read_text())
+    assert forward_report['completed'] and not forward_report['rejected'] and not forward_report['productAccepted']
+    assert forward_report['fixtureSha256']==meta['sha256'] and forward_report['frameGridSha256']==sha(forward_target)
+    assert forward_report['direction']=='forward' and forward_report['stretchStrength']==stretch_strength
+    assert forward_report['lastAcceptedIndex']==2 and forward_report['lastAcceptedDeg']==12.25
+    assert [r['index'] for r in forward_report['rows']]==[1,2]
+    assert all(r['passed'] for r in forward_report['rows'])
+    for row in forward_report['rows']:
+        active.update(row['solver']['pathActiveCellIds'])
+    incoming=Path(os.environ['QA_ADVANCE_TO_13_GRID'])
+    assert sha(incoming)=='ad9ec1988f900cbc16e9e99ba069543a5d2f9d1b2d9ec6a27929a1b1e6a7f68c'
+    preflight=json.loads(incoming.with_name('preflight.json').read_text())
+    assert preflight['verifiedAuditRun']==47962920611 and preflight['sameStartPose'] and not preflight['solved']
+    assert preflight['gridHash']==sha(incoming) and preflight['seedHash']==forward_report['rows'][-1]['sha256']
+    assert preflight['initialSteps']==[12.25,12.5,13] and preflight['bisectAt']==[12.375,12.75]
+    grid=json.loads(incoming.read_text())
+    old_grid=json.loads(forward_target.read_text())
+    assert {k:v for k,v in grid.items() if k!='poses'}=={k:v for k,v in old_grid.items() if k!='poses'}
+    assert {**grid['poses'][0],'index':2}==old_grid['poses'][-1]
+    expected=[12.25,12.375,12.5,12.75,13]
+    assert [p['elev'] for p in grid['poses']]==expected
+    target_path.write_bytes(incoming.read_bytes())
 elif is_beyond12:
     assert inner_iterations==300 and stretch_strength==1000 and residual_mm==.001
     forward=Path(beyond12_dir)
@@ -157,12 +186,12 @@ def frozen_nodes(path,index):
         assert int(a['index'])==index
         return a['nodes'].copy()
 join9=frozen_nodes(seed,96)
-if is_return or is_extension or is_return12 or is_below10 or is_beyond12:
+if is_return or is_extension or is_return12 or is_below10 or is_beyond12 or is_advance13:
     finish=forward_report['rows'][-1]
     seed=forward/finish['file']
     assert seed.parent==forward
-    assert sha(seed)==finish['sha256']==('eb0c9e8fac9bdddf3adb32ef4b7df837cc7abfd6eb88f8c03ed7b9d48dea02b2' if is_below10 else '8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a' if (is_return12 or is_beyond12) else 'd6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6')
-    x=frozen_nodes(seed,8 if (is_return12 or is_below10 or is_beyond12) else 6)
+    assert sha(seed)==finish['sha256']==('5d665488de75dcc24bf9df4a000edd89ebb90da8d52eaeef43c6552f7bc4b365' if is_advance13 else 'eb0c9e8fac9bdddf3adb32ef4b7df837cc7abfd6eb88f8c03ed7b9d48dea02b2' if is_below10 else '8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a' if (is_return12 or is_beyond12) else 'd6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6')
+    x=frozen_nodes(seed,2 if is_advance13 else 8 if (is_return12 or is_below10 or is_beyond12) else 6)
 else:
     x=join9.copy()
 coverage={'bones':[{'key':'b','boneId':'clavicle','file':'FMA13322.stl'},
@@ -177,8 +206,8 @@ assert np.linalg.norm(x[fixed]-pins(0),axis=1).max()<1e-9
 assert metrics(solid,x)['outsideVolumeCount']==0
 seedContact=contact.scan(x.astype(np.float32).astype(float),poses[0])[0]
 assert max(r['maxDepthIncreaseMm'] for r in seedContact)<=.1
-report=dict(stretchStrength=stretch_strength,sourceRunId=47811008886 if is_below10 else 47780876267 if (is_return12 or is_beyond12) else 47635927220 if (is_return or is_extension) else 47505719050,
-    sourceReportSha256=sha((forward if (is_return or is_extension or is_return12 or is_below10 or is_beyond12) else prior_dir)/'report.json'),seedSha256=sha(seed),
+report=dict(stretchStrength=stretch_strength,sourceRunId=47954272841 if is_advance13 else 47811008886 if is_below10 else 47780876267 if (is_return12 or is_beyond12) else 47635927220 if (is_return or is_extension) else 47505719050,
+    sourceReportSha256=sha((forward if (is_return or is_extension or is_return12 or is_below10 or is_beyond12 or is_advance13) else prior_dir)/'report.json'),seedSha256=sha(seed),
     direction='independent-return' if (is_return or is_return12 or is_below10) else 'forward',
     equilibriumToleranceMm=residual_mm,innerIterations=inner_iterations,
     frameGridSha256=sha(target_path),fixtureSha256=meta['sha256'],seedContact=seedContact,
@@ -333,7 +362,11 @@ if resume12125:
     report['resumedFrom']=dict(runId=47934815998,fullAuditRunId=47944872645,reportSha256=sha(prev_report_path),lastAcceptedIndex=prior)
     save()
     print('V077_BEYOND12_RESUME '+json.dumps(report['resumedFrom']),flush=True)
-pending=list(range(prior+1,len(poses)))
+if is_advance13:
+    assert prior==0
+    report['adaptiveGrid']=dict(primaryIndices=[2,4],bisectIndices=[1,3],preflightRunId=47971335191,seedAuditRunId=47962920611)
+    save()
+pending=[2,4] if is_advance13 else list(range(prior+1,len(poses)))
 while pending:
     i=pending.pop(0);clock=time.monotonic()
     initial,predictor=coupled_boundary_predictor(solid,x,pins(i),1000.)
