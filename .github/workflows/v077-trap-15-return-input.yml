@@ -1,0 +1,95 @@
+name: v0.77 prepare the trapezius 15 to 13 degree return rig
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-15-return-input.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-15-input
+          path: test-results/forward15/
+          run-id: 48067809553
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-13-return-input
+          path: test-results/return13/
+          run-id: 48035156884
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify the same 13 degree frame and reverse only bone trajectories
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+          const sha=x=>createHash('sha256').update(x).digest('hex');
+          const pinF='6f6cd302a2c68c099f3bb7faa1f7411c83b5dbc4d76ec3819214e36048079e74';
+          const pinR='33c147618e2a497ffdb3e6a0b0a8482461368969ec16c18d7e5ae1a44c00c33d';
+          const root='test-results', src=root+'/forward15', dst=root+'/trap-15-return-input';
+          const read=(dir,name)=>JSON.parse(readFileSync(dir+'/'+name));
+          const readGrid=(dir,pin)=>{
+            const x=readFileSync(dir+'/targets.json');
+            assert.equal(sha(x),pin);
+            return JSON.parse(x);
+          };
+          const f=readGrid(src,pinF), old=readGrid(root+'/return13',pinR);
+          const meta=({poses,...o})=>o;
+          assert.deepEqual(meta(f),meta(old));
+          assert.equal(f.axial,0);
+          assert.equal(f.neck,0);
+          assert.deepEqual(f.poses[0],old.poses[0]);
+          const poses=[...f.poses].reverse().map((p,index)=>({...p,index}));
+          const angles=Array.from({length:9},(_,i)=>15-i/4);
+          assert.deepEqual(poses.map(p=>p.elev),angles);
+          assert.deepEqual({...poses.at(-1),index:0},old.poses[0]);
+          assert.ok(poses.every(p=>p.plane===0&&p.backend==='validated-field'));
+          mkdirSync(dst,{recursive:true});
+          const grid=JSON.stringify({...f,poses},null,2);
+          const gridSha256=sha(grid);
+          writeFileSync(dst+'/targets.json',grid);
+          const allPairs=Array.from({length:4},(_,i)=>[[2*i,2*i+1],[2*i,2*i+2],[2*i+1,2*i+2]]).flat();
+          const shortBound={};
+          for (const bone of ['clavicle','scapula']){
+            const d=read(src,'rig-bound-'+bone+'.json');
+            assert.equal(d.bone,bone);
+            assert.equal(d.gridSha256,pinF);
+            assert.equal(d.intervals,12);
+            assert.equal(d.productAccepted,false);
+            assert.equal(d.normalRigContactPassed,false);
+            assert.deepEqual(d.rows.map(r=>[r.fromIndex,r.toIndex]),allPairs);
+            for(const [i,p] of f.poses.entries()) assert.deepEqual(d.poses[i],bone==='clavicle'?p.b:p.scapula);
+            // Reversing the same physical bone curve and its shortest-arc chord
+            // only maps parameter t to 1-t. This does not reverse muscle geometry
+            // or imply anything about its contact.
+            const rows=d.rows.map(r=>({...r,fromIndex:8-r.toIndex,toIndex:8-r.fromIndex}))
+              .sort((a,b)=>a.fromIndex-b.fromIndex||a.toIndex-b.toIndex);
+            assert.deepEqual(rows.map(r=>[r.fromIndex,r.toIndex]),allPairs);
+            assert.ok(rows.every(r=>0<=r.sampleMaxMm&&r.sampleMaxMm<=r.pointBoundMm&&r.pointBoundMm<.05));
+            const worst=rows.reduce((a,b)=>a.pointBoundMm>=b.pointBoundMm?a:b);
+            shortBound[bone]=worst.pointBoundMm;
+            const actual=Object.fromEntries(poses.map((p,i)=>[i,bone==='clavicle'?p.b:p.scapula]));
+            writeFileSync(dst+'/rig-bound-'+bone+'.json',JSON.stringify({...d,poses:actual,rows,worst,gridSha256,
+              reversedFromGridSha256:pinF,sourceRunId:48067809553},null,2)+'\n');
+          }
+          const result={angles,gridSha256,sourceRuns:[48067809553,48035156884],primaryIndices:[0,2,4,6,8],
+            fallbackIndices:[1,3,5,7],sameThirteenDegreeFrame:true,shortBound,solved:false,productAccepted:false};
+          writeFileSync(dst+'/preflight.json',JSON.stringify(result,null,2)+'\n');
+          console.log('V077_TRAP15_REVERSE_RIG '+JSON.stringify(result));
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-15-return-input
+          path: test-results/trap-15-return-input/
+          if-no-files-found: error
