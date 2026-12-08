@@ -10,16 +10,17 @@ const [gridPath,meshPath,bone,outPath,mode]=process.argv.slice(2);
 const waypointMode=mode==='--moving-waypoints';
 const returnMode=mode==='--lower-return';
 const pilotMode=mode==='--10-to-12-pilot';
-const beyondMode=mode==='--12-to-12125-pilot';
+const beyondSecond=mode==='--12125-to-1225-pilot';
+const beyondMode=mode==='--12-to-12125-pilot'||beyondSecond;
 assert.ok(mode===undefined||waypointMode||returnMode||pilotMode||beyondMode);
 const source=readFileSync(gridPath),stl=readFileSync(meshPath);
 const sha = data => createHash('sha256').update(data).digest('hex');
-if(!waypointMode&&!returnMode)assert.equal(sha(source),beyondMode?'7d14d907c006e6375a1e82320558e2971ea656c6c0cab173d707dc13540710e4':pilotMode?'6dd3ae1570761993d6a6d65fe06658c1b038a6057e8d1a99d22d205f51fc8e8d':'652c1e414cab20ba391a85854c7435dc98a1033d57272f0368b1ca360cdcf673');
+if(!waypointMode&&!returnMode)assert.equal(sha(source),beyondSecond?'f715360bf2cbb20503cf93f81e79f2f19ea897da91f468d78e00ebfde0a6871b':beyondMode?'7d14d907c006e6375a1e82320558e2971ea656c6c0cab173d707dc13540710e4':pilotMode?'6dd3ae1570761993d6a6d65fe06658c1b038a6057e8d1a99d22d205f51fc8e8d':'652c1e414cab20ba391a85854c7435dc98a1033d57272f0368b1ca360cdcf673');
 const scap=bone==='scapula';
 assert.ok(scap||bone==='clavicle');
 assert.equal(sha(stl),scap?'c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b':'f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be');
 const grid=JSON.parse(source);
-assert.deepEqual(grid.poses.map(p=>p.elev),beyondMode?[12,12.125]:returnMode?[...Array.from({length:22},(_,i)=>i*.375),8.0625,8.15625,8.25,8.625,8.8125,9].filter((v,i,x)=>i===0||v>x[i-1]):waypointMode?[8.625,8.8125,9,9.09375,9.1875]:pilotMode?[10,10.25,10.5,10.75,11,11.25,11.5,11.75,12]:[9,9.1875,9.375,9.5625,9.75,9.875,10]);
+assert.deepEqual(grid.poses.map(p=>p.elev),beyondSecond?[12,12.125,12.25]:beyondMode?[12,12.125]:returnMode?[...Array.from({length:22},(_,i)=>i*.375),8.0625,8.15625,8.25,8.625,8.8125,9].filter((v,i,x)=>i===0||v>x[i-1]):waypointMode?[8.625,8.8125,9,9.09375,9.1875]:pilotMode?[10,10.25,10.5,10.75,11,11.25,11.5,11.75,12]:[9,9.1875,9.375,9.5625,9.75,9.875,10]);
 if(!waypointMode&&!returnMode){assert.equal(grid.neck,0);assert.equal(grid.axial,0);}
 assert.ok(grid.poses.every((p,i)=>p.index===i&&p.plane===0&&p.backend==='validated-field'));
 const intervals=grid.poses.slice(1).map((_,i)=>[i,i+1]);
@@ -128,7 +129,7 @@ for(const ids of intervals){
   assert.ok(pointBoundMm>=sampleMaxMm && Number.isFinite(pointBoundMm));
   rows.push({fromIndex:i,toIndex:j,pointBoundMm,pivotBoundMm,sampleMaxMm});
 }
-assert.equal(rows.length,beyondMode?1:returnMode?27:waypointMode?4:pilotMode?8:6);
+assert.equal(rows.length,beyondSecond?2:beyondMode?1:returnMode?27:waypointMode?4:pilotMode?8:6);
 const summary={bone,gridSha256:sha(source),intervals:rows.length,atlasVertices:vertexCount,radiusMm,acFromScMm,
   worst:rows.reduce((a,b)=>b.pointBoundMm>a.pointBoundMm?b:a),
   derivation:'linked SC/AC cubic Hermite derivatives and rotation-matrix chord bound',
