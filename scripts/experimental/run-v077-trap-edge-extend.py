@@ -43,6 +43,8 @@ below10_dir=os.environ.get('QA_RETURN_BELOW_10')
 is_below10=below10_dir is not None
 beyond12_dir=os.environ.get('QA_BEYOND_12_FROM')
 is_beyond12=beyond12_dir is not None
+resume12125=os.environ.get('QA_RESUME_FROM_12125')
+assert not resume12125 or is_beyond12
 assert sum([is_return,is_extension,is_return12,is_below10,is_beyond12])<=1
 target_path=out/'targets.json'
 expected=[9,9.1875,9.375,9.5625,9.75,9.875,10]
@@ -120,8 +122,9 @@ elif is_beyond12:
     assert {k:v for k,v in grid.items() if k!='poses'}=={k:v for k,v in old_grid.items() if k!='poses'}
     assert {**grid['poses'][0],'index':8}==old_grid['poses'][-1]
     assert [p['elev'] for p in grid['poses']]==[12,12.125,12.25]
-    grid['poses']=grid['poses'][:2]
-    expected=[12,12.125]
+    if not resume12125:
+        grid['poses']=grid['poses'][:2]
+    expected=[12,12.125,12.25] if resume12125 else [12,12.125]
     target_path.write_text(json.dumps(grid,indent=2)+'\n')
 elif is_extension:
     expected=[10,10.25,10.5,10.75,11,11.25,11.5,11.75,12]
@@ -292,6 +295,44 @@ if timeout_dir:
                                previousInnerIterations=old_pilot['innerIterations'],disposition='runner-time-limit')
     save()
     print('V077_PILOT_RESUME '+json.dumps(report['resumedFrom']),flush=True)
+if resume12125:
+    assert prior==0 and not (resume_return12 or resume_dir or timeout_dir)
+    previous=Path(resume12125)
+    previous_grid=previous/'targets.json'
+    assert sha(previous_grid)=='7d14d907c006e6375a1e82320558e2971ea656c6c0cab173d707dc13540710e4'
+    assert json.loads(previous_grid.read_text())=={**grid,'poses':poses[:2]}
+    prev_report_path=previous/'report.json'
+    prev=json.loads(prev_report_path.read_text())
+    assert prev['frameGridSha256']==sha(previous_grid)
+    for k in ('seedSha256','sourceRunId','sourceReportSha256','fixtureSha256','direction','stretchStrength','equilibriumToleranceMm','innerIterations'):
+        assert prev[k]==report[k],k
+    assert prev['completed'] and prev['lastAcceptedIndex']==1 and prev['lastAcceptedDeg']==12.125 and not prev['rejected']
+    accepted,=prev['rows']
+    assert accepted['passed'] and accepted['fromIndex']==0 and accepted['index']==1 and accepted['elev']==12.125
+    assert accepted['file']=='accepted-001-index-001.npz'
+    src_frame=previous/accepted['file']
+    assert sha(src_frame)==accepted['sha256']=='323b81c90b338d043928d2647ceeb7ccc757fb636cd3f4898b2966fe27ce4feb'
+    for bone in ('b','scapula'):
+        audit_root=Path(os.environ['QA_AUDIT_12125'])/bone
+        audit_path,=audit_root.rglob('report.json')
+        audit=json.loads(audit_path.read_text())
+        assert audit['bone']==bone and audit['actualRigUpperBoundApplied'] and audit['allIntervalsPassed']
+        assert audit['sourceRuns']==[47780876267,47934815998]
+        assert audit['snapshotSha256']=={'0':sha(seed),'1':sha(src_frame)}
+        row,=audit['rows']
+        assert row['passed'] and row['fromDeg']==12 and row['toDeg']==12.125
+        assert row['combinedCertifiedUpperMm']<=.1
+    x=frozen_nodes(src_frame,1)
+    assert np.linalg.norm(x[fixed]-pins(1),axis=1).max()<1e-9
+    assert metrics(solid,x)['outsideVolumeCount']==0
+    assert max(r['maxDepthIncreaseMm'] for r in contact.scan(x.astype(np.float32).astype(float),poses[1])[0])<=.1
+    shutil.copyfile(src_frame,out/accepted['file'])
+    active.update(accepted['solver']['pathActiveCellIds'])
+    prior=1
+    report['rows'].append(accepted)
+    report['resumedFrom']=dict(runId=47934815998,fullAuditRunId=47944872645,reportSha256=sha(prev_report_path),lastAcceptedIndex=prior)
+    save()
+    print('V077_BEYOND12_RESUME '+json.dumps(report['resumedFrom']),flush=True)
 pending=list(range(prior+1,len(poses)))
 while pending:
     i=pending.pop(0);clock=time.monotonic()
