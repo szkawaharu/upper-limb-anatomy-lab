@@ -23,12 +23,22 @@ beyond_second=os.environ.get('QA_BEYOND12_SECOND_INTERVAL')=='1'
 beyond_first=os.environ.get('QA_BEYOND12_INTERVAL')=='1'
 assert not (beyond_first and beyond_second)
 beyond=beyond_first or beyond_second
-assert sum([const_start,pilot_prefix,pilot_final,return_prefix,return_lower,beyond])<=1
+advance13=os.environ.get('QA_ADVANCE13_FULL')=='1'
+assert sum([const_start,pilot_prefix,pilot_final,return_prefix,return_lower,beyond,advance13])<=1
 return_mode=return_prefix or return_lower
 pilot_tail=pilot_prefix or pilot_final
 pilot=const_start or pilot_tail
-assert p['completed'] and p['lastAcceptedDeg']==(12 if (return_mode or beyond) else 10 if pilot else 9)
-if beyond:
+assert p['completed'] and p['lastAcceptedDeg']==(12.25 if advance13 else 12 if (return_mode or beyond) else 10 if pilot else 9)
+if advance13:
+    assert f['completed'] and not f['rejected'] and not f['productAccepted']
+    assert f['direction']=='forward' and f['sourceRunId']==47954272841
+    assert f['lastAcceptedIndex']==4 and f['lastAcceptedDeg']==13
+    assert f['frameGridSha256']=='ad9ec1988f900cbc16e9e99ba069543a5d2f9d1b2d9ec6a27929a1b1e6a7f68c'
+    assert [(r['fromIndex'],r['index']) for r in f['rows']]==[(0,2),(2,4)]
+    assert [r['sha256'] for r in f['rows']]==[
+        '714d057048ef4e32a66b9c954577900a29fbbb65c2df547ffb9916f13429317f',
+        '47ae85a34a5e04a1a3d8de4379f322dfc9e9843199c76a811e8a5c477c1d1e22']
+elif beyond:
     assert f['completed'] and not f['rejected'] and not f['productAccepted']
     assert f['direction']=='forward' and f['sourceRunId']==47780876267
     assert f['lastAcceptedIndex']==(2 if beyond_second else 1) and f['lastAcceptedDeg']==(12.25 if beyond_second else 12.125)
@@ -70,7 +80,11 @@ else:
 assert f['sourceReportSha256']==sha(seed_dir/'report.json')
 target=ext/'targets.json';assert sha(target)==f['frameGridSha256']
 grid=json.loads(target.read_text());poses=grid['poses'];scale=grid['worldUnitsPerMm']
-assert [t['elev'] for t in poses]==([12,12.125,12.25] if beyond_second else [12,12.125] if beyond_first else [12,11.75,11.5,11.25,11,10.75,10.5,10.25,10] if return_lower else [12,11.75,11.5,11.25,11] if return_prefix else [10,10.25,10.5,10.75,11,11.25,11.5,11.75,12] if pilot else [9,9.1875,9.375,9.5625,9.75,9.875,10])
+assert [t['elev'] for t in poses]==([12.25,12.375,12.5,12.75,13] if advance13 else [12,12.125,12.25] if beyond_second else [12,12.125] if beyond_first else [12,11.75,11.5,11.25,11,10.75,10.5,10.25,10] if return_lower else [12,11.75,11.5,11.25,11] if return_prefix else [10,10.25,10.5,10.75,11,11.25,11.5,11.75,12] if pilot else [9,9.1875,9.375,9.5625,9.75,9.875,10])
+if advance13:
+    seed_grid=seed_dir/'targets.json'
+    assert sha(seed_grid)==p['frameGridSha256']=='f715360bf2cbb20503cf93f81e79f2f19ea897da91f468d78e00ebfde0a6871b'
+    assert {**poses[0],'index':2}==json.loads(seed_grid.read_text())['poses'][-1]
 if beyond:
     seed_grid=seed_dir/'targets.json'
     assert sha(seed_grid)==p['frameGridSha256']=='6dd3ae1570761993d6a6d65fe06658c1b038a6057e8d1a99d22d205f51fc8e8d'
@@ -78,23 +92,25 @@ if beyond:
 nodes={};solid=None;hashes={}
 initial=p['rows'][-1]
 seed10='d6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6'
-assert f['seedSha256']==initial['sha256']==('8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a' if (return_mode or beyond) else seed10 if pilot else 'b88fdbe455e59d5b90c4de1137120b899033cd6d720ca977e5ea2f2203f1a2b3')
-if not (pilot_tail or return_mode or beyond): assert f['rows'][-1]['sha256']==('afd2f0999a49ef5edcaec94e88f070edf2f214fa9c6d4fe1b10e3be7a2204316' if const_start else seed10)
+assert f['seedSha256']==initial['sha256']==('5d665488de75dcc24bf9df4a000edd89ebb90da8d52eaeef43c6552f7bc4b365' if advance13 else '8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a' if (return_mode or beyond) else seed10 if pilot else 'b88fdbe455e59d5b90c4de1137120b899033cd6d720ca977e5ea2f2203f1a2b3')
+if not (pilot_tail or return_mode or beyond or advance13): assert f['rows'][-1]['sha256']==('afd2f0999a49ef5edcaec94e88f070edf2f214fa9c6d4fe1b10e3be7a2204316' if const_start else seed10)
 for i,(folder,e) in enumerate([(seed_dir,initial)]+[(ext,r) for r in f['rows']]):
+    pose_i=i*2 if advance13 else i
+    if i and advance13: assert e['fromIndex']==pose_i-2 and e['index']==pose_i and e['elev']==poses[pose_i]['elev']
     path=folder/e['file'];assert path.parent==folder and sha(path)==e['sha256'] and e['passed']
     if i and (pilot_tail or return_mode or beyond): assert e['fromIndex']==i-1 and e['elev']==poses[i]['elev']
     with np.load(path,allow_pickle=False) as a:
-        assert int(a['index'])==e['index'] and e['index']==((8 if (return_mode or beyond) else 6 if pilot else 96) if i==0 else i)
+        assert int(a['index'])==e['index'] and e['index']==((2 if advance13 else 8 if (return_mode or beyond) else 6 if pilot else 96) if i==0 else pose_i)
         if solid is None:
             solid=Solid(a['rest'],a['tets'],a['fixed']);faces=a['faces'].copy();center=a['center'].copy();classes=a['classes'].copy()
         for k,v in [('rest',solid.rest),('tets',solid.tets),('fixed',solid.fixed),('faces',faces),('center',center),('classes',classes)]:assert np.array_equal(a[k],v),k
         z=a['nodes'].copy()
-        assert np.linalg.norm(z[solid.fixed]-boundary_targets(solid.rest,solid.fixed,classes,poses[i],center,scale),axis=1).max()<1e-9
-        nodes[i]=z.astype(np.float32).astype(float);hashes[str(i)]=e['sha256']
-assert sorted(nodes)==list(range(3 if beyond_second else 2 if beyond_first else 9 if return_lower else 5 if return_prefix else 9 if pilot_final else 8 if pilot_prefix else 2 if const_start else 7))
-intervals=list(zip(range(len(poses)-1),range(1,len(poses))))
-group=int(os.environ['QA_GROUP']);assert group in range(2 if return_mode else 1 if (const_start or pilot_final or beyond) else 3)
-selected=intervals[-1:] if beyond_second else intervals if beyond_first else intervals[4+2*group:6+2*group] if return_lower else intervals[-1:] if pilot_final else intervals[1+2*group:3+2*group] if pilot_prefix else intervals[:1] if const_start else intervals[2*group:2*group+2]
+        assert np.linalg.norm(z[solid.fixed]-boundary_targets(solid.rest,solid.fixed,classes,poses[pose_i],center,scale),axis=1).max()<1e-9
+        nodes[pose_i]=z.astype(np.float32).astype(float);hashes[str(pose_i)]=e['sha256']
+assert sorted(nodes)==([0,2,4] if advance13 else list(range(3 if beyond_second else 2 if beyond_first else 9 if return_lower else 5 if return_prefix else 9 if pilot_final else 8 if pilot_prefix else 2 if const_start else 7)))
+intervals=[(0,2),(2,4)] if advance13 else list(zip(range(len(poses)-1),range(1,len(poses))))
+group=int(os.environ['QA_GROUP']);assert group in range(2 if return_mode else 1 if (const_start or pilot_final or beyond or advance13) else 3)
+selected=intervals if advance13 else intervals[-1:] if beyond_second else intervals if beyond_first else intervals[4+2*group:6+2*group] if return_lower else intervals[-1:] if pilot_final else intervals[1+2*group:3+2*group] if pilot_prefix else intervals[:1] if const_start else intervals[2*group:2*group+2]
 retry=True
 budget=2000000
 cal=json.loads(Path('docs/validation/v076/source-bones/browser-numeric/rig-calibration.json').read_text());assert scale==cal['scale']
@@ -128,7 +144,7 @@ for r in bounds['rows']:
     bound=r['pointBoundMm']
     assert key not in reserves and np.isfinite(bound) and bound>0
     # The partial audit certifies only the selected interval, not the later grid.
-    if not (pilot_tail or return_mode) and (not const_start or key in selected):
+    if not (pilot_tail or return_mode or advance13) and (not const_start or key in selected):
         assert bound<.01, (key,bound)
     reserves[key]=np.ceil(r['pointBoundMm']*1000)/1000
 assert sorted(reserves)==intervals
@@ -149,7 +165,7 @@ def signed_query(v):
     return signed
 synthetic()
 n=int(faces.max()+1);rest=solid.rest[:n];rows=[]
-report=dict(group=group,expectedIntervals=selected,relativeTaylorBound=retry,maxCells=budget,sourceRuns=([47780876267,47954272841] if beyond_second else [47780876267,47934815998] if beyond_first else [47780876267,47811008886] if return_lower else [47780876267,47802513316] if return_prefix else [47635927220,47780876267] if pilot_final else [47635927220,47764257134] if pilot_prefix else [47635927220,47760670391] if const_start else [47505719050,47635927220]),snapshotSha256=hashes,bone=bone_key,boneSha256=sha(path),
+report=dict(group=group,expectedIntervals=selected,relativeTaylorBound=retry,maxCells=budget,sourceRuns=([47954272841,47979225194] if advance13 else [47780876267,47954272841] if beyond_second else [47780876267,47934815998] if beyond_first else [47780876267,47811008886] if return_lower else [47780876267,47802513316] if return_prefix else [47635927220,47780876267] if pilot_final else [47635927220,47764257134] if pilot_prefix else [47635927220,47760670391] if const_start else [47505719050,47635927220]),snapshotSha256=hashes,bone=bone_key,boneSha256=sha(path),
     motion='stored float32 muscle vertices linear; bone endpoint SLERP',actualRigUpperBoundApplied=True,rigBoundSha256=sha(bound_path),allFiguresNumericalModelOnly=True,
     allBonesValidated=False,productAccepted=False,rows=rows)
 for i,j in selected:
