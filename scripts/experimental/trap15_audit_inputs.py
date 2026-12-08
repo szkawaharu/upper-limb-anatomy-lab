@@ -10,6 +10,7 @@ GRID_SHA = '6f6cd302a2c68c099f3bb7faa1f7411c83b5dbc4d76ec3819214e36048079e74'
 SEED_GRID_SHA = 'ad9ec1988f900cbc16e9e99ba069543a5d2f9d1b2d9ec6a27929a1b1e6a7f68c'
 SOURCE_RUNS = [47979225194,48067963708]
 STAGE1475_RUN = 48119142920
+FINAL15_RUN = 48136694510
 ALLOWED = [(a,b) for i in range(0,8,2) for a,b in [(i,i+1),(i,i+2),(i+1,i+2)]]
 ANGLES = [13+i/4 for i in range(9)]
 
@@ -38,8 +39,15 @@ def entries(seed,ext,*,stage_override=False):
     assert p['productAccepted'] is False and p['direction']=='forward'
     partial=os.environ.get('QA_TRAP15_PREFIX')=='1' and not stage_override
     stage=stage_override or os.environ.get('QA_TRAP1475_ONLY')=='1'
-    assert not (partial and stage)
-    if stage:
+    final=os.environ.get('QA_TRAP15_FINAL_ONLY')=='1'
+    assert sum([partial,stage,final])<=1
+    if final:
+        assert f['completed'] and f['lastAcceptedIndex']==8 and f['lastAcceptedDeg']==15
+        assert f['boundedTargetIndex']==8 and f['boundedStageCompleted'] is True
+        assert f['resumedFrom1475']['runId']==STAGE1475_RUN
+        assert f['resumedFrom1475']['fullAuditRunId']==48131255719
+        assert f['resumedFrom1475']['sourceSnapshotSha256']=='e4d298447816c0535a3edd83978887dfd6b876d5540901fe6ef6182a8d108c3b'
+    elif stage:
         assert f['boundedTargetIndex']==7 and f['boundedStageCompleted'] is True
         assert f['lastAcceptedIndex']==7 and f['lastAcceptedDeg']==14.75 and f['completed'] is False
         assert f['resumedFrom']['runId']==SOURCE_RUNS[1]
@@ -80,6 +88,9 @@ def entries(seed,ext,*,stage_override=False):
         pairs=[(0,2),(2,4),(4,6)]+([(6,7)] if stage else [])
     else:
         pairs=chain(f['rows'],f['rejected'])
+        if final:
+            assert pairs==[(0,2),(2,4),(4,6),(6,7),(7,8)]
+            assert f['rows'][-2]['sha256']==f['resumedFrom1475']['sourceSnapshotSha256']
     out=[]
     for root,row in [(seed,head)]+[(ext,row) for row in f['rows']]:
         path=root/row['file']
