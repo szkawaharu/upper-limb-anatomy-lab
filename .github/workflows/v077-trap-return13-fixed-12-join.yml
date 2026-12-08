@@ -1,0 +1,132 @@
+name: v0.77 verify the fixed 12 degree return join
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-return13-fixed-12-join.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  join:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        bone: [b, scapula]
+    env:
+      QA_BONE: ${{ matrix.bone }}
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-extend-12
+          path: test-results/older-return-seed
+          run-id: 47780876267
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-return-13
+          path: test-results/new-return-end
+          run-id: 48045281383
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - name: Verify the two saved shapes and the short fixed-pose connection
+        run: |
+          set -euo pipefail
+          case "$QA_BONE" in b) file=FMA13322.stl;; scapula) file=FMA13395.stl;; *) exit 2;; esac
+          curl --fail --retry 3 -L "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$file" -o "test-results/$file"
+          PYTHONPATH=scripts/experimental python - <<'PY'
+          import os,json,hashlib
+          from pathlib import Path
+          import numpy as np
+          import trimesh
+          from volumetric_reference import Solid
+          from material_pose import boundary_targets
+          from linear_volume_band import certify
+          from linear_swept_separation import screen_linear_motion
+          from linear_shared_feature import audit_shared_motion
+          from continuous_bone_triangle_depth import screen_triangle_depth,synthetic
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          root=Path('test-results')
+          dirs=[root/'new-return-end',root/'older-return-seed']
+          pins=['6835037ab89a30591a78dd20c8cb116ecc924f392282d5232dcf090c7c2f84a6','8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a']
+          grid_pins=['33c147618e2a497ffdb3e6a0b0a8482461368969ec16c18d7e5ae1a44c00c33d','6dd3ae1570761993d6a6d65fe06658c1b038a6057e8d1a99d22d205f51fc8e8d']
+          meta=[];st=[];frames=[]
+          for d,digest,gh,index in zip(dirs,pins,grid_pins,(6,8)):
+              report=json.loads((d/'report.json').read_text())
+              assert report['completed'] and report['lastAcceptedDeg']==12 and not report['rejected']
+              assert report['lastAcceptedIndex']==index and not report['productAccepted']
+              assert report['direction']==('independent-return' if index==6 else 'forward')
+              row=report['rows'][-1];path=d/row['file'];assert path.parent==d
+              assert row['passed'] and row['elev']==12 and row['index']==index
+              assert sha(path)==row['sha256']==digest
+              tgt=d/'targets.json';assert sha(tgt)==report['frameGridSha256']==gh
+              grid=json.loads(tgt.read_text());pose=grid['poses'][-1]
+              frames.append({k:v for k,v in pose.items() if k!='index'})
+              meta.append((grid['id'],grid['worldUnitsPerMm'],report['fixtureSha256']))
+              with np.load(path,allow_pickle=False) as a:
+                  assert int(a['index'])==index
+                  st.append({k:a[k].copy() for k in ['rest','tets','fixed','faces','center','classes','nodes']})
+          assert frames[0]==frames[1] and meta[0]==meta[1]
+          m,o=st;assert all(np.array_equal(m[k],o[k]) for k in m if k!='nodes')
+          center=m['center'];scale=meta[0][1];pose=frames[0];faces=m['faces']
+          solid=Solid(m['rest'],m['tets'],m['fixed'])
+          target=boundary_targets(solid.rest,solid.fixed,m['classes'],pose,center,scale)
+          assert all(np.linalg.norm(n['nodes'][solid.fixed]-target,axis=1).max()<1e-9 for n in st)
+          x,y=(n['nodes'].astype(np.float32).astype(float) for n in st)
+          n=int(faces.max()+1);assert n==23187 and len(faces)==46402
+          neutral=solid.rest[:n];q=(neutral-neutral.min(axis=0))/np.ptp(neutral,axis=0)
+          edge=(q[:,0]>=.75)&(q[:,1]<=.06)
+          dist=np.linalg.norm(x-y,axis=1)
+          assert np.isfinite(dist).all() and edge.any()
+          name=os.environ['QA_BONE']
+          stl,digest={'b':('FMA13322.stl','f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be'),
+                    'scapula':('FMA13395.stl','c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b')}[name]
+          path=root/stl;assert sha(path)==digest
+          cal=json.loads(Path('docs/validation/v076/source-bones/browser-numeric/rig-calibration.json').read_text())
+          assert cal['scale']==scale
+          bone=trimesh.load_mesh(path,process=True);assert bone.is_watertight and bone.is_winding_consistent
+          Q=np.array([[-1,0,0],[0,0,1],[0,1,0]],float)
+          offset=np.asarray(cal['landmarks']['SC'])/scale-Q@np.array([-14.91024,-129.66467,1341.37453])
+          bone.vertices=np.asarray(bone.vertices)@Q.T+offset-center/scale
+          def signed_query(v):
+              lo,hi=bone.bounds
+              box=np.linalg.norm(np.maximum(np.maximum(lo-v,v-hi),0),axis=1)
+              signed=-box;ids=np.flatnonzero(box==0)
+              for k in range(0,len(ids),128):
+                  use=ids[k:k+128]
+                  _,d,_=trimesh.proximity.closest_point(bone,v[use])
+                  signed[use]=np.where(bone.contains(v[use]),d,-d)
+              return signed
+          bone_pose=pose[name]
+          to_mm=lambda local:(local+np.asarray(bone_pose['rest'])-center)/scale
+          synthetic()
+          contact=screen_triangle_depth(neutral[faces],(x[:n]*scale+center)[faces],(y[:n]*scale+center)[faces],
+              bone_pose['q'],bone_pose['q'],bone_pose['p'],bone_pose['p'],scale,to_mm,signed_query,
+              tolerance=.1,max_cells=2000000,relative_bound=True)
+          volume=certify(solid.edges(x)@solid.inverse,solid.edges(y)@solid.inverse)
+          distinct=screen_linear_motion(x[:n],y[:n],faces);shared=audit_shared_motion(x[:n],y[:n],faces)
+          diff_ok=float(dist[:n].max())<=.001
+          ok=bool(diff_ok and contact['allTriangleDepthIntervalsWithinGuard'] and volume['allElementsWithinGuard'] and
+                  distinct['allNonadjacentPairsSeparatedByScreen'] and shared['allSharedPairsSeparatedBeyondSharedFeature'])
+          data=dict(bone=name,angle=12,snapshotSha256=pins,geometryJoinOnly=True,productAccepted=False,
+                    surfaceMaxMm=float(dist[:n].max()),shoulderEdgeMaxMm=float(dist[:n][edge].max()),
+                    volumeNodesMaxMm=float(dist.max()),joinSurfaceGuardMm=.001,shapeMatched=diff_ok,
+                    depth=contact,volume=volume,distinct=distinct,shared=shared,passed=ok)
+          (root/'trap-return13-fixed-12-join.json').write_text(json.dumps(data,indent=2,allow_nan=False)+'\n')
+          print('V077_FIXED_RETURN_JOIN '+json.dumps({k:v for k,v in data.items() if k not in ('volume','distinct','shared')}))
+          if not ok:raise SystemExit(2)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap-return13-fixed-12-join-${{ matrix.bone }}
+          path: test-results/trap-return13-fixed-12-join.json
+          if-no-files-found: error
