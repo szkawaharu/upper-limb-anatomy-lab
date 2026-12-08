@@ -10,7 +10,7 @@ GRID_SHA = '6f6cd302a2c68c099f3bb7faa1f7411c83b5dbc4d76ec3819214e36048079e74'
 SEED_GRID_SHA = 'ad9ec1988f900cbc16e9e99ba069543a5d2f9d1b2d9ec6a27929a1b1e6a7f68c'
 SOURCE_RUNS = [47979225194,48067963708]
 STAGE1475_RUN = 48119142920
-FINAL15_RUN = 48136694510
+FINAL15_RUN = 48148738717
 ALLOWED = [(a,b) for i in range(0,8,2) for a,b in [(i,i+1),(i,i+2),(i+1,i+2)]]
 ANGLES = [13+i/4 for i in range(9)]
 
@@ -44,6 +44,8 @@ def entries(seed,ext,*,stage_override=False):
     if final:
         assert f['completed'] and f['lastAcceptedIndex']==8 and f['lastAcceptedDeg']==15
         assert f['boundedTargetIndex']==8 and f['boundedStageCompleted'] is True
+        assert f['rhoSchedule']==[300.,1000.,3000.,5000.,7500.,10000.]
+        assert f['rows'][-1]['sha256']=='5b84d7e7f84a7b6e205fb05c936ee48b0075653aab04a8785b465a379cae1040'
         assert f['resumedFrom1475']['runId']==STAGE1475_RUN
         assert f['resumedFrom1475']['fullAuditRunId']==48131255719
         assert f['resumedFrom1475']['sourceSnapshotSha256']=='e4d298447816c0535a3edd83978887dfd6b876d5540901fe6ef6182a8d108c3b'

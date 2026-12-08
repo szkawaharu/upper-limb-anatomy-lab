@@ -27,11 +27,16 @@ jobs:
         id: solver
         with:
           script: |
-            const {data:r} = await github.rest.actions.getWorkflowRun({...context.repo,run_id:48136694510});
-            if (r.head_sha !== '571dc2414e9f5e71d773bd22da12c3ef038ac8a4' ||
+            const {data:r} = await github.rest.actions.getWorkflowRun({...context.repo,run_id:48148738717});
+            if (r.head_sha !== '9a92a2a22f3e89c856609e2700277b16bc15c3e7' ||
                 r.head_branch !== 'redesign/v077-muscle') throw new Error('Unexpected source run');
             core.info(`Pinned solve: ${r.status} / ${r.conclusion}`);
-            core.setOutput('passed', r.status === 'completed' && r.conclusion === 'success' ? 'true' : 'false');
+            if (r.status !== 'completed' || r.conclusion !== 'success') throw new Error('Pinned solve did not succeed');
+            const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:16212792264});
+            if (a.expired || a.name !== 'trap15-ramp' || a.workflow_run.id !== r.id ||
+                a.digest !== 'sha256:e0e6cd07b6abb683eada0b301b5daa92c57335dcfd28134855c74834f89a8156')
+              throw new Error('Unexpected final archive');
+            core.setOutput('passed','true');
   contact:
     needs: ready
     if: needs.ready.outputs.solver-passed == 'true'
@@ -64,9 +69,9 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/download-artifact@v4
         with:
-          name: trap15-final
+          name: trap15-ramp
           path: test-results/trap15-result
-          run-id: 48136694510
+          run-id: 48148738717
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/download-artifact@v4
         with:
@@ -111,9 +116,9 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/download-artifact@v4
         with:
-          name: trap15-final
+          name: trap15-ramp
           path: test-results/trap15-result
-          run-id: 48136694510
+          run-id: 48148738717
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - run: python -m pip install -r scripts/calibration/requirements.txt
       - run: |
