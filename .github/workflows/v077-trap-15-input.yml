@@ -1,0 +1,118 @@
+name: v0.77 prepare verified trapezius motion from 13 to 15 degrees
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-15-input.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-advance-13
+          path: test-results/seed13/
+          run-id: 47979225194
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: trap-13-full-contact-*
+          path: test-results/audit13/
+          run-id: 47990770780
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify the saved 13 degree shape and independently regenerate the next poses
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {readFileSync,readdirSync,writeFileSync,mkdirSync} from 'node:fs';
+          const hash = src => createHash('sha256').update(src).digest('hex');
+          const read = f => JSON.parse(readFileSync(f));
+          const base='test-results/seed13';
+          const gridPath=base+'/targets.json';
+          const gridSha=hash(readFileSync(gridPath));
+          assert.equal(gridSha,'ad9ec1988f900cbc16e9e99ba069543a5d2f9d1b2d9ec6a27929a1b1e6a7f68c');
+          const grid=read(gridPath), report=read(base+'/report.json');
+          assert.deepEqual(grid.poses.map(x=>x.elev),[12.25,12.375,12.5,12.75,13]);
+          assert.equal(grid.axial,0);
+          assert.equal(grid.neck,0);
+          assert.equal(report.frameGridSha256,gridSha);
+          assert.equal(report.completed,true);
+          assert.equal(report.productAccepted,false);
+          assert.deepEqual(report.rejected,[]);
+          assert.equal(report.lastAcceptedDeg,13);
+          assert.deepEqual(report.rows.map(r=>r.index),[2,4]);
+          assert.ok(report.rows.every(r=>r.passed===true));
+          const last=report.rows.at(-1);
+          assert.equal(last.elev,13);
+          assert.equal(last.file,'accepted-002-index-004.npz');
+          const seedHash=hash(readFileSync(base+'/'+last.file));
+          assert.equal(seedHash,last.sha256);
+          assert.equal(seedHash,'47ae85a34a5e04a1a3d8de4379f322dfc9e9843199c76a811e8a5c477c1d1e22');
+          for (const bone of ['b','scapula']) {
+            const root='test-results/audit13/trap-13-full-contact-'+bone+'-0';
+            const matches=readdirSync(root,{recursive:true}).filter(p=>p.split('/').at(-1)==='report.json');
+            assert.equal(matches.length,1);
+            const audit=read(root+'/'+matches[0]);
+            assert.equal(audit.bone,bone);
+            assert.equal(audit.actualRigUpperBoundApplied,true);
+            assert.equal(audit.allIntervalsPassed,true);
+            assert.equal(audit.snapshotSha256['4'],seedHash);
+            assert.deepEqual(audit.expectedIntervals,[[0,2],[2,4]]);
+            assert.deepEqual(audit.sourceRuns,[47954272841,47979225194]);
+            assert.equal(audit.rows.length,2);
+            assert.ok(audit.rows.every(row=>row.passed===true && row.combinedCertifiedUpperMm<=.1));
+          }
+          for (const f of ['engine/math','anatomy/shoulder-rig-data','engine/joint-frames','engine/pose-field',
+            'anatomy/shoulder-pose-field-v076','anatomy/thorax-contact-data-v076','engine/convex-contact','engine/shoulder-kinematics'])
+            await import('./'+f+'.js');
+          const fixture=read('docs/validation/v076/contact-rms/rig-calibration.json');
+          const ref=read('tests/fixtures/v076-trap-upper-reference/metadata.json');
+          assert.equal(report.fixtureSha256,ref.sha256);
+          assert.equal(fixture.scale,grid.worldUnitsPerMm);
+          const rig=new ShoulderKinematics.ShoulderModel(fixture);
+          const angles=Array.from({length:9},(_,i)=>13+i/4);
+          const poses=angles.map((elev,index)=>{
+            const p=rig.pose({elev,plane:0,axial:0,sync:true});
+            assert.equal(p.diagnostics.backend,'validated-field');
+            assert.ok(p.bones.clavicle && p.bones.scapula);
+            return {index,elev,plane:0,a:AnatomyMath.identity(),b:p.bones.clavicle,scapula:p.bones.scapula,backend:p.diagnostics.backend};
+          });
+          assert.deepEqual({...poses[0],index:4},grid.poses.at(-1));
+          for(let i=1;i<poses.length;i++){
+            assert.notDeepEqual(poses[i].b,poses[i-1].b);
+            assert.notDeepEqual(poses[i].scapula,poses[i-1].scapula);
+          }
+          const out='test-results/trap-15-input';
+          mkdirSync(out,{recursive:true});
+          const targets=JSON.stringify({...grid,poses},null,2);
+          writeFileSync(out+'/targets.json',targets);
+          const result={seedHash,gridHash:hash(targets),angles,primaryIndices:[0,2,4,6,8],fallbackIndices:[1,3,5,7],
+            verifiedAuditRun:47990770780,sameStartPose:true,solved:false,productAccepted:false};
+          writeFileSync(out+'/preflight.json',JSON.stringify(result,null,2)+'\n');
+          console.log('V077_TRAP15_PREFLIGHT '+JSON.stringify(result));
+          JS
+      - name: Bound actual bone interpolation for primary and bisected steps
+        run: |
+          set -euo pipefail
+          d=test-results/trap-15-input
+          g=$(node -p 'require("./test-results/trap-15-input/preflight.json").gridHash')
+          node --check scripts/experimental/audit-v077-trap-edge-rig-bound.mjs
+          for pair in clavicle:FMA13322 scapula:FMA13395; do
+            bone=${pair%:*}; atlas=${pair#*:}
+            curl --fail --retry 3 -sSL "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$atlas.stl" -o "/tmp/$atlas.stl"
+            node scripts/experimental/audit-v077-trap-edge-rig-bound.mjs "$d/targets.json" "/tmp/$atlas.stl" "$bone" "$d/rig-bound-$bone.json" --13-to-15-pilot "$g"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-15-input
+          path: test-results/trap-15-input/
+          if-no-files-found: error
