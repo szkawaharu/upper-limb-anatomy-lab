@@ -29,7 +29,12 @@ jobs:
             if (r.head_sha !== 'adcb2fbb100c84bb32df3176d506f1539e079b49' ||
                 r.head_branch !== 'redesign/v077-muscle') throw new Error('Unexpected source run');
             core.info(`Pinned solve: ${r.status} / ${r.conclusion}`);
-            core.setOutput('passed', r.status==='completed' && r.conclusion==='success' ? 'true' : 'false');
+            if (r.status !== 'completed' || r.conclusion !== 'success') throw new Error('Pinned return solve failed');
+            const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:16231202051});
+            if (a.expired || a.name !== 'trap15-return-first' || a.workflow_run.id !== r.id ||
+                a.digest !== 'sha256:cfe2e61db54f2b087f7dd488d10339a84bb2a42352fe45652ca8c7a19c539e95')
+              throw new Error('Unexpected first return archive');
+            core.setOutput('passed','true');
   contact:
     needs: ready
     if: needs.ready.outputs.solver-passed == 'true'

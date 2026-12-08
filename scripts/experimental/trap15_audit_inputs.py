@@ -144,6 +144,7 @@ def return15_first(seed,ext):
     assert seedrow['passed'] and seedrow['index']==8 and seedrow['elev']==15
     assert seedrow['sha256']==b['seedSha256']==RETURN15_SEED
     assert (row['fromIndex'],row['index'],row['elev'],row['passed'])==(0,1,14.75,True)
+    assert row['sha256']=='0452403755121d8021989576aaac5cda73553080138fb67b41e03d6c7c1ae146'
     for root,entry in ((seed,seedrow),(ext,row)):
         path=root/entry['file']
         assert path.parent==root and sha(path)==entry['sha256']
