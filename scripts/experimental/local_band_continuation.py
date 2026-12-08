@@ -22,11 +22,16 @@ def metrics(solid,x):
                 principalStretchRange=[float(s.min()),float(s.max())],
                 maxConditionF=float(np.max(s[:,0]/s[:,-1])))
 
-def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=None,target=None,path_reference=None,path_cells=(),stretch_strength=100.,equilibrium_tolerance_mm=.001,path_destination=None):
+def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=None,target=None,path_reference=None,path_cells=(),stretch_strength=100.,equilibrium_tolerance_mm=.001,path_destination=None,rho_schedule=None):
     if not np.isfinite(stretch_strength) or stretch_strength<=0:
         raise ValueError('Stretch strength must be finite and positive')
     if not np.isfinite(equilibrium_tolerance_mm) or not 0 < equilibrium_tolerance_mm <= .001:
         raise ValueError('Equilibrium tolerance must be positive and no looser than 0.001 mm')
+    default_rhos=(300.,1000.,3000.,10000.)
+    rhos=tuple(rho_schedule) if rho_schedule is not None else default_rhos
+    if not (rhos and all(np.isfinite(r) and r>0 for r in rhos) and
+            all(x<y for x,y in zip(rhos,rhos[1:])) and rhos[0]==300. and rhos[-1]==10000.):
+        raise ValueError('Invalid bounded penalty continuation')
     x=initial.copy()
     pins=x[solid.fixed].copy()
     baseline=metrics(solid,x)
@@ -66,7 +71,7 @@ def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=
     multipliers=np.zeros((2,len(solid.tets)))
     stretch=StretchBand(solid,stretch_strength)
     for i in range(outer_steps):
-        rho=(300.,1000.,3000.,10000.)[min(i,3)]
+        rho=rhos[min(i,len(rhos)-1)]
         band=VolumeBand(solid,rho,multipliers=multipliers)
         potentials=[band,stretch]
         path_bands=[]
@@ -108,7 +113,7 @@ def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=
             depth=max(r['maxDepthIncreaseMm'] for r in bone.state(trial)[1])
         residual=float(np.linalg.norm(solid.factor.solve(g[solid.free]),axis=1).max(initial=0))
         row=dict(iteration=i+1,rho=rho,residualMm=residual,
-                 innerConverged=bool(info['converged']),maxDepthIncreaseMm=depth,contactPenalty=penalty,**metrics(solid,trial))
+                 innerConverged=bool(info['converged']),innerReason=info['reason'],innerIterationsTaken=info['iterations'],maxDepthIncreaseMm=depth,contactPenalty=penalty,**metrics(solid,trial))
         rows.append(row)
         if not info['converged'] or not np.isfinite(residual) or residual>=equilibrium_tolerance_mm:
             return result(False,'equilibrium-failed')

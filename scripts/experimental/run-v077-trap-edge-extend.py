@@ -533,6 +533,11 @@ if resume1475:
         sourceSnapshotSha256=row['sha256'],auditReportSha256=audit_sha)
     save()
     print('V077_TRAP_1475_RESUME '+json.dumps(report['resumedFrom1475']),flush=True)
+rho_ramp=os.environ.get('QA_TRAP_RHO_RAMP')=='1'
+assert not rho_ramp or resume1475
+if rho_ramp:
+    report['rhoSchedule']=[300.,1000.,3000.,5000.,7500.,10000.]
+    save()
 pending=[8] if resume1475 else [7] if resume145 else [2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
 while pending:
     i=pending.pop(0);clock=time.monotonic()
@@ -542,7 +547,7 @@ while pending:
         row.update(passed=False,reason='nonpositive-predictor')
     else:
         z,detail=solve_band(solid,initial,contact=contact,target=poses[i],path_reference=x,path_cells=active,stretch_strength=stretch_strength,
-                            iterations=inner_iterations,equilibrium_tolerance_mm=residual_mm)
+                            iterations=inner_iterations,equilibrium_tolerance_mm=residual_mm,rho_schedule=report.get('rhoSchedule'))
         row['solver']=detail
         if not detail['converged']:
             row.update(passed=False,reason=detail['reason'])
