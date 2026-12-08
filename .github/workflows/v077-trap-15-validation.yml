@@ -119,19 +119,21 @@ jobs:
           import json
           from pathlib import Path
           import numpy as np
+          from scipy.spatial import cKDTree
           from trap15_audit_inputs import entries, ANGLES, sha
           entries,pairs=entries(Path('test-results/trap15-seed'),Path('test-results/trap15-result'))
-          rest=None; frames={}
+          rest=None; frames={}; fixed=None
           for folder,r in entries:
               path=folder/r['file']
               assert path.parent==folder and r['passed'] and sha(path)==r['sha256']
               with np.load(path,allow_pickle=False) as a:
                   assert int(a['index'])==r['index']
-                  if rest is None: rest,faces=a['rest'].copy(),a['faces'].copy()
-                  assert np.array_equal(rest,a['rest']) and np.array_equal(faces,a['faces'])
+                  if rest is None: rest,faces,fixed=a['rest'].copy(),a['faces'].copy(),a['fixed'].copy()
+                  assert np.array_equal(rest,a['rest']) and np.array_equal(faces,a['faces']) and np.array_equal(fixed,a['fixed'])
                   frames[r['elev']]=a['nodes'].astype(np.float32).astype(float)
           assert len(faces)==46402
-          rest=rest[:faces.max()+1]
+          assert 0<=fixed.min()<=fixed.max()<len(rest)
+          fixedTree=cKDTree(rest[fixed]); rest=rest[:faces.max()+1]
           def edges(x):
               t=x[faces]
               return t[:,1]-t[:,0],t[:,2]-t[:,0]
@@ -207,12 +209,25 @@ jobs:
           assert certify(I,-I)[0].tolist()==[True]  # endpoints look fine; the middle collapses
           assert certify(I/2,I/2)[1].tolist()==[True]  # on the limit, not robustly inside
           assert not certify(I,I*1.9)[0].any() and not certify(I,I*1.9)[1].any()
+          pinDist=fixedTree.query(c)[0]
+          restCond=np.linalg.cond(reference)
+          assert np.isfinite(restCond).all() and np.isfinite(pinDist).all()
+          assert faces[37012].tolist()==[4815,4801,4816] and faces[45387].tolist()==[557,553,556]
+          watch=np.array([37012,45387])
           rows=[]
           for start,end in [(ANGLES[i],ANGLES[j]) for i,j in pairs]:
-              bad,unresolved,lo,hi,n,depth=certify(tangents(frames[start]),tangents(frames[end]))
+              a,b=tangents(frames[start]),tangents(frames[end])
+              bad,unresolved,lo,hi,n,depth=certify(a,b)
+              idx=np.unique(np.r_[watch,np.flatnonzero(bad)[:12],np.flatnonzero(unresolved)[:12],
+                  np.flatnonzero(bad&lower)[:12],np.flatnonzero(unresolved&lower)[:12]])
+              sa,sm,sb=(np.linalg.svd(x,compute_uv=False) for x in (a[idx],(a[idx]+b[idx])/2,b[idx]))
+              detail=[dict(face=int(i),violates=bool(bad[i]),unresolved=bool(unresolved[i]),
+                  lowerEdge=bool(lower[i]),restCondition=float(restCond[i]),pinnedCentroidDistanceMm=float(pinDist[i]),
+                  sampledMinStretch=[float(sa[k,1]),float(sm[k,1]),float(sb[k,1])],
+                  sampledMaxStretch=[float(sa[k,0]),float(sm[k,0]),float(sb[k,0])]) for k,i in enumerate(idx)]
               passed=not (bad|unresolved).any()
               rows.append(dict(fromDeg=start,toDeg=end,faces=len(faces),violations=int(bad.sum()),
-                  unresolved=int(unresolved.sum()),lowerEdgeViolations=int((bad&lower).sum()),
+                  unresolved=int(unresolved.sum()),faceDetails=detail,lowerEdgeViolations=int((bad&lower).sum()),
                   lowerEdgeUnresolved=int((unresolved&lower).sum()),visitedCells=n,depth=depth,passed=bool(passed),
                   minStretchLower=float(np.sqrt(lo)) if passed else None,
                   maxStretchUpper=float(np.sqrt(hi)) if passed else None))
