@@ -31,7 +31,12 @@ jobs:
             if (r.head_sha !== 'd9a5becb1bb76ff84201e405d43a8942eff7a392' ||
                 r.head_branch !== 'redesign/v077-muscle') throw new Error('Unexpected source run');
             core.info(`Pinned solve: ${r.status} / ${r.conclusion}`);
-            core.setOutput('passed', r.status==='completed' && r.conclusion==='success' ? 'true' : 'false');
+            if (r.status !== 'completed' || r.conclusion !== 'success') throw new Error('Pinned solve did not succeed');
+            const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:16197776904});
+            if (a.expired || a.workflow_run.id !== r.id || a.name !== 'trap-1475' ||
+                a.digest !== 'sha256:c56b4cbf6086f29f86cc41636b87254a6a7e2503f89118e59830008b991815ed')
+              throw new Error('Unexpected bounded-stage archive');
+            core.setOutput('passed', 'true');
   contact:
     needs: ready
     if: needs.ready.outputs.solver-passed == 'true'

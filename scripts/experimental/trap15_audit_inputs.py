@@ -66,6 +66,8 @@ def entries(seed,ext):
     if partial or stage:
         prefix=[(0,2,13.5),(2,4,14),(4,6,14.5)]
         rows=f['rows']
+        if stage:
+            assert rows[-1]['sha256']=='e4d298447816c0535a3edd83978887dfd6b876d5540901fe6ef6182a8d108c3b'
         assert [(x['fromIndex'],x['index'],x['elev']) for x in rows]==prefix+([(6,7,14.75)] if stage else [])
         assert [x['sha256'] for x in rows[:3]]==[
             '2cdc52a8cf90f75371d770a3daa37fe0d814b1b8518dec338e0600dcecde329d',
