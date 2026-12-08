@@ -1,0 +1,138 @@
+name: v0.77 inspect trapezius visible surface strain and bending to 13 degrees
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-surface-13.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  analyze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-extend-1225
+          path: test-results/stretch-base
+          run-id: 47954272841
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-advance-13
+          path: test-results/stretch-extended
+          run-id: 47979225194
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          PYTHONPATH=scripts/experimental python - <<'PY'
+          import hashlib,json
+          from collections import Counter
+          from pathlib import Path
+          import numpy as np
+          def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+          base=Path('test-results/stretch-base')
+          ext=Path('test-results/stretch-extended')
+          b,f=[json.loads((p/'report.json').read_text()) for p in (base,ext)]
+          assert b['completed'] and f['completed'] and not f['rejected']
+          assert b['fixtureSha256']==f['fixtureSha256'] and f['sourceReportSha256']==sha(base/'report.json')
+          assert f['frameGridSha256']==sha(ext/'targets.json')=='ad9ec1988f900cbc16e9e99ba069543a5d2f9d1b2d9ec6a27929a1b1e6a7f68c'
+          entries=[(base,b['rows'][-1])]+[(ext,r) for r in f['rows']]
+          assert [r['elev'] for _,r in entries]==[12.25,12.5,13]
+          assert [r['sha256'] for _,r in entries]==[
+              '5d665488de75dcc24bf9df4a000edd89ebb90da8d52eaeef43c6552f7bc4b365',
+              '714d057048ef4e32a66b9c954577900a29fbbb65c2df547ffb9916f13429317f',
+              '47ae85a34a5e04a1a3d8de4379f322dfc9e9843199c76a811e8a5c477c1d1e22']
+          rest=None; frames={}
+          for folder,r in entries:
+              path=folder/r['file']
+              assert path.parent==folder and r['passed'] and sha(path)==r['sha256']
+              with np.load(path,allow_pickle=False) as a:
+                  assert int(a['index'])==r['index']
+                  if rest is None: rest,faces=a['rest'].copy(),a['faces'].copy()
+                  assert np.array_equal(rest,a['rest']) and np.array_equal(faces,a['faces'])
+                  frames[r['elev']]=a['nodes'].astype(np.float32).astype(float)
+          assert len(faces)==46402
+          rest=rest[:faces.max()+1]
+          def edges(x):
+              t=x[faces]
+              return t[:,1]-t[:,0],t[:,2]-t[:,0]
+          def unit(v):
+              n=np.linalg.norm(v,axis=1)
+              assert np.isfinite(n).all() and (n>0).all()
+              return v/n[:,None]
+          def dot(a,b):return np.einsum('ij,ij->i',a,b)
+          a,b=edges(rest)
+          t=unit(a)
+          along=dot(b,t)
+          across=np.linalg.norm(b-along[:,None]*t,axis=1)
+          reference=np.zeros((len(faces),2,2))
+          reference[:,0,0]=np.linalg.norm(a,axis=1)
+          reference[:,0,1]=along
+          reference[:,1,1]=across
+          inv=np.linalg.inv(reference)
+          c=rest[faces].mean(axis=1)
+          q=(c-rest.min(axis=0))/np.ptp(rest,axis=0)
+          lower=(q[:,0]>=.75)&(q[:,1]<=.06)
+          assert lower.any()
+          all_edges=np.sort(faces[:,[[0,1],[1,2],[2,0]]],axis=-1).reshape(-1,2)
+          order=np.lexsort((all_edges[:,1],all_edges[:,0]))
+          ordered=all_edges[order]
+          assert np.array_equal(ordered[::2],ordered[1::2])
+          assert len(np.unique(ordered[::2],axis=0))*2==len(order)
+          opposite=(order//3).reshape(-1,2)
+          edge_vertices=ordered[::2]
+          edge_lower=lower[opposite].any(axis=1)
+          def measure(x):
+              a,b=edges(x)
+              S=np.linalg.svd(np.stack((a,b),axis=-1)@inv,compute_uv=False)
+              normals=unit(np.cross(a,b))
+              u,v=normals[opposite[:,0]],normals[opposite[:,1]]
+              e=unit(x[edge_vertices[:,1]]-x[edge_vertices[:,0]])
+              hinges=np.arctan2(dot(e,np.cross(u,v)),dot(u,v))
+              return S,normals,hinges
+          neutral,n0,d0=measure(rest)
+          np.testing.assert_allclose(neutral,1,atol=1e-12,rtol=0)
+          def stats(x):return dict(p95=float(np.quantile(x,.95)),max=float(x.max()))
+          periods=[(12.25,12.5),(12.5,13)]
+          static=[]; transitions=[]; prev=None
+          for start,finish in periods:
+              S0,N0,D0=measure(frames[start])
+              if prev is None:
+                  prev=(start,S0,N0,D0)
+              for frac in (.25,.5,.75,1):
+                  angle=start+(finish-start)*frac
+                  S,N,D=measure((1-frac)*frames[start]+frac*frames[finish])
+                  exceed=(S[:,0]>2)|(S[:,1]<.5)
+                  static.append(dict(angle=angle,stored=(frac==1),faces=int(len(S)),
+                      minStretch=float(S[:,1].min()),maxStretch=float(S[:,0].max()),
+                      outside=int(exceed.sum()),outsideShoulderEdge=int((exceed&lower).sum())))
+                  normal=np.degrees(np.arccos(np.clip(dot(N,prev[2]),-1,1)))
+                  h=D-prev[3]
+                  bend=np.abs(np.degrees(np.arctan2(np.sin(h),np.cos(h))))
+                  transitions.append(dict(fromDeg=prev[0],toDeg=angle,normalAll=stats(normal),
+                      normalLower=stats(normal[lower]),hingeAll=stats(bend),hingeLower=stats(bend[edge_lower]),
+                      worstLowerFace=int(np.flatnonzero(lower)[np.argmax(normal[lower])])))
+                  prev=(angle,S,N,D)
+          S,N,D=measure(frames[12.25])
+          exceed=(S[:,0]>2)|(S[:,1]<.5)
+          static.insert(0,dict(angle=12.25,stored=True,faces=int(len(S)),minStretch=float(S[:,1].min()),maxStretch=float(S[:,0].max()),
+                              outside=int(exceed.sum()),outsideShoulderEdge=int((exceed&lower).sum())))
+          report=dict(diagnosticOnly=True,notContinuousCertification=True,productAccepted=False,
+                      static=static,transitions=transitions)
+          Path('test-results/trap-surface-13.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
+          print('V077_TRAP_SURFACE_13 '+json.dumps(report,allow_nan=False),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-surface-13
+          path: test-results/trap-surface-13.json
+          if-no-files-found: error
