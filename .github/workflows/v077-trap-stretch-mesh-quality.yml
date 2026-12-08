@@ -1,0 +1,125 @@
+name: v0.77 compare reference mesh quality and visible stretch at 13 degrees
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-stretch-mesh-quality.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  analyze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-extend-1225
+          path: test-results/stretch-base
+          run-id: 47954272841
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-advance-13
+          path: test-results/stretch-extended
+          run-id: 47979225194
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          PYTHONPATH=scripts/experimental python - <<'PY'
+          import hashlib,json
+          from itertools import combinations
+          from pathlib import Path
+          import numpy as np
+          from volumetric_reference import Solid
+          def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+          base=Path('test-results/stretch-base')
+          ext=Path('test-results/stretch-extended')
+          b,f=[json.loads((p/'report.json').read_text()) for p in (base,ext)]
+          assert b['completed'] and f['completed'] and not f['rejected']
+          assert b['fixtureSha256']==f['fixtureSha256']
+          assert f['sourceReportSha256']==sha(base/'report.json')
+          assert f['frameGridSha256']==sha(ext/'targets.json')=='ad9ec1988f900cbc16e9e99ba069543a5d2f9d1b2d9ec6a27929a1b1e6a7f68c'
+          assert b['rows'][-1]['sha256']==f['seedSha256']=='5d665488de75dcc24bf9df4a000edd89ebb90da8d52eaeef43c6552f7bc4b365'
+          assert [r['sha256'] for r in f['rows']]==['714d057048ef4e32a66b9c954577900a29fbbb65c2df547ffb9916f13429317f','47ae85a34a5e04a1a3d8de4379f322dfc9e9843199c76a811e8a5c477c1d1e22']
+          entries=[(base,b['rows'][-1])]+[(ext,r) for r in f['rows']]
+          assert [r['elev'] for _,r in entries]==[12.25,12.5,13]
+          geometry=None; data={}
+          keep={12.25,13}
+          for folder,r in entries:
+              if r['elev'] not in keep: continue
+              path=folder/r['file']
+              assert path.parent==folder and r['passed'] and sha(path)==r['sha256']
+              with np.load(path,allow_pickle=False) as a:
+                  assert int(a['index'])==r['index']
+                  if geometry is None:
+                      geometry={k:a[k].copy() for k in ['rest','tets','faces','fixed','classes','center']}
+                      rest,tets,faces,fixed=(geometry[k] for k in ['rest','tets','faces','fixed'])
+                      solid=Solid(rest,tets,fixed)
+                      assert len(tets)==80265 and len(faces)==46402
+                  else:
+                      assert all(np.array_equal(a[k],v) for k,v in geometry.items())
+                  x=a['nodes'].astype(np.float32).astype(float)
+                  sv=np.linalg.svd(solid.edges(x)@solid.inverse,compute_uv=False)
+              bad=((sv<.5)|(sv>2)).any(axis=1)
+              assert int(bad.sum())==r['storedStretchCount']
+              data[r['elev']]=(x,sv,bad)
+          before=data[12.25][2]
+          x,sv,bad=data[13]
+          fresh=bad & ~before
+          persist=bad & before
+          assert (int(bad.sum()),int(fresh.sum()),int(persist.sum()))==(174,26,148)
+          edge_pairs=np.asarray(list(combinations(range(4),2)))
+          pairs=tets[:,edge_pairs]
+          rest_len=np.linalg.norm(rest[pairs[:,:,1]]-rest[pairs[:,:,0]],axis=2)
+          assert np.all(rest_len>0)
+          edge_stretch=np.linalg.norm(x[pairs[:,:,1]]-x[pairs[:,:,0]],axis=2)/rest_len
+          rest_matrix=solid.edges(rest)
+          det=np.abs(np.linalg.det(rest_matrix))
+          mean_ratio=12*(det/2)**(2/3)/np.square(rest_len).sum(axis=1)
+          cond=np.linalg.cond(rest_matrix)
+          assert (mean_ratio>0).all() and (mean_ratio<=1+1e-10).all() and np.isfinite(cond).all()
+          lower_tenth=np.quantile(mean_ratio,.10)
+          upper_tenth=np.quantile(cond,.90)
+          face_indices=np.asarray(list(combinations(range(4),3)))
+          keys=np.sort(tets[:,face_indices],axis=-1).reshape(-1,3)
+          _,face_id,face_counts=np.unique(keys,axis=0,return_inverse=True,return_counts=True)
+          face_id=face_id.reshape(len(tets),4)
+          assert np.all((face_counts>=1)&(face_counts<=2))
+          def neighbors(mask):
+              return np.isin(face_id,face_id[mask].ravel()).any(axis=1)&~bad
+          surf_pair=np.sort(faces[:,[[0,1],[1,2],[0,2]]],axis=-1).reshape(-1,2)
+          edge_set=set(map(tuple,surf_pair.tolist()))
+          is_surface_edge=np.fromiter((tuple(e) in edge_set for e in np.sort(pairs,axis=-1).reshape(-1,2)),bool).reshape(len(tets),6)
+          is_surface_cell=is_surface_edge.any(axis=1)
+          def stat(val):
+              return dict(zip(('min','p10','median','p90','max'),np.quantile(val,[0,.1,.5,.9,1]).tolist())) if val.size else None
+          def group(mask):
+              outside_surface=(edge_stretch<.5)|(edge_stretch>2.)
+              edge_used=mask[:,None]&is_surface_edge
+              return dict(n=int(mask.sum()),meanRatio=stat(mean_ratio[mask]),condition=stat(cond[mask]),
+                          bottomQualityDecile=int((mask&(mean_ratio<=lower_tenth)).sum()),
+                          topConditionDecile=int((mask&(cond>=upper_tenth)).sum()),
+                          touchesSurface=int((mask&is_surface_cell).sum()),
+                          surfaceEdgeStretch=stat(edge_stretch[edge_used]),
+                          withOutOfBandSurfaceEdge=int((mask & (is_surface_edge&outside_surface).any(axis=1)).sum()))
+          report=dict(diagnosticOnly=True,productAccepted=False,
+              meanRatioLowerDecile=float(lower_tenth),conditionUpperDecile=float(upper_tenth),
+              groups={label:group(mask) for label,mask in [('stableInBand',~bad & ~before),('persistent',persist),
+                  ('new',fresh),('newFaceNeighborsInBand',neighbors(fresh)),('allOutside',bad),
+                  ('outsideFaceNeighborsInBand',neighbors(bad))]})
+          Path('test-results/stretch-mesh-quality.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
+          print('V077_STRETCH_MESH_QUALITY '+json.dumps(report,allow_nan=False),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-stretch-mesh-quality
+          path: test-results/stretch-mesh-quality.json
+          if-no-files-found: error
