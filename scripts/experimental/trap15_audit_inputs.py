@@ -1,0 +1,79 @@
+"""Pinned input and adaptive interval checks shared by both 15-degree audits."""
+import hashlib
+import itertools
+import json
+from pathlib import Path
+
+SEED_SHA = '47ae85a34a5e04a1a3d8de4379f322dfc9e9843199c76a811e8a5c477c1d1e22'
+GRID_SHA = '6f6cd302a2c68c099f3bb7faa1f7411c83b5dbc4d76ec3819214e36048079e74'
+SEED_GRID_SHA = 'ad9ec1988f900cbc16e9e99ba069543a5d2f9d1b2d9ec6a27929a1b1e6a7f68c'
+SOURCE_RUNS = [47979225194,48067963708]
+ALLOWED = [(a,b) for i in range(0,8,2) for a,b in [(i,i+1),(i,i+2),(i+1,i+2)]]
+ANGLES = [13+i/4 for i in range(9)]
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def chain(rows, rejected):
+    assert rows and all(r['passed'] is True for r in rows)
+    reverse_index=[r['index'] for r in rows]
+    assert all(type(i) is int and 0<i<=8 for i in reverse_index)
+    pairs=[(r['fromIndex'],r['index']) for r in rows]
+    assert pairs==list(zip([0]+reverse_index[:-1],reverse_index))
+    assert reverse_index[-1]==8 and all(pair in ALLOWED for pair in pairs)
+    assert all(r['elev']==ANGLES[r['index']] for r in rows)
+    split=[(i-1,i+1) for i in reverse_index if i%2]
+    assert [(r['fromIndex'],r['index']) for r in rejected]==split
+    assert all(r['passed'] is False for r in rejected)
+    return pairs
+
+
+def entries(seed,ext):
+    p,f=[json.loads((d/'report.json').read_text()) for d in (seed,ext)]
+    assert p['completed'] and p['lastAcceptedIndex']==4 and p['lastAcceptedDeg']==13
+    assert p['productAccepted'] is False and p['direction']=='forward'
+    assert f['completed'] and f['lastAcceptedIndex']==8 and f['lastAcceptedDeg']==15
+    assert f['productAccepted'] is False and f['direction']=='forward'
+    assert f['sourceRunId']==SOURCE_RUNS[0] and f['sourceReportSha256']==sha(seed/'report.json')
+    assert f['fixtureSha256']==p['fixtureSha256']
+    assert f['equilibriumToleranceMm']==.001 and f['innerIterations']==300 and f['stretchStrength']==1000
+    assert f['adaptiveGrid']==dict(primaryIndices=[2,4,6,8],bisectIndices=[1,3,5,7],preflightRunId=48067809553,seedAuditRunId=47990770780)
+    assert p['frameGridSha256']==sha(seed/'targets.json')==SEED_GRID_SHA
+    assert f['frameGridSha256']==sha(ext/'targets.json')==GRID_SHA
+    before,after=[json.loads((d/'targets.json').read_text()) for d in (seed,ext)]
+    assert {k:v for k,v in before.items() if k!='poses'}=={k:v for k,v in after.items() if k!='poses'}
+    assert before['poses'][-1]=={**after['poses'][0],'index':4}
+    assert [x['elev'] for x in after['poses']]==ANGLES
+    head=p['rows'][-1]
+    assert head['index']==4 and head['elev']==13 and head['passed'] is True
+    assert head['sha256']==f['seedSha256']==SEED_SHA
+    pairs=chain(f['rows'],f['rejected'])
+    out=[]
+    for root,row in [(seed,head)]+[(ext,row) for row in f['rows']]:
+        path=root/row['file']
+        assert path.parent==root and sha(path)==row['sha256']
+        out.append((root,row))
+    return out,pairs
+
+
+def selftest():
+    for flags in itertools.product([False,True],repeat=4):
+        idx=[0]+[j for i,split in enumerate(flags) for j in ([2*i+1,2*i+2] if split else [2*i+2])]
+        rows=[dict(fromIndex=a,index=b,elev=ANGLES[b],passed=True) for a,b in zip(idx,idx[1:])]
+        rejected=[dict(fromIndex=2*i,index=2*i+2,passed=False) for i,split in enumerate(flags) if split]
+        assert chain(rows,rejected)==list(zip(idx,idx[1:]))
+        for broken_rows,broken_rejected in [(rows[:-1],rejected),([dict(rows[0],fromIndex=1),*rows[1:]],rejected),
+            (rows,[*rejected,dict(fromIndex=0,index=2,passed=False)])]:
+            try:
+                chain(broken_rows,broken_rejected)
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError('accepted invalid coverage')
+    print('V077_ADAPTIVE_AUDIT_CHAIN_SELFTEST 16 valid and 48 invalid chains')
+
+
+if __name__=='__main__':
+    selftest()
