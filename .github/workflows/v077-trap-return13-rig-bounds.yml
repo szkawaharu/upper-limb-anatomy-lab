@@ -1,0 +1,51 @@
+name: v0.77 precompute true-rig bounds for 13 to 12 degree return
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-return13-rig-bounds.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  full-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        bone: [b, scapula]
+    env:
+      QA_BONE: ${{ matrix.bone }}
+      QA_RIG_BOUND: test-results/rig-bounds
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-13-return-input
+          path: test-results/return-grid
+          run-id: 48035156884
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Bound descending rig interpolation before saved shape audit
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/upper-limb-atlas "$QA_RIG_BOUND"
+          case "$QA_BONE" in
+            b) bone=clavicle; file=FMA13322.stl ;;
+            scapula) bone=scapula; file=FMA13395.stl ;;
+            *) exit 2 ;;
+          esac
+          curl --fail --retry 3 -L "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$file" -o "/tmp/upper-limb-atlas/$file"
+          node --check scripts/experimental/audit-v077-trap-edge-rig-bound.mjs
+          node scripts/experimental/audit-v077-trap-edge-rig-bound.mjs "test-results/return-grid/targets.json" "/tmp/upper-limb-atlas/$file" "$bone" "$QA_RIG_BOUND/rig-bound-$bone.json" --13-to-12-return-grid
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap-return13-rig-bound-${{ matrix.bone }}
+          path: test-results/rig-bounds/rig-bound-*.json
+          if-no-files-found: error

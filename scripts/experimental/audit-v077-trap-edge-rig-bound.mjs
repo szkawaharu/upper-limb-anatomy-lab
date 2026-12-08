@@ -10,21 +10,22 @@ const [gridPath,meshPath,bone,outPath,mode]=process.argv.slice(2);
 const waypointMode=mode==='--moving-waypoints';
 const returnMode=mode==='--lower-return';
 const pilotMode=mode==='--10-to-12-pilot';
+const reverse13=mode==='--13-to-12-return-grid';
 const advance13=mode==='--1225-to-13-pilot';
 const beyondSecond=mode==='--12125-to-1225-pilot';
 const beyondMode=mode==='--12-to-12125-pilot'||beyondSecond;
-assert.ok(mode===undefined||waypointMode||returnMode||pilotMode||beyondMode||advance13);
+assert.ok(mode===undefined||waypointMode||returnMode||pilotMode||beyondMode||advance13||reverse13);
 const source=readFileSync(gridPath),stl=readFileSync(meshPath);
 const sha = data => createHash('sha256').update(data).digest('hex');
-if(!waypointMode&&!returnMode)assert.equal(sha(source),advance13?'ad9ec1988f900cbc16e9e99ba069543a5d2f9d1b2d9ec6a27929a1b1e6a7f68c':beyondSecond?'f715360bf2cbb20503cf93f81e79f2f19ea897da91f468d78e00ebfde0a6871b':beyondMode?'7d14d907c006e6375a1e82320558e2971ea656c6c0cab173d707dc13540710e4':pilotMode?'6dd3ae1570761993d6a6d65fe06658c1b038a6057e8d1a99d22d205f51fc8e8d':'652c1e414cab20ba391a85854c7435dc98a1033d57272f0368b1ca360cdcf673');
+if(!waypointMode&&!returnMode)assert.equal(sha(source),reverse13?'33c147618e2a497ffdb3e6a0b0a8482461368969ec16c18d7e5ae1a44c00c33d':advance13?'ad9ec1988f900cbc16e9e99ba069543a5d2f9d1b2d9ec6a27929a1b1e6a7f68c':beyondSecond?'f715360bf2cbb20503cf93f81e79f2f19ea897da91f468d78e00ebfde0a6871b':beyondMode?'7d14d907c006e6375a1e82320558e2971ea656c6c0cab173d707dc13540710e4':pilotMode?'6dd3ae1570761993d6a6d65fe06658c1b038a6057e8d1a99d22d205f51fc8e8d':'652c1e414cab20ba391a85854c7435dc98a1033d57272f0368b1ca360cdcf673');
 const scap=bone==='scapula';
 assert.ok(scap||bone==='clavicle');
 assert.equal(sha(stl),scap?'c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b':'f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be');
 const grid=JSON.parse(source);
-assert.deepEqual(grid.poses.map(p=>p.elev),advance13?[12.25,12.375,12.5,12.75,13]:beyondSecond?[12,12.125,12.25]:beyondMode?[12,12.125]:returnMode?[...Array.from({length:22},(_,i)=>i*.375),8.0625,8.15625,8.25,8.625,8.8125,9].filter((v,i,x)=>i===0||v>x[i-1]):waypointMode?[8.625,8.8125,9,9.09375,9.1875]:pilotMode?[10,10.25,10.5,10.75,11,11.25,11.5,11.75,12]:[9,9.1875,9.375,9.5625,9.75,9.875,10]);
+assert.deepEqual(grid.poses.map(p=>p.elev),reverse13?[13,12.75,12.5,12.375,12.25,12.125,12]:advance13?[12.25,12.375,12.5,12.75,13]:beyondSecond?[12,12.125,12.25]:beyondMode?[12,12.125]:returnMode?[...Array.from({length:22},(_,i)=>i*.375),8.0625,8.15625,8.25,8.625,8.8125,9].filter((v,i,x)=>i===0||v>x[i-1]):waypointMode?[8.625,8.8125,9,9.09375,9.1875]:pilotMode?[10,10.25,10.5,10.75,11,11.25,11.5,11.75,12]:[9,9.1875,9.375,9.5625,9.75,9.875,10]);
 if(!waypointMode&&!returnMode){assert.equal(grid.neck,0);assert.equal(grid.axial,0);}
 assert.ok(grid.poses.every((p,i)=>p.index===i&&p.plane===0&&p.backend==='validated-field'));
-const intervals=advance13?[[0,2],[2,4]]:grid.poses.slice(1).map((_,i)=>[i,i+1]);
+const intervals=reverse13?[[0,1],[0,2],[1,2],[2,3],[2,4],[3,4],[4,5],[4,6],[5,6]]:advance13?[[0,2],[2,4]]:grid.poses.slice(1).map((_,i)=>[i,i+1]);
 const sampled={rows:intervals.flatMap(([i,j])=>Array.from({length:15},(_,n)=>{
   const t=(n+1)/16,elev=grid.poses[i].elev*(1-t)+grid.poses[j].elev*t;
   return {fromIndex:i,toIndex:j,t,elev};
@@ -111,10 +112,12 @@ function knot(i){
 }
 const rows=[];
 for(const ids of intervals){
-  const [i,j]=ids,x=grid.poses[i],y=grid.poses[j],h=y.elev-x.elev;
-  const k=E.findIndex((v,k)=>v<=x.elev&&y.elev<=E[k+1]);
+  const [i,j]=ids,x=grid.poses[i],y=grid.poses[j];
+  assert.ok(reverse13?x.elev>y.elev:x.elev<y.elev);
+  const lo=Math.min(x.elev,y.elev),hi=Math.max(x.elev,y.elev),h=hi-lo;
+  const k=E.findIndex((v,k)=>v<=lo&&hi<=E[k+1]);
   assert.ok(k>=0 && h>0,'interval crosses a pose-field cell boundary');
-  const l=(scap?[0,1,2,3,4,5]:[0,1,2]).map(c=>limits(k,c,x.elev,y.elev));
+  const l=(scap?[0,1,2,3,4,5]:[0,1,2]).map(c=>limits(k,c,lo,hi));
   const accel=ls=>ls.reduce((s,d)=>s+d[1],0)+ls.reduce((s,d)=>s+d[0],0)**2;
   const a=knot(i), b=knot(j);
   const pivotBoundMm=scap?acFromScMm*h*h*accel(l.slice(0,3))/8:0;
@@ -130,7 +133,7 @@ for(const ids of intervals){
   assert.ok(pointBoundMm>=sampleMaxMm && Number.isFinite(pointBoundMm));
   rows.push({fromIndex:i,toIndex:j,pointBoundMm,pivotBoundMm,sampleMaxMm});
 }
-assert.equal(rows.length,(advance13||beyondSecond)?2:beyondMode?1:returnMode?27:waypointMode?4:pilotMode?8:6);
+assert.equal(rows.length,reverse13?9:(advance13||beyondSecond)?2:beyondMode?1:returnMode?27:waypointMode?4:pilotMode?8:6);
 const summary={bone,gridSha256:sha(source),intervals:rows.length,atlasVertices:vertexCount,radiusMm,acFromScMm,
   worst:rows.reduce((a,b)=>b.pointBoundMm>a.pointBoundMm?b:a),
   derivation:'linked SC/AC cubic Hermite derivatives and rotation-matrix chord bound',
