@@ -1,0 +1,84 @@
+name: v0.77 prepare independent trapezius return from 13 to 12 degrees
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-13-return-input.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-advance-13
+          path: test-results/forward13/
+          run-id: 47979225194
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-extend-1225
+          path: test-results/forward1225/
+          run-id: 47954272841
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-return-12
+          path: test-results/return12/
+          run-id: 47795834962
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify old frames and assemble the descending actual-rig grid
+        run: |
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          root=Path('test-results')
+          hi,lo,prev=(root/p for p in ('forward13','forward1225','return12'))
+          def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          def read(p):return json.loads(p.read_text())
+          for path,digest in [(hi,'ad9ec1988f900cbc16e9e99ba069543a5d2f9d1b2d9ec6a27929a1b1e6a7f68c'),
+                              (lo,'f715360bf2cbb20503cf93f81e79f2f19ea897da91f468d78e00ebfde0a6871b'),
+                              (prev,'a86fd799dbb19bf3a973bbd834f4ef6fc646cbaad9dee15f88ecd64abfe0b516')]:
+              assert sha(path/'targets.json')==digest
+              report=read(path/'report.json')
+              assert report['frameGridSha256']==digest and report['completed'] and not report['rejected']
+              assert not report['productAccepted']
+          h,l,p=[read(d/'targets.json') for d in (hi,lo,prev)]
+          metadata=lambda d:{k:v for k,v in d.items() if k!='poses'}
+          assert metadata(h)==metadata(l)==metadata(p)
+          assert h['axial']==h['neck']==0
+          assert [x['elev'] for x in h['poses']]==[12.25,12.375,12.5,12.75,13]
+          assert [x['elev'] for x in l['poses']]==[12,12.125,12.25]
+          assert {**h['poses'][0],'index':2}==l['poses'][-1]
+          assert l['poses'][0]==p['poses'][0] and p['poses'][0]['elev']==12
+          pose0=read(hi/'report.json')['rows'][-1]
+          assert pose0['passed'] and pose0['elev']==13 and pose0['index']==4
+          assert pose0['file']=='accepted-002-index-004.npz'
+          seed=sha(hi/pose0['file'])
+          assert seed==pose0['sha256']=='47ae85a34a5e04a1a3d8de4379f322dfc9e9843199c76a811e8a5c477c1d1e22'
+          flat=list(reversed(l['poses'][:-1]+h['poses']))
+          angles=[13,12.75,12.5,12.375,12.25,12.125,12]
+          assert [v['elev'] for v in flat]==angles
+          assert all(v['plane']==0 and v['backend']=='validated-field' for v in flat)
+          out=root/'trap-13-return-input'
+          out.mkdir(parents=True,exist_ok=True)
+          target=out/'targets.json'
+          target.write_text(json.dumps({**h,'poses':[dict(x,index=i) for i,x in enumerate(flat)]},indent=2)+'\n')
+          preflight=dict(angles=angles,primaryIndices=[2,4,6],fallbackIndices=[1,3,5],startElevation=13,endElevation=12,
+                         seedSha256=seed,gridSha256=sha(target),sameTwelveDegreeFrame=True,sourceRuns=[47979225194,47954272841,47795834962],
+                         solved=False,productAccepted=False)
+          (out/'preflight.json').write_text(json.dumps(preflight,indent=2)+'\n')
+          print('V077_TRAP_RETURN_13_INPUT '+json.dumps(preflight),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-13-return-input
+          path: test-results/trap-13-return-input/
+          if-no-files-found: error
