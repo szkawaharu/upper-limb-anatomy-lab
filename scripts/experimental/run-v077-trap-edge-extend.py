@@ -595,6 +595,13 @@ if is_return15:
     report['lastAcceptedIndex']=0
     report['lastAcceptedDeg']=15
     save()
+if os.environ.get('QA_RETURN15_INPUTS_ONLY')=='1':
+    assert is_return15
+    assert np.linalg.norm(x[fixed]-pins(0),axis=1).max()<1e-9
+    report['inputValidationOnly']=True
+    save()
+    print('V077_RETURN15_INPUTS_VERIFIED '+json.dumps(dict(seedSha256=report['seedSha256'],gridSha256=report['frameGridSha256'],audit=audits)),flush=True)
+    raise SystemExit(0)
 pending=[1] if is_return15 else [8] if resume1475 else [7] if resume145 else [2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
 while pending:
     i=pending.pop(0);clock=time.monotonic()
