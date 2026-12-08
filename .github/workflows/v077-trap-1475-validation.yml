@@ -27,8 +27,8 @@ jobs:
         id: solver
         with:
           script: |
-            const {data:r} = await github.rest.actions.getWorkflowRun({...context.repo,run_id:48100498372});
-            if (r.head_sha !== '9844d9a8c72ed38cb9631295a41c55e0d8dcdd54' ||
+            const {data:r} = await github.rest.actions.getWorkflowRun({...context.repo,run_id:48119142920});
+            if (r.head_sha !== 'd9a5becb1bb76ff84201e405d43a8942eff7a392' ||
                 r.head_branch !== 'redesign/v077-muscle') throw new Error('Unexpected source run');
             core.info(`Pinned solve: ${r.status} / ${r.conclusion}`);
             core.setOutput('passed', r.status==='completed' && r.conclusion==='success' ? 'true' : 'false');
@@ -66,7 +66,7 @@ jobs:
         with:
           name: trap-1475
           path: test-results/trap15-result
-          run-id: 48100498372
+          run-id: 48119142920
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/download-artifact@v4
         with:
@@ -113,7 +113,7 @@ jobs:
         with:
           name: trap-1475
           path: test-results/trap15-result
-          run-id: 48100498372
+          run-id: 48119142920
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - run: python -m pip install -r scripts/calibration/requirements.txt
       - run: |
