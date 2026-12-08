@@ -439,7 +439,56 @@ if is_advance15:
     assert prior==0
     report['adaptiveGrid']=dict(primaryIndices=[2,4,6,8],bisectIndices=[1,3,5,7],preflightRunId=48067809553,seedAuditRunId=47990770780)
     save()
-pending=[2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
+resume145=os.environ.get('QA_RESUME_FROM_145')
+if resume145:
+    assert is_advance15 and prior==0 and os.environ.get('QA_TRAP15_PREFIX')=='1'
+    import trap15_audit_inputs as checked145
+    resume=Path(resume145)
+    source_entries,pairs=checked145.entries(forward,resume)
+    assert pairs==[(0,2),(2,4),(4,6)]
+    previous=json.loads((resume/'report.json').read_text())
+    expected_hashes={str(i):row['sha256'] for i,(_,row) in zip((0,2,4,6),source_entries,strict=True)}
+    audit_path=Path(os.environ['QA_RESUME_145_AUDIT'])
+    audit_sha={}
+    for bone in ['b','scapula']:
+        audit_file=audit_path/bone/'report.json'
+        check=json.loads(audit_file.read_text())
+        assert check['bone']==bone and check['sourceRuns']==checked145.SOURCE_RUNS
+        assert check['actualRigUpperBoundApplied'] and check['allIntervalsPassed'] and not check['productAccepted']
+        assert check['snapshotSha256']==expected_hashes
+        assert check['expectedIntervals']==[[0,2],[2,4],[4,6]]
+        assert [(r['fromIndex'],r['toIndex']) for r in check['rows']]==pairs
+        assert all(r['passed'] and r['combinedCertifiedUpperMm']<=.1 and r['boneDepth']['triangles']==46402
+                   and r['boneDepth']['unresolvedTriangles']==0 and r['boneDepth']['violationTriangles']==0 for r in check['rows'])
+        audit_sha[bone]=sha(audit_file)
+    tangent_file=audit_path/'tangent'/'trap-surface-bound-15.json'
+    tangent=json.loads(tangent_file.read_text())
+    assert tangent['diagnosticOnly'] and not tangent['productAccepted'] and tangent['limit']==[.5,2.]
+    assert [(r['fromDeg'],r['toDeg']) for r in tangent['rows']]==[(13,13.5),(13.5,14),(14,14.5)]
+    assert all(r['passed'] and r['faces']==46402 and r['violations']==r['unresolved']==0 and
+               .5<=r['minStretchLower']<=r['maxStretchUpper']<=2. for r in tangent['rows'])
+    audit_sha['tangent']=sha(tangent_file)
+    prior=6
+    for directory,row in source_entries[1:]:
+        src_frame=directory/row['file']
+        assert src_frame.parent==directory and sha(src_frame)==row['sha256']
+        frozen_nodes(src_frame,row['index'])
+        shutil.copyfile(src_frame,out/src_frame.name)
+        active.update(row['solver']['pathActiveCellIds'])
+    directory,row=source_entries[-1]
+    x=frozen_nodes(directory/row['file'],prior)
+    assert np.linalg.norm(x[fixed]-pins(prior),axis=1).max()<1e-9
+    report['rows']=previous['rows']
+    report['rejected']=previous['rejected']
+    report['lastAcceptedIndex']=prior
+    report['lastAcceptedDeg']=poses[prior]['elev']
+    report['boundedTargetIndex']=7
+    report['boundedStageCompleted']=False
+    report['resumedFrom']=dict(runId=48067963708,fullAuditRunId=48094261381,lastAcceptedIndex=prior,
+        sourceSnapshotSha256=row['sha256'],auditReportSha256=audit_sha)
+    save()
+    print('V077_TRAP_145_RESUME '+json.dumps(report['resumedFrom']),flush=True)
+pending=[7] if resume145 else [2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
 while pending:
     i=pending.pop(0);clock=time.monotonic()
     initial,predictor=coupled_boundary_predictor(solid,x,pins(i),1000.)
@@ -484,12 +533,17 @@ while pending:
     f=out/f"accepted-{len(report['rows'])+1:03d}-index-{i:03d}.npz"
     np.savez_compressed(f,nodes=z,rest=rest,tets=solid.tets,faces=faces,fixed=fixed,classes=classes,center=center,index=i)
     row.update(file=f.name,sha256=sha(f));report['rows'].append(row)
-    x=z;prior=i;save()
+    x=z;prior=i
+    if resume145:
+        report['lastAcceptedIndex']=prior
+        report['lastAcceptedDeg']=poses[prior]['elev']
+        report['boundedStageCompleted']=prior==7
+    save()
     print('V077_PATH_CONSTRAINT_FRAME '+json.dumps({k:v for k,v in row.items() if k not in ('solver','distinct','shared','predictor','continuousJ','storedContinuousJ')}),flush=True)
 report['lastAcceptedIndex']=prior;report['lastAcceptedDeg']=poses[prior]['elev'];report['completed']=prior==len(poses)-1
 save()
 print('V077_PATH_CONSTRAINT_SUMMARY '+json.dumps({k:v for k,v in report.items() if k not in ('rows','rejected')}),flush=True)
-if not report['completed']:raise SystemExit(2)
+if not (report['completed'] or (resume145 and report['boundedStageCompleted'])):raise SystemExit(2)
 if is_return:
     diff=np.linalg.norm(x[:n]-join9[:n],axis=1)
     volume_diff=np.linalg.norm(x-join9,axis=1)
