@@ -45,11 +45,13 @@ beyond12_dir=os.environ.get('QA_BEYOND_12_FROM')
 is_beyond12=beyond12_dir is not None
 up_to13_dir=os.environ.get('QA_ADVANCE_TO_13_FROM')
 is_advance13=up_to13_dir is not None
+up_to15_dir=os.environ.get('QA_ADVANCE_TO_15_FROM')
+is_advance15=up_to15_dir is not None
 return13_dir=os.environ.get('QA_RETURN_FROM_13')
 is_return13=return13_dir is not None
 resume12125=os.environ.get('QA_RESUME_FROM_12125')
 assert not resume12125 or is_beyond12
-assert sum([is_return,is_extension,is_return12,is_below10,is_beyond12,is_advance13,is_return13])<=1
+assert sum([is_return,is_extension,is_return12,is_below10,is_beyond12,is_advance13,is_return13,is_advance15])<=1
 target_path=out/'targets.json'
 expected=[9,9.1875,9.375,9.5625,9.75,9.875,10]
 if is_return:
@@ -130,6 +132,41 @@ elif is_return13:
     old_grid=json.loads(forward_target.read_text())
     assert {**grid['poses'][0],'index':4}==old_grid['poses'][-1]
     expected=[13,12.75,12.5,12.375,12.25,12.125,12]
+    target_path.write_bytes(incoming.read_bytes())
+elif is_advance15:
+    assert inner_iterations==300 and stretch_strength==1000 and residual_mm==.001
+    forward=Path(up_to15_dir)
+    forward_target=forward/'targets.json'
+    assert sha(forward_target)=='ad9ec1988f900cbc16e9e99ba069543a5d2f9d1b2d9ec6a27929a1b1e6a7f68c'
+    forward_report=json.loads((forward/'report.json').read_text())
+    assert forward_report['completed'] and not forward_report['rejected'] and not forward_report['productAccepted']
+    assert forward_report['fixtureSha256']==meta['sha256'] and forward_report['frameGridSha256']==sha(forward_target)
+    assert forward_report['direction']=='forward' and forward_report['stretchStrength']==stretch_strength
+    assert forward_report['lastAcceptedIndex']==4 and forward_report['lastAcceptedDeg']==13
+    assert [(r['fromIndex'],r['index'],r['elev']) for r in forward_report['rows']]==[(0,2,12.5),(2,4,13)]
+    assert all(r['passed'] for r in forward_report['rows'])
+    for row in forward_report['rows']:
+        active.update(row['solver']['pathActiveCellIds'])
+    incoming=Path(os.environ['QA_ADVANCE_TO_15_GRID'])
+    assert sha(incoming)=='6f6cd302a2c68c099f3bb7faa1f7411c83b5dbc4d76ec3819214e36048079e74'
+    preflight=json.loads(incoming.with_name('preflight.json').read_text())
+    assert preflight['verifiedAuditRun']==47990770780 and preflight['sameStartPose'] and not preflight['solved']
+    assert not preflight['productAccepted']
+    assert preflight['gridHash']==sha(incoming) and preflight['seedHash']==forward_report['rows'][-1]['sha256']
+    assert preflight['primaryIndices']==[0,2,4,6,8] and preflight['fallbackIndices']==[1,3,5,7]
+    expected=[13+i/4 for i in range(9)]
+    assert preflight['angles']==expected
+    grid=json.loads(incoming.read_text())
+    old_grid=json.loads(forward_target.read_text())
+    assert {k:v for k,v in grid.items() if k!='poses'}=={k:v for k,v in old_grid.items() if k!='poses'}
+    assert {**grid['poses'][0],'index':4}==old_grid['poses'][-1]
+    assert [p['elev'] for p in grid['poses']]==expected
+    steps=[(j,k) for i in range(0,8,2) for j,k in [(i,i+1),(i,i+2),(i+1,i+2)]]
+    for bone in ['clavicle','scapula']:
+        bounds=json.loads(incoming.with_name(f'rig-bound-{bone}.json').read_text())
+        assert bounds['gridSha256']==sha(incoming) and bounds['bone']==bone
+        assert [(r['fromIndex'],r['toIndex']) for r in bounds['rows']]==steps and bounds['intervals']==12
+        assert all(0<=r['sampleMaxMm']<=r['pointBoundMm']<.05 for r in bounds['rows'])
     target_path.write_bytes(incoming.read_bytes())
 elif is_advance13:
     assert inner_iterations==300 and stretch_strength==1000 and residual_mm==.001
@@ -214,12 +251,12 @@ def frozen_nodes(path,index):
         assert int(a['index'])==index
         return a['nodes'].copy()
 join9=frozen_nodes(seed,96)
-if is_return or is_extension or is_return12 or is_below10 or is_beyond12 or is_advance13 or is_return13:
+if is_return or is_extension or is_return12 or is_below10 or is_beyond12 or is_advance13 or is_return13 or is_advance15:
     finish=forward_report['rows'][-1]
     seed=forward/finish['file']
     assert seed.parent==forward
-    assert sha(seed)==finish['sha256']==('47ae85a34a5e04a1a3d8de4379f322dfc9e9843199c76a811e8a5c477c1d1e22' if is_return13 else '5d665488de75dcc24bf9df4a000edd89ebb90da8d52eaeef43c6552f7bc4b365' if is_advance13 else 'eb0c9e8fac9bdddf3adb32ef4b7df837cc7abfd6eb88f8c03ed7b9d48dea02b2' if is_below10 else '8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a' if (is_return12 or is_beyond12) else 'd6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6')
-    x=frozen_nodes(seed,4 if is_return13 else 2 if is_advance13 else 8 if (is_return12 or is_below10 or is_beyond12) else 6)
+    assert sha(seed)==finish['sha256']==('47ae85a34a5e04a1a3d8de4379f322dfc9e9843199c76a811e8a5c477c1d1e22' if (is_return13 or is_advance15) else '5d665488de75dcc24bf9df4a000edd89ebb90da8d52eaeef43c6552f7bc4b365' if is_advance13 else 'eb0c9e8fac9bdddf3adb32ef4b7df837cc7abfd6eb88f8c03ed7b9d48dea02b2' if is_below10 else '8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a' if (is_return12 or is_beyond12) else 'd6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6')
+    x=frozen_nodes(seed,4 if (is_return13 or is_advance15) else 2 if is_advance13 else 8 if (is_return12 or is_below10 or is_beyond12) else 6)
 else:
     x=join9.copy()
 coverage={'bones':[{'key':'b','boneId':'clavicle','file':'FMA13322.stl'},
@@ -234,8 +271,8 @@ assert np.linalg.norm(x[fixed]-pins(0),axis=1).max()<1e-9
 assert metrics(solid,x)['outsideVolumeCount']==0
 seedContact=contact.scan(x.astype(np.float32).astype(float),poses[0])[0]
 assert max(r['maxDepthIncreaseMm'] for r in seedContact)<=.1
-report=dict(stretchStrength=stretch_strength,sourceRunId=47979225194 if is_return13 else 47954272841 if is_advance13 else 47811008886 if is_below10 else 47780876267 if (is_return12 or is_beyond12) else 47635927220 if (is_return or is_extension) else 47505719050,
-    sourceReportSha256=sha((forward if (is_return or is_extension or is_return12 or is_below10 or is_beyond12 or is_advance13 or is_return13) else prior_dir)/'report.json'),seedSha256=sha(seed),
+report=dict(stretchStrength=stretch_strength,sourceRunId=47979225194 if (is_return13 or is_advance15) else 47954272841 if is_advance13 else 47811008886 if is_below10 else 47780876267 if (is_return12 or is_beyond12) else 47635927220 if (is_return or is_extension) else 47505719050,
+    sourceReportSha256=sha((forward if (is_return or is_extension or is_return12 or is_below10 or is_beyond12 or is_advance13 or is_return13 or is_advance15) else prior_dir)/'report.json'),seedSha256=sha(seed),
     direction='independent-return' if (is_return or is_return12 or is_below10 or is_return13) else 'forward',
     equilibriumToleranceMm=residual_mm,innerIterations=inner_iterations,
     frameGridSha256=sha(target_path),fixtureSha256=meta['sha256'],seedContact=seedContact,
@@ -398,7 +435,11 @@ if is_return13:
     assert prior==0
     report['adaptiveGrid']=dict(primaryIndices=[2,4,6],bisectIndices=[1,3,5],preflightRunId=48035156884,seedAuditRunId=47990770780)
     save()
-pending=[2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
+if is_advance15:
+    assert prior==0
+    report['adaptiveGrid']=dict(primaryIndices=[2,4,6,8],bisectIndices=[1,3,5,7],preflightRunId=48067809553,seedAuditRunId=47990770780)
+    save()
+pending=[2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
 while pending:
     i=pending.pop(0);clock=time.monotonic()
     initial,predictor=coupled_boundary_predictor(solid,x,pins(i),1000.)
