@@ -32,12 +32,12 @@ def chain(rows, rejected):
     return pairs
 
 
-def entries(seed,ext):
+def entries(seed,ext,*,stage_override=False):
     p,f=[json.loads((d/'report.json').read_text()) for d in (seed,ext)]
     assert p['completed'] and p['lastAcceptedIndex']==4 and p['lastAcceptedDeg']==13
     assert p['productAccepted'] is False and p['direction']=='forward'
-    partial=os.environ.get('QA_TRAP15_PREFIX')=='1'
-    stage=os.environ.get('QA_TRAP1475_ONLY')=='1'
+    partial=os.environ.get('QA_TRAP15_PREFIX')=='1' and not stage_override
+    stage=stage_override or os.environ.get('QA_TRAP1475_ONLY')=='1'
     assert not (partial and stage)
     if stage:
         assert f['boundedTargetIndex']==7 and f['boundedStageCompleted'] is True

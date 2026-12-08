@@ -440,6 +440,8 @@ if is_advance15:
     report['adaptiveGrid']=dict(primaryIndices=[2,4,6,8],bisectIndices=[1,3,5,7],preflightRunId=48067809553,seedAuditRunId=47990770780)
     save()
 resume145=os.environ.get('QA_RESUME_FROM_145')
+resume1475=os.environ.get('QA_RESUME_FROM_1475')
+assert not resume1475 or resume145
 if resume145:
     assert is_advance15 and prior==0 and os.environ.get('QA_TRAP15_PREFIX')=='1'
     import trap15_audit_inputs as checked145
@@ -488,7 +490,50 @@ if resume145:
         sourceSnapshotSha256=row['sha256'],auditReportSha256=audit_sha)
     save()
     print('V077_TRAP_145_RESUME '+json.dumps(report['resumedFrom']),flush=True)
-pending=[7] if resume145 else [2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
+if resume1475:
+    resume=Path(resume1475)
+    source_entries,pairs=checked145.entries(forward,resume,stage_override=True)
+    previous=json.loads((resume/'report.json').read_text())
+    assert prior==6 and pairs==[(0,2),(2,4),(4,6),(6,7)]
+    pins_by_index={str(i):row['sha256'] for i,(_,row) in zip((0,2,4,6,7),source_entries,strict=True)}
+    assert pins_by_index['6']==report['resumedFrom']['sourceSnapshotSha256']
+    assert previous['rows'][:-1]==report['rows'] and previous['rejected']==report['rejected']
+    audit_path=Path(os.environ['QA_RESUME_1475_AUDIT'])
+    audit_sha={}
+    for bone in ['b','scapula']:
+        path=audit_path/bone/'report.json'
+        audit=json.loads(path.read_text())
+        assert audit['bone']==bone and audit['sourceRuns']==[*checked145.SOURCE_RUNS,checked145.STAGE1475_RUN]
+        assert audit['expectedIntervals']==[[6,7]] and audit['snapshotSha256']==pins_by_index
+        assert audit['actualRigUpperBoundApplied'] and audit['allIntervalsPassed'] and not audit['productAccepted']
+        row,=audit['rows']
+        assert (row['fromIndex'],row['toIndex'])==(6,7) and row['passed'] and row['combinedCertifiedUpperMm']<=.1
+        assert row['boneDepth']['triangles']==46402 and row['boneDepth']['unresolvedTriangles']==row['boneDepth']['violationTriangles']==0
+        audit_sha[bone]=sha(path)
+    path=audit_path/'tangent'/'trap-surface-bound-15.json'
+    t=json.loads(path.read_text())
+    assert t['diagnosticOnly'] and not t['productAccepted'] and t['limit']==[.5,2.]
+    row,=t['rows']
+    assert (row['fromDeg'],row['toDeg'])==(14.5,14.75) and row['passed'] and row['faces']==46402
+    assert row['violations']==row['unresolved']==0 and .5<=row['minStretchLower']<=row['maxStretchUpper']<=2.
+    audit_sha['tangent']=sha(path)
+    directory,row=source_entries[-1]
+    frame=directory/row['file']
+    prior=7
+    x=frozen_nodes(frame,prior)
+    assert np.linalg.norm(x[fixed]-pins(prior),axis=1).max()<1e-9
+    shutil.copyfile(frame,out/frame.name)
+    active.update(row['solver']['pathActiveCellIds'])
+    report['rows']=previous['rows']
+    report['rejected']=previous['rejected']
+    report['lastAcceptedIndex']=prior
+    report['lastAcceptedDeg']=poses[prior]['elev']
+    report['boundedTargetIndex']=8
+    report['resumedFrom1475']=dict(runId=48119142920,fullAuditRunId=48131255719,lastAcceptedIndex=prior,
+        sourceSnapshotSha256=row['sha256'],auditReportSha256=audit_sha)
+    save()
+    print('V077_TRAP_1475_RESUME '+json.dumps(report['resumedFrom1475']),flush=True)
+pending=[8] if resume1475 else [7] if resume145 else [2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
 while pending:
     i=pending.pop(0);clock=time.monotonic()
     initial,predictor=coupled_boundary_predictor(solid,x,pins(i),1000.)
@@ -537,7 +582,7 @@ while pending:
     if resume145:
         report['lastAcceptedIndex']=prior
         report['lastAcceptedDeg']=poses[prior]['elev']
-        report['boundedStageCompleted']=prior==7
+        report['boundedStageCompleted']=prior==report['boundedTargetIndex']
     save()
     print('V077_PATH_CONSTRAINT_FRAME '+json.dumps({k:v for k,v in row.items() if k not in ('solver','distinct','shared','predictor','continuousJ','storedContinuousJ')}),flush=True)
 report['lastAcceptedIndex']=prior;report['lastAcceptedDeg']=poses[prior]['elev'];report['completed']=prior==len(poses)-1
