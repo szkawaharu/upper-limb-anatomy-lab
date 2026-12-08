@@ -2,6 +2,7 @@
 import hashlib
 import itertools
 import json
+import os
 from pathlib import Path
 
 SEED_SHA = '47ae85a34a5e04a1a3d8de4379f322dfc9e9843199c76a811e8a5c477c1d1e22'
@@ -34,7 +35,11 @@ def entries(seed,ext):
     p,f=[json.loads((d/'report.json').read_text()) for d in (seed,ext)]
     assert p['completed'] and p['lastAcceptedIndex']==4 and p['lastAcceptedDeg']==13
     assert p['productAccepted'] is False and p['direction']=='forward'
-    assert f['completed'] and f['lastAcceptedIndex']==8 and f['lastAcceptedDeg']==15
+    partial=os.environ.get('QA_TRAP15_PREFIX')=='1'
+    if partial:
+        assert f['completed'] is False
+    else:
+        assert f['completed'] and f['lastAcceptedIndex']==8 and f['lastAcceptedDeg']==15
     assert f['productAccepted'] is False and f['direction']=='forward'
     assert f['sourceRunId']==SOURCE_RUNS[0] and f['sourceReportSha256']==sha(seed/'report.json')
     assert f['fixtureSha256']==p['fixtureSha256']
@@ -49,7 +54,20 @@ def entries(seed,ext):
     head=p['rows'][-1]
     assert head['index']==4 and head['elev']==13 and head['passed'] is True
     assert head['sha256']==f['seedSha256']==SEED_SHA
-    pairs=chain(f['rows'],f['rejected'])
+    if partial:
+        rows=f['rows']
+        assert [(x['fromIndex'],x['index'],x['elev']) for x in rows]==[(0,2,13.5),(2,4,14),(4,6,14.5)]
+        assert [x['sha256'] for x in rows]==[
+            '2cdc52a8cf90f75371d770a3daa37fe0d814b1b8518dec338e0600dcecde329d',
+            'd30642eaba91252b5d77fac323cd731360d16e6a3107fa472dbf3d7d64d9548f',
+            'b989321ff8e1f988b34e0f605430014de21542007935b85ece501e1e3dbbd1c5']
+        assert all(x['passed'] is True for x in rows)
+        assert len(f['rejected'])==1
+        fail=f['rejected'][0]
+        assert (fail['fromIndex'],fail['index'],fail['reason'],fail['passed'])==(6,8,'equilibrium-failed',False)
+        pairs=[(0,2),(2,4),(4,6)]
+    else:
+        pairs=chain(f['rows'],f['rejected'])
     out=[]
     for root,row in [(seed,head)]+[(ext,row) for row in f['rows']]:
         path=root/row['file']
