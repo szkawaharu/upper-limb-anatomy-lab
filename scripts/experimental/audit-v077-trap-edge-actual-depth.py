@@ -27,6 +27,8 @@ beyond=beyond_first or beyond_second
 advance13=os.environ.get('QA_ADVANCE13_FULL')=='1'
 reverse13=os.environ.get('QA_REVERSE13_FULL')=='1'
 advance15=os.environ.get('QA_ADVANCE15_FULL')=='1'
+assert not (os.environ.get('QA_TRAP1475_ONLY')=='1' and not advance15)
+stage1475=advance15 and os.environ.get('QA_TRAP1475_ONLY')=='1'
 sparse13=advance13 or reverse13
 assert sum([const_start,pilot_prefix,pilot_final,return_prefix,return_lower,beyond,advance13,reverse13,advance15])<=1
 return_mode=return_prefix or return_lower
@@ -130,7 +132,7 @@ for i,(folder,e) in enumerate(stored_entries if advance15 else [(seed_dir,initia
 assert sorted(nodes)==([0]+[j for _,j in adaptive_pairs] if advance15 else [0,2,4,6] if reverse13 else [0,2,4] if advance13 else list(range(3 if beyond_second else 2 if beyond_first else 9 if return_lower else 5 if return_prefix else 9 if pilot_final else 8 if pilot_prefix else 2 if const_start else 7)))
 intervals=adaptive_pairs if advance15 else [(0,2),(2,4),(4,6)] if reverse13 else [(0,2),(2,4)] if advance13 else list(zip(range(len(poses)-1),range(1,len(poses))))
 group=int(os.environ['QA_GROUP']);assert group in range(2 if return_mode else 1 if (const_start or pilot_final or beyond or sparse13 or advance15) else 3)
-selected=intervals if (sparse13 or advance15) else intervals[-1:] if beyond_second else intervals if beyond_first else intervals[4+2*group:6+2*group] if return_lower else intervals[-1:] if pilot_final else intervals[1+2*group:3+2*group] if pilot_prefix else intervals[:1] if const_start else intervals[2*group:2*group+2]
+selected=intervals[-1:] if stage1475 else intervals if (sparse13 or advance15) else intervals[-1:] if beyond_second else intervals if beyond_first else intervals[4+2*group:6+2*group] if return_lower else intervals[-1:] if pilot_final else intervals[1+2*group:3+2*group] if pilot_prefix else intervals[:1] if const_start else intervals[2*group:2*group+2]
 retry=True
 budget=2000000
 cal=json.loads(Path('docs/validation/v076/source-bones/browser-numeric/rig-calibration.json').read_text());assert scale==cal['scale']
@@ -176,7 +178,7 @@ for r in bounds['rows']:
     if not (pilot_tail or return_mode or sparse13 or advance15) and (not const_start or key in selected):
         assert bound<.01, (key,bound)
     reserves[key]=np.ceil(r['pointBoundMm']*1000)/1000
-assert sorted(reserves)==intervals
+assert sorted(reserves)==(selected if stage1475 else intervals)
 assert all(0<reserves[key]<.1 for key in selected)
 bone=trimesh.load_mesh(path,process=True);assert bone.is_watertight and bone.is_winding_consistent
 Q=np.array([[-1,0,0],[0,0,1],[0,1,0]],float)
@@ -194,7 +196,7 @@ def signed_query(v):
     return signed
 synthetic()
 n=int(faces.max()+1);rest=solid.rest[:n];rows=[]
-report=dict(group=group,expectedIntervals=selected,relativeTaylorBound=retry,maxCells=budget,sourceRuns=(trap15.SOURCE_RUNS if advance15 else [47979225194,48045281383] if reverse13 else [47954272841,47979225194] if advance13 else [47780876267,47954272841] if beyond_second else [47780876267,47934815998] if beyond_first else [47780876267,47811008886] if return_lower else [47780876267,47802513316] if return_prefix else [47635927220,47780876267] if pilot_final else [47635927220,47764257134] if pilot_prefix else [47635927220,47760670391] if const_start else [47505719050,47635927220]),snapshotSha256=hashes,bone=bone_key,boneSha256=sha(path),
+report=dict(group=group,expectedIntervals=selected,relativeTaylorBound=retry,maxCells=budget,sourceRuns=([*trap15.SOURCE_RUNS,trap15.STAGE1475_RUN] if stage1475 else trap15.SOURCE_RUNS if advance15 else [47979225194,48045281383] if reverse13 else [47954272841,47979225194] if advance13 else [47780876267,47954272841] if beyond_second else [47780876267,47934815998] if beyond_first else [47780876267,47811008886] if return_lower else [47780876267,47802513316] if return_prefix else [47635927220,47780876267] if pilot_final else [47635927220,47764257134] if pilot_prefix else [47635927220,47760670391] if const_start else [47505719050,47635927220]),snapshotSha256=hashes,bone=bone_key,boneSha256=sha(path),
     motion='stored float32 muscle vertices linear; bone endpoint SLERP',actualRigUpperBoundApplied=True,rigBoundSha256=sha(bound_path),allFiguresNumericalModelOnly=True,
     allBonesValidated=False,productAccepted=False,rows=rows)
 for i,j in selected:

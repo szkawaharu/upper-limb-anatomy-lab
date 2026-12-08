@@ -9,6 +9,7 @@ SEED_SHA = '47ae85a34a5e04a1a3d8de4379f322dfc9e9843199c76a811e8a5c477c1d1e22'
 GRID_SHA = '6f6cd302a2c68c099f3bb7faa1f7411c83b5dbc4d76ec3819214e36048079e74'
 SEED_GRID_SHA = 'ad9ec1988f900cbc16e9e99ba069543a5d2f9d1b2d9ec6a27929a1b1e6a7f68c'
 SOURCE_RUNS = [47979225194,48067963708]
+STAGE1475_RUN = 48100498372
 ALLOWED = [(a,b) for i in range(0,8,2) for a,b in [(i,i+1),(i,i+2),(i+1,i+2)]]
 ANGLES = [13+i/4 for i in range(9)]
 
@@ -36,7 +37,15 @@ def entries(seed,ext):
     assert p['completed'] and p['lastAcceptedIndex']==4 and p['lastAcceptedDeg']==13
     assert p['productAccepted'] is False and p['direction']=='forward'
     partial=os.environ.get('QA_TRAP15_PREFIX')=='1'
-    if partial:
+    stage=os.environ.get('QA_TRAP1475_ONLY')=='1'
+    assert not (partial and stage)
+    if stage:
+        assert f['boundedTargetIndex']==7 and f['boundedStageCompleted'] is True
+        assert f['lastAcceptedIndex']==7 and f['lastAcceptedDeg']==14.75 and f['completed'] is False
+        assert f['resumedFrom']['runId']==SOURCE_RUNS[1]
+        assert f['resumedFrom']['fullAuditRunId']==48094261381
+        assert f['resumedFrom']['sourceSnapshotSha256']=='b989321ff8e1f988b34e0f605430014de21542007935b85ece501e1e3dbbd1c5'
+    elif partial:
         assert f['completed'] is False
     else:
         assert f['completed'] and f['lastAcceptedIndex']==8 and f['lastAcceptedDeg']==15
@@ -54,10 +63,11 @@ def entries(seed,ext):
     head=p['rows'][-1]
     assert head['index']==4 and head['elev']==13 and head['passed'] is True
     assert head['sha256']==f['seedSha256']==SEED_SHA
-    if partial:
+    if partial or stage:
+        prefix=[(0,2,13.5),(2,4,14),(4,6,14.5)]
         rows=f['rows']
-        assert [(x['fromIndex'],x['index'],x['elev']) for x in rows]==[(0,2,13.5),(2,4,14),(4,6,14.5)]
-        assert [x['sha256'] for x in rows]==[
+        assert [(x['fromIndex'],x['index'],x['elev']) for x in rows]==prefix+([(6,7,14.75)] if stage else [])
+        assert [x['sha256'] for x in rows[:3]]==[
             '2cdc52a8cf90f75371d770a3daa37fe0d814b1b8518dec338e0600dcecde329d',
             'd30642eaba91252b5d77fac323cd731360d16e6a3107fa472dbf3d7d64d9548f',
             'b989321ff8e1f988b34e0f605430014de21542007935b85ece501e1e3dbbd1c5']
@@ -65,7 +75,7 @@ def entries(seed,ext):
         assert len(f['rejected'])==1
         fail=f['rejected'][0]
         assert (fail['fromIndex'],fail['index'],fail['reason'],fail['passed'])==(6,8,'equilibrium-failed',False)
-        pairs=[(0,2),(2,4),(4,6)]
+        pairs=[(0,2),(2,4),(4,6)]+([(6,7)] if stage else [])
     else:
         pairs=chain(f['rows'],f['rejected'])
     out=[]
