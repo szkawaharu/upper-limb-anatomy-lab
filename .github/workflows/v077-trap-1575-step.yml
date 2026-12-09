@@ -1,0 +1,149 @@
+name: v0.77 extend the trapezius from 15.5 to 15.75 degrees
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-trap-1575-step.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stretch-path:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    env:
+      QA_INPUT: test-results/trap-pilot
+      QA_RESUME: test-results/trap-final
+      QA_STRETCH: '1000'
+      QA_OUTPUT: test-results/trap-1575-solved
+      QA_ADVANCE_TO_1550_FROM: test-results/trap1525-verified
+      QA_ADVANCE_TO_1550_GRID: test-results/trap-16-input/targets.json
+      QA_1550_INITIAL15: test-results/trap15-verified
+      QA_1550_SOURCE_AUDIT: test-results/trap1525-verified-audit
+      QA_RESUME_FROM_1550: test-results/trap1550-verified
+      QA_RESUME_1550_AUDIT: test-results/trap1550-audit
+      QA_TRAP_RHO_RAMP: '1'
+      QA_STAGE_TRACE: '1'
+      QA_INNER_ITERATIONS: '300'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-band
+          path: test-results/trap-pilot/
+          run-id: 46894433693
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-path
+          path: test-results/trap-final/
+          run-id: 47505719050
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-ramp
+          path: test-results/trap15-verified
+          run-id: 48148738717
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-1525-solved
+          path: test-results/trap1525-verified
+          run-id: 48349869494
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-16-input
+          path: test-results/trap-16-input
+          run-id: 48368636196
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap1525-contact-b
+          path: test-results/trap1525-verified-audit/b
+          run-id: 48362553434
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap1525-contact-scapula
+          path: test-results/trap1525-verified-audit/scapula
+          run-id: 48362553434
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap1525-surface-strain
+          path: test-results/trap1525-verified-audit/tangent
+          run-id: 48362553434
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-1550-solved
+          path: test-results/trap1550-verified
+          run-id: 48374716342
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap1550-contact-b
+          path: test-results/trap1550-audit/b
+          run-id: 48386648659
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap1550-contact-scapula
+          path: test-results/trap1550-audit/scapula
+          run-id: 48386648659
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap1550-surface-strain
+          path: test-results/trap1550-audit/tangent
+          run-id: 48386648659
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          mkdir -p /tmp/upper-limb-atlas
+          curl --fail --retry 3 -L 'https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13322.stl' -o /tmp/upper-limb-atlas/FMA13322.stl
+          curl --fail --retry 3 -L 'https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13395.stl' -o /tmp/upper-limb-atlas/FMA13395.stl
+      - name: Record successful runner and input preparation before equilibrium
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/experimental/run-v077-trap-edge-extend.py
+          python scripts/experimental/trap1550_audit_inputs.py
+          mkdir -p test-results/trap-1575-solved-ready
+          cat > test-results/trap-1575-solved-ready/inputs.txt <<'CHECKSUMS'
+          8211943013f9c2ce8aa2b5e7aff155f15559e46ded6cf5462576d0611f740f68  test-results/trap1525-verified/accepted-001-index-002.npz
+          4133ee34982fb9c342d785675524b7fbb9e20c0300d3b165fa5e418746a79483  test-results/trap-16-input/targets.json
+          4652f2a603e0e5c3cf6d9631ff18fb3656f9597420fc6ffd5876de5ee39fed5a  test-results/trap1550-verified/accepted-001-index-002.npz
+          CHECKSUMS
+          sha256sum --check --strict test-results/trap-1575-solved-ready/inputs.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-1575-solved-ready
+          path: test-results/trap-1575-solved-ready/
+          if-no-files-found: error
+      - name: Solve only to 15.75 degrees with a 15.625 midpoint fallback
+        timeout-minutes: 72
+        run: |
+          set -euo pipefail
+          mkdir -p "$QA_OUTPUT"
+          printf 'bounded step launched\n' > "$QA_OUTPUT/process-state.txt"
+          set +e
+          timeout --signal=TERM --kill-after=30s 68m python -u scripts/experimental/run-v077-trap-edge-extend.py 2>&1 | tee "$QA_OUTPUT/solver.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          printf 'solver exit=%s\n' "$code" >> "$QA_OUTPUT/process-state.txt"
+          exit "$code"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap-1575-solved
+          path: test-results/trap-1575-solved/
