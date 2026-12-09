@@ -597,6 +597,8 @@ if is_return15:
     save()
 return15_resume=os.environ.get('QA_RETURN15_RESUME_1475')
 assert not return15_resume or is_return15
+checkpoint145=os.environ.get('QA_RETURN15_CHECKPOINT_145')=='1'
+assert not checkpoint145 or return15_resume
 if return15_resume:
     import trap15_audit_inputs as checked_return
     resume=Path(return15_resume)
@@ -633,7 +635,7 @@ if return15_resume:
     report['rows']=[row]
     report['lastAcceptedIndex']=prior
     report['lastAcceptedDeg']=poses[prior]['elev']
-    report['boundedTargetIndex']=4
+    report['boundedTargetIndex']=2 if checkpoint145 else 4
     report['resumedReturn1475']=dict(runId=48182411912,fullAuditRunId=48191779804,
         lastAcceptedIndex=prior,sourceSnapshotSha256=row['sha256'],auditReportSha256=return_audit_sha)
     save()
@@ -644,7 +646,7 @@ if os.environ.get('QA_RETURN15_INPUTS_ONLY')=='1':
     save()
     print('V077_RETURN15_INPUTS_VERIFIED '+json.dumps(dict(seedSha256=report['seedSha256'],gridSha256=report['frameGridSha256'],audit=audits)),flush=True)
     raise SystemExit(0)
-pending=[2,4] if return15_resume else [1] if is_return15 else [8] if resume1475 else [7] if resume145 else [2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
+pending=([2] if checkpoint145 else [2,4]) if return15_resume else [1] if is_return15 else [8] if resume1475 else [7] if resume145 else [2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
 while pending:
     i=pending.pop(0);clock=time.monotonic()
     initial,predictor=coupled_boundary_predictor(solid,x,pins(i),1000.)
