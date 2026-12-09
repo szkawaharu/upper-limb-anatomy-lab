@@ -55,9 +55,11 @@ return15_dir=os.environ.get('QA_RETURN_FROM_15')
 is_return15=return15_dir is not None
 advance1525_dir=os.environ.get('QA_ADVANCE_TO_1525_FROM')
 is_advance1525=advance1525_dir is not None
+advance1550_dir=os.environ.get('QA_ADVANCE_TO_1550_FROM')
+is_advance1550=advance1550_dir is not None
 resume12125=os.environ.get('QA_RESUME_FROM_12125')
 assert not resume12125 or is_beyond12
-assert sum([is_return,is_extension,is_return12,is_below10,is_beyond12,is_advance13,is_return13,is_advance15,is_return15,is_advance1525])<=1
+assert sum([is_return,is_extension,is_return12,is_below10,is_beyond12,is_advance13,is_return13,is_advance15,is_return15,is_advance1525,is_advance1550])<=1
 target_path=out/'targets.json'
 expected=[9,9.1875,9.375,9.5625,9.75,9.875,10]
 if is_return:
@@ -113,6 +115,57 @@ elif is_return12:
     expected=[12,11.75,11.5,11.25,11,10.75,10.5,10.25,10] if resume_return11 else [12,11.75,11.5,11.25,11] if resume_return12 else [12,11.75,11.5]
     grid['poses']=[dict(p,index=i) for i,p in enumerate(reversed(grid['poses'][-len(expected):]))]
     target_path.write_text(json.dumps(grid,indent=2)+'\n')
+elif is_advance1550:
+    assert inner_iterations==300 and stretch_strength==1000 and residual_mm==.001
+    import trap1525_audit_inputs as checked
+    forward=Path(advance1550_dir)
+    forward_target=forward/'targets.json'
+    forward_report=checked.load(forward,'report.json')
+    frames,pairs=checked.entries(Path(os.environ['QA_1550_INITIAL15']),forward,['8211943013f9c2ce8aa2b5e7aff155f15559e46ded6cf5462576d0611f740f68'])
+    assert pairs==[(0,2)] and forward_report['fixtureSha256']==meta['sha256']
+    old_grid=json.loads(forward_target.read_text())
+    hashes={str(i):r['sha256'] for i,(_,r) in zip((0,2),frames,strict=True)}
+    last=frames[-1][1]
+    audit_root=Path(os.environ['QA_1550_SOURCE_AUDIT'])
+    audits={}
+    for bone in ['b','scapula']:
+        path=audit_root/bone/'report.json'
+        aq=json.loads(path.read_text())
+        assert aq['bone']==bone and aq['sourceRuns']==[checked.FINAL15_RUN,checked.SOLVE_RUN]
+        assert aq['expectedIntervals']==[[0,2]] and aq['snapshotSha256']==hashes
+        assert aq['actualRigUpperBoundApplied'] and aq['allIntervalsPassed'] and not aq['productAccepted']
+        row,=aq['rows']
+        assert (row['fromIndex'],row['toIndex'])==(0,2) and row['passed'] and row['combinedCertifiedUpperMm']<=.1
+        assert row['boneDepth']['triangles']==46402 and row['boneDepth']['unresolvedTriangles']==row['boneDepth']['violationTriangles']==0
+        audits[bone]=sha(path)
+    path=audit_root/'tangent'/'trap-surface-bound-1525.json'
+    t=json.loads(path.read_text())
+    assert t['diagnosticOnly'] and not t['productAccepted'] and t['limit']==[.5,2.]
+    row,=t['rows']
+    assert (row['fromDeg'],row['toDeg'])==(15,15.25) and row['passed'] and row['faces']==46402
+    assert row['violations']==row['unresolved']==0 and .5<=row['minStretchLower']<=row['maxStretchUpper']<=2.
+    audits['tangent']=sha(path)
+    active.update(last['solver']['pathActiveCellIds'])
+    incoming=Path(os.environ['QA_ADVANCE_TO_1550_GRID'])
+    assert sha(incoming)=='4133ee34982fb9c342d785675524b7fbb9e20c0300d3b165fa5e418746a79483'
+    preflight=json.loads(incoming.with_name('preflight.json').read_text())
+    assert preflight['gridHash']==sha(incoming) and preflight['seedHash']==last['sha256']
+    assert preflight['verifiedAuditRun']==48362553434 and preflight['sameStartPose']
+    assert not preflight['solved'] and not preflight['productAccepted']
+    assert preflight['primaryIndices']==[0,2,4,6] and preflight['fallbackIndices']==[1,3,5]
+    expected=[15.25+i/8 for i in range(7)]
+    assert preflight['angles']==expected
+    grid=json.loads(incoming.read_text())
+    assert {k:v for k,v in grid.items() if k!='poses'}=={k:v for k,v in old_grid.items() if k!='poses'}
+    assert {**grid['poses'][0],'index':2}==old_grid['poses'][-1]
+    assert all(p['index']==i and p['plane']==0 and p['backend']=='validated-field' for i,p in enumerate(grid['poses']))
+    for bone in ['clavicle','scapula']:
+        bounds=json.loads(incoming.with_name(f'rig-bound-{bone}.json').read_text())
+        assert bounds['gridSha256']==sha(incoming) and bounds['bone']==bone and bounds['intervals']==9
+        assert [(r['fromIndex'],r['toIndex']) for r in bounds['rows']]==[(a,b) for i in range(0,6,2) for a,b in ((i,i+1),(i,i+2),(i+1,i+2))]
+        assert all(0<=r['sampleMaxMm']<=r['pointBoundMm']<.05 for r in bounds['rows'])
+        assert bounds['poses']=={str(i):p['b' if bone=='clavicle' else 'scapula'] for i,p in enumerate(grid['poses'])}
+    target_path.write_bytes(incoming.read_bytes())
 elif is_return15 or is_advance1525:
     assert inner_iterations==300 and stretch_strength==1000 and residual_mm==.001
     assert os.environ.get('QA_TRAP15_FINAL_ONLY')=='1'
@@ -325,12 +378,12 @@ def frozen_nodes(path,index):
         assert int(a['index'])==index
         return a['nodes'].copy()
 join9=frozen_nodes(seed,96)
-if is_return or is_extension or is_return12 or is_below10 or is_beyond12 or is_advance13 or is_return13 or is_advance15 or is_return15 or is_advance1525:
+if is_return or is_extension or is_return12 or is_below10 or is_beyond12 or is_advance13 or is_return13 or is_advance15 or is_return15 or is_advance1525 or is_advance1550:
     finish=forward_report['rows'][-1]
     seed=forward/finish['file']
     assert seed.parent==forward
-    assert sha(seed)==finish['sha256']==('5b84d7e7f84a7b6e205fb05c936ee48b0075653aab04a8785b465a379cae1040' if (is_return15 or is_advance1525) else '47ae85a34a5e04a1a3d8de4379f322dfc9e9843199c76a811e8a5c477c1d1e22' if (is_return13 or is_advance15) else '5d665488de75dcc24bf9df4a000edd89ebb90da8d52eaeef43c6552f7bc4b365' if is_advance13 else 'eb0c9e8fac9bdddf3adb32ef4b7df837cc7abfd6eb88f8c03ed7b9d48dea02b2' if is_below10 else '8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a' if (is_return12 or is_beyond12) else 'd6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6')
-    x=frozen_nodes(seed,8 if (is_return15 or is_advance1525) else 4 if (is_return13 or is_advance15) else 2 if is_advance13 else 8 if (is_return12 or is_below10 or is_beyond12) else 6)
+    assert sha(seed)==finish['sha256']==('8211943013f9c2ce8aa2b5e7aff155f15559e46ded6cf5462576d0611f740f68' if is_advance1550 else '5b84d7e7f84a7b6e205fb05c936ee48b0075653aab04a8785b465a379cae1040' if (is_return15 or is_advance1525) else '47ae85a34a5e04a1a3d8de4379f322dfc9e9843199c76a811e8a5c477c1d1e22' if (is_return13 or is_advance15) else '5d665488de75dcc24bf9df4a000edd89ebb90da8d52eaeef43c6552f7bc4b365' if is_advance13 else 'eb0c9e8fac9bdddf3adb32ef4b7df837cc7abfd6eb88f8c03ed7b9d48dea02b2' if is_below10 else '8b9d9b97cd655f02ecdd686be18c47dd341f3c952927b5f23f59616294be168a' if (is_return12 or is_beyond12) else 'd6c5d41e2a62b38d0a4e6397a034380c6894295a49d2f439b900701ca5e132c6')
+    x=frozen_nodes(seed,2 if is_advance1550 else 8 if (is_return15 or is_advance1525) else 4 if (is_return13 or is_advance15) else 2 if is_advance13 else 8 if (is_return12 or is_below10 or is_beyond12) else 6)
 else:
     x=join9.copy()
 coverage={'bones':[{'key':'b','boneId':'clavicle','file':'FMA13322.stl'},
@@ -345,8 +398,8 @@ assert np.linalg.norm(x[fixed]-pins(0),axis=1).max()<1e-9
 assert metrics(solid,x)['outsideVolumeCount']==0
 seedContact=contact.scan(x.astype(np.float32).astype(float),poses[0])[0]
 assert max(r['maxDepthIncreaseMm'] for r in seedContact)<=.1
-report=dict(stretchStrength=stretch_strength,sourceRunId=48148738717 if (is_return15 or is_advance1525) else 47979225194 if (is_return13 or is_advance15) else 47954272841 if is_advance13 else 47811008886 if is_below10 else 47780876267 if (is_return12 or is_beyond12) else 47635927220 if (is_return or is_extension) else 47505719050,
-    sourceReportSha256=sha((forward if (is_return or is_extension or is_return12 or is_below10 or is_beyond12 or is_advance13 or is_return13 or is_advance15 or is_return15 or is_advance1525) else prior_dir)/'report.json'),seedSha256=sha(seed),
+report=dict(stretchStrength=stretch_strength,sourceRunId=48349869494 if is_advance1550 else 48148738717 if (is_return15 or is_advance1525) else 47979225194 if (is_return13 or is_advance15) else 47954272841 if is_advance13 else 47811008886 if is_below10 else 47780876267 if (is_return12 or is_beyond12) else 47635927220 if (is_return or is_extension) else 47505719050,
+    sourceReportSha256=sha((forward if (is_return or is_extension or is_return12 or is_below10 or is_beyond12 or is_advance13 or is_return13 or is_advance15 or is_return15 or is_advance1525 or is_advance1550) else prior_dir)/'report.json'),seedSha256=sha(seed),
     direction='independent-return' if (is_return or is_return12 or is_below10 or is_return13 or is_return15) else 'forward',
     equilibriumToleranceMm=residual_mm,innerIterations=inner_iterations,
     frameGridSha256=sha(target_path),fixtureSha256=meta['sha256'],seedContact=seedContact,
@@ -608,10 +661,17 @@ if resume1475:
     save()
     print('V077_TRAP_1475_RESUME '+json.dumps(report['resumedFrom1475']),flush=True)
 rho_ramp=os.environ.get('QA_TRAP_RHO_RAMP')=='1'
-assert not rho_ramp or resume1475 or is_advance1525
+assert not rho_ramp or resume1475 or is_advance1525 or is_advance1550
 if rho_ramp or is_return15:
     report['rhoSchedule']=[300.,1000.,3000.,5000.,7500.,10000.]
     save()
+if is_advance1550:
+    assert prior==0
+    report.update(boundedTargetIndex=2,boundedStageCompleted=False,forwardAuditRunId=48362553434,
+        forwardAuditReportSha256=audits,lastAcceptedIndex=0,lastAcceptedDeg=15.25,
+        adaptiveGrid=dict(primaryIndices=[2,4,6],bisectIndices=[1,3,5],preflightRunId=48368636196,seedAuditRunId=48362553434))
+    save()
+    print('V077_TRAP1550_SOLVER_READY '+json.dumps(dict(seedSha256=report['seedSha256'],gridSha256=report['frameGridSha256'],audit=audits)),flush=True)
 if is_return15 or is_advance1525:
     assert prior==0
     report['boundedTargetIndex']=2 if is_advance1525 else 1
@@ -922,7 +982,7 @@ if os.environ.get('QA_RETURN15_INPUTS_ONLY')=='1':
     save()
     print('V077_RETURN15_INPUTS_VERIFIED '+json.dumps(dict(seedSha256=report['seedSha256'],gridSha256=report['frameGridSha256'],audit=audits)),flush=True)
     raise SystemExit(0)
-pending=[8] if return15_resume1325 else [7] if return15_resume1350 else [6] if return15_resume1375 else [5] if return15_resume1400 else [4] if return15_resume1425 else [3] if return15_resume145 else ([2] if checkpoint145 else [2,4]) if return15_resume else [1] if is_return15 else [2] if is_advance1525 else [8] if resume1475 else [7] if resume145 else [2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
+pending=[8] if return15_resume1325 else [7] if return15_resume1350 else [6] if return15_resume1375 else [5] if return15_resume1400 else [4] if return15_resume1425 else [3] if return15_resume145 else ([2] if checkpoint145 else [2,4]) if return15_resume else [1] if is_return15 else [2] if (is_advance1525 or is_advance1550) else [8] if resume1475 else [7] if resume145 else [2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
 experimental_scale=None
 if os.environ.get('QA_TRAP15_LOCAL_STRETCH')=='1':
     assert rho_ramp and resume1475 and is_advance15 and not is_return15 and prior==7 and pending==[8]
@@ -997,7 +1057,7 @@ while pending:
     np.savez_compressed(f,nodes=z,rest=rest,tets=solid.tets,faces=faces,fixed=fixed,classes=classes,center=center,index=i)
     row.update(file=f.name,sha256=sha(f));report['rows'].append(row)
     x=z;prior=i
-    if resume145 or is_return15 or is_advance1525:
+    if resume145 or is_return15 or is_advance1525 or is_advance1550:
         report['lastAcceptedIndex']=prior
         report['lastAcceptedDeg']=poses[prior]['elev']
         report['boundedStageCompleted']=prior==report['boundedTargetIndex']
@@ -1006,7 +1066,7 @@ while pending:
 report['lastAcceptedIndex']=prior;report['lastAcceptedDeg']=poses[prior]['elev'];report['completed']=prior==len(poses)-1
 save()
 print('V077_PATH_CONSTRAINT_SUMMARY '+json.dumps({k:v for k,v in report.items() if k not in ('rows','rejected')}),flush=True)
-if not (report['completed'] or ((resume145 or is_return15) and report['boundedStageCompleted'])):raise SystemExit(2)
+if not (report['completed'] or ((resume145 or is_return15 or is_advance1550) and report['boundedStageCompleted'])):raise SystemExit(2)
 if is_return:
     diff=np.linalg.norm(x[:n]-join9[:n],axis=1)
     volume_diff=np.linalg.norm(x-join9,axis=1)
