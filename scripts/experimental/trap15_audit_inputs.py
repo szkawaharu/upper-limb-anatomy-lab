@@ -251,3 +251,26 @@ def return15_to14(seed,ext,*,stage_override=None,endpoint_sha=None):
         path=root/row['file']
         assert path.parent==root and sha(path)==row['sha256']
     return entries,pairs
+
+
+def return15_retarget13(entries, pairs, ext, anchor):
+    """Substitute the pinned pre-existing 13-degree return entry; never promote it here."""
+    if pairs!=[(i,i+1) for i in range(8)]:
+        raise ValueError('Retarget requires the full independent return')
+    report=json.loads((anchor/'report.json').read_text())
+    old_grid=anchor/'targets.json'
+    assert report['completed'] and not report['rejected'] and not report['productAccepted']
+    assert report['lastAcceptedDeg']==13 and report['lastAcceptedIndex']==4 and report['sourceRunId']==47954272841
+    assert sha(old_grid)==report['frameGridSha256']=='ad9ec1988f900cbc16e9e99ba069543a5d2f9d1b2d9ec6a27929a1b1e6a7f68c'
+    original=json.loads(old_grid.read_text())
+    reverse=json.loads((ext/'targets.json').read_text())
+    assert original['worldUnitsPerMm']==reverse['worldUnitsPerMm']
+    assert {**original['poses'][-1],'index':8}==reverse['poses'][-1]
+    row=report['rows'][-1]
+    path=anchor/row['file']
+    assert row['passed'] and row['index']==4 and row['elev']==13
+    assert path.parent==anchor and sha(path)==row['sha256']=='47ae85a34a5e04a1a3d8de4379f322dfc9e9843199c76a811e8a5c477c1d1e22'
+    assert entries[-1][1]['index']==8 and entries[-1][1]['elev']==13
+    print('V077_RETURN15_RETARGET13 '+json.dumps(dict(before=entries[-2][1]['sha256'],
+        independent13=entries[-1][1]['sha256'], candidate13=row['sha256'],productAccepted=False)),flush=True)
+    return [*entries[:-1],(anchor,dict(row,poseIndex=8))]
