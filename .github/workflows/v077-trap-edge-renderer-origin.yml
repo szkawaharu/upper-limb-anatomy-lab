@@ -1,0 +1,110 @@
+name: v0.77 locate the visible trapezius spike in the default renderer
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-edge-renderer-origin.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  webkit-repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2e006ddb19dad6c4c345b98a97ce766a257b13b2
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:16291676385});
+            if(a.expired || a.name!=='trap15-same-model-test-only' || a.workflow_run?.id!==48312379015 ||
+               a.digest!=='sha256:f369f9817fdd9acbacd9c8af003a7cd04ada1825f72c96835c784862e91e890a')
+               throw Error('Unexpected deployed preview source');
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-same-model-test-only
+          run-id: 48312379015
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/deployed-preview/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npx playwright install --with-deps webkit
+      - name: Record rendered canvas and actual mode with matched angles and camera
+        run: |
+          set -euo pipefail
+          mkdir -p test-results/edge-frames
+          python3 -m http.server 8730 --bind 127.0.0.1 --directory test-results/deployed-preview >test-results/edge-frames/server.log 2>&1 &
+          for i in {1..10}; do curl -fsS http://127.0.0.1:8730/ >/dev/null && break; sleep 1; done
+          node --input-type=module <<'JS'
+          import {webkit,devices} from 'playwright';
+          import {writeFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const out='test-results/edge-frames/', records=[];
+          const b=await webkit.launch();
+          const page=await b.newPage(devices['iPhone 13']);
+          page.on('pageerror',e=>console.log('EDGE_PAGE_ERROR',e.message));
+          const val=()=>page.evaluate(()=>window.__labNormalTrapReference());
+          const change=(id,v)=>page.locator('#'+id).evaluate((x,v)=>{
+            if(typeof v==='boolean')x.checked=v;else x.value=String(v);
+            x.dispatchEvent(new Event('input',{bubbles:true}));
+            x.dispatchEvent(new Event('change',{bubbles:true}));
+          },v);
+          const canvas=page.locator('#viewer');
+          await page.route('http://127.0.0.1:8730/',async route=>{
+            const res=await route.fetch(), html=await res.text();
+            const needle='window.__labMuscleEngineV073=';
+            assert.equal(html.split(needle).length,2);
+            const diag=`window.__edgeRenderOrigin=()=>{
+              const spec=V60_ALL.find(s=>s.id==='v59TrapUpper'), m=v58Meshes.get(spec.id);
+              const f=v73MuscleState(spec,m,'right'), now=MuscleDeformation.deform(f), rest=f.binding.rest;
+              const points=[];
+              for(let i=0;i<now.length/3;i++){
+                const p=projectForPicking([now[3*i],now[3*i+1],now[3*i+2]],'right');
+                if(!p||p[0]<175||p[0]>220||p[1]<195||p[1]>275)continue;
+                points.push({i,p,rest:[rest[3*i],rest[3*i+1],rest[3*i+2]]});
+              }
+              points.sort((a,b)=>a.p[1]-b.p[1]);
+              return {angle:settings.elev, actualBackend:v73Renderer?.backend, selectedBackend:$('v73Backend').value,
+                camera:window.__labCamera(), anchors:{a:f.a,b:f.b}, candidateRim:points.slice(0,45), candidateCount:points.length,
+                originAt:!!f.originAt,liftSingular:!!f.liftSingular};
+            };\n`;
+            await route.fulfill({response:res,body:html.replace(needle,diag+needle)});
+          });
+          try {
+            await page.goto('http://127.0.0.1:8730/',{waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>typeof window.__labNormalTrapReference==='function');
+            assert.equal((await val()).rangeMax,15);
+            await change('normalTrapEnable',true);
+            await page.waitForFunction(()=>window.__labNormalTrapReference()?.rendered,undefined,{timeout:90000});
+            await page.waitForFunction(()=>{
+              const s=document.querySelector('#v58Status')?.textContent??'';
+              return s.includes('取得済み')&&!s.includes('取得中');
+            },undefined,{timeout:180000});
+            await change('normalTrapEnable',false);
+            await change('elev',0);
+            await page.locator('#backView').evaluate(x=>x.click());
+            for(const backend of ['auto','cpu']){
+              await change('v73Backend',backend);
+              for(const angle of [0,10,12,15,16,15,0]){
+                await change('elev',angle);
+                for(let j=0;j<3;j++) await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));
+                const d=await page.evaluate(()=>window.__edgeRenderOrigin());
+                assert.equal(d.angle,angle);
+                const name=backend+'-'+String(records.length).padStart(2,'0')+'-'+angle+'.png';
+                await canvas.screenshot({path:out+name,timeout:15000});
+                records.push({name,...d});
+                writeFileSync(out+'frames.json',JSON.stringify(records,null,2)+'\n');
+              }
+            }
+            console.log('EDGE_CPU_AUTO_CAPTURE',records.length);
+          } finally {await b.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v5-edge-cpu-auto-localization
+          path: test-results/edge-frames/
+          if-no-files-found: error
