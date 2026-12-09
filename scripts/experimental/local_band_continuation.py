@@ -23,7 +23,7 @@ def metrics(solid,x):
                 principalStretchRange=[float(s.min()),float(s.max())],
                 maxConditionF=float(np.max(s[:,0]/s[:,-1])))
 
-def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=None,target=None,path_reference=None,path_cells=(),stretch_strength=100.,equilibrium_tolerance_mm=.001,path_destination=None,rho_schedule=None,trace=False):
+def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=None,target=None,path_reference=None,path_cells=(),stretch_strength=100.,equilibrium_tolerance_mm=.001,path_destination=None,rho_schedule=None,trace=False,stretch_weight_scale=None):
     if not np.isfinite(stretch_strength) or stretch_strength<=0:
         raise ValueError('Stretch strength must be finite and positive')
     if not np.isfinite(equilibrium_tolerance_mm) or not 0 < equilibrium_tolerance_mm <= .001:
@@ -70,7 +70,7 @@ def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=
     if len(conflict):
         return result(False,'immutable-fixed-volume-conflict')
     multipliers=np.zeros((2,len(solid.tets)))
-    stretch=StretchBand(solid,stretch_strength)
+    stretch=StretchBand(solid,stretch_strength,weight_scale=stretch_weight_scale)
     for i in range(outer_steps):
         rho=rhos[min(i,len(rhos)-1)]
         if trace:

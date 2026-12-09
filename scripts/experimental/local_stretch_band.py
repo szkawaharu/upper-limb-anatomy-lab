@@ -8,11 +8,16 @@ import numpy as np
 from scipy.sparse import coo_matrix,diags
 
 class StretchBand:
-    def __init__(self,solid,rho,lower=.5,upper=2.):
+    def __init__(self,solid,rho,lower=.5,upper=2.,weight_scale=None):
         assert 0<lower<1<upper and np.isfinite(rho) and rho>0
         self.solid=solid;self.rho=float(rho)
         self.lower=np.log(lower);self.upper=np.log(upper)
         self.weights=np.maximum(solid.weights,1/len(solid.tets))
+        if weight_scale is not None:
+            q=np.asarray(weight_scale,dtype=float)
+            if q.shape!=self.weights.shape or not (np.isfinite(q).all() and np.all((q>=1)&(q<=2))):
+                raise ValueError('Invalid experimental stretch weight scale')
+            self.weights=self.weights*q
         self.gradients=np.concatenate([-solid.inverse.sum(1)[:,None,:],solid.inverse],axis=1)
         self.cached_nodes=None
     def state(self,x):

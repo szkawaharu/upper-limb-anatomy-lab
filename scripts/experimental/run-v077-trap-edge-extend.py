@@ -1,6 +1,7 @@
 """Trial extension from a pinned accepted state; not a release candidate."""
 import os,json,hashlib,time,shutil
 from pathlib import Path
+from itertools import combinations
 import faulthandler
 import numpy as np
 from volumetric_reference import Solid
@@ -895,6 +896,28 @@ if os.environ.get('QA_RETURN15_INPUTS_ONLY')=='1':
     print('V077_RETURN15_INPUTS_VERIFIED '+json.dumps(dict(seedSha256=report['seedSha256'],gridSha256=report['frameGridSha256'],audit=audits)),flush=True)
     raise SystemExit(0)
 pending=[8] if return15_resume1325 else [7] if return15_resume1350 else [6] if return15_resume1375 else [5] if return15_resume1400 else [4] if return15_resume1425 else [3] if return15_resume145 else ([2] if checkpoint145 else [2,4]) if return15_resume else [1] if is_return15 else [8] if resume1475 else [7] if resume145 else [2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
+experimental_scale=None
+if os.environ.get('QA_TRAP15_LOCAL_STRETCH')=='1':
+    assert rho_ramp and resume1475 and is_advance15 and not is_return15 and prior==7 and pending==[8]
+    pair=solid.tets[:,np.asarray(list(combinations(range(4),2)))]
+    rest_edges2=np.square(rest[pair[:,:,1]]-rest[pair[:,:,0]]).sum(axis=2)
+    ref=solid.edges(rest)
+    Q=12*(np.abs(np.linalg.det(ref))/2)**(2/3)/rest_edges2.sum(axis=1)
+    assert len(Q)==80265 and np.isfinite(Q).all() and 0<Q.min()<=Q.max()<=1+1e-10
+    surface_faces=set(map(tuple,np.sort(faces,axis=1)))
+    candidates=solid.tets[:,np.asarray(list(combinations(range(4),3)))]
+    sorted_faces=np.sort(candidates,axis=2).reshape(-1,3)
+    boundary=np.fromiter((tuple(face) in surface_faces for face in sorted_faces),bool,count=len(sorted_faces)).reshape(-1,4).any(axis=1)
+    cutoff=float(np.quantile(Q,.1))
+    selected=np.flatnonzero(boundary&(Q<=cutoff))
+    assert 0<len(selected)<=int(.102*len(Q))
+    experimental_scale=np.ones(len(Q))
+    experimental_scale[selected]=2.
+    report['localStretchExperiment']=dict(multiplier=2.,restMeanRatioCutoff=cutoff,selection='exact boundary face and lowest rest quality decile',
+        priorAuditId=48319289083,baselineRunId=48148738717,baselineOutliers=221,
+        selectedCells=len(selected),selectedCellIdSha256=hashlib.sha256(selected.astype('<u4').tobytes()).hexdigest())
+    save()
+    print('V077_TRAP15_LOCAL_STRETCH '+json.dumps(report['localStretchExperiment']),flush=True)
 while pending:
     i=pending.pop(0);clock=time.monotonic()
     trace=os.environ.get('QA_STAGE_TRACE')=='1'
@@ -907,7 +930,7 @@ while pending:
         row.update(passed=False,reason='nonpositive-predictor')
     else:
         z,detail=solve_band(solid,initial,contact=contact,target=poses[i],path_reference=x,path_cells=active,stretch_strength=stretch_strength,
-                            iterations=inner_iterations,equilibrium_tolerance_mm=residual_mm,rho_schedule=report.get('rhoSchedule'),trace=trace)
+                            iterations=inner_iterations,equilibrium_tolerance_mm=residual_mm,rho_schedule=report.get('rhoSchedule'),trace=trace,stretch_weight_scale=experimental_scale)
         if trace:
             print('V077_PATH_SOLVE_DONE '+json.dumps(dict(converged=detail['converged'],reason=detail['reason'])),flush=True)
         row['solver']=detail
