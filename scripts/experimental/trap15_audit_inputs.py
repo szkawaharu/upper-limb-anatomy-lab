@@ -152,6 +152,8 @@ def return15_first(seed,ext):
 
 RETURN15_TO14_RUN=48196535518
 RETURN15_TO145_RUN=48209675669
+RETURN15_TO1425_RUN=48221585469
+RETURN15_TO145_SHA='1701623d2f19e389f7be0e2cb884ce904ae15193dc097562d2c0db023cacb4a5'
 RETURN15_FIRST_SHA='0452403755121d8021989576aaac5cda73553080138fb67b41e03d6c7c1ae146'
 
 
@@ -163,7 +165,9 @@ def return15_to14(seed,ext):
     assert b['sourceRunId']==FINAL15_RUN and b['sourceReportSha256']==sha(seed/'report.json')
     assert b['direction']=='independent-return' and not b['productAccepted'] and not b['completed']
     checkpoint=os.environ.get('QA_RETURN15_TO145')=='1'
-    target=2 if checkpoint else 4
+    stage1425=os.environ.get('QA_RETURN15_TO1425')=='1'
+    assert not (checkpoint and stage1425)
+    target=3 if stage1425 else 2 if checkpoint else 4
     assert b['forwardAuditRunId']==48160514851 and b['boundedTargetIndex']==target
     assert b['fixtureSha256']==a['fixtureSha256'] and b['equilibriumToleranceMm']==.001
     assert b['stretchStrength']==1000 and b['innerIterations']==300
@@ -178,9 +182,18 @@ def return15_to14(seed,ext):
     assert rows[0]['sha256']==RETURN15_FIRST_SHA
     pairs=[(r['fromIndex'],r['index']) for r in rows]
     expected=([(0,1),(1,2)],) if checkpoint else ([(0,1),(1,2),(2,4)],[(0,1),(1,2),(2,3),(3,4)])
+    if stage1425:
+        expected=([(0,1),(1,2),(2,3)],)
     assert pairs in expected
-    if checkpoint:
-        assert rows[-1]['sha256']=='1701623d2f19e389f7be0e2cb884ce904ae15193dc097562d2c0db023cacb4a5'
+    if checkpoint or stage1425:
+        assert rows[1]['sha256']==RETURN15_TO145_SHA
+    if stage1425:
+        resume145=b['resumedReturn145']
+        assert resume145['runId']==RETURN15_TO145_RUN and resume145['fullAuditRunId']==48217416297
+        assert resume145['sourceSnapshotSha256']==RETURN15_TO145_SHA and resume145['lastAcceptedIndex']==2
+        assert set(resume145['auditReportSha256'])=={'b','scapula','tangent'}
+        pin=os.environ['QA_RETURN15_TO1425_SHA256']
+        assert len(pin)==64 and all(c in '0123456789abcdef' for c in pin) and rows[-1]['sha256']==pin
     assert b['boundedStageCompleted'] is True and b['lastAcceptedIndex']==target and b['lastAcceptedDeg']==RETURN15_ANGLES[target]
     assert all(r['passed'] is True and r['elev']==RETURN15_ANGLES[r['index']] for r in rows)
     dropped=[(r['fromIndex'],r['index']) for r in b['rejected']]
