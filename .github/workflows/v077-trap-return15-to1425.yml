@@ -1,0 +1,194 @@
+name: v0.77 trapezius checkpoint the independent trapezius descent at 14.25 degrees
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-trap-return15-to1425.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stretch-path:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 96
+    env:
+      QA_INPUT: test-results/trap-pilot
+      QA_RESUME: test-results/trap-final
+      QA_STRETCH: '1000'
+      QA_OUTPUT: test-results/trap15-return-to1425
+      QA_RETURN15_TO145: '1'
+      QA_RETURN15_RESUME_145: test-results/trap15-return-145-saved
+      QA_RETURN15_RESUME_145_AUDIT: test-results/trap15-return-145-audit
+      QA_RETURN15_RESUME_1475: test-results/trap15-return-1475-saved
+      QA_RETURN15_RESUME_AUDIT: test-results/trap15-return-1475-audit
+      QA_RETURN_FROM_15: test-results/trap15-forward
+      QA_RETURN_FROM_15_GRID: test-results/trap15-reverse-rig/targets.json
+      QA_RETURN15_INITIAL13: test-results/trap15-anchor13
+      QA_RETURN15_FORWARD_AUDIT: test-results/trap15-forward-audit
+      QA_TRAP15_FINAL_ONLY: '1'
+      QA_INNER_ITERATIONS: '300'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-band
+          path: test-results/trap-pilot/
+          run-id: 46894433693
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-strength-path
+          path: test-results/trap-final/
+          run-id: 47505719050
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-advance-13
+          path: test-results/trap15-anchor13
+          run-id: 47979225194
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-ramp
+          path: test-results/trap15-forward
+          run-id: 48148738717
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-15-return-input
+          path: test-results/trap15-reverse-rig
+          run-id: 48082412035
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-final-contact-b
+          path: test-results/trap15-forward-audit/b
+          run-id: 48160514851
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-final-contact-scapula
+          path: test-results/trap15-forward-audit/scapula
+          run-id: 48160514851
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-final-surface-strain
+          path: test-results/trap15-forward-audit/tangent
+          run-id: 48160514851
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-return-first
+          path: test-results/trap15-return-1475-saved
+          run-id: 48182411912
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-return-first-contact-b
+          path: test-results/trap15-return-1475-audit/b
+          run-id: 48191779804
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-return-first-contact-scapula
+          path: test-results/trap15-return-1475-audit/scapula
+          run-id: 48191779804
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-return-first-surface-strain
+          path: test-results/trap15-return-1475-audit/tangent
+          run-id: 48191779804
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pins = [[16241323037,"trap15-return-to145","sha256:603b2bbf1e3a33edbfbfdaf2b35cc41c55547e2ba715e989c0671244aec68651",48209675669],[16244226165,"trap15-return-to145-contact-scapula","sha256:7c5eb990ebcc1b16c5f6e4eaea0c1f7d5843447cb6ed680e224fa2794eda0a99",48217416297],[16243711840,"trap15-return-to145-contact-b","sha256:e0a151b2575cdc58ca660c955ab23c3d1cba7f376dfee582e2503cdee692e393",48217416297],[16243309429,"trap15-return-to145-surface-strain","sha256:db629c9951be325907f9fc0b8c7af507ba8910be30b0e96416b1b525cc611b3d",48217416297]];
+            for (const [artifact_id, name, digest, runId] of pins) {
+              const {data:a} = await github.rest.actions.getArtifact({...context.repo, artifact_id});
+              if (a.name !== name || a.expired || a.digest !== digest || a.workflow_run?.id !== runId)
+                throw new Error('Unexpected saved checkpoint or audit: ' + name);
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-return-to145
+          path: test-results/trap15-return-145-saved
+          run-id: 48209675669
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-return-to145-contact-b
+          path: test-results/trap15-return-145-audit/b
+          run-id: 48217416297
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-return-to145-contact-scapula
+          path: test-results/trap15-return-145-audit/scapula
+          run-id: 48217416297
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-return-to145-surface-strain
+          path: test-results/trap15-return-145-audit/tangent
+          run-id: 48217416297
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: |
+          mkdir -p /tmp/upper-limb-atlas
+          curl --fail --retry 3 -L 'https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13322.stl' -o /tmp/upper-limb-atlas/FMA13322.stl
+          curl --fail --retry 3 -L 'https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13395.stl' -o /tmp/upper-limb-atlas/FMA13395.stl
+      - name: Record successful runner and input preparation before equilibrium
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/experimental/run-v077-trap-edge-extend.py
+          python scripts/experimental/trap15_audit_inputs.py
+          mkdir -p test-results/trap15-return-to1425-ready
+          sha256sum test-results/trap15-return-1475-saved/accepted-001-index-001.npz test-results/trap15-reverse-rig/targets.json > test-results/trap15-return-to1425-ready/inputs.txt
+          grep -Eq '^0452403755121d8021989576aaac5cda73553080138fb67b41e03d6c7c1ae146 ' test-results/trap15-return-to1425-ready/inputs.txt
+          grep -Eq '^52ea055ba75b84c16da98ebfd867eea35854ec651cd1cb7d09308ba94f9bec44 ' test-results/trap15-return-to1425-ready/inputs.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap15-return-to1425-ready
+          path: test-results/trap15-return-to1425-ready/
+          if-no-files-found: error
+      - name: Verify material, shape and audit artifact compatibility before starting the solve
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          dir=test-results/trap15-return-to1425-input-trace
+          mkdir -p "$dir"
+          QA_OUTPUT="$dir" QA_RETURN15_INPUTS_ONLY=1 python -u scripts/experimental/run-v077-trap-edge-extend.py 2>&1 | tee "$dir/input.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap15-return-to1425-input-trace
+          path: test-results/trap15-return-to1425-input-trace/
+          if-no-files-found: ignore
+      - name: Solve and save only the 14.5 to 14.25 degree descent
+        timeout-minutes: 69
+        run: |
+          set -euo pipefail
+          mkdir -p "$QA_OUTPUT"
+          printf 'bounded step launched\n' > "$QA_OUTPUT/process-state.txt"
+          set +e
+          timeout --signal=TERM --kill-after=30s 64m python -u scripts/experimental/run-v077-trap-edge-extend.py 2>&1 | tee "$QA_OUTPUT/solver.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          printf 'solver exit=%s\n' "$code" >> "$QA_OUTPUT/process-state.txt"
+          exit "$code"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trap15-return-to1425
+          path: test-results/trap15-return-to1425/
