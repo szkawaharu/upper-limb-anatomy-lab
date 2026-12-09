@@ -1,0 +1,111 @@
+name: v0.77 capture the reported visible trapezius edge on the shipped preview
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-visible-edge-repro.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  webkit-repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2e006ddb19dad6c4c345b98a97ce766a257b13b2
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:16291676385});
+            if(a.expired || a.name!=='trap15-same-model-test-only' || a.workflow_run?.id!==48312379015 ||
+               a.digest!=='sha256:f369f9817fdd9acbacd9c8af003a7cd04ada1825f72c96835c784862e91e890a')
+               throw Error('Unexpected deployed preview source');
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-same-model-test-only
+          run-id: 48312379015
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/deployed-preview/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npx playwright install --with-deps webkit
+      - name: Record rendered canvas and actual mode with matched angles and camera
+        run: |
+          set -euo pipefail
+          mkdir -p test-results/edge-frames
+          python3 -m http.server 8730 --bind 127.0.0.1 --directory test-results/deployed-preview >test-results/edge-frames/server.log 2>&1 &
+          for i in {1..10}; do curl -fsS http://127.0.0.1:8730/ >/dev/null && break; sleep 1; done
+          node --input-type=module <<'JS'
+          import {webkit,devices} from 'playwright';
+          import {writeFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const out='test-results/edge-frames/', records=[];
+          const b=await webkit.launch();
+          const page=await b.newPage(devices['iPhone 13']);
+          page.on('pageerror',e=>console.log('EDGE_PAGE_ERROR',e.message));
+          const val=()=>page.evaluate(()=>window.__labNormalTrapReference());
+          const change=(id,v)=>page.locator('#'+id).evaluate((x,v)=>{
+            if(typeof v==='boolean')x.checked=v;else x.value=String(v);
+            x.dispatchEvent(new Event('input',{bubbles:true}));
+            x.dispatchEvent(new Event('change',{bubbles:true}));
+          },v);
+          const canvas=page.locator('#viewer');
+          try {
+            await page.goto('http://127.0.0.1:8730/',{waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>typeof window.__labNormalTrapReference==='function');
+            assert.equal((await val()).rangeMax,15);
+            await change('normalTrapEnable',true);
+            await page.waitForFunction(()=>window.__labNormalTrapReference()?.rendered,undefined,{timeout:90000});
+            await page.waitForFunction(()=>{
+              const s=document.querySelector('#v58Status')?.textContent??'';
+              return s.includes('取得済み')&&!s.includes('取得中');
+            },undefined,{timeout:180000});
+            for(const view of ['initial','back','oblique']){
+              if(view!=='initial'){
+                await page.locator('#backView').evaluate(x=>x.click());
+                for(let i=0;i<3;i++) await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));
+              }
+              if(view==='oblique'){
+                const c=await canvas.boundingBox(),x=c.x+c.width*.52,y=c.y+c.height*.51;
+                await page.mouse.move(x,y);await page.mouse.down();
+                await page.mouse.move(x+c.width*.18,y-c.height*.07,{steps:8});await page.mouse.up();
+              }
+              for(const active of [false,true]){
+                await change('elev',0);
+                await change('plane',0);
+                await change('normalTrapEnable',active);
+                for(const [i,angle] of [0,8,9,10,11,12,13,14,15,15.25,16,15,13,9,0].entries()){
+                  await change('elev',angle);
+                  if(active&&angle<=15){
+                    await page.waitForFunction(a=>{
+                      const s=window.__labNormalTrapReference();
+                      return s.rendered&&s.angle===a;
+                    },angle,{timeout:15000});
+                  }
+                  for(let j=0;j<3;j++) await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));
+                  const state=await page.evaluate(()=>({
+                    rig:window.__labNormalTrapReference(), camera:window.__labCamera?.(),
+                    renderBackend:document.querySelector('.badgeLive')?.textContent,
+                    status:document.querySelector('#normalTrapStatus')?.textContent,
+                    selectedElevation:document.querySelector('#elev')?.value,
+                    muscleStatus:document.querySelector('#v58Status')?.textContent
+                  }));
+                  const name=view+'-'+(active?'on':'off')+'-'+String(i).padStart(2,'0')+'-'+angle+'.png';
+                  await canvas.screenshot({path:out+name,timeout:12000});
+                  records.push({view,active,i,angle,name,...state});
+                  writeFileSync(out+'frames.json',JSON.stringify(records,null,2)+'\n');
+                }
+              }
+            }
+            console.log('VISIBLE_EDGE_FRAMES_CAPTURED',records.length,'No visual pass asserted');
+          } finally {await b.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v5-edge-visual-diagnostic
+          path: test-results/edge-frames/
+          if-no-files-found: error
