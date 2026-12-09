@@ -157,7 +157,7 @@ RETURN15_TO145_SHA='1701623d2f19e389f7be0e2cb884ce904ae15193dc097562d2c0db023cac
 RETURN15_FIRST_SHA='0452403755121d8021989576aaac5cda73553080138fb67b41e03d6c7c1ae146'
 
 
-def return15_to14(seed,ext):
+def return15_to14(seed,ext,*,stage_override=None,endpoint_sha=None):
     a,b=[json.loads((d/'report.json').read_text()) for d in (seed,ext)]
     assert a['completed'] and not a['productAccepted'] and a['lastAcceptedDeg']==15 and a['lastAcceptedIndex']==8
     assert a['frameGridSha256']==sha(seed/'targets.json')==GRID_SHA
@@ -165,7 +165,9 @@ def return15_to14(seed,ext):
     assert b['sourceRunId']==FINAL15_RUN and b['sourceReportSha256']==sha(seed/'report.json')
     assert b['direction']=='independent-return' and not b['productAccepted'] and not b['completed']
     checkpoint=os.environ.get('QA_RETURN15_TO145')=='1'
-    stage1425=os.environ.get('QA_RETURN15_TO1425')=='1'
+    assert stage_override in (None,3)
+    if stage_override is not None: checkpoint=False
+    stage1425=stage_override==3 or os.environ.get('QA_RETURN15_TO1425')=='1'
     assert not (checkpoint and stage1425)
     target=3 if stage1425 else 2 if checkpoint else 4
     assert b['forwardAuditRunId']==48160514851 and b['boundedTargetIndex']==target
@@ -192,7 +194,7 @@ def return15_to14(seed,ext):
         assert resume145['runId']==RETURN15_TO145_RUN and resume145['fullAuditRunId']==48217416297
         assert resume145['sourceSnapshotSha256']==RETURN15_TO145_SHA and resume145['lastAcceptedIndex']==2
         assert set(resume145['auditReportSha256'])=={'b','scapula','tangent'}
-        pin=os.environ['QA_RETURN15_TO1425_SHA256']
+        pin=endpoint_sha if endpoint_sha is not None else os.environ['QA_RETURN15_TO1425_SHA256']
         assert len(pin)==64 and all(c in '0123456789abcdef' for c in pin) and rows[-1]['sha256']==pin
     assert b['boundedStageCompleted'] is True and b['lastAcceptedIndex']==target and b['lastAcceptedDeg']==RETURN15_ANGLES[target]
     assert all(r['passed'] is True and r['elev']==RETURN15_ANGLES[r['index']] for r in rows)

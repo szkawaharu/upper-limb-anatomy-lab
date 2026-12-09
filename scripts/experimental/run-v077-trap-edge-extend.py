@@ -682,6 +682,47 @@ if return15_resume145:
     report['resumedReturn145']=dict(runId=48209675669,fullAuditRunId=48217416297,lastAcceptedIndex=prior,
         sourceSnapshotSha256=row['sha256'],auditReportSha256=audit145_sha)
     save()
+return15_resume1425=os.environ.get('QA_RETURN15_RESUME_1425')
+if return15_resume1425:
+    assert return15_resume145 and prior==2
+    source=Path(return15_resume1425)
+    entries1425,segments=checked_return.return15_to14(forward,source,stage_override=3,endpoint_sha='7cc0094e49edef4610917300c1dab68a295a308775efaeaea37b29b9aefb1fa2')
+    assert segments==[(0,1),(1,2),(2,3)]
+    assert [entry['sha256'] for _,entry in entries1425[1:3]]==[entry['sha256'] for entry in report['rows']]
+    directory,row=entries1425[-1]
+    root=Path(os.environ['QA_RETURN15_RESUME_1425_AUDIT'])
+    hashes={str(i):entry['sha256'] for i,(_,entry) in enumerate(entries1425)}
+    audit1425_sha={}
+    for bone in ('b','scapula'):
+        path=root/bone/'report.json'
+        check=json.loads(path.read_text())
+        assert check['bone']==bone and check['sourceRuns']==[48148738717,48182411912,48232628898]
+        assert check['expectedIntervals']==[[2,3]] and check['snapshotSha256']==hashes
+        assert check['actualRigUpperBoundApplied'] and check['allIntervalsPassed'] and not check['productAccepted']
+        part,=check['rows']
+        assert (part['fromIndex'],part['toIndex'])==(2,3) and part['passed'] and part['combinedCertifiedUpperMm']<=.1
+        assert part['boneDepth']['triangles']==46402 and part['boneDepth']['unresolvedTriangles']==part['boneDepth']['violationTriangles']==0
+        audit1425_sha[bone]=sha(path)
+    path=root/'tangent'/'trap-surface-bound-15.json'
+    t=json.loads(path.read_text())
+    assert t['diagnosticOnly'] and not t['productAccepted'] and t['limit']==[.5,2.]
+    part,=t['rows']
+    assert (part['fromDeg'],part['toDeg'])==(14.5,14.25) and part['passed'] and part['faces']==46402
+    assert part['violations']==part['unresolved']==0 and .5<=part['minStretchLower']<=part['maxStretchUpper']<=2.
+    audit1425_sha['tangent']=sha(path)
+    file=directory/row['file']
+    prior=3
+    x=frozen_nodes(file,prior)
+    assert np.linalg.norm(x[fixed]-pins(prior),axis=1).max()<1e-9
+    shutil.copyfile(file,out/file.name)
+    active.update(row['solver']['pathActiveCellIds'])
+    report['rows'].append(row)
+    report['lastAcceptedIndex']=prior
+    report['lastAcceptedDeg']=poses[prior]['elev']
+    report['boundedTargetIndex']=4
+    report['resumedReturn1425']=dict(runId=48232628898,fullAuditRunId=48240272151,lastAcceptedIndex=prior,
+        sourceSnapshotSha256=row['sha256'],auditReportSha256=audit1425_sha)
+    save()
 if os.environ.get('QA_RETURN15_INPUTS_ONLY')=='1':
     assert is_return15
     assert np.linalg.norm(x[fixed]-pins(prior),axis=1).max()<1e-9
@@ -689,7 +730,7 @@ if os.environ.get('QA_RETURN15_INPUTS_ONLY')=='1':
     save()
     print('V077_RETURN15_INPUTS_VERIFIED '+json.dumps(dict(seedSha256=report['seedSha256'],gridSha256=report['frameGridSha256'],audit=audits)),flush=True)
     raise SystemExit(0)
-pending=[3] if return15_resume145 else ([2] if checkpoint145 else [2,4]) if return15_resume else [1] if is_return15 else [8] if resume1475 else [7] if resume145 else [2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
+pending=[4] if return15_resume1425 else [3] if return15_resume145 else ([2] if checkpoint145 else [2,4]) if return15_resume else [1] if is_return15 else [8] if resume1475 else [7] if resume145 else [2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
 while pending:
     i=pending.pop(0);clock=time.monotonic()
     trace=os.environ.get('QA_STAGE_TRACE')=='1'
