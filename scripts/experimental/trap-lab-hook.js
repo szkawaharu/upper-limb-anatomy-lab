@@ -1,5 +1,6 @@
 // Optional normal-renderer hook, embedded only by the opt-in preview build.
-const v77Trap12 = document.getElementById('normalTrapEnable').dataset.range==='12';
+const v77TrapRange=Number(document.getElementById('normalTrapEnable').dataset.range||9);
+const v77Trap12=v77TrapRange===12||v77TrapRange===15;
 let v77TrapRef=null,v77TrapGate=null,v77TrapCache=null,v77TrapEpoch=0,v77TrapRendered=false;
 function v77TrapRelease(){
  if(v77TrapCache){v76DeleteGeometry(v77TrapCache.g);v77TrapCache=null;}
@@ -16,7 +17,7 @@ function v77TrapPose(side){
  return v77TrapGate({side,elev,plane,axial,neck,scale:atlasScale,
    backend:p.diagnostics.backend,signature:v76ShoulderModel().field?.signature,
    calibrated:p.bones.clavicle,actual:v58Anchor('clavicle'),
-   calibratedScapula:p.bones.scapula,actualScapula:v77Trap12&&realPose.scapula?v58Anchor('scapula'):null},v77Trap12?12:9)?elev:null;
+   calibratedScapula:p.bones.scapula,actualScapula:v77Trap12&&realPose.scapula?v58Anchor('scapula'):null},v77TrapRange)?elev:null;
 }
 function v77TrapGeometry(side){
  const angle=v77TrapPose(side);
@@ -66,13 +67,13 @@ if(v77Trap12)$('trap12CheckAngles').addEventListener('click',e=>{
  const button=e.target.closest('button[data-trap12-angle]');
  if(!button||button.disabled||!v77TrapRef||!$('normalTrapEnable').checked)return;
  const angle=Number(button.dataset.trap12Angle);
- if(![0,8,9,10,11,12].includes(angle))return;
+ if(![0,8,9,10,11,12,13,14,15].includes(angle)||angle>v77TrapRange)return;
  const slider=$('elev');slider.value=String(angle);
  slider.dispatchEvent(new Event('input',{bubbles:true}));
  slider.dispatchEvent(new Event('change',{bubbles:true}));
 });
 window.__labNormalTrapReference=()=>({enabled:$('normalTrapEnable').checked,
- loaded:!!v77TrapRef,rangeMax:v77Trap12?12:9,suppressed:v77TrapSuppress({id:'v59TrapUpper'},'right'),rendered:v77TrapRendered,angle:v77TrapCache?.angle??null,productAccepted:false});
+ loaded:!!v77TrapRef,rangeMax:v77TrapRange,suppressed:v77TrapSuppress({id:'v59TrapUpper'},'right'),rendered:v77TrapRendered,angle:v77TrapCache?.angle??null,productAccepted:false});
 $('normalTrapEnable').addEventListener('change',async()=>{
  const epoch=++v77TrapEpoch;
  if(!$('normalTrapEnable').checked){
@@ -83,7 +84,7 @@ $('normalTrapEnable').addEventListener('change',async()=>{
  try{
   if(!v77TrapRef){
    const m=await import('./engine/experimental/trap-lab-reference.mjs');
-   const ref=await m.loadTrapLabReference(new URL('./research/trap-preview/data/',location.href),v77Trap12);
+   const ref=await m.loadTrapLabReference(new URL('./research/trap-preview/data/',location.href),v77TrapRange);
    if(epoch!==v77TrapEpoch)return;
    v77TrapRef=ref;v77TrapGate=m.eligibleTrapPose;
   }

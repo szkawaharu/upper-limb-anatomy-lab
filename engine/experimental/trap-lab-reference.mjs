@@ -14,7 +14,8 @@ export function eligibleTrapPose(p,max=9){
   return near(a.rest,sc)&&near(b.rest,sc)&&same(a,b)&&
     (max===9||same(p.actualScapula,p.calibratedScapula));
 }
-export async function loadTrapLabReference(folder,mode12=false){
+export async function loadTrapLabReference(folder,mode=false){
+  const mode15=mode===15, mode12=mode===true||mode===12||mode15;
   const get=async name=>{
     const r=await fetch(new URL(name,folder));if(!r.ok)throw Error('Missing reference '+name);
     return r;
@@ -22,7 +23,10 @@ export async function loadTrapLabReference(folder,mode12=false){
   const [raw,p,t]=await Promise.all([get('manifest.json').then(r=>r.arrayBuffer()),
     get('positions.f32le').then(r=>r.arrayBuffer()),get('triangles.u32le').then(r=>r.arrayBuffer())]);
   let asset;
-  if(mode12){
+  if(mode15){
+    const mod=await import('./trap-outbound15.mjs');
+    asset=await mod.decodeTrapOutbound15(raw,p,t);
+  } else if(mode12){
     const mod=await import('./trap-outbound12.mjs');
     asset=await mod.decodeTrapOutbound12(raw,p,t);
   } else {
