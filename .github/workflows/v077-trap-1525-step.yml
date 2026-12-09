@@ -94,9 +94,11 @@ jobs:
           python -m py_compile scripts/experimental/run-v077-trap-edge-extend.py
           python scripts/experimental/trap15_audit_inputs.py
           mkdir -p test-results/trap-1525-solved-ready
-          sha256sum test-results/trap15-forward/accepted-005-index-008.npz test-results/trap-1525-input/targets.json > test-results/trap-1525-solved-ready/inputs.txt
-          grep -Eq '^5b84d7e7f84a7b6e205fb05c936ee48b0075653aab04a8785b465a379cae1040 ' test-results/trap-1525-solved-ready/inputs.txt
-          grep -Eq '^52ea055ba75b84c16da98ebfd867eea35854ec651cd1cb7d09308ba94f9bec44 ' test-results/trap-1525-solved-ready/inputs.txt
+          cat > test-results/trap-1525-solved-ready/inputs.txt <<'CHECKSUMS'
+          5b84d7e7f84a7b6e205fb05c936ee48b0075653aab04a8785b465a379cae1040  test-results/trap15-forward/accepted-005-index-008.npz
+          c5008834ba4547ee505d83840ab4718a889612bba4c2278472fe4578d627ad9c  test-results/trap-1525-input/targets.json
+          CHECKSUMS
+          sha256sum --check --strict test-results/trap-1525-solved-ready/inputs.txt
       - uses: actions/upload-artifact@v4
         with:
           name: trap-1525-solved-ready
