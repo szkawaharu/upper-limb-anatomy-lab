@@ -846,6 +846,47 @@ if return15_resume1350:
     report['resumedReturn1350']=dict(runId=48271708480,fullAuditRunId=48282012779,lastAcceptedIndex=prior,
         sourceSnapshotSha256=row['sha256'],auditReportSha256=audit1350_sha)
     save()
+return15_resume1325=os.environ.get('QA_RETURN15_RESUME_1325')
+if return15_resume1325:
+    assert return15_resume1350 and prior==6
+    source=Path(return15_resume1325)
+    entries1325,segments=checked_return.return15_to14(forward,source,stage_override=7,endpoint_sha='ba0bfda0a32296a0b741590c64ec5274d279151578b4c03dc5042f809b82e113')
+    assert segments==[(i,i+1) for i in range(7)]
+    assert [entry['sha256'] for _,entry in entries1325[1:7]]==[entry['sha256'] for entry in report['rows']]
+    directory,row=entries1325[-1]
+    root=Path(os.environ['QA_RETURN15_RESUME_1325_AUDIT'])
+    hashes={str(i):entry['sha256'] for i,(_,entry) in enumerate(entries1325)}
+    audit1325_sha={}
+    for bone in ('b','scapula'):
+        path=root/bone/'report.json'
+        check=json.loads(path.read_text())
+        assert check['bone']==bone and check['sourceRuns']==[48148738717,48182411912,48286976430]
+        assert check['expectedIntervals']==[[6,7]] and check['snapshotSha256']==hashes
+        assert check['actualRigUpperBoundApplied'] and check['allIntervalsPassed'] and not check['productAccepted']
+        part,=check['rows']
+        assert (part['fromIndex'],part['toIndex'])== (6,7) and part['passed'] and part['combinedCertifiedUpperMm']<=.1
+        assert part['boneDepth']['triangles']==46402 and part['boneDepth']['unresolvedTriangles']==part['boneDepth']['violationTriangles']==0
+        audit1325_sha[bone]=sha(path)
+    path=root/'tangent'/'trap-surface-bound-15.json'
+    t=json.loads(path.read_text())
+    assert t['diagnosticOnly'] and not t['productAccepted'] and t['limit']==[.5,2.]
+    part,=t['rows']
+    assert (part['fromDeg'],part['toDeg'])== (13.5,13.25) and part['passed'] and part['faces']==46402
+    assert part['violations']==part['unresolved']==0 and .5<=part['minStretchLower']<=part['maxStretchUpper']<=2.
+    audit1325_sha['tangent']=sha(path)
+    file=directory/row['file']
+    prior=7
+    x=frozen_nodes(file,prior)
+    assert np.linalg.norm(x[fixed]-pins(prior),axis=1).max()<1e-9
+    shutil.copyfile(file,out/file.name)
+    active.update(row['solver']['pathActiveCellIds'])
+    report['rows'].append(row)
+    report['lastAcceptedIndex']=prior
+    report['lastAcceptedDeg']=poses[prior]['elev']
+    report['boundedTargetIndex']=8
+    report['resumedReturn1325']=dict(runId=48286976430,fullAuditRunId=48292172650,lastAcceptedIndex=prior,
+        sourceSnapshotSha256=row['sha256'],auditReportSha256=audit1325_sha)
+    save()
 if os.environ.get('QA_RETURN15_INPUTS_ONLY')=='1':
     assert is_return15
     assert np.linalg.norm(x[fixed]-pins(prior),axis=1).max()<1e-9
@@ -853,7 +894,7 @@ if os.environ.get('QA_RETURN15_INPUTS_ONLY')=='1':
     save()
     print('V077_RETURN15_INPUTS_VERIFIED '+json.dumps(dict(seedSha256=report['seedSha256'],gridSha256=report['frameGridSha256'],audit=audits)),flush=True)
     raise SystemExit(0)
-pending=[7] if return15_resume1350 else [6] if return15_resume1375 else [5] if return15_resume1400 else [4] if return15_resume1425 else [3] if return15_resume145 else ([2] if checkpoint145 else [2,4]) if return15_resume else [1] if is_return15 else [8] if resume1475 else [7] if resume145 else [2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
+pending=[8] if return15_resume1325 else [7] if return15_resume1350 else [6] if return15_resume1375 else [5] if return15_resume1400 else [4] if return15_resume1425 else [3] if return15_resume145 else ([2] if checkpoint145 else [2,4]) if return15_resume else [1] if is_return15 else [8] if resume1475 else [7] if resume145 else [2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
 while pending:
     i=pending.pop(0);clock=time.monotonic()
     trace=os.environ.get('QA_STAGE_TRACE')=='1'
