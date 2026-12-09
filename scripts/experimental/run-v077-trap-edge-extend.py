@@ -1,6 +1,7 @@
 """Trial extension from a pinned accepted state; not a release candidate."""
 import os,json,hashlib,time,shutil
 from pathlib import Path
+import faulthandler
 import numpy as np
 from volumetric_reference import Solid
 from volumetric_preconditioner import coupled_boundary_predictor
@@ -691,13 +692,19 @@ if os.environ.get('QA_RETURN15_INPUTS_ONLY')=='1':
 pending=[3] if return15_resume145 else ([2] if checkpoint145 else [2,4]) if return15_resume else [1] if is_return15 else [8] if resume1475 else [7] if resume145 else [2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
 while pending:
     i=pending.pop(0);clock=time.monotonic()
+    trace=os.environ.get('QA_STAGE_TRACE')=='1'
+    if trace:
+        faulthandler.dump_traceback_later(240,repeat=True)
+        print('V077_PATH_STAGE_START '+json.dumps(dict(start=prior,target=i,elev=poses[i]['elev'])),flush=True)
     initial,predictor=coupled_boundary_predictor(solid,x,pins(i),1000.)
     row=dict(fromIndex=prior,index=i,elev=poses[i]['elev'],predictor=predictor,seedActiveCells=sorted(active))
     if not np.isfinite(solid.evaluate(initial,1000.,False)[0]):
         row.update(passed=False,reason='nonpositive-predictor')
     else:
         z,detail=solve_band(solid,initial,contact=contact,target=poses[i],path_reference=x,path_cells=active,stretch_strength=stretch_strength,
-                            iterations=inner_iterations,equilibrium_tolerance_mm=residual_mm,rho_schedule=report.get('rhoSchedule'))
+                            iterations=inner_iterations,equilibrium_tolerance_mm=residual_mm,rho_schedule=report.get('rhoSchedule'),trace=trace)
+        if trace:
+            print('V077_PATH_SOLVE_DONE '+json.dumps(dict(converged=detail['converged'],reason=detail['reason'])),flush=True)
         row['solver']=detail
         if not detail['converged']:
             row.update(passed=False,reason=detail['reason'])
@@ -721,6 +728,7 @@ while pending:
             row['passed']=bool(pin_error<1e-9 and stored_depth<=.1 and not crossings and j['allElementsWithinGuard'] and j32['allElementsWithinGuard']
                 and distinct['allNonadjacentPairsSeparatedByScreen'] and shared['allSharedPairsSeparatedBeyondSharedFeature'])
             row['reason']='accepted-path-constrained-candidate' if row['passed'] else 'geometry-guard-failed'
+    if trace: faulthandler.cancel_dump_traceback_later()
     row['seconds']=time.monotonic()-clock
     if not row['passed']:
         report['rejected'].append(row);save()

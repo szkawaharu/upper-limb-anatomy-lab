@@ -3,6 +3,7 @@ No muscle-specific parameters, pin relaxation, cell removal or mesh edits.
 Failed candidate returns the original input; diagnostics retain the failure.
 Bone and self-contact are separate required gates before any adoption.
 """
+import json
 import numpy as np
 from cage_solver import minimize
 from contact_potential import AugmentedSolid
@@ -22,7 +23,7 @@ def metrics(solid,x):
                 principalStretchRange=[float(s.min()),float(s.max())],
                 maxConditionF=float(np.max(s[:,0]/s[:,-1])))
 
-def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=None,target=None,path_reference=None,path_cells=(),stretch_strength=100.,equilibrium_tolerance_mm=.001,path_destination=None,rho_schedule=None):
+def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=None,target=None,path_reference=None,path_cells=(),stretch_strength=100.,equilibrium_tolerance_mm=.001,path_destination=None,rho_schedule=None,trace=False):
     if not np.isfinite(stretch_strength) or stretch_strength<=0:
         raise ValueError('Stretch strength must be finite and positive')
     if not np.isfinite(equilibrium_tolerance_mm) or not 0 < equilibrium_tolerance_mm <= .001:
@@ -72,6 +73,8 @@ def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=
     stretch=StretchBand(solid,stretch_strength)
     for i in range(outer_steps):
         rho=rhos[min(i,len(rhos)-1)]
+        if trace:
+            print('V077_BAND_STAGE_START '+json.dumps(dict(index=i+1,rho=rho,pathCells=len(active))),flush=True)
         band=VolumeBand(solid,rho,multipliers=multipliers)
         potentials=[band,stretch]
         path_bands=[]
@@ -115,6 +118,8 @@ def solve_band(solid,initial,*,bulk=1000.,iterations=150,outer_steps=12,contact=
         row=dict(iteration=i+1,rho=rho,residualMm=residual,
                  innerConverged=bool(info['converged']),innerReason=info['reason'],innerIterationsTaken=info['iterations'],maxDepthIncreaseMm=depth,contactPenalty=penalty,**metrics(solid,trial))
         rows.append(row)
+        if trace:
+            print('V077_BAND_STAGE_DONE '+json.dumps(row),flush=True)
         if not info['converged'] or not np.isfinite(residual) or residual>=equilibrium_tolerance_mm:
             return result(False,'equilibrium-failed')
         x=trial
