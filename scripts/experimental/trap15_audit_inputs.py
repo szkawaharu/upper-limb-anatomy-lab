@@ -179,6 +179,8 @@ def return15_to14(seed,ext):
     pairs=[(r['fromIndex'],r['index']) for r in rows]
     expected=([(0,1),(1,2)],) if checkpoint else ([(0,1),(1,2),(2,4)],[(0,1),(1,2),(2,3),(3,4)])
     assert pairs in expected
+    if checkpoint:
+        assert rows[-1]['sha256']=='1701623d2f19e389f7be0e2cb884ce904ae15193dc097562d2c0db023cacb4a5'
     assert b['boundedStageCompleted'] is True and b['lastAcceptedIndex']==target and b['lastAcceptedDeg']==RETURN15_ANGLES[target]
     assert all(r['passed'] is True and r['elev']==RETURN15_ANGLES[r['index']] for r in rows)
     dropped=[(r['fromIndex'],r['index']) for r in b['rejected']]
