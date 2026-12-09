@@ -1,0 +1,73 @@
+name: v0.77 assemble the continuous 0 to 15 degree scrub geometry
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-outbound-15-package.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for (const id of [47944872645,47962920611,47990770780,48024910041,47979225194,48094261381,48131255719,48160514851,48191779804,48217416297,48240272151,48252699735,48266187161,48282012779,48292172650,48307805316]) {
+              const {data:q} = await github.rest.actions.getWorkflowRun({...context.repo,run_id:id});
+              if (q.status !== 'completed' || q.conclusion !== 'success') throw new Error('Missing audit: '+id);
+            }
+            for (const [artifact_id,name,digest,runId] of [[16080142902,"trap-outbound-12-geometry","sha256:6b9bdc331a16b97634281b4953a4c7abedeaa1a6256adba3579c2b0cefe42bc2",47867747545],[16043029341,"trap-extend-12","sha256:1ae2c2a67cfccec048681fabdd76ddec7a256a63eb5800a5568057b6eb7e212b",47780876267],[16111299449,"trap-extend-12125","sha256:9c156b136c0f52faa020517fe9dd85ded47c198538ef8c14bfa7ec0b813126d1",47934815998],[16120989435,"trap-extend-1225","sha256:f489fa289b8d33695068082c429df0d600c6817fd42f1b5913d2319741853f62",47954272841],[16134760556,"trap-advance-13","sha256:7fc714dac1d9a56d695c6e70f1a359e89e6344eff69bf1779f42f7677f529f05",47979225194],[16285974470,"trap15-round-trip-geometry","sha256:a0f5e5662337e965886be81bbec6cb9968137be1b5b84f58317fe67a60f2b790",48308209010]]) {
+              const {data:a} = await github.rest.actions.getArtifact({...context.repo,artifact_id});
+              if (a.name !== name || a.expired || a.digest !== digest || a.workflow_run?.id !== runId)
+                throw new Error('Unexpected archive: '+name);
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-outbound-12-geometry
+          run-id: 47867747545
+          path: test-results/trap15-scrub-input/low
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-extend-12
+          run-id: 47780876267
+          path: test-results/trap15-scrub-input/at12
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-extend-12125
+          run-id: 47934815998
+          path: test-results/trap15-scrub-input/at12125
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-extend-1225
+          run-id: 47954272841
+          path: test-results/trap15-scrub-input/at1225
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-advance-13
+          run-id: 47979225194
+          path: test-results/trap15-scrub-input/at13
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-round-trip-geometry
+          run-id: 48308209010
+          path: test-results/trap15-scrub-input/upper
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/package-v077-trap-outbound15.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap-outbound-15-geometry
+          path: test-results/trap15-scrub/
+          if-no-files-found: error
