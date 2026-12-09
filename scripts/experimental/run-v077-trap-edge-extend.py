@@ -711,6 +711,45 @@ if resume1550:
             sourceSnapshotSha256=last['sha256'],auditReportSha256=passed_audits))
     save()
     print('V077_TRAP1550_RESUME '+json.dumps(report['resumedFrom1550']),flush=True)
+resume1575=os.environ.get('QA_RESUME_FROM_1575')
+assert not resume1575 or (is_advance1550 and resume1550)
+if resume1575:
+    import trap1575_audit_inputs as checked1575
+    source=Path(resume1575)
+    frames, pairs=checked1575.entries(forward,Path(resume1550),source,['89604f5144e5d609a89fc07f43f3fb8691089059f027462fac0045f933bfe58c'])
+    assert pairs==[(2,4)] and prior==2
+    hashes={str(i):r['sha256'] for i,(_,r) in zip((2,4),frames,strict=True)}
+    audit_path=Path(os.environ['QA_RESUME_1575_AUDIT'])
+    passed_audits={}
+    for bone in ['b','scapula']:
+        path=audit_path/bone/'report.json'
+        aq=json.loads(path.read_text())
+        assert aq['bone']==bone and aq['sourceRuns']==[checked1575.PREVIOUS_RUN,checked1575.SOLVE_RUN]
+        assert aq['expectedIntervals']==[[2,4]] and aq['snapshotSha256']==hashes
+        assert aq['actualRigUpperBoundApplied'] and aq['allIntervalsPassed'] and not aq['productAccepted']
+        row,=aq['rows']
+        assert (row['fromIndex'],row['toIndex'])==(2,4) and row['passed'] and row['combinedCertifiedUpperMm']<=.1
+        assert row['boneDepth']['triangles']==46402 and row['boneDepth']['unresolvedTriangles']==row['boneDepth']['violationTriangles']==0
+        passed_audits[bone]=sha(path)
+    path=audit_path/'tangent'/'trap-surface-bound-1575.json'
+    t=json.loads(path.read_text())
+    assert t['diagnosticOnly'] and not t['productAccepted'] and t['limit']==[.5,2.]
+    row,=t['rows']
+    assert (row['fromDeg'],row['toDeg'])==(15.5,15.75) and row['passed'] and row['faces']==46402
+    assert row['violations']==row['unresolved']==0 and .5<=row['minStretchLower']<=row['maxStretchUpper']<=2.
+    passed_audits['tangent']=sha(path)
+    folder,last=frames[-1]
+    snapshot=folder/last['file']
+    prior=4
+    x=frozen_nodes(snapshot,prior)
+    assert np.linalg.norm(x[fixed]-pins(prior),axis=1).max()<1e-9
+    assert metrics(solid,x)['outsideVolumeCount']==0
+    active.update(last['solver']['pathActiveCellIds'])
+    report.update(lastAcceptedIndex=prior,lastAcceptedDeg=15.75,boundedTargetIndex=6,boundedStageCompleted=False,
+        resumedFrom1575=dict(runId=checked1575.SOLVE_RUN,fullAuditRunId=48404302363,lastAcceptedIndex=prior,
+            sourceSnapshotSha256=last['sha256'],auditReportSha256=passed_audits))
+    save()
+    print('V077_TRAP1575_RESUME '+json.dumps(report['resumedFrom1575']),flush=True)
 if is_return15 or is_advance1525:
     assert prior==0
     report['boundedTargetIndex']=2 if is_advance1525 else 1
@@ -1021,7 +1060,7 @@ if os.environ.get('QA_RETURN15_INPUTS_ONLY')=='1':
     save()
     print('V077_RETURN15_INPUTS_VERIFIED '+json.dumps(dict(seedSha256=report['seedSha256'],gridSha256=report['frameGridSha256'],audit=audits)),flush=True)
     raise SystemExit(0)
-pending=[8] if return15_resume1325 else [7] if return15_resume1350 else [6] if return15_resume1375 else [5] if return15_resume1400 else [4] if return15_resume1425 else [3] if return15_resume145 else ([2] if checkpoint145 else [2,4]) if return15_resume else [1] if is_return15 else [4] if resume1550 else [2] if (is_advance1525 or is_advance1550) else [8] if resume1475 else [7] if resume145 else [2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
+pending=[8] if return15_resume1325 else [7] if return15_resume1350 else [6] if return15_resume1375 else [5] if return15_resume1400 else [4] if return15_resume1425 else [3] if return15_resume145 else ([2] if checkpoint145 else [2,4]) if return15_resume else [1] if is_return15 else [6] if resume1575 else [4] if resume1550 else [2] if (is_advance1525 or is_advance1550) else [8] if resume1475 else [7] if resume145 else [2,4,6,8] if is_advance15 else [2,4,6] if is_return13 else [2,4] if is_advance13 else list(range(prior+1,len(poses)))
 experimental_scale=None
 if os.environ.get('QA_TRAP15_LOCAL_STRETCH')=='1':
     assert rho_ramp and resume1475 and is_advance15 and not is_return15 and prior==7 and pending==[8]
