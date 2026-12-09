@@ -423,3 +423,5 @@ b670eb5で線形補間全要素の三次determinant Bernstein guard追加（中�
 10:00 JST：[CI48196535518](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/48196535518) で入力照合に合格（trace 16234682642）し、14.75→14.5→14°を計算中。重複させず `.github/workflows/v077-trap-return15-to14-validation.yml` で新しい区間だけを監査する準備。既に合格の15→14.75°を含めず、降順4点と二分した場合の有効な連結を検証し、骨の余裕も該当区間と照合。計算成功後にarchiveと各保存SHAを固定して監査を起動。部分保存のみの場合は完了とは扱わず、保存範囲を特定してから検査する。公開版・本人限定版未変更。
 
 11:00 JST：[CI48196535518](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/48196535518) が失敗表示。入力照合と準備artifactはあるが、形状出力はなく、ログも404。途中で14.5°が成功したか・形状が破綻したかは判断不可。14.75°復路の全検査合格を保ち、連続2区間の再試行ではなく `.github/workflows/v077-trap-return15-to145.yml` で14.5°を独立した保存段階に分けて開始。先に照合を保存、計算64分・ジョブ96分、最初の合格形状を次区間の計算前に回収できる。次はこのpushのrunで形状または失敗記録を確認。14.5°成功なら14.75→14.5°だけの両骨・接線監査へ。公開版・本人限定版未変更。
+
+11:30 JST：CI48209675669は14.75°入力と復路監査の詳細照合に合格（入力trace 16239543202）し、14.5°だけ計算中。保存が出るまでは重複・本監査を起動しない。監査入力の検証を14.5°止まりにも対応（新しい区間は降順index1→2のみ）。成功後は既存 `.github/workflows/v077-trap-return15-to14-validation.yml` をテンプレートとして `QA_RETURN15_TO14=1` と `QA_RETURN15_TO145=1`、run 48209675669・stage archive・保存SHAで固定し、監査のsourceRuns末尾に RETURN15_TO145_RUN を記録して起動。公開版・本人限定版未変更。

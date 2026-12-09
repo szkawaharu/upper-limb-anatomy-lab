@@ -151,6 +151,7 @@ def return15_first(seed,ext):
     return [(seed,seedrow),(ext,row)],[(0,1)]
 
 RETURN15_TO14_RUN=48196535518
+RETURN15_TO145_RUN=48209675669
 RETURN15_FIRST_SHA='0452403755121d8021989576aaac5cda73553080138fb67b41e03d6c7c1ae146'
 
 
@@ -161,7 +162,9 @@ def return15_to14(seed,ext):
     assert b['frameGridSha256']==sha(ext/'targets.json')==RETURN15_GRID
     assert b['sourceRunId']==FINAL15_RUN and b['sourceReportSha256']==sha(seed/'report.json')
     assert b['direction']=='independent-return' and not b['productAccepted'] and not b['completed']
-    assert b['forwardAuditRunId']==48160514851 and b['boundedTargetIndex']==4
+    checkpoint=os.environ.get('QA_RETURN15_TO145')=='1'
+    target=2 if checkpoint else 4
+    assert b['forwardAuditRunId']==48160514851 and b['boundedTargetIndex']==target
     assert b['fixtureSha256']==a['fixtureSha256'] and b['equilibriumToleranceMm']==.001
     assert b['stretchStrength']==1000 and b['innerIterations']==300
     assert b['rhoSchedule']==[300.,1000.,3000.,5000.,7500.,10000.]
@@ -174,8 +177,9 @@ def return15_to14(seed,ext):
     rows=b['rows']
     assert rows[0]['sha256']==RETURN15_FIRST_SHA
     pairs=[(r['fromIndex'],r['index']) for r in rows]
-    assert pairs in ([(0,1),(1,2),(2,4)],[(0,1),(1,2),(2,3),(3,4)])
-    assert b['boundedStageCompleted'] is True and b['lastAcceptedIndex']==4 and b['lastAcceptedDeg']==14
+    expected=([(0,1),(1,2)],) if checkpoint else ([(0,1),(1,2),(2,4)],[(0,1),(1,2),(2,3),(3,4)])
+    assert pairs in expected
+    assert b['boundedStageCompleted'] is True and b['lastAcceptedIndex']==target and b['lastAcceptedDeg']==RETURN15_ANGLES[target]
     assert all(r['passed'] is True and r['elev']==RETURN15_ANGLES[r['index']] for r in rows)
     dropped=[(r['fromIndex'],r['index']) for r in b['rejected']]
     assert dropped==([(2,4)] if len(pairs)==4 else []) and all(r['passed'] is False for r in b['rejected'])
