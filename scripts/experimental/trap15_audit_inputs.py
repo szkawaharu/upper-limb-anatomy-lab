@@ -11,6 +11,8 @@ SEED_GRID_SHA = 'ad9ec1988f900cbc16e9e99ba069543a5d2f9d1b2d9ec6a27929a1b1e6a7f68
 SOURCE_RUNS = [47979225194,48067963708]
 STAGE1475_RUN = 48119142920
 FINAL15_RUN = 48148738717
+LOCAL15_RUN = 48324612731
+FINAL15_BASELINE_SHA = '5b84d7e7f84a7b6e205fb05c936ee48b0075653aab04a8785b465a379cae1040'
 ALLOWED = [(a,b) for i in range(0,8,2) for a,b in [(i,i+1),(i,i+2),(i+1,i+2)]]
 ANGLES = [13+i/4 for i in range(9)]
 
@@ -40,12 +42,27 @@ def entries(seed,ext,*,stage_override=False):
     partial=os.environ.get('QA_TRAP15_PREFIX')=='1' and not stage_override
     stage=stage_override or os.environ.get('QA_TRAP1475_ONLY')=='1'
     final=os.environ.get('QA_TRAP15_FINAL_ONLY')=='1'
+    local_trial=os.environ.get('QA_TRAP15_FINAL_LOCAL_TRIAL')=='1'
+    assert not local_trial or final
     assert sum([partial,stage,final])<=1
     if final:
         assert f['completed'] and f['lastAcceptedIndex']==8 and f['lastAcceptedDeg']==15
         assert f['boundedTargetIndex']==8 and f['boundedStageCompleted'] is True
         assert f['rhoSchedule']==[300.,1000.,3000.,5000.,7500.,10000.]
-        assert f['rows'][-1]['sha256']=='5b84d7e7f84a7b6e205fb05c936ee48b0075653aab04a8785b465a379cae1040'
+        last=f['rows'][-1]
+        if local_trial:
+            experiment=f['localStretchExperiment']
+            assert experiment['multiplier']==2 and experiment['baselineRunId']==FINAL15_RUN
+            assert experiment['baselineOutliers']==221 and experiment['priorAuditId']==48319289083
+            assert experiment['selection']=='exact boundary face and lowest rest quality decile'
+            assert 0<experiment['selectedCells']<=8187
+            pin=os.environ['QA_TRAP15_FINAL_LOCAL_SHA256']
+            assert len(pin)==64 and all(c in '0123456789abcdef' for c in pin)
+            assert last['sha256']==pin and pin!=FINAL15_BASELINE_SHA
+            lo,hi=last['storedPrincipalStretchRange']
+            assert last['storedStretchCount']<221 and lo>=0.4926907451968408 and hi<=2.1112240107378892
+        else:
+            assert 'localStretchExperiment' not in f and last['sha256']==FINAL15_BASELINE_SHA
         assert f['resumedFrom1475']['runId']==STAGE1475_RUN
         assert f['resumedFrom1475']['fullAuditRunId']==48131255719
         assert f['resumedFrom1475']['sourceSnapshotSha256']=='e4d298447816c0535a3edd83978887dfd6b876d5540901fe6ef6182a8d108c3b'
