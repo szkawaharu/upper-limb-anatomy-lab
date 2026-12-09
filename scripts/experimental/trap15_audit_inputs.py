@@ -149,3 +149,38 @@ def return15_first(seed,ext):
         path=root/entry['file']
         assert path.parent==root and sha(path)==entry['sha256']
     return [(seed,seedrow),(ext,row)],[(0,1)]
+
+RETURN15_TO14_RUN=48196535518
+RETURN15_FIRST_SHA='0452403755121d8021989576aaac5cda73553080138fb67b41e03d6c7c1ae146'
+
+
+def return15_to14(seed,ext):
+    a,b=[json.loads((d/'report.json').read_text()) for d in (seed,ext)]
+    assert a['completed'] and not a['productAccepted'] and a['lastAcceptedDeg']==15 and a['lastAcceptedIndex']==8
+    assert a['frameGridSha256']==sha(seed/'targets.json')==GRID_SHA
+    assert b['frameGridSha256']==sha(ext/'targets.json')==RETURN15_GRID
+    assert b['sourceRunId']==FINAL15_RUN and b['sourceReportSha256']==sha(seed/'report.json')
+    assert b['direction']=='independent-return' and not b['productAccepted'] and not b['completed']
+    assert b['forwardAuditRunId']==48160514851 and b['boundedTargetIndex']==4
+    assert b['fixtureSha256']==a['fixtureSha256'] and b['equilibriumToleranceMm']==.001
+    assert b['stretchStrength']==1000 and b['innerIterations']==300
+    assert b['rhoSchedule']==[300.,1000.,3000.,5000.,7500.,10000.]
+    resume=b['resumedReturn1475']
+    assert resume['runId']==RETURN15_RUN and resume['fullAuditRunId']==48191779804
+    assert resume['sourceSnapshotSha256']==RETURN15_FIRST_SHA and resume['lastAcceptedIndex']==1
+    old=a['rows'][-1]
+    assert old['passed'] and old['elev']==15 and old['index']==8
+    assert old['sha256']==b['seedSha256']==RETURN15_SEED
+    rows=b['rows']
+    assert rows[0]['sha256']==RETURN15_FIRST_SHA
+    pairs=[(r['fromIndex'],r['index']) for r in rows]
+    assert pairs in ([(0,1),(1,2),(2,4)],[(0,1),(1,2),(2,3),(3,4)])
+    assert b['boundedStageCompleted'] is True and b['lastAcceptedIndex']==4 and b['lastAcceptedDeg']==14
+    assert all(r['passed'] is True and r['elev']==RETURN15_ANGLES[r['index']] for r in rows)
+    dropped=[(r['fromIndex'],r['index']) for r in b['rejected']]
+    assert dropped==([(2,4)] if len(pairs)==4 else []) and all(r['passed'] is False for r in b['rejected'])
+    entries=[(seed,old)]+[(ext,row) for row in rows]
+    for root,row in entries:
+        path=root/row['file']
+        assert path.parent==root and sha(path)==row['sha256']
+    return entries,pairs
