@@ -1,0 +1,77 @@
+name: v0.77 package the audited 13 to 15 degree round trip
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-loop15-package.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      QA_TRAP15_FINAL_ONLY: '1'
+      QA_RETURN15_TO1300: '1'
+      QA_RETURN15_TO1300_SHA256: 'c82c999953a440c1ff28b91b0bab6c28390dde59aaf111d72e29615684b644f2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for (const id of [47979225194,48094261381,48131255719,48160514851,48191779804,48217416297,48240272151,48252699735,48266187161,48282012779,48292172650,48307805316]) {
+              const {data:q} = await github.rest.actions.getWorkflowRun({...context.repo,run_id:id});
+              if (q.status !== 'completed' || q.conclusion !== 'success') throw new Error('Unsatisfied geometry audit: '+id);
+            }
+            for (const [artifact_id, name, digest, runId] of [[16134760556,"trap-advance-13","sha256:7fc714dac1d9a56d695c6e70f1a359e89e6344eff69bf1779f42f7677f529f05",47979225194],[16212792264,"trap15-ramp","sha256:e0e6cd07b6abb683eada0b301b5daa92c57335dcfd28134855c74834f89a8156",48148738717],[16281688501,"trap15-trace-return-to1300","sha256:eab7208d7dec82d59643eb1e837ec778f720640e76f56c4bfb7f309b189a7a41",48297442641],[16286391826,"trap15-retarget13-contact-b","sha256:22ff0dd16e137c76b2cb04a5ac8f75513828308ad3b0effbaa0d45739bb6d84d",48307805316],[16287016293,"trap15-retarget13-contact-scapula","sha256:252f7dcc0c68052645a30ae3b3a1de8a41aa9b9c2b301a0ed4179f5d8ef682cf",48307805316],[16286691466,"trap15-retarget13-surface-strain","sha256:4112e5d737544e74472df59db02b35b2ab8e001a7c641d865696163a40bbc92a",48307805316]]) {
+              const {data:a} = await github.rest.actions.getArtifact({...context.repo,artifact_id});
+              if (a.name !== name || a.expired || a.digest !== digest || a.workflow_run?.id !== runId)
+                throw new Error('Unexpected input archive: '+name);
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-advance-13
+          run-id: 47979225194
+          path: test-results/trap15-loop-input/anchor
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-ramp
+          run-id: 48148738717
+          path: test-results/trap15-loop-input/forward
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-trace-return-to1300
+          run-id: 48297442641
+          path: test-results/trap15-loop-input/reverse
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-retarget13-contact-b
+          run-id: 48307805316
+          path: test-results/trap15-loop-input/b
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-retarget13-contact-scapula
+          run-id: 48307805316
+          path: test-results/trap15-loop-input/scapula
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-retarget13-surface-strain
+          run-id: 48307805316
+          path: test-results/trap15-loop-input/tangent
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install -r scripts/calibration/requirements.txt
+      - run: python scripts/experimental/package-v077-trap-loop15.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trap15-round-trip-geometry
+          path: test-results/trap15-loop-geometry/
+          if-no-files-found: error
