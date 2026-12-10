@@ -42,6 +42,7 @@ jobs:
           import {webkit,devices} from 'playwright';
           import {writeFileSync} from 'node:fs';
           import assert from 'node:assert/strict';
+          import {Script} from 'node:vm';
           const out='test-results/edge-frames/', records=[];
           const b=await webkit.launch();
           const page=await b.newPage(devices['iPhone 13']);
@@ -84,11 +85,12 @@ jobs:
               if(apex && !window.__edgeProbe.center) window.__edgeProbe.center=apex.p;
               window.__edgeProbe.result={angle:settings.elev,apex,mode,changedVertices:n,maxChangeMm:max,pinChangeMm:pins};
               return gpu(mesh(pts,B.faces));
-            }\\n`;
+            }\n`;
             const draw=" const gpuOn=$('v73Backend').value!=='cpu'&&v73Renderer.draw(f,m.g,matrices,color);";
             assert.equal(html.split(draw).length,2);
             const hook=" if(spec.id==='v59TrapUpper'&&!v56DrawMirror){const g=v77EdgeCandidate(f);gl.useProgram(program);drawPart(g,ID,OR,color,1,1);v76DeleteGeometry(g);return true;}";
-            await route.fulfill({response:res,body:html.replace(needle,diag+needle).replace(draw,hook+'\\n'+draw)});
+            new Script(diag);new Script('function verify(){'+hook+'}');
+            await route.fulfill({response:res,body:html.replace(needle,()=>diag+needle).replace(draw,()=>hook+'\n'+draw)});
           });
           try {
             await page.goto('http://127.0.0.1:8730/',{waitUntil:'domcontentloaded'});
@@ -114,7 +116,7 @@ jobs:
                 const name=mode+'-'+String(records.length).padStart(2,'0')+'-'+angle+'.png';
                 await canvas.screenshot({path:out+name,timeout:15000});
                 records.push({name,...d});
-                writeFileSync(out+'frames.json',JSON.stringify(records,null,2)+'\\n');
+                writeFileSync(out+'frames.json',JSON.stringify(records,null,2)+'\n');
               }
             }
             console.log('EDGE_CONTOUR_CANDIDATES',records.length);
