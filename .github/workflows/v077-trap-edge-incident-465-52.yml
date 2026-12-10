@@ -23,6 +23,7 @@ jobs:
         with:
           script: |
             for(const [id,run,name,digest] of [
+              [16451349470,48641065407,'v077-trap-native-46-465-sweep','976660451893b56cf158f1f11040b8d1c62db38d3455c50d300179f3511d75f4'],
               [15611451750,46894433693,'v077-trap-band','d61ab773022c2ea4c78c77389e056effbbf019d9887c3460b688d8e87539e332'],
               [16414949471,48568945690,'v077-trap-30-to-90-rig','f5cdbd7607cccb69660a60084140780b20e17cc701a8988b8e313ff4a4cb51e7'],
               [16449553828,48635374378,'v077-trap-native-sparse-46-52-study','f05db9fcb261679085f23df7cc7b2d575cc0600559af3b38b4ca825c72f9f29a']
@@ -49,6 +50,12 @@ jobs:
           run-id: 48635374378
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: test-results/previous/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-46-465-sweep
+          run-id: 48641065407
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/certified/
       - name: Check sparse correction, full local volume and surface self-contact
         run: |
           set -euo pipefail

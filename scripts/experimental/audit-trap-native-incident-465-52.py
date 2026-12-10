@@ -45,10 +45,13 @@ for key,label in [('b','clavicle'),('scapula','scapula')]:
 
 old=items/'previous'
 manifest=read(old/'wide-study.json')
-assert manifest['lastDegree']==46.5 and manifest['frameGridSha256']==grid_sha
+assert manifest['lastDegree']==46.5 and manifest['gridSha256']==grid_sha
 assert len(manifest['rows'])==2 and manifest['rows'][0]['canSeedNextDiagnostic'] and not manifest['rows'][1]['canSeedNextDiagnostic']
 src=old/'45-52-sparse.npz'
 assert sha(src)==manifest['sha256']=='e7ceb14d445590dc63e137732837d8370cec2b3a9ba24ad373a85ed689eb64e0'
+verified=read(items/'certified/swept-46-to-465.json')
+assert verified['allAssignedIntervalsPassed'] and verified['frameGridSha256']==grid_sha
+assert verified['shapesSha256']==sha(src) and len(verified['rows'])==1
 with np.load(src,allow_pickle=False) as f:
     assert np.array_equal(f['angles'],[45,45.5,46,46.5]) and np.array_equal(faces,f['faces'])
     packed=[x.copy() for x in f['nodes']]
