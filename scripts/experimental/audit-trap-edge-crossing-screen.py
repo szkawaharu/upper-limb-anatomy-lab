@@ -40,6 +40,7 @@ def main():
     ap.add_argument('chart',type=Path)
     ap.add_argument('candidates',type=Path)
     ap.add_argument('bones',type=Path)
+    ap.add_argument('--modes',nargs='+',default=['metricLocal','metricBroad'])
     args=ap.parse_args()
     rows=[]
     for angle in (15,90):
@@ -49,7 +50,7 @@ def main():
                for key,file,anchor in [('clavicle','FMA13322.stl',orig['anchors']['b']),
                                        ('scapula','FMA13395.stl',orig['scapula'])]}
         base=evaluate(orig,bones)
-        for mode in ('original','metricLocal','metricBroad'):
+        for mode in ('original',*args.modes):
             row=orig if mode=='original' else json.loads((args.candidates/f'{mode}-{angle}.json').read_text())
             assert all(row[k]==orig[k] for k in ('faces','anchors','scapula','atlasScale'))
             cur=base if mode=='original' else evaluate(row,bones)
