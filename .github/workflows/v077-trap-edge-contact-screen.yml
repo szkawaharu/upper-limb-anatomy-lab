@@ -1,0 +1,214 @@
+name: v0.77 screen contact-aware trapezius edge corrections in ordinary display
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-edge-contact-screen.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  webkit-repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: experiment
+      - uses: actions/checkout@v4
+        with:
+          ref: 2e006ddb19dad6c4c345b98a97ce766a257b13b2
+          path: baseline
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:16291676385});
+            if(a.expired || a.name!=='trap15-same-model-test-only' || a.workflow_run?.id!==48312379015 ||
+               a.digest!=='sha256:f369f9817fdd9acbacd9c8af003a7cd04ada1825f72c96835c784862e91e890a')
+               throw Error('Unexpected deployed preview source');
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-same-model-test-only
+          run-id: 48312379015
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/deployed-preview/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npx playwright install --with-deps webkit
+        working-directory: baseline
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:16357085356});
+            if(a.expired || a.name!=='v5-edge-chart-isolation-candidates' || a.workflow_run?.id!==48449359251 ||
+               a.digest!=='sha256:cc6424d3a066373057831f6310c975e8fd7990d18309a1e05b2220d36c17a6a1')
+               throw Error('Unexpected source chart geometry');
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-edge-chart-isolation-candidates
+          run-id: 48449359251
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/chart-frames/
+      - name: Correct only discrete intrusions while keeping attachment points fixed
+        run: |
+          set -euo pipefail
+          python -m pip install -r baseline/scripts/calibration/requirements.txt
+          mkdir -p /tmp/edge-atlas
+          for record in FMA13322:f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be FMA13395:c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b; do
+            name=${record%:*}; sha=${record#*:}
+            curl --fail --retry 3 -sSL "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$name.stl" -o "/tmp/edge-atlas/$name.stl"
+            printf '%s  %s\n' "$sha" "/tmp/edge-atlas/$name.stl" | sha256sum -c
+          done
+          python experiment/scripts/experimental/screen-trap-edge-contact.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v5-edge-contact-metrics
+          path: test-results/contact-frames/report.json
+      - name: Record rendered canvas and actual mode with matched angles and camera
+        run: |
+          set -euo pipefail
+          ln -s baseline/node_modules node_modules
+          mkdir -p test-results/edge-frames
+          python3 -m http.server 8730 --bind 127.0.0.1 --directory test-results/deployed-preview >test-results/edge-frames/server.log 2>&1 &
+          for i in {1..10}; do curl -fsS http://127.0.0.1:8730/ >/dev/null && break; sleep 1; done
+          node --input-type=module <<'JS'
+          import {webkit,devices} from 'playwright';
+          import {writeFileSync,readFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {Script} from 'node:vm';
+          const out='test-results/edge-frames/', records=[];
+          const b=await webkit.launch();
+          const page=await b.newPage(devices['iPhone 13']);
+          page.on('pageerror',e=>console.log('EDGE_PAGE_ERROR',e.message));
+          const val=()=>page.evaluate(()=>window.__labNormalTrapReference());
+          const change=(id,v)=>page.locator('#'+id).evaluate((x,v)=>{
+            if(typeof v==='boolean')x.checked=v;else x.value=String(v);
+            x.dispatchEvent(new Event('input',{bubbles:true}));
+            x.dispatchEvent(new Event('change',{bubbles:true}));
+          },v);
+          const canvas=page.locator('#viewer');
+          await page.route('http://127.0.0.1:8730/',async route=>{
+            const res=await route.fetch(), html=await res.text();
+            const needle='window.__labMuscleEngineV073=';
+            assert.equal(html.split(needle).length,2);
+            const diag=`window.__edgeProbe={mode:'original',center:[0.576645016670227,1.8436005115509033,0.19921399652957916],result:null};
+            function v77EdgeCandidate(f){
+              const B=f.binding, now=MuscleDeformation.deform(f), rest=B.rest;
+              const mode=window.__edgeProbe.mode, center=window.__edgeProbe.center;
+              let max=0, pins=0, n=0, apex=null, best=Infinity;
+              if(!B.edgeCharts){
+                const verts=Array.from(B.weights,(_,i)=>Array.from(rest.subarray(3*i,3*i+3))), faces=Array.from(B.faces);
+                const graph=MaterialCoordinates.adjacency(verts,faces), free=new Float32Array(B.weights.length).fill(.5);
+                const lane=MaterialCoordinates.regularize(B.lane,free,graph,80);
+                const material=MaterialCoordinates.regularize(B.material,B.weights,graph,80);
+                const charts={weightArc:{binding:B,lane:B.lane,material:B.weights},smoothLane:{binding:B,lane,material:B.material},smoothChart:{binding:B,lane,material}};
+                for(const axis of [0,2]){
+                  const field=FiberEngineV064.build(verts,faces,B.weights,axis);
+                  if(!field){charts['axis'+axis]={unsupported:true};continue;}
+                  const binding=MuscleDeformation.bind({...B.definition,restMesh:{vertices:verts,faces}},B.weights,field);
+                  charts['axis'+axis]={binding,lane:binding.lane,material:binding.material};
+                }
+                B.edgeCharts=charts;
+              }
+              const chart=B.edgeCharts[mode], external=window.__edgeProbe.external;
+              if(external && (external.pts.length!==B.weights.length || external.atlasScale!==atlasScale || JSON.stringify(external.faces)!==JSON.stringify(Array.from(B.faces)) || JSON.stringify(external.anchors)!==JSON.stringify({a:f.a,b:f.b}) || JSON.stringify(external.scapula)!==JSON.stringify(v58Anchor('scapula')))) throw Error('saved geometry does not match rig');
+              const state=chart && !chart.unsupported && chart.binding!==B?MuscleDeformation.pose(chart.binding,f.a,f.b,f.contact,f.originAt):f;
+              const pts=Array.from(B.weights,(t,i)=>{
+                const p=Array.from(rest.subarray(3*i,3*i+3)), x=Array.from(now.subarray(3*i,3*i+3));
+                if(settings.elev===15 && mode==='original'){
+                  const screen=projectForPicking(x,'right');
+                  if(screen){
+                    const k=Math.hypot(screen[0]-667/3,screen[1]-628/3);
+                    if(k<best){best=k;apex={i,p,screen,t};}
+                  }
+                }
+                // Always use the original attachment weight in point evaluation, even on an alternate chart.
+                const y=external?external.pts[i]:chart && !chart.unsupported && t>0 && t<1?
+                  MuscleDeformation.point(state,p,t,chart.lane[i],chart.material[i]):x;
+                const delta=Math.hypot(...y.map((v,k)=>v-x[k]))/atlasScale;
+                if(t===0||t===1) pins=Math.max(pins,delta);
+                if(delta>1e-6)n++;
+                max=Math.max(max,delta);
+                return y;
+              });
+              if(apex && !window.__edgeProbe.center) window.__edgeProbe.center=apex.p;
+              function stats(positions){
+                const F=B.faces;
+                const sub=(u,v)=>u.map((x,i)=>x-v[i]);
+                const dot=(u,v)=>u.reduce((s,x,i)=>s+x*v[i],0);
+                const cross=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+                let low=Infinity,high=0,outer=0,degenerate=0,shorter=0,longer=0,faces=0,volume=0,restVolume=0;
+                const worst=[];
+                for(let t=0;t<F.length;t+=3){
+                  const ids=[F[t],F[t+1],F[t+2]], q=ids.map(i=>Array.from(rest.subarray(3*i,3*i+3))), p=ids.map(i=>positions[i]);
+                  const u=sub(q[1],q[0]),v=sub(q[2],q[0]),a=sub(p[1],p[0]),b=sub(p[2],p[0]);
+                  const A=Math.hypot(...u), X=dot(u,v)/A, H=Math.hypot(...cross(u,v))/A;
+                  if(!Number.isFinite(H)||H<1e-8){degenerate++;continue;}
+                  const c=a.map(k=>k/A),d=b.map((k,i)=>(k-X*c[i])/H);
+                  const tr=dot(c,c)+dot(d,d),det=Math.max(0,dot(cross(c,d),cross(c,d)));
+                  const eig=(tr+Math.sqrt(Math.max(0,tr*tr-4*det)))/2;
+                  const lo=eig>0?Math.sqrt(det/eig):0,hi=Math.sqrt(eig),valid=Number.isFinite(lo)&&Number.isFinite(hi);
+                  if(!valid)throw Error('nonfinite face strain');
+                  volume+=dot(p[0],cross(p[1],p[2]))/6;
+                  restVolume+=dot(q[0],cross(q[1],q[2]))/6;
+                  low=Math.min(low,lo);high=Math.max(high,hi);faces++;
+                  if(lo<.5||hi>2){outer++; if(lo<.5)shorter++;if(hi>2)longer++;}
+                  if(hi>3 || lo<.25) worst.push({id:t/3,lo,hi,ids});
+                }
+                worst.sort((a,b)=>Math.max(b.hi,1/b.lo)-Math.max(a.hi,1/a.lo));
+                return {faces,degenerate,low,high,outer,shorter,longer,volumeRatio:volume/restVolume,worst:worst.slice(0,12)};
+              }
+              window.__edgeProbe.result={angle:settings.elev,apex,mode,unsupported:Boolean(chart?.unsupported),fieldMethod:B.fieldMethod,changedVertices:n,maxChangeMm:max,pinChangeMm:pins,mesh:stats(pts)};
+              if(window.__edgeProbe.exportFrame)window.__edgeProbe.frame={pts,faces:Array.from(B.faces),anchors:{a:f.a,b:f.b},
+                scapula:v58Anchor('scapula'),atlasScale};
+              return gpu(mesh(pts,B.faces));
+            }\n`;
+            const draw=" const gpuOn=$('v73Backend').value!=='cpu'&&v73Renderer.draw(f,m.g,matrices,color);";
+            assert.equal(html.split(draw).length,2);
+            const hook=" if(spec.id==='v59TrapUpper'&&!v56DrawMirror){const g=v77EdgeCandidate(f);gl.useProgram(program);drawPart(g,ID,OR,color,1,1);v76DeleteGeometry(g);return true;}";
+            new Script(diag);new Script('function verify(){'+hook+'}');
+            await route.fulfill({response:res,body:html.replace(needle,()=>diag+needle).replace(draw,()=>hook+'\n'+draw)});
+          });
+          try {
+            await page.goto('http://127.0.0.1:8730/',{waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>typeof window.__labNormalTrapReference==='function');
+            assert.equal((await val()).rangeMax,15);
+            await change('normalTrapEnable',true);
+            await page.waitForFunction(()=>window.__labNormalTrapReference()?.rendered,undefined,{timeout:90000});
+            await page.waitForFunction(()=>{
+              const s=document.querySelector('#v58Status')?.textContent??'';
+              return s.includes('取得済み')&&!s.includes('取得中');
+            },undefined,{timeout:180000});
+            await change('normalTrapEnable',false);
+            await change('elev',0);
+            await page.locator('#backView').evaluate(x=>x.click());
+            for(const mode of ["original","axis2","contact4","contact10"]){
+              await page.evaluate(m=>window.__edgeProbe.mode=m,mode);
+              for(const angle of [12,15,16,90]){
+                await page.evaluate(()=>{window.__edgeProbe.external=null});
+                await change('elev',angle);
+                if(mode.startsWith('contact')){
+                  const frame=JSON.parse(readFileSync('test-results/contact-frames/'+mode+'-'+angle+'.json','utf8'));
+                  await page.evaluate(frame=>{window.__edgeProbe.external=frame},frame);
+                  await change('elev',angle);
+                }
+                for(let j=0;j<3;j++) await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));
+                const d=await page.evaluate(()=>({...window.__edgeProbe.result,center:window.__edgeProbe.center,camera:window.__labCamera()}));
+                assert.equal(d.angle,angle);assert.equal(d.pinChangeMm,0);
+                if(mode!=='original'&&angle===15&&!d.unsupported) assert.ok(d.changedVertices>0);
+                const name=mode+'-'+String(records.length).padStart(2,'0')+'-'+angle+'.png';
+                await canvas.screenshot({path:out+name,timeout:15000});
+                records.push({name,...d});
+                writeFileSync(out+'frames.json',JSON.stringify(records,null,2)+'\n');
+              }
+            }
+            console.log('EDGE_CONTOUR_CANDIDATES',records.length);
+          } finally {await b.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v5-edge-contact-render
+          path: test-results/edge-frames/
+          if-no-files-found: error
