@@ -1,0 +1,48 @@
+name: v0.77 bound actual shoulder interpolation from 16 to 30 degrees
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-edge-bridge-rig.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  rig:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:16379213997});
+            if(a.expired || a.name!=='v5-edge-high-angle-predictor' || a.workflow_run?.id!==48501059292 ||
+               a.digest!=='sha256:74432afb7ddaa7491f46f720e20527b3bd48103f29b87f6981f89cfa7b961a46')
+              throw Error('Unexpected immutable browser pose capture');
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-edge-high-angle-predictor
+          run-id: 48501059292
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/archived/
+      - name: Verify the endpoints and bound interpolation over each half-degree span
+        run: |
+          set -euo pipefail
+          mkdir -p test-results/bridge /tmp/upper-limb-atlas
+          node scripts/experimental/prepare-trap-16-to-30-rig.mjs test-results/archived/high-angle-rig.json test-results/bridge/targets.json
+          hash=$(sha256sum test-results/bridge/targets.json | awk '{print $1}')
+          for spec in clavicle:FMA13322 scapula:FMA13395; do
+            b=${spec%:*}; f=${spec#*:}; file=/tmp/upper-limb-atlas/$f.stl
+            curl --fail --retry 3 -sSL "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$f.stl" -o "$file"
+            node scripts/experimental/audit-v077-trap-edge-rig-bound.mjs test-results/bridge/targets.json "$file" "$b" "test-results/bridge/rig-bound-$b.json" --16-to-30-bridge "$hash"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-16-to-30-rig
+          path: test-results/bridge/
+          if-no-files-found: error
