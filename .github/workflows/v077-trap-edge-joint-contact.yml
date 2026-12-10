@@ -1,0 +1,67 @@
+name: v0.77 test a bounded localized correction considering both bones together
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-edge-joint-contact.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  webkit-repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: experiment
+      - uses: actions/checkout@v4
+        with:
+          ref: 2e006ddb19dad6c4c345b98a97ce766a257b13b2
+          path: baseline
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for(const [id,run,name,digest] of [
+              [16357085356,48449359251,'v5-edge-chart-isolation-candidates','cc6424d3a066373057831f6310c975e8fd7990d18309a1e05b2220d36c17a6a1'],
+              [16368434438,48476216573,'v5-edge-face-geometry','a95443cc700eb5458247d981975710e551cb271bbf27cf10ccffee267472ab99'],
+              [16370895211,48480192497,'v5-edge-contact-patches','76292f045553d2702c1978817e9b890873cb73fcd1deeffeb8b7de0fcaf8489d']]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+digest)
+                throw Error('Unexpected pinned mesh geometry');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-edge-chart-isolation-candidates
+          run-id: 48449359251
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/chart-frames/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-edge-face-geometry
+          run-id: 48476216573
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/face-geometry/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-edge-contact-patches
+          run-id: 48480192497
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/patches/
+      - name: Try small steps confined to the observed contact region
+        run: |
+          set -euo pipefail
+          python -m pip install -r baseline/scripts/calibration/requirements.txt
+          mkdir -p /tmp/edge-atlas
+          for record in FMA13322:f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be FMA13395:c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b; do
+            name=${record%:*}; sha=${record#*:}
+            curl --fail --retry 3 -sSL "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$name.stl" -o "/tmp/edge-atlas/$name.stl"
+            printf '%s  %s\n' "$sha" "/tmp/edge-atlas/$name.stl" | sha256sum -c
+          done
+          python experiment/scripts/experimental/screen-trap-edge-joint-local.py
+          PYTHONPATH=baseline/scripts/experimental python experiment/scripts/experimental/audit-trap-edge-crossing-screen.py test-results/chart-frames test-results/contact-frames /tmp/edge-atlas --modes metricLocal jointLocal
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v5-edge-joint-contact
+          path: test-results/contact-frames/*.json
+          if-no-files-found: error
