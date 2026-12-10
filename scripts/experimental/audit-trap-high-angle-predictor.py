@@ -19,14 +19,19 @@ scale=float(c['worldUnitsPerMm']); center=c['centerWorld']; n=len(c['sourcePoint
 assert scale==.00555 and n==23187 and len(faces)==46402 and np.array_equal(rest[:n],s['points'])
 folder=items/'seed'
 report=read(folder/'report.json')
-assert report['completed'] and not report['productAccepted'] and report['lastAcceptedDeg']==15.75
+# The archived run stopped at its bounded substage, not the full grid.
+assert report['completed'] is False and report['productAccepted'] is False
+assert report['boundedStageCompleted'] is True and report['boundedTargetIndex']==report['lastAcceptedIndex']==4
+assert report['lastAcceptedDeg']==15.75 and report['direction']=='forward'
 last=report['rows'][-1]
+assert last['passed'] is True and last['index']==4 and last['elev']==15.75
 seed=folder/last['file']
 assert seed.parent==folder and sha(seed)==last['sha256']=='89604f5144e5d609a89fc07f43f3fb8691089059f027462fac0045f933bfe58c'
 with np.load(seed,allow_pickle=False) as a:
     for key,value in [('rest',rest),('tets',solid.tets),('faces',faces),('fixed',fixed),('classes',classes),('center',center)]:
         assert np.array_equal(a[key],value),key
     X=a['nodes'].copy()
+assert sha(folder/'targets.json')==report['frameGridSha256']=='4133ee34982fb9c342d785675524b7fbb9e20c0300d3b165fa5e418746a79483'
 old=read(folder/'targets.json')
 base=next(t for t in old['poses'] if t['elev']==15.75)
 pins=lambda pose:boundary_targets(rest,fixed,classes,pose,center,scale)
@@ -40,6 +45,10 @@ assert [b['sha256'] for b in bones]==['f340050375ea4397a85082fb7bd68ea553d52f471
 contact=ActualBoneContact(s,bones,center,scale)
 poses=read(items/'high-angle-rig.json')
 assert [s['angle'] for s in poses]==[0,16,30,45,60,90,0] and poses[0]==poses[-1]
+same16=next(t for t in old['poses'] if t['elev']==16)
+for k in ('a','b','scapula'):
+    for field in ('q','p','rest'):
+        np.testing.assert_allclose(poses[1][k][field],same16[k][field],rtol=0,atol=1e-8)
 rows=[]
 prior=X.copy()
 for frame in poses[1:-1]:

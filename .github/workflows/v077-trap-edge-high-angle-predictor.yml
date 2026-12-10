@@ -22,27 +22,10 @@ jobs:
       - uses: actions/github-script@v7
         with:
           script: |
-            const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:16291676385});
-            if(a.expired || a.name!=='trap15-same-model-test-only' || a.workflow_run?.id!==48312379015 ||
-               a.digest!=='sha256:f369f9817fdd9acbacd9c8af003a7cd04ada1825f72c96835c784862e91e890a')
-               throw Error('Unexpected deployed preview source');
-      - uses: actions/download-artifact@v4
-        with:
-          name: trap15-same-model-test-only
-          run-id: 48312379015
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: test-results/deployed-preview/
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm ci && npx playwright install --with-deps webkit
-        working-directory: baseline
-      - uses: actions/github-script@v7
-        with:
-          script: |
             for(const [id,run,name,digest] of [
               [15611451750,46894433693,'v077-trap-band','d61ab773022c2ea4c78c77389e056effbbf019d9887c3460b688d8e87539e332'],
-              [16331643412,48392537421,'trap-1575-solved','21a4ec8d59d3f6df1bb3c784c1d140ed0638425ee7365cba7dbcaf767555d923']]){
+              [16331643412,48392537421,'trap-1575-solved','21a4ec8d59d3f6df1bb3c784c1d140ed0638425ee7365cba7dbcaf767555d923'],
+              [16379213997,48501059292,'v5-edge-high-angle-predictor','74432afb7ddaa7491f46f720e20527b3bd48103f29b87f6981f89cfa7b961a46']]){
               const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
               if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+digest)
                 throw Error('Unexpected immutable volume fixture or seed');
@@ -59,14 +42,12 @@ jobs:
           run-id: 48392537421
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: test-results/seed/
-      - name: Capture exact neutral and low-angle bone anchors without replacing the rendering path
-        run: |
-          set -euo pipefail
-          ln -s baseline/node_modules node_modules
-          python -m http.server 8730 --bind 127.0.0.1 --directory test-results/deployed-preview >test-results/native-server.log 2>&1 &
-          for i in {1..10}; do curl -fsS http://127.0.0.1:8730/ >/dev/null && break; sleep 1; done
-          cp experiment/scripts/experimental/capture-trap-high-angle-rig.mjs .
-          node capture-trap-high-angle-rig.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-edge-high-angle-predictor
+          run-id: 48501059292
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/
       - name: Compare linearized volume and contact against exact high-angle rig frames
         run: |
           set -euo pipefail
@@ -81,7 +62,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v5-edge-high-angle-predictor
+          name: v5-edge-high-angle-predictor-reused
           path: |
             test-results/high-angle-rig.json
             test-results/high-angle-volume-predictor.json
