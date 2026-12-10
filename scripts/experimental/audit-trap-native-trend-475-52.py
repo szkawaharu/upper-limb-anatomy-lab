@@ -52,9 +52,9 @@ assert all(r['canSeedNextDiagnostic'] and r['selectedGain']==1 for r in manifest
 assert manifest['file']=='45-52-sparse.npz'
 src=old/manifest['file']
 assert sha(src)==manifest['sha256']
-verified=read(items/'certified/swept-46-to-465.json')
+verified=read(items/'certified/swept-465-to-475.json')
 assert verified['allAssignedIntervalsPassed'] and verified['frameGridSha256']==grid_sha
-assert verified['shapesSha256']==sha(src) and len(verified['rows'])==1
+assert verified['shapesSha256']==sha(src) and [q['angles'] for q in verified['rows']]==[[46.5,47],[47,47.5]]
 with np.load(src,allow_pickle=False) as f:
     assert np.array_equal(f['angles'],[45,45.5,46,46.5,47,47.5]) and np.array_equal(faces,f['faces'])
     packed=[x.copy() for x in f['nodes']]

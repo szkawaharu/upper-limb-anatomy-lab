@@ -23,6 +23,7 @@ jobs:
         with:
           script: |
             for(const [id,run,name,digest] of [
+              [16462016374,48657465228,'v077-trap-native-465-475-sweep','21a7619a384e125a619f9e526c3d97fa2c4263cfce45cc8f4588f35dab09c0f4'],
               [15611451750,46894433693,'v077-trap-band','d61ab773022c2ea4c78c77389e056effbbf019d9887c3460b688d8e87539e332'],
               [16414949471,48568945690,'v077-trap-30-to-90-rig','f5cdbd7607cccb69660a60084140780b20e17cc701a8988b8e313ff4a4cb51e7'],
               [16454993169,48646347401,'v077-trap-native-incident-465-52-study','56e559601729840a6016222cb2a7281f3533843ca5f9ced74fc5445c0869688e']
@@ -49,7 +50,13 @@ jobs:
           run-id: 48646347401
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: test-results/previous/
-      - name: Check exact selected candidate and forecast smoother motion
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-465-475-sweep
+          run-id: 48657465228
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/certified/
+      - name: Verify the new exact clearance certificate, then forecast smoother motion
         run: |
           set -euo pipefail
           python -m pip install -r baseline/scripts/calibration/requirements.txt
