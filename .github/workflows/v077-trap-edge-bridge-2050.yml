@@ -1,0 +1,76 @@
+name: v0.77 repair float32 J at the exact 20.5 degree bridge frame
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-edge-bridge-2050.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: experiment
+      - uses: actions/checkout@v4
+        with:
+          ref: 2e006ddb19dad6c4c345b98a97ce766a257b13b2
+          path: baseline
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for(const [id,run,name,digest] of [
+              [15611451750,46894433693,'v077-trap-band','d61ab773022c2ea4c78c77389e056effbbf019d9887c3460b688d8e87539e332'],
+              [16401271049,48536583922,'v077-trap-16-to-30-rig','137fbd436a3228d5a611d04f5d8116652e3aaa0f3f3e6c469b6c73e86fcb84b3'],
+              [16406013554,48546296236,'v077-trap-native-bridge-sweep-1','0b87f0d6e0d693c14ea0a2f83e88caf29f4b3b8243bf501978b52c2bb93f0c08'],
+              [16404255453,48541210487,'v077-trap-native-bridge-shapes','135095f3afc223a0bbe4f70b190152fcd5c40c8fe94e331b7fd31a3578ae8c80']]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+digest)
+                throw Error('Unexpected immutable volume fixture or seed');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-band
+          run-id: 46894433693
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/pilot/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-bridge-shapes
+          run-id: 48541210487
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/covered/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-16-to-30-rig
+          run-id: 48536583922
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/rig-bound/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-bridge-sweep-1
+          run-id: 48546296236
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/failed/
+      - name: Repair the float32 rounding miss and re-audit both changed spans
+        run: |
+          set -euo pipefail
+          python -m pip install -r baseline/scripts/calibration/requirements.txt
+          mkdir -p /tmp/upper-limb-atlas
+          for record in FMA13322:f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be FMA13395:c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b; do
+            name=${record%:*}; sha=${record#*:}
+            curl --fail --retry 3 -sSL "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$name.stl" -o "/tmp/upper-limb-atlas/$name.stl"
+            printf '%s  %s\n' "$sha" "/tmp/upper-limb-atlas/$name.stl" | sha256sum -c
+          done
+          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=experiment/scripts/experimental python experiment/scripts/experimental/audit-trap-native-bridge-2050.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-native-bridge-2050
+          path: |
+            test-results/bridge-2050-repair.json
+            test-results/bridge-2050-repair.npz
+          if-no-files-found: error
