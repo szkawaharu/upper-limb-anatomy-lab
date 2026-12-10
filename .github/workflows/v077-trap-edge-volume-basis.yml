@@ -1,0 +1,59 @@
+name: v0.77 compare native volume-based geometry with ordinary mesh correspondence
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-edge-volume-basis.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  webkit-repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: experiment
+      - uses: actions/checkout@v4
+        with:
+          ref: 2e006ddb19dad6c4c345b98a97ce766a257b13b2
+          path: baseline
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for(const [id,run,name,digest] of [
+              [16357085356,48449359251,'v5-edge-chart-isolation-candidates','cc6424d3a066373057831f6310c975e8fd7990d18309a1e05b2220d36c17a6a1'],
+              [16291676385,48312379015,'trap15-same-model-test-only','f369f9817fdd9acbacd9c8af003a7cd04ada1825f72c96835c784862e91e890a']]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+digest)
+                throw Error('Unexpected pinned mesh geometry');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-edge-chart-isolation-candidates
+          run-id: 48449359251
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/chart-frames/
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-same-model-test-only
+          run-id: 48312379015
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/deployed-preview/
+      - name: Measure rest correspondence, preserved pins and sampled-pose crossing consequences
+        run: |
+          set -euo pipefail
+          python -m pip install -r baseline/scripts/calibration/requirements.txt
+          mkdir -p /tmp/edge-atlas
+          for record in FMA33586:aac65139b02cb45c0f3c2083f8b446939190c57bf37152c960f2d0477f766049 FMA13322:f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be FMA13395:c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b; do
+            name=${record%:*}; sha=${record#*:}
+            curl --fail --retry 3 -sSL "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$name.stl" -o "/tmp/edge-atlas/$name.stl"
+            printf '%s  %s\n' "$sha" "/tmp/edge-atlas/$name.stl" | sha256sum -c
+          done
+          PYTHONPATH=baseline/scripts/experimental python experiment/scripts/experimental/screen-trap-edge-volume-basis.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v5-edge-volume-basis-preflight
+          path: test-results/volume-basis-preflight.json
+          if-no-files-found: error
