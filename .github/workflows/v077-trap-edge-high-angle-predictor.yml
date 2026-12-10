@@ -1,4 +1,4 @@
-name: v0.77 bound high-angle native volume feasibility before equilibrium solves
+name: v0.77 compare rotation-aware native high-angle seeds
 on:
   push:
     branches: [redesign/v077-muscle]
@@ -48,7 +48,7 @@ jobs:
           run-id: 48501059292
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: test-results/
-      - name: Compare linearized volume and contact against exact high-angle rig frames
+      - name: Compare two rotation-aware seeds against exact high-angle rig frames
         run: |
           set -euo pipefail
           python -m pip install -r baseline/scripts/calibration/requirements.txt
@@ -58,13 +58,12 @@ jobs:
             curl --fail --retry 3 -sSL "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$name.stl" -o "/tmp/upper-limb-atlas/$name.stl"
             printf '%s  %s\n' "$sha" "/tmp/upper-limb-atlas/$name.stl" | sha256sum -c
           done
-          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=experiment/scripts/experimental python experiment/scripts/experimental/audit-trap-high-angle-predictor.py
+          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=experiment/scripts/experimental python experiment/scripts/experimental/audit-trap-high-angle-rotation.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v5-edge-high-angle-predictor-reused
+          name: v5-edge-high-angle-rotation
           path: |
             test-results/high-angle-rig.json
             test-results/high-angle-volume-predictor.json
-            test-results/native-server.log
           if-no-files-found: error
