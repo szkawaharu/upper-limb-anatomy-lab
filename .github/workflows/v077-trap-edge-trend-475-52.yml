@@ -49,7 +49,7 @@ jobs:
           run-id: 48646347401
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: test-results/previous/
-      - name: Check sparse correction, full local volume and surface self-contact
+      - name: Check exact selected candidate and forecast smoother motion
         run: |
           set -euo pipefail
           python -m pip install -r baseline/scripts/calibration/requirements.txt

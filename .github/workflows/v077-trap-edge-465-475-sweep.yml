@@ -49,7 +49,7 @@ jobs:
           run-id: 48646347401
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: test-results/previous/
-      - name: Audit complete motion on the exact rig with triangle contacts
+      - name: Audit exact archive named and hashed by the selected candidate manifest
         run: |
           set -euo pipefail
           python -m pip install -r baseline/scripts/calibration/requirements.txt

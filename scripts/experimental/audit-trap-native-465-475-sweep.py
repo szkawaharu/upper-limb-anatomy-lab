@@ -33,8 +33,9 @@ all_poses=read(grid)['poses']
 poses=all_poses[33:36]
 assert [q['elev'] for q in poses]==[46.5,47,47.5]
 assert all(p['a']==poses[0]['a'] for p in poses)
-packed=items/'previous/45-52-incident.npz'
 base=read(items/'previous/wide-study.json')
+assert base['file']=='45-52-sparse.npz'
+packed=items/'previous'/base['file']
 assert base['gridSha256']==grid_sha and base['lastDegree']==47.5
 assert [q['elev'] for q in base['rows']]==[47,47.5,48]
 assert all(q['selectedGain']==1 and q['canSeedNextDiagnostic'] for q in base['rows'][:2]) and not base['rows'][2]['canSeedNextDiagnostic']

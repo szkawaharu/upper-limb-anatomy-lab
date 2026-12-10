@@ -49,7 +49,8 @@ manifest=read(old/'wide-study.json')
 assert manifest['lastDegree']==47.5 and manifest['gridSha256']==grid_sha
 assert [r['elev'] for r in manifest['rows']]==[47,47.5,48]
 assert all(r['canSeedNextDiagnostic'] and r['selectedGain']==1 for r in manifest['rows'][:2]) and not manifest['rows'][2]['canSeedNextDiagnostic']
-src=old/'45-52-incident.npz'
+assert manifest['file']=='45-52-sparse.npz'
+src=old/manifest['file']
 assert sha(src)==manifest['sha256']
 verified=read(items/'certified/swept-46-to-465.json')
 assert verified['allAssignedIntervalsPassed'] and verified['frameGridSha256']==grid_sha
@@ -136,7 +137,7 @@ for i,pose in enumerate(ps[6:],6):
     summary['rows'].append(row)
     print('EDGE_TREND_PATH '+json.dumps(row),flush=True)
     if selected is None:break
-out=area/'45-52-sparse.npz'
+out=area/'45-52-trend.npz'
 np.savez_compressed(out,nodes=np.asarray(packed),faces=faces,angles=[p['elev'] for p in ps[:len(packed)]])
 summary.update(lastDegree=ps[len(packed)-1]['elev'],file=out.name,sha256=sha(out))
 (area/'wide-study.json').write_text(json.dumps(summary,indent=2)+'\n')
