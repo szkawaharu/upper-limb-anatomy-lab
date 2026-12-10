@@ -1,4 +1,4 @@
-"""Screen the exact 15.75–16 degree native join with endpoint bone interpolation."""
+"""Screen the exact 15.75–16 degree native join with bounded actual bone motion."""
 import hashlib, json
 from pathlib import Path
 import numpy as np
@@ -45,7 +45,7 @@ volume=items/'volume'
 rows=read(volume/'high-angle-volume-predictor.json')
 r,=[x for x in rows if x['angle']==16 and x['mode']=='corrected-0.25']
 end=volume/r['file']
-assert end.parent==volume and sha(end)==r['sha256'] and r['outOfVolumeBand']==0
+assert end.parent==volume and sha(end)==r['sha256'] and r['outside']==0
 with np.load(end,allow_pickle=False) as data:
     assert np.array_equal(faces,data['faces'])
     Y=data['nodes'].copy()
@@ -56,14 +56,20 @@ for k in ('a','b','scapula'):
     ref=next(p for p in old['poses'] if p['elev']==16)
     for v in ('p','q','rest'):
         np.testing.assert_allclose(ref[k][v],finish[k][v],rtol=0,atol=1e-8)
-assert base['a']==finish['a'] and np.array_equal(Y[fixed],pins(finish))
+assert np.array_equal(Y[fixed],pins(finish))
+finish=ref
+assert base['a']==finish['a']
+np.testing.assert_allclose(Y[fixed],pins(finish),rtol=0,atol=1e-9)
+rigdir=items/'rig-bound'
+assert sha(rigdir/'targets.json')==report['frameGridSha256']
+assert read(rigdir/'targets.json')==old
 # Match renderer float32 storage, then work in double for interval bounds.
 x,y=(z.astype('f4').astype(float) for z in (X,Y))
 J=certify(solid.edges(x)@solid.inverse,solid.edges(y)@solid.inverse)
 distinct=screen_linear_motion(x[:n],y[:n],faces)
 shared=audit_shared_motion(x[:n],y[:n],faces)
 record=dict(fromDeg=15.75,toDeg=16,shapeSha256=[sha(seed),sha(end)],
-            actualRigUpperBoundApplied=False,productAccepted=False,volume=J,distinct=distinct,shared=shared,bones={},
+            actualRigUpperBoundApplied=True,productAccepted=False,volume=J,distinct=distinct,shared=shared,bones={},
             maxNodeDisplacementMm=float(np.linalg.norm(x-y,axis=1).max()))
 print('EDGE_16_JOIN '+json.dumps(dict(volumeUnresolved=J['unresolvedCount'],
        distinctUnresolved=distinct['unresolvedCount'],
@@ -92,12 +98,24 @@ for key,file,digest in [('b','FMA13322.stl','f340050375ea4397a85082fb7bd68ea553d
             _,d,_=trimesh.proximity.closest_point(bone,q[ii])
             value[ii]=np.where(bone.contains(q[ii]),d,-d)
         return value
+    label='clavicle' if key=='b' else 'scapula'
+    boundpath=rigdir/f'rig-bound-{label}.json'
+    bound=read(boundpath)
+    assert bound['bone']==label and bound['gridSha256']==report['frameGridSha256']
+    assert bound['quaternionAndFieldFloatingPointExact'] is False
+    assert bound['poses']['4']==base[key] and bound['poses']['6']==finish[key]
+    r0,=[q for q in bound['rows'] if (q['fromIndex'],q['toIndex'])==(4,6)]
+    e=float(r0['pointBoundMm'])
+    assert 0<=r0['sampleMaxMm']<=e<.05
+    reserve=float(np.ceil(e*1000)/1000)
     b0,b1=base[key],finish[key]
     assert b0['rest']==b1['rest']
     to_mm=lambda local:(local+np.asarray(b0['rest'])-center)/scale
     result=screen_triangle_depth(rest[faces],material_to_world(x[:n],base,center,scale)[faces],
         material_to_world(y[:n],finish,center,scale)[faces],b0['q'],b1['q'],b0['p'],b1['p'],scale,to_mm,
-        signed,tolerance=.095,max_cells=2000000,relative_bound=True)
+        signed,tolerance=.100-reserve,max_cells=2000000,relative_bound=True)
+    result.update(rigReserveMm=reserve,rigBoundSha256=sha(boundpath),combinedCertifiedUpperMm=(result['maxCertifiedUpperIncreaseMm']+reserve if result['allTriangleDepthIntervalsWithinGuard'] else None))
     record['bones'][key]=result
+    (items/'volume-16-interval.json').write_text(json.dumps(record,indent=2)+'\n')
     print('EDGE_16_JOIN_BONE '+json.dumps(dict(bone=key,**result)),flush=True)
 (items/'volume-16-interval.json').write_text(json.dumps(record,indent=2)+'\n')
