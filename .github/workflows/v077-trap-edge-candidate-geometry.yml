@@ -1,0 +1,162 @@
+name: v0.77 compare contour candidates and actual mesh stretch
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-edge-candidate-geometry.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  webkit-repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2e006ddb19dad6c4c345b98a97ce766a257b13b2
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:16291676385});
+            if(a.expired || a.name!=='trap15-same-model-test-only' || a.workflow_run?.id!==48312379015 ||
+               a.digest!=='sha256:f369f9817fdd9acbacd9c8af003a7cd04ada1825f72c96835c784862e91e890a')
+               throw Error('Unexpected deployed preview source');
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-same-model-test-only
+          run-id: 48312379015
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/deployed-preview/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npx playwright install --with-deps webkit
+      - name: Record rendered canvas and actual mode with matched angles and camera
+        run: |
+          set -euo pipefail
+          mkdir -p test-results/edge-frames
+          python3 -m http.server 8730 --bind 127.0.0.1 --directory test-results/deployed-preview >test-results/edge-frames/server.log 2>&1 &
+          for i in {1..10}; do curl -fsS http://127.0.0.1:8730/ >/dev/null && break; sleep 1; done
+          node --input-type=module <<'JS'
+          import {webkit,devices} from 'playwright';
+          import {writeFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {Script} from 'node:vm';
+          const out='test-results/edge-frames/', records=[];
+          const b=await webkit.launch();
+          const page=await b.newPage(devices['iPhone 13']);
+          page.on('pageerror',e=>console.log('EDGE_PAGE_ERROR',e.message));
+          const val=()=>page.evaluate(()=>window.__labNormalTrapReference());
+          const change=(id,v)=>page.locator('#'+id).evaluate((x,v)=>{
+            if(typeof v==='boolean')x.checked=v;else x.value=String(v);
+            x.dispatchEvent(new Event('input',{bubbles:true}));
+            x.dispatchEvent(new Event('change',{bubbles:true}));
+          },v);
+          const canvas=page.locator('#viewer');
+          await page.route('http://127.0.0.1:8730/',async route=>{
+            const res=await route.fetch(), html=await res.text();
+            const needle='window.__labMuscleEngineV073=';
+            assert.equal(html.split(needle).length,2);
+            const diag=`window.__edgeProbe={mode:'original',center:[0.576645016670227,1.8436005115509033,0.19921399652957916],result:null};
+            function v77EdgeCandidate(f){
+              const B=f.binding, now=MuscleDeformation.deform(f), rest=B.rest;
+              const mode=window.__edgeProbe.mode, center=window.__edgeProbe.center;
+              let max=0, pins=0, n=0, apex=null, best=Infinity;
+              const rad=mode==='local18'?18:mode==='local28'?28:mode==='local40'?40:mode==='cap12'?18:0;
+              const pts=Array.from(B.weights,(t,i)=>{
+                const p=Array.from(rest.subarray(3*i,3*i+3)), x=Array.from(now.subarray(3*i,3*i+3));
+                if(settings.elev===15 && mode==='original'){
+                  const screen=projectForPicking(x,'right');
+                  if(screen){
+                    const k=Math.hypot(screen[0]-667/3,screen[1]-628/3);
+                    if(k<best){best=k;apex={i,p,screen,t};}
+                  }
+                }
+                const base=AnatomyMath.mix(AnatomyMath.apply(f.originAt?f.originAt(p):f.a,p),AnatomyMath.apply(f.b,p),t);
+                const d=center?Math.hypot(...p.map((v,k)=>v-center[k]))/atlasScale:Infinity;
+                const distanceToBase=Math.hypot(...base.map((v,k)=>v-x[k]))/atlasScale;
+                const gate=rad?AnatomyMath.smooth(Math.max(0,1-d/rad))*(mode==='cap12'&&distanceToBase>12?12/distanceToBase:1):0;
+                const y=gate>0 && t>0 && t<1?AnatomyMath.mix(x,base,gate):x;
+                const delta=Math.hypot(...y.map((v,k)=>v-x[k]))/atlasScale;
+                if(t===0||t===1) pins=Math.max(pins,delta);
+                if(delta>1e-6)n++;
+                max=Math.max(max,delta);
+                return y;
+              });
+              if(apex && !window.__edgeProbe.center) window.__edgeProbe.center=apex.p;
+              function stats(positions){
+                const F=B.faces;
+                const sub=(u,v)=>u.map((x,i)=>x-v[i]);
+                const dot=(u,v)=>u.reduce((s,x,i)=>s+x*v[i],0);
+                const cross=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+                let low=Infinity,high=0,outer=0,degenerate=0,shorter=0,longer=0,faces=0,volume=0,restVolume=0;
+                const worst=[];
+                for(let t=0;t<F.length;t+=3){
+                  const ids=[F[t],F[t+1],F[t+2]], q=ids.map(i=>Array.from(rest.subarray(3*i,3*i+3))), p=ids.map(i=>positions[i]);
+                  const u=sub(q[1],q[0]),v=sub(q[2],q[0]),a=sub(p[1],p[0]),b=sub(p[2],p[0]);
+                  const A=Math.hypot(...u), X=dot(u,v)/A, H=Math.hypot(...cross(u,v))/A;
+                  if(!Number.isFinite(H)||H<1e-8){degenerate++;continue;}
+                  const c=a.map(k=>k/A),d=b.map((k,i)=>(k-X*c[i])/H);
+                  const tr=dot(c,c)+dot(d,d),det=Math.max(0,dot(cross(c,d),cross(c,d)));
+                  const eig=(tr+Math.sqrt(Math.max(0,tr*tr-4*det)))/2;
+                  const lo=eig>0?Math.sqrt(det/eig):0,hi=Math.sqrt(eig),valid=Number.isFinite(lo)&&Number.isFinite(hi);
+                  if(!valid)throw Error('nonfinite face strain');
+                  volume+=dot(p[0],cross(p[1],p[2]))/6;
+                  restVolume+=dot(q[0],cross(q[1],q[2]))/6;
+                  low=Math.min(low,lo);high=Math.max(high,hi);faces++;
+                  if(lo<.5||hi>2){outer++; if(lo<.5)shorter++;if(hi>2)longer++;}
+                  if(hi>3 || lo<.25) worst.push({id:t/3,lo,hi,ids});
+                }
+                worst.sort((a,b)=>Math.max(b.hi,1/b.lo)-Math.max(a.hi,1/a.lo));
+                return {faces,degenerate,low,high,outer,shorter,longer,volumeRatio:volume/restVolume,worst:worst.slice(0,12)};
+              }
+              window.__edgeProbe.result={angle:settings.elev,apex,mode,changedVertices:n,maxChangeMm:max,pinChangeMm:pins,mesh:stats(pts)};
+              if(window.__edgeProbe.exportFrame)window.__edgeProbe.frame={pts,faces:Array.from(B.faces),anchors:{a:f.a,b:f.b},
+                scapula:v58Anchor('scapula'),atlasScale};
+              return gpu(mesh(pts,B.faces));
+            }\n`;
+            const draw=" const gpuOn=$('v73Backend').value!=='cpu'&&v73Renderer.draw(f,m.g,matrices,color);";
+            assert.equal(html.split(draw).length,2);
+            const hook=" if(spec.id==='v59TrapUpper'&&!v56DrawMirror){const g=v77EdgeCandidate(f);gl.useProgram(program);drawPart(g,ID,OR,color,1,1);v76DeleteGeometry(g);return true;}";
+            new Script(diag);new Script('function verify(){'+hook+'}');
+            await route.fulfill({response:res,body:html.replace(needle,()=>diag+needle).replace(draw,()=>hook+'\n'+draw)});
+          });
+          try {
+            await page.goto('http://127.0.0.1:8730/',{waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>typeof window.__labNormalTrapReference==='function');
+            assert.equal((await val()).rangeMax,15);
+            await change('normalTrapEnable',true);
+            await page.waitForFunction(()=>window.__labNormalTrapReference()?.rendered,undefined,{timeout:90000});
+            await page.waitForFunction(()=>{
+              const s=document.querySelector('#v58Status')?.textContent??'';
+              return s.includes('取得済み')&&!s.includes('取得中');
+            },undefined,{timeout:180000});
+            await change('normalTrapEnable',false);
+            await change('elev',0);
+            await page.locator('#backView').evaluate(x=>x.click());
+            for(const mode of ['original','local18','local28','local40','cap12']){
+              await page.evaluate(m=>window.__edgeProbe.mode=m,mode);
+              for(const angle of [0,12,15,16,30,90,0]){
+                await page.evaluate(a=>{window.__edgeProbe.exportFrame=[12,15,16,30,90].includes(a)},angle);
+                await change('elev',angle);
+                for(let j=0;j<3;j++) await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));
+                const d=await page.evaluate(()=>({...window.__edgeProbe.result,center:window.__edgeProbe.center,camera:window.__labCamera()}));
+                assert.equal(d.angle,angle);assert.equal(d.pinChangeMm,0);
+                if(mode!=='original'&&angle===15) assert.ok(d.changedVertices>0);
+                const name=mode+'-'+String(records.length).padStart(2,'0')+'-'+angle+'.png';
+                await canvas.screenshot({path:out+name,timeout:15000});
+                records.push({name,...d});
+                if([12,15,16,30,90].includes(angle)) writeFileSync(out+mode+'-'+angle+'.json',JSON.stringify(await page.evaluate(()=>window.__edgeProbe.frame)));
+                writeFileSync(out+'frames.json',JSON.stringify(records,null,2)+'\n');
+              }
+            }
+            console.log('EDGE_CONTOUR_CANDIDATES',records.length);
+          } finally {await b.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v5-edge-geometry-candidates
+          path: test-results/edge-frames/
+          if-no-files-found: error
