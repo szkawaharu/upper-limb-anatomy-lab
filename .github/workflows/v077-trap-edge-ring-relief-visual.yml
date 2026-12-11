@@ -1,0 +1,152 @@
+name: v0.77 compare coupled shoulder relief through 52.75 degrees in ordinary drawing
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-edge-ring-relief-visual.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  webkit-repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: experiment
+      - uses: actions/checkout@v4
+        with:
+          ref: 2e006ddb19dad6c4c345b98a97ce766a257b13b2
+          path: baseline
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for(const [id,run,name,digest] of [
+              [16291676385,48312379015,"trap15-same-model-test-only","f369f9817fdd9acbacd9c8af003a7cd04ada1825f72c96835c784862e91e890a"],
+              [15611451750,46894433693,"v077-trap-band","d61ab773022c2ea4c78c77389e056effbbf019d9887c3460b688d8e87539e332"],
+              [16414949471,48568945690,"v077-trap-30-to-90-rig","f5cdbd7607cccb69660a60084140780b20e17cc701a8988b8e313ff4a4cb51e7"],
+              [16341819935,48421282897,"v5-edge-muscle-isolation","a473927fda708b450559530e8b0a294d0870cd7ab2d49d44b85c30b3c41af8b5"],
+              [16521655123,48778373237,"v077-trap-native-535-isochoric-strain","c7c3f4c2b890572f5f66a35cf7853d3d82f60e756a2e12bb49bf4442bded044d"],
+              [16525034267,48790832844,"v077-trap-native-early-shoulder-relief-path","edb7a326b30b2916772f34407ab1e687a7de2cad7cc8240d106e51f9f9e21b21"],
+              [16524879645,48792765791,"v077-trap-native-45-to-485-early-relief-sweep","a871528663cb209fa8e6cc1a4aa2b1d0f8412ec567db9c17d5495bab8cee1b0d"],
+              [16478835946,48695088355,"v077-trap-45-60-quarter-rig","f42326aa0dc3635109c1d5471a4e9ef69a5b8f38fbee72e672875cafce24532f"],
+              [16532156736,48803316311,"v077-trap-native-quantized-relief-path","0df9eb554da16184abca97b5c0639fa16e343abf133a5d2eb97ddb87a9fd041b"],
+              [16536000821,48808962256,"v077-trap-native-485-to-505-quantized-relief-sweep","399d67c8880e0fade93a22d227f63168925d23a0d191d3c6bef59867f99a5e37"],
+              [16539528442,48819870363,"v077-trap-native-505-to-5075-targeted-relief-sweep","53f127a7ec85d4d6d6dab9d2425d077b2f387a86b849419915667515a0b21f6a"],
+              [16538226218,48814419708,"v077-trap-native-targeted-relief-path","ca1e919fe7b5f789fbf589b06838373c0bb3cb074b41ce89a4e68f8429505e87"],
+              [16550530885,48831190432,"v077-trap-native-ring-relief-path","d5a76ea5477f77c68cf705a32696e46be2c289e46fff00a72f9696905162d366"],
+              [16550379711,48837226788,"v077-trap-native-5075-to-5275-ring-relief-sweep","07617e4a2d6d2dd891b93cab894551d38a296f66a64889ed163a2669eeb42b28"]
+            ]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+digest)
+                throw Error('Unexpected pinned visual input');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-same-model-test-only
+          run-id: 48312379015
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/deployed-preview/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-band
+          run-id: 46894433693
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/pilot/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-30-to-90-rig
+          run-id: 48568945690
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/wide-rig/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-edge-muscle-isolation
+          run-id: 48421282897
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/isolation/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-535-isochoric-strain
+          run-id: 48778373237
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/control/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-early-shoulder-relief-path
+          run-id: 48790832844
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/early/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-45-to-485-early-relief-sweep
+          run-id: 48792765791
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/checked/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-45-60-quarter-rig
+          run-id: 48695088355
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/quarter-rig/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-quantized-relief-path
+          run-id: 48803316311
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/quantized/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-485-to-505-quantized-relief-sweep
+          run-id: 48808962256
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/quantized-cert/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-505-to-5075-targeted-relief-sweep
+          run-id: 48819870363
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/targeted-cert/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-targeted-relief-path
+          run-id: 48814419708
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/targeted/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-ring-relief-path
+          run-id: 48831190432
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/ring/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-5075-to-5275-ring-relief-sweep
+          run-id: 48837226788
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/ring-cert/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npx playwright install --with-deps webkit
+        working-directory: baseline
+      - name: Compare two certified geometries with the same ordinary display and viewpoints
+        run: |
+          set -euo pipefail
+          python -m pip install -r baseline/scripts/calibration/requirements.txt
+          PYTHONPATH=experiment/scripts/experimental python experiment/scripts/experimental/prepare-trap-native-ring-relief-visual.py
+          ln -s baseline/node_modules node_modules
+          mkdir -p test-results/edge-frames
+          python3 -m http.server 8730 --bind 127.0.0.1 --directory test-results/deployed-preview >test-results/edge-frames/server.log 2>&1 &
+          for i in {1..10}; do curl -fsS http://127.0.0.1:8730/ >/dev/null && break; sleep 1; done
+          cp experiment/scripts/experimental/render-trap-native-45-turn-visual.mjs .
+          node --check render-trap-native-45-turn-visual.mjs
+          node render-trap-native-45-turn-visual.mjs
+          python experiment/scripts/experimental/summarize-trap-native-ring-relief-visual.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v5-edge-native-ring-relief-visual
+          path: test-results/edge-frames/
+          if-no-files-found: error
