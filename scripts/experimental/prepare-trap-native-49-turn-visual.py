@@ -1,0 +1,62 @@
+"""Size-bounded playback inputs, copied only into the test renderer."""
+import json,hashlib
+from pathlib import Path
+import numpy as np
+from material_pose import material_to_world
+r=Path('test-results')
+rd=lambda p:json.loads(p.read_text())
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+grid=r/'wide-rig/targets.json'
+gs='264776596c2954b30cc36d5d52232feb25e260773a65da53a0124e54e77d912f'
+assert sha(grid)==gs
+poses=rd(grid)['poses'][:39]
+deg=[q['elev'] for q in poses]
+assert deg==[30+i/2 for i in range(39)]
+o=r/'outbound/bridge-16-30-outbound.npz'
+m=r/'previous/30-41-outbound-overlay.npz'
+
+v=rd(r/'verified/swept-485-to-49.json')
+manifest=rd(r/'extension/wide-study.json')
+assert manifest['file']=='45-52-staged.npz' and manifest['lastDegree']==49
+assert v['frameGridSha256']==gs and v['allAssignedIntervalsPassed'] and v['rows'][0]['angles']==[48.5,49]
+ext=r/'extension'/manifest['file']
+previous=r/'patched-through-45/41-45-outbound-patched.npz'
+assert sha(ext)==v['shapesSha256']==manifest['sha256']
+assert sha(previous)=='7b32ffb377748030e434f535647bebdc64543ea0849e8fbd39f568fe77d2a940'
+ret=r/'return-closure/closed-early-quintic.npz'
+assert sha(o)=='db0984808a47fe7cf5551ebb9c651a3b826bdf127eefb8bd5ebe722505bf6e36'
+assert sha(m)=='992d4a162106e4c07515609829549644b4d72a26da603a57ecc221e70440905f'
+assert sha(ret)=='58bf35a9c570b6c29f516c1e726f9ca18b0168dcb2a3ae58cfd5d68e3c643743'
+with np.load(r/'pilot/reference/cage.npz',allow_pickle=False) as cage:
+    faces=cage['sourceFaces']; center=cage['centerWorld']; scale=float(cage['worldUnitsPerMm'])
+def get(p,angles):
+    with np.load(p,allow_pickle=False) as z:
+        assert np.array_equal(z['faces'],faces) and np.array_equal(z['angles'],angles)
+        return z['nodes'][:,:23187].copy()
+lower=get(o,[16+i/2 for i in range(29)])
+back=get(ret,[30-i/2 for i in range(29)])
+mid=get(m,deg[:23]); hi=get(previous,deg[22:31]); top_path=get(ext,deg[30:])
+assert np.array_equal(lower[-1],mid[0]) and np.array_equal(back[0],mid[0]) and np.array_equal(mid[-1],hi[0]) and np.array_equal(hi[-1],top_path[0])
+Z=np.concatenate((mid,hi[1:],top_path[1:]))
+assert len(faces)==46402 and len(Z[0])==23187 and scale==.00555
+# The 29.5 rig pose is needed at both sides of the 30 degree splice.
+g0=r/'lower-rig/targets.json'
+assert sha(g0)=='a4734308b2cf732aa4f720789166e7b16f54984badc620bcb4a34444368608bd'
+lo=rd(g0)['poses'][-2]; assert lo['elev']==29.5
+seq=[]
+top=faces.ravel().tolist()
+steps=(29.5,30,43,45,46,47.5,48,48.5,49)
+for branch,angles in [('out',steps),('back',steps[::-1])]:
+    for i,elev in enumerate(angles):
+        if elev==29.5:
+            z=lower[-2] if branch=='out' else back[1]; pose=lo
+        else:
+            j=deg.index(elev); z=Z[j]; pose=poses[j]
+        world=material_to_world(z.astype('f4').astype(float),pose,center,scale)
+        assert np.isfinite(world).all()
+        key=f'{branch}-{i}'
+        q=dict(id=key,angle=elev,branch=branch,sha256=hashlib.sha256(np.ascontiguousarray(world,dtype='<f8').tobytes()).hexdigest())
+        seq.append(q)
+        (r/f'trajectory-{key}.json').write_text(json.dumps({**q,'pts':world.tolist(),'faces':top},separators=(',',':')))
+assert seq[8]['sha256']==seq[9]['sha256']
+(r/'trajectory.json').write_text(json.dumps(seq))

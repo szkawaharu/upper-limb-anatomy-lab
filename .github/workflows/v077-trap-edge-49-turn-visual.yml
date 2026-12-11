@@ -1,0 +1,130 @@
+name: v0.77 check 49 degree turn in the ordinary renderer
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-edge-49-turn-visual.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  webkit-repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: experiment
+      - uses: actions/checkout@v4
+        with:
+          ref: 2e006ddb19dad6c4c345b98a97ce766a257b13b2
+          path: baseline
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for(const [id,run,name,digest] of [
+              [16291676385,48312379015,'trap15-same-model-test-only','f369f9817fdd9acbacd9c8af003a7cd04ada1825f72c96835c784862e91e890a'],
+              [15611451750,46894433693,'v077-trap-band','d61ab773022c2ea4c78c77389e056effbbf019d9887c3460b688d8e87539e332'],
+              [16414949471,48568945690,'v077-trap-30-to-90-rig','f5cdbd7607cccb69660a60084140780b20e17cc701a8988b8e313ff4a4cb51e7'],
+              [16411425110,48556967247,"v077-trap-native-bridge-return-study","45b8828d6f8252467690a744538b8651a55077c0bc1a53636d043c3dc7c4b047"],
+              [16429498675,48600114852,'v077-trap-native-wide-overlay','8ccca728521bede178e28ae486d801e6733f8ea227ab6becfcdd72a32c4f33d7'],
+              [16473555216,48682005244,"v077-trap-native-staged-485-52-study","6b02ba6a42c5c0a47d0ff940a6c36e6e11b26f4cd56a69b7e48094ad8b74df51"],
+              [16413647044,48562829299,"v077-trap-native-bridge-closure","341bf4f863afaefab40113c1c6667650469620416a03e42d2cb62bb2b9248b34"],
+              [16401271049,48536583922,"v077-trap-16-to-30-rig","137fbd436a3228d5a611d04f5d8116652e3aaa0f3f3e6c469b6c73e86fcb84b3"],
+              [16435523022,48611534310,"v077-trap-native-45-patch","fd2c6349dd33a91220b247d96eeb48322a447386ca71976466c8b6e2ba1bc67d"],
+              [16475045650,48686676079,"v077-trap-native-485-49-sweep","ea04f069327fa3da94a0adda6804a6b7944b36883f3ff3314d1a0addd400233c"],
+              [16341819935,48421282897,'v5-edge-muscle-isolation','a473927fda708b450559530e8b0a294d0870cd7ab2d49d44b85c30b3c41af8b5']]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+digest)
+                throw Error('Unexpected pinned visual input');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-same-model-test-only
+          run-id: 48312379015
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/deployed-preview/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-band
+          run-id: 46894433693
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/pilot/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-30-to-90-rig
+          run-id: 48568945690
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/wide-rig/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-bridge-return-study
+          run-id: 48556967247
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/outbound/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-wide-overlay
+          run-id: 48600114852
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/previous/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-edge-muscle-isolation
+          run-id: 48421282897
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/isolation/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-staged-485-52-study
+          run-id: 48682005244
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/extension/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-bridge-closure
+          run-id: 48562829299
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/return-closure/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-16-to-30-rig
+          run-id: 48536583922
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/lower-rig/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-45-patch
+          run-id: 48611534310
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/patched-through-45/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-485-49-sweep
+          run-id: 48686676079
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/verified/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npx playwright install --with-deps webkit
+        working-directory: baseline
+      - name: Compare the pinned renderer with muscle shown, hidden, and replaced only in the test
+        run: |
+          set -euo pipefail
+          python -m pip install -r baseline/scripts/calibration/requirements.txt
+          PYTHONPATH=experiment/scripts/experimental python experiment/scripts/experimental/prepare-trap-native-49-turn-visual.py
+          ln -s baseline/node_modules node_modules
+          mkdir -p test-results/edge-frames
+          python3 -m http.server 8730 --bind 127.0.0.1 --directory test-results/deployed-preview >test-results/edge-frames/server.log 2>&1 &
+          for i in {1..10}; do curl -fsS http://127.0.0.1:8730/ >/dev/null && break; sleep 1; done
+          cp experiment/scripts/experimental/render-trap-native-45-turn-visual.mjs .
+          node --check render-trap-native-45-turn-visual.mjs
+          node render-trap-native-45-turn-visual.mjs
+          python experiment/scripts/experimental/summarize-trap-native-49-turn-visual.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v5-edge-native-49-turn-visual
+          path: test-results/edge-frames/
+          if-no-files-found: error
