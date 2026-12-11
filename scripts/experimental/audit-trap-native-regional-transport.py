@@ -68,7 +68,11 @@ frames={p['elev']:p for p in read(wide)['poses']}
 p0=ps[0]
 assert np.unique(classes[fixed]).tolist()==[0,1]
 p0fixed=boundary_targets(rest,fixed,classes,p0,center,scale)
-assert np.array_equal(base[fixed],p0fixed)
+# Same checked reference tolerance as the inherited independent solver.
+# Keep the saved 45-degree seam byte-for-byte in the exported fixture.
+seed_error=float(np.linalg.norm(base[fixed]-p0fixed,axis=1).max())
+print('REGIONAL_INHERITED_PIN_ERROR_MM '+str(seed_error),flush=True)
+assert seed_error<1e-8,seed_error
 pins0=fixed[classes[fixed]==0];pins1=fixed[classes[fixed]==1]
 free=np.flatnonzero(classes<0)
 T=solid.tets
