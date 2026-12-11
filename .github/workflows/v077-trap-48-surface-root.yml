@@ -1,0 +1,50 @@
+name: v0.77 isolate highly strained shoulder surface neighborhoods
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-48-surface-root.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: experiment
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for(const [id,run,name,digest] of [
+              [15611451750,46894433693,'v077-trap-band','d61ab773022c2ea4c78c77389e056effbbf019d9887c3460b688d8e87539e332'],
+              [16469250697,48673423186,'v077-trap-native-blocks-48-52-study','0b055eed61790015f062d89a8f3e9a3c99e891bc69e8734100b5e6c327281fa4']
+              ]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+digest)
+                throw Error('Unexpected immutable volume fixture or seed');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-band
+          run-id: 46894433693
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/pilot/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-blocks-48-52-study
+          run-id: 48673423186
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/previous/
+      - name: Map surface strain to the rest cage without modifying the model
+        run: |
+          python -m pip install numpy==1.26.4
+          OPENBLAS_NUM_THREADS=1 python experiment/scripts/experimental/audit-trap-48-surface-root.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-48-surface-root
+          path: test-results/wide-study/
+          if-no-files-found: error
