@@ -8,7 +8,8 @@ for (const f of ['engine/math','anatomy/shoulder-rig-data','engine/joint-frames'
 
 const [gridPath,meshPath,bone,outPath,mode,expectedGridSha]=process.argv.slice(2);
 const wideGrid=mode==='--30-to-90-bridge';
-const nextGrid=mode==='--16-to-30-bridge'||wideGrid;
+const quarter=mode==='--45-to-60-quarter';
+const nextGrid=mode==='--16-to-30-bridge'||wideGrid||quarter;
 const waypointMode=mode==='--moving-waypoints';
 const returnMode=mode==='--lower-return';
 const pilotMode=mode==='--10-to-12-pilot';
@@ -32,7 +33,7 @@ assert.equal(sha(stl),scap?'c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a0836
 const grid=JSON.parse(source);
 if(nextGrid){
   const v=grid.poses.map(x=>x.elev);
-  assert.equal(v[0],wideGrid?30:16); assert.equal(v.at(-1),wideGrid?90:30);
+  assert.equal(v[0],quarter?45:wideGrid?30:16); assert.equal(v.at(-1),quarter?60:wideGrid?90:30);
   assert.ok(v.slice(1).every((x,i)=>x>v[i]&&x-v[i]<=.5));
 }else assert.deepEqual(grid.poses.map(p=>p.elev),advance16?grid16:advance1525?[15,15.125,15.25]:advance15?Array.from({length:9},(_,i)=>13+i/4):reverse13?[13,12.75,12.5,12.375,12.25,12.125,12]:advance13?[12.25,12.375,12.5,12.75,13]:beyondSecond?[12,12.125,12.25]:beyondMode?[12,12.125]:returnMode?[...Array.from({length:22},(_,i)=>i*.375),8.0625,8.15625,8.25,8.625,8.8125,9].filter((v,i,x)=>i===0||v>x[i-1]):waypointMode?[8.625,8.8125,9,9.09375,9.1875]:pilotMode?[10,10.25,10.5,10.75,11,11.25,11.5,11.75,12]:[9,9.1875,9.375,9.5625,9.75,9.875,10]);
 if(!waypointMode&&!returnMode){assert.equal(grid.neck,0);assert.equal(grid.axial,0);}

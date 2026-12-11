@@ -1,0 +1,61 @@
+name: v0.77 verify quarter-degree actual rig anchors for high-angle continuation
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-edge-45-60-quarter-rig.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  rig:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for (const [id,run,name,digest] of [
+              [16379213997,48501059292,'v5-edge-high-angle-predictor','74432afb7ddaa7491f46f720e20527b3bd48103f29b87f6981f89cfa7b961a46'],
+              [16414949471,48568945690,'v077-trap-30-to-90-rig','f5cdbd7607cccb69660a60084140780b20e17cc701a8988b8e313ff4a4cb51e7']
+            ]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+digest)
+                throw Error('Unexpected archived rig fixture');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-edge-high-angle-predictor
+          run-id: 48501059292
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/archived/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-30-to-90-rig
+          run-id: 48568945690
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/prior/
+      - name: Reconcile quarter-degree rig with all overlapping half-degree anchors
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/upper-limb-atlas test-results/quarter
+          printf '%s  %s\n' 264776596c2954b30cc36d5d52232feb25e260773a65da53a0124e54e77d912f test-results/prior/targets.json | sha256sum -c
+          node scripts/experimental/prepare-trap-16-to-30-rig.mjs test-results/archived/high-angle-rig.json test-results/quarter/targets.json 45-60 test-results/prior/targets.json
+          hash=$(sha256sum test-results/quarter/targets.json | cut -d' ' -f1)
+          printf 'EDGE_QUARTER_RIG_SHA %s\n' "$hash"
+          for spec in clavicle:FMA13322:f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be scapula:FMA13395:c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b; do
+            IFS=: read -r bone id digest <<<"$spec"
+            file="/tmp/upper-limb-atlas/$id.stl"
+            curl --fail --retry 3 -sSL "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$id.stl" -o "$file"
+            printf '%s  %s\n' "$digest" "$file" | sha256sum -c
+            node scripts/experimental/audit-v077-trap-edge-rig-bound.mjs test-results/quarter/targets.json "$file" "$bone" "test-results/quarter/rig-bound-$bone.json" --45-to-60-quarter "$hash"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v077-trap-45-60-quarter-rig
+          path: test-results/quarter/
+          if-no-files-found: error
