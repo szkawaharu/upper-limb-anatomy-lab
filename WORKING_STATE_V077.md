@@ -4,6 +4,13 @@
 
 最優先は僧帽筋上部の局所変形と三角筋中部の局所体積。v0.76で検証した右肩甲挙筋の限定研究経路、ハイライト、自動フィット初期OFFを維持する。
 
+## 12月11日 20:30 JST：公開前の現在地
+
+- 公開版の main（v0.76.0）は未変更。既存の端末用プレビューは53°台の試作を含まない。僧帽筋上部は他の筋肉・骨と同じ通常モデルで動かし、範囲外で非表示にする試作は公開版に入れない。
+- [53°の通常画面](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/48741215596) は背面・斜めの往復の撮影姿勢で確認し、既知の大きなめくれは見られなかった。実機や全動作が合格した意味ではない。[53.375°までの数値検査](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/48754045834) は付着・体積・自己交差と鎖骨・肩甲骨の全表面の相対接触基準を満たす。
+- [移動する面の方向を使った補正](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/48768857834) で、同じ付着点から53.5°まで連続局所体積・面の自己交差を通過し、姿勢サンプルの骨接触基準も満たした。53.625°は局所体積で不合格のため不採用。
+- [53.5°までの独立した連続骨接触検査](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/48773705037) と、[通常描画の同一視点での折り返し比較](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/48773764463) を実行中。高角度で局所の伸縮が大きい問題と90°の破綻は未解決。現行の検査基準、表示の回帰確認、iPhone/iPad実機確認を通すまで公開しない。
+
 ## 12月7日14:30 JST：タブレット回帰の再確認と10°境界の計測
 
 [CI47753295844](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/47753295844) はChromiumとiPhone・iPad相当WebKitの3条件すべてに合格。筋データの読み込みを待ってから同じ角度条件を確かめており、実機での修正や合格を示すものではない。既知の不合格候補を拒否する接触判定は維持した。
