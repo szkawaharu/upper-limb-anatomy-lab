@@ -1,0 +1,532 @@
+"""Resume at verified 45 degrees and solve coupled neighboring volume constraints."""
+import hashlib, json, os
+from pathlib import Path
+import numpy as np
+from scipy.optimize import linprog, minimize
+from scipy.spatial.transform import Rotation
+from scipy.sparse import eye, hstack, vstack, csr_matrix
+from scipy.sparse import coo_matrix, diags
+from scipy.sparse.linalg import lsmr
+from volumetric_reference import Solid
+from material_pose import boundary_targets
+from sparse_volume_blocks import repair_blocks
+from repair_sweep_endpoint import repair_sweep_endpoint
+from coupled_tet_frontier import repair_coupled_volume
+from volumetric_preconditioner import coupled_boundary_predictor
+from linear_volume_band import certify, controls
+from linear_swept_separation import screen_linear_motion, axes_at
+from linear_shared_feature import audit_shared_motion
+from actual_bone_contact import ActualBoneContact,atlas_bones
+
+items=Path('test-results')
+read=lambda p:json.loads(p.read_text())
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+fixture=items/'pilot/reference'
+c=np.load(fixture/'cage.npz',allow_pickle=False)
+s=np.load(fixture/'conforming.npz',allow_pickle=False)
+rest=c['nodes']; faces=c['sourceFaces']; classes=c['classes']; fixed=np.flatnonzero(classes>=0)
+solid=Solid(rest,c['tets'],fixed,element_weights=c['weights'])
+scale=float(c['worldUnitsPerMm']); center=c['centerWorld']; n=len(c['sourcePoints'])
+assert scale==.00555 and n==23187 and len(faces)==46402 and np.array_equal(rest[:n],s['points'])
+coverage={'bones':[{'key':'b','boneId':'clavicle','file':'FMA13322.stl'},
+                   {'key':'scapula','boneId':'scapula','file':'FMA13395.stl'}]}
+cal=read(Path('experiment/docs/validation/v076/source-bones/browser-numeric/rig-calibration.json'))
+bones=atlas_bones(coverage,cal,center,scale)
+assert [b['sha256'] for b in bones]==['f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be','c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b']
+contact=ActualBoneContact(s,bones,center,scale)
+
+root=items/'wide-rig'
+gridfile=root/'targets.json'
+grid_sha=sha(gridfile)
+assert grid_sha=='6d989c46e2e6ecf53d5472fa8c6e00971801d595bd329972e8abf1f927017f61'
+grid=read(gridfile); ps=grid['poses'][:89]
+assert grid['worldUnitsPerMm']==scale and [q['elev'] for q in ps]==[45+i/8 for i in range(89)]
+reserve={}
+for key,label in [('b','clavicle'),('scapula','scapula')]:
+    a=read(root/f'rig-bound-{label}.json')
+    assert a['bone']==label and a['gridSha256']==grid_sha
+    assert all(a['poses'][str(i)]==pose[key] for i,pose in enumerate(ps))
+    reserve[key]=[round(float(np.ceil(z['pointBoundMm']*1000)/1000),3) for z in a['rows'][:88]]
+    assert len(reserve[key])==88 and max(reserve[key])<=.001
+
+
+
+old=items/'previous'
+manifest=read(old/'wide-study.json')
+assert manifest['lastDegree']==53.625 and manifest['gridSha256']==grid_sha
+assert [r['elev'] for r in manifest['rows']]==[53.625,53.75]
+assert manifest['rows'][0]['canSeedNextDiagnostic'] and not manifest['rows'][1]['canSeedNextDiagnostic']
+assert manifest['file']=='45-56-isochoric-strain.npz'
+independent=read(items/'certified/swept-535-to-53625.json')
+assert independent['allAssignedIntervalsPassed'] and independent['rows'][0]['angles']==[53.5,53.625]
+assert independent['frameGridSha256']==grid_sha and independent['shapesSha256']==manifest['sha256']
+src=old/manifest['file']
+assert sha(src)==manifest['sha256']
+with np.load(src,allow_pickle=False) as f:
+    assert np.array_equal(f['angles'],[45,45.5,46,46.5,47,47.5,48,48.5,49,49.25,49.5,49.75,50]+[50.25+i/4 for i in range(12)]+[53.125,53.25,53.375,53.5,53.625]) and np.array_equal(faces,f['faces'])
+    packed=[x.copy() for x in f['nodes']]
+    angles=f['angles'].tolist()
+pins=lambda pose:boundary_targets(rest,fixed,classes,pose,center,scale)
+assert all(np.linalg.norm(x[fixed]-pins(ps[round((angles[i]-45)*8)]),axis=1).max()<1e-8 for i,x in enumerate(packed))
+patch=np.unique(faces[[41313,41314,41323,41329]])
+assert patch.tolist()==[2659,2660,2662,2663,2667,2670] and (classes[patch]<0).all()
+assert 2660 in patch and classes[2660]<0
+patch=patch[patch!=2660]
+anchor=packed[0][patch].copy()
+relative=anchor-anchor.mean(0)
+offending_faces=[25772,25774,26981,26982]
+new_patch=np.unique(faces[offending_faces])
+new_patch=np.setdiff1d(new_patch,fixed)
+mode=1
+block=c['tets'][57953]
+overlap=np.intersect1d(new_patch,block)
+neck_core=faces[26981]
+assert len(overlap)>0 and not np.isin(new_patch,patch).any()
+def derivative_at_seed(i):
+    prev=packed[-1]
+    H=prev[block].copy()
+    fn=lambda z:float(np.linalg.det((z[1:]-z[:1]).T@solid.inverse[57953]))
+    origin=fn(H)
+    index=int(np.flatnonzero(block==i)[0])
+    vals=[]
+    for d in range(3):
+        K=H.copy();K[index,d]+=.001
+        vals.append((fn(K)-origin)/.001)
+    return float(np.linalg.norm(vals))
+ranked=sorted((int(i) for i in overlap),key=lambda i:(int(i in neck_core),-derivative_at_seed(i)))
+release=np.asarray(ranked[:mode] if mode<3 else ranked,dtype=int)
+new_patch=np.setdiff1d(new_patch,release)
+print('EDGE_PATCH_SCOPE '+json.dumps(dict(mode=mode,volumeTet=block.tolist(),
+    patch=new_patch.tolist(),freed=release.tolist(),fixed=fixed[np.isin(fixed,block)].tolist())),flush=True)
+assert len(new_patch)>=3
+special=np.intersect1d(np.union1d(patch,new_patch),c['tets'][63508])
+print('EDGE_PRIORITY_SCOPE '+json.dumps(dict(focus=c['tets'][63508].tolist(),tethered=special.tolist(),
+    classes=classes[c['tets'][63508]].tolist())),flush=True)
+mode=int('2667')
+if mode:
+    assert mode in special and classes[mode]<0
+    candidate=mode
+    print('EDGE_RELEASE_CANDIDATE '+json.dumps(dict(v=candidate,incidentFaces=
+        [f for f in [41313,41314,41323,41329] if candidate in faces[f]])),flush=True)
+    patch=patch[patch!=candidate]
+    new_patch=new_patch[new_patch!=candidate]
+    anchor=packed[0][patch].copy()
+    relative=anchor-anchor.mean(0)
+new_relative=packed[12][new_patch]-packed[12][new_patch].mean(0)
+lock=np.union1d(np.union1d(solid.fixed,patch),new_patch)
+
+local=Solid(rest,c['tets'],lock,element_weights=c['weights'])
+lock_attach_idx=np.searchsorted(lock,fixed)
+lock_patch_idx=np.searchsorted(lock,patch)
+new_patch_idx=np.searchsorted(lock,new_patch)
+def prelock(previous,current,target,gain):
+    desired=current[lock].copy()
+    desired[lock_attach_idx]=target
+    centroid=current[patch].mean(0)+gain*(current[patch]-previous[patch]).mean(0)
+    desired[lock_patch_idx]=centroid+relative
+    return local.predict_boundary(current+gain*(current-previous),desired)
+F=lambda z:solid.edges(z.astype('f4').astype(float))@solid.inverse
+bad=lambda j:int(((j<.95)|(j>1.05)).sum())
+def report(z):
+    A=F(z); j=np.linalg.det(A); s=np.linalg.svd(A,compute_uv=False)
+    return dict(nonpositive=int((j<=1e-9).sum()),outsideFloat32=bad(j),minJ=float(j.min()),maxJ=float(j.max()),
+                minStretch=float(s[:,-1].min()),maxStretch=float(s[:,0].max()),
+                extremeCount=int(((s[:,-1]<.2)|(s[:,0]>5)).sum()))
+
+area=items/'wide-study'; area.mkdir(exist_ok=True)
+summary=dict(gridSha256=grid_sha,inheritedShapeSha256=sha(src),acceptedForRelease=False,rows=[])
+as32=lambda x:x.astype('f4').astype(float)
+def rebalance(start):
+    x=start.copy()
+    hist=[]
+    cell=local.tets
+    xyz=cell[:,:,None]*3+np.arange(3)
+    free=(local.free[:,None]*3+np.arange(3)).ravel()
+    grads=np.concatenate((-local.inverse.sum(1)[:,None,:],local.inverse),axis=1)
+    rid=np.broadcast_to(np.arange(len(cell))[:,None,None],xyz.shape)
+    score=lambda v:float(np.linalg.norm(np.maximum(np.abs(v-1)-.045,0)))
+    for k in range(8):
+        A=F(x)
+        J=np.linalg.det(A)
+        if bad(J)==0 or J.min()<=0:break
+        coeff=np.einsum('tij,taj->tai',np.linalg.inv(A).transpose(0,2,1),grads)*J[:,None,None]
+        goal=np.clip(J,.961,1.039)-J
+        weights=np.where(np.abs(J-1)>.038,1.,.21)
+        M=coo_matrix(((coeff*weights[:,None,None]).ravel(),(rid.ravel(),xyz.ravel())),
+                     shape=(len(cell),x.size)).tocsr()[:,free]
+        delta=lsmr(M,goal*weights,damp=.2,atol=2e-5,btol=2e-5,maxiter=180)[0].reshape(-1,3)
+        peak=np.linalg.norm(delta,axis=1).max()
+        if not np.isfinite(peak) or peak<=0:break
+        delta*=min(1.,.012/peak)
+        candidates=[]
+        for rate in (1.,.5,.25):
+            y=x.copy();y[local.free]+=rate*delta
+            if np.linalg.norm(y-start,axis=1).max()>.025:continue
+            jy=np.linalg.det(F(y))
+            v=score(jy)
+            if jy.min()>0 and v<score(J):candidates.append((v,bad(jy),y))
+        if not candidates:break
+        v,b,x=min(candidates,key=lambda q:q[:2])
+        hist.append(dict(outside=b,score=v))
+    assert np.array_equal(x[local.fixed],start[local.fixed])
+    return x,hist
+
+def separating_rows(previous, proposal):
+    pairs=[(41314,41329),(41340,41901),(41341,41901),(43169,43984),
+           (41340,41896),(41341,41896),(43171,43984),(43169,43983),(43171,43983)]
+    result=[]
+    for fa,fb in pairs:
+        a,b=faces[fa],faces[fb]
+        c=np.intersect1d(a,b)
+        ao=np.setdiff1d(a,c);bo=np.setdiff1d(b,c)
+        witnessed=[]
+        for phase in (0.,.25,.5,.75,1.):
+            pose=(1-phase)*previous+phase*proposal
+            base,good=axes_at(pose[a][None],pose[b][None])
+            witnessed.append(base[0][good[0]])
+            if len(c):
+                ca=pose[ao].mean(0)-pose[c].mean(0)
+                cb=pose[bo].mean(0)-pose[c].mean(0)
+                witnessed.append(np.vstack((cb-ca,cb,-ca)))
+        dirs=np.vstack(witnessed)
+        if len(c):
+            ca=previous[ao].mean(0)-previous[c].mean(0)
+            cb=previous[bo].mean(0)-previous[c].mean(0)
+            dirs=np.vstack((dirs,cb-ca,cb,-ca))
+        if len(c)==2:
+            edge=previous[c[1]]-previous[c[0]]
+            edge/=np.linalg.norm(edge)
+            dirs-=np.outer(dirs@edge,edge)
+        lengths=np.linalg.norm(dirs,axis=1)
+        dirs=dirs[lengths>1e-13]/lengths[lengths>1e-13,None]
+        dirs=np.vstack((dirs,-dirs))
+        links=[(int(u),int(v)) for u in a for v in b] if not len(c) else (
+            [(int(u),int(v)) for u in ao for v in c]+[(int(u),int(v)) for u in c for v in bo])
+        G=np.stack([previous[v]-previous[u] for u,v in links])
+        H=np.stack([proposal[v]-proposal[u] for u,v in links])
+        start=(G@dirs.T).min(0)
+        end=(H@dirs.T).min(0)
+        valid=np.flatnonzero(start>1e-7)
+        if not len(valid):continue
+        # Pick a projection that remains viable as the shape rotates, not
+        # merely the largest gap at the start. Exact swept tests remain final.
+        i=int(valid[np.argmax(np.minimum(start[valid],end[valid])+.03*start[valid])])
+        gap=float(start[i])
+        result.extend((u,v,dirs[i],min(.00025,.10*gap)) for u,v in links)
+    return result
+
+def repair_with_slack(previous, seed, balanced=None):
+    # Sequential sparse LP. Slack guides the optimizer only; actual acceptance
+    # below still tests the unmodified guard against every tet and every time.
+    x=seed.copy() if balanced is None else balanced.copy(); t=local.tets
+    history=[]
+    def violation(z):
+        values=np.stack([np.linalg.det(F((1-a)*previous+a*z)) for a in (.25,.5,.75,1.)])
+        err=np.maximum(np.abs(values-1.)-.05,0.)
+        return values,err,(float(err.sum()),float(err.max()))
+    for k in range(11):
+        contacts=separating_rows(previous,x)
+        contact_nodes=np.unique([v for u,w,_,_ in contacts for v in (u,w)]).astype(int)
+        j,err,score=violation(x)
+        exact=certify(F(previous),F(x))
+        if exact['allElementsWithinGuard']:break
+        bad_ids=np.array(exact['unresolvedIds'],dtype=int)
+        incident=np.unique(t[bad_ids])
+        ring=np.flatnonzero(np.isin(t,incident).sum(1)>=2)
+        neighborhood=np.union1d(np.union1d(incident,np.unique(t[ring])),contact_nodes)
+        # A small residual can be load trapped near artificial holds. Give
+        # the neighboring elements room to share it without changing pins.
+        if 0<len(bad_ids)<=55:
+            extra=np.flatnonzero(np.isin(t,neighborhood).any(1))
+            neighborhood=np.union1d(neighborhood,np.unique(t[extra]))
+        chosen=np.intersect1d(neighborhood,local.free)
+        if not len(chosen):break
+        # Protect every element incident to writable vertices. Sampled rows
+        # that are currently far from the band are added when they fail.
+        touched=np.flatnonzero(np.isin(t,chosen).any(1))
+        ids=np.full(len(x),-1,dtype=int);ids[chosen]=np.arange(len(chosen))
+        parts=[]; target=[]; priorities=[]
+        for a,q in zip((.25,.5,.75,1.),j):
+            use=touched if a==1. else touched[np.abs(q[touched]-1.)>=.043]
+            if not len(use):continue
+            cells=t[use]; inv=local.inverse[use]
+            z=(1.-a)*previous[cells]+a*x[cells]
+            D=(z[:,1:]-z[:,:1]).transpose(0,2,1)@inv
+            u,v,w=D.transpose(2,0,1)
+            C=np.stack((np.cross(v,w),np.cross(w,u),np.cross(u,v)),axis=2)
+            G=np.concatenate((-inv.sum(1)[:,None,:],inv),axis=1)
+            d=(G@C.transpose(0,2,1))*a
+            slots=ids[cells]
+            ix=slots[:,:,None]*3+np.arange(3)
+            mask=np.broadcast_to((slots>=0)[:,:,None],ix.shape)
+            rows=np.broadcast_to(np.arange(len(use))[:,None,None],ix.shape)
+            parts.append(coo_matrix((d[mask],(rows[mask],ix[mask])),shape=(len(use),3*len(chosen))).tocsr())
+            target.append(np.linalg.det(D))
+            priorities.append(np.where(np.isin(use,[64033,8046,63508,62614]),6.,1.))
+        M=vstack(parts,format='csr'); j0=np.concatenate(target); n,m=M.shape
+        I=eye(n,format='csr')
+        Z=csr_matrix((n,m)); V=csr_matrix((m,n)); U=eye(m,format='csr')
+        groups=coo_matrix((np.ones(m),(np.repeat(np.arange(m//3),3),np.arange(m))),
+                          shape=(m//3,m)).tocsr()
+        left=csr_matrix((m//3,2*m+n))
+        A=vstack((hstack((M,-M,-I,Z)),hstack((-M,M,-I,Z)),
+                  hstack((U,-U,V,-U)),hstack((-U,U,V,-U)),
+                  hstack((left,groups))),format='csr')
+        cum=(x[chosen]-seed[chosen]).ravel()
+        rhs=np.r_[1.04984-j0,j0-.95016,-cum,cum,np.full(m//3,.035-1e-8)]
+        if contacts:
+            entries=[]; target_contact=[]
+            for r,(u,v,norm,margin) in enumerate(contacts):
+                target_contact.append(float((x[v]-x[u])@norm)-margin)
+                for s,node in ((1,u),(-1,v)):
+                    j=int(ids[node])
+                    if j>=0:
+                        entries.extend((r,3*j+k,float(s*norm[k])) for k in range(3))
+            st=np.asarray(entries,dtype=float).reshape(-1,3)
+            C=coo_matrix((st[:,2],(st[:,0].astype(int),st[:,1].astype(int))),shape=(len(contacts),m)).tocsr()
+            A=vstack((A,hstack((C,-C,csr_matrix((len(contacts),n+m))))),format='csr')
+            rhs=np.r_[rhs,target_contact]
+        peakCol=csr_matrix((A.shape[0],1))
+        maxRows=hstack((csr_matrix((n,2*m)),I,csr_matrix((n,m)),-np.ones((n,1))),format='csr')
+        A=vstack((hstack((A,peakCol),format='csr'),maxRows),format='csr')
+        rhs=np.r_[rhs,np.zeros(n)]
+        cost=np.r_[np.full(2*m,.0012),np.ones(n),np.full(m,.00005),75.]
+        opt=linprog(cost,A_ub=A,b_ub=rhs,bounds=[(0,.035)]*(2*m)+[(0,None)]*(n+m+1),
+                    method='highs',options={'time_limit':150})
+        record=dict(iteration=k,writable=len(chosen),affected=len(touched),sampleConstraints=n,
+                    status=int(opt.status),unresolvedBefore=len(bad_ids),before=score,
+                    peakSlack=float(opt.x[-1]) if opt.success else None, separatingRows=len(contacts))
+        history.append(record)
+        if not opt.success:break
+        d=(opt.x[:m]-opt.x[m:2*m]).reshape(-1,3)
+        options=[]
+        for rate in (1.,.75,.5,.25,.125):
+            z=x.copy();z[chosen]+=rate*d
+            if np.linalg.norm(z-seed,axis=1).max()>.035:continue
+            val,err2,sc=violation(z)
+            cert=certify(F(previous),F(z))
+            if val.min()>0 and (sc<score or cert['allElementsWithinGuard']):
+                options.append(((cert['unresolvedCount'],*sc),z))
+        if not options:break
+        sc,x=min(options,key=lambda t:t[0]);record['after']=sc
+    assert np.array_equal(x[lock],seed[lock])
+    return x,history
+
+def sphere_tail(previous,candidate,seed):
+    x=candidate.copy()
+    initial=certify(F(previous),F(x))
+    ids=np.array(initial['unresolvedIds'],dtype=int)
+    t=local.tets
+    report=dict(initial=ids.tolist(),used=False,trials=[])
+    if not 0<len(ids)<=12:return x,report
+    base=np.unique(t[ids]); active_count=len(ids)
+    def critical_times(index,start,end):
+        ctrl=controls(start[index],end[index])
+        lo=ctrl[:,0]; b=3*(ctrl[:,1]-lo)
+        c=3*(ctrl[:,2]-2*ctrl[:,1]+lo)
+        d=ctrl[:,3]-3*ctrl[:,2]+3*ctrl[:,1]-lo
+        phases={.25,.5,.75,1.}
+        for a1,a2,a3 in zip(b,c,d):
+            coeff=np.trim_zeros([3*a3,2*a2,a1],'f')
+            if len(coeff)<=1:continue
+            for root in np.roots(coeff):
+                if abs(np.imag(root))<1e-10 and 2e-5<float(np.real(root))<.99998:
+                    phases.add(float(np.real(root)))
+        return np.array(sorted(phases))
+    for min_shared in (3,2,1):
+        rows=np.flatnonzero(np.isin(t,base).sum(1)>=min_shared)
+        nodes=np.intersect1d(np.unique(t[rows]),local.free)
+        if not 0<len(nodes)<=128:continue
+        ends=np.flatnonzero(np.isin(t,nodes).any(1))
+        phase=critical_times(ids,F(previous),F(x))
+        cells=t[ends]; inv=local.inverse[ends]
+        lookup=np.full(len(x),-1);lookup[nodes]=np.arange(len(nodes))
+        local_ids=lookup[cells]
+        active=local_ids>=0
+        cells_final=x[cells]; cells_prev=previous[cells]
+        shape=phase[:,None,None,None]*cells_final[None]+(1.-phase[:,None,None,None])*cells_prev[None]
+        vols=np.linalg.det((shape[:,:,1:]-shape[:,:,:1]).transpose(0,1,3,2)@inv)
+        mask=(np.abs(vols-1.)>=.038)|np.isin(ends,ids)[None,:]
+        ks,ts=np.nonzero(mask)
+        n=len(nodes); dof=3*n
+        ray=phase[ks]
+        elems=cells[ts]; loc=local_ids[ts]
+        writable=active[ts]
+        io=inv[ts]
+        G=np.concatenate((-io.sum(1)[:,None,:],io),axis=1)
+        r=np.broadcast_to(np.arange(len(ts))[:,None,None],(len(ts),4,3))[np.broadcast_to(writable[:,:,None],(len(ts),4,3))]
+        c=(loc[:,:,None]*3+np.arange(3)[None,None,:])[np.broadcast_to(writable[:,:,None],(len(ts),4,3))]
+        prior=x[nodes]-seed[nodes]
+        direct=np.arange(dof).reshape(n,3)
+        stored=None
+        cache=None
+        def values(delta):
+            nonlocal stored,cache
+            if stored is not None and np.array_equal(delta,stored):return cache
+            d=delta.reshape(n,3)
+            d0=prior+d
+            z=shape[ks,ts].copy()
+            z[writable]+=d[loc[writable]]*np.broadcast_to(ray[:,None],writable.shape)[writable,None]
+            F0=(z[:,1:]-z[:,:1]).transpose(0,2,1)@io
+            u,v,w=F0.transpose(2,0,1)
+            C=np.stack((np.cross(v,w),np.cross(w,u),np.cross(u,v)),axis=2)
+            J=np.einsum('ij,ij->i',u,C[:,:,0])
+            grads=(G@C.transpose(0,2,1))*ray[:,None,None]
+            jac=np.zeros((len(ts),dof));np.add.at(jac,(r,c),grads[writable].ravel())
+            bound=(.035-1e-7)**2-np.sum(d0*d0,axis=1)
+            bjac=np.zeros((n,dof));bjac[np.arange(n)[:,None],direct]=-2*d0
+            margin=np.minimum(.00012,.00008*ray+2e-7)
+            cache=np.r_[J-(.95+margin),(1.05-margin)-J,bound],np.vstack((jac,-jac,bjac))
+            stored=delta.copy()
+            return cache
+        con=dict(type='ineq',fun=lambda d:values(d)[0],jac=lambda d:values(d)[1])
+        res=minimize(lambda d:.5*float(d@d),np.zeros(dof),jac=lambda d:d,constraints=[con],
+                     method='SLSQP',bounds=[(-.035,.035)]*dof,options=dict(ftol=1e-10,maxiter=65))
+        z=x.copy();z[nodes]+=res.x.reshape(n,3)
+        mm=float(np.linalg.norm(z-seed,axis=1).max())
+        result=certify(F(previous),F(z))
+        report['trials'].append(dict(overlap=min_shared,nodes=n,sampledRows=len(ts),criticalPhases=phase.tolist(),success=bool(res.success),
+             message=str(res.message),scaleMm=mm,remaining=result['unresolvedIds']))
+        if mm<=.035 and result['unresolvedCount']<active_count:
+            assert np.array_equal(z[lock],seed[lock])
+            x=z;report['used']=True;active_count=result['unresolvedCount']
+            if not active_count:return x,report
+            ids=np.array(result['unresolvedIds'],dtype=int)
+            base=np.unique(t[ids])
+    return x,report
+
+regional=read(items/'certified/regional-strain-history.json')
+assert regional['shapeSha256']==manifest['sha256']
+group,=[g for g in regional['regions'] if g['worstTet']==77587]
+focus=np.array(group['centroidMm'])
+radial=np.linalg.norm(rest[local.tets].mean(1)-focus,axis=1)
+def strain_predictor(x,fraction):
+    # The physical attachment set and tested fold landmarks remain fixed.
+    # Compare the same hotspot with a bounded source-space shoulder profile. 
+    """Pull logarithmic stretches toward isotropy, retaining local product.
+    Work on an incident ring only: least-squares residuals at adjacent cells
+    and displacement damping spread the change around the hot spot."""
+    base=F(x)
+    u,sv,vt=np.linalg.svd(base)
+    assert np.linalg.det(base).min()>0 and (sv>0).all()
+    logsv=np.log(sv)
+    spread=logsv-logsv.mean(1,keepdims=True)
+    peak=np.abs(spread).max(1)
+    hot=np.flatnonzero((peak>np.log(3))&(radial<18.))
+    nodes=np.intersect1d(np.unique(local.tets[hot]),local.free)
+    diag=dict(activeElements=int(len(hot)),activeVertices=int(len(nodes)),fraction=fraction)
+    if not len(nodes):return x,diag
+    ring=np.flatnonzero(np.isin(local.tets,nodes).any(1))
+    elems=local.tets[ring]
+    grads=np.concatenate((-local.inverse[ring].sum(1)[:,None,:],local.inverse[ring]),axis=1)
+    ids=np.full(len(x),-1,dtype=int)
+    ids[nodes]=np.arange(len(nodes))
+    cols=np.broadcast_to(ids[elems][:,:,None],grads.shape)
+    rows=np.broadcast_to((3*np.arange(len(ring))[:,None]+np.arange(3))[:,None,:],grads.shape)
+    idx=cols>=0
+    G=coo_matrix((grads[idx],(rows[idx],cols[idx])),shape=(len(ring)*3,len(nodes))).tocsr()
+    w=np.sqrt(np.clip(local.weights[ring]/np.median(local.weights[ring]),.1,10.))
+    taper=np.clip((18.-radial[ring])/8.,0.,1.)
+    select=taper*np.maximum(0.,1-np.log(3)/peak[ring].clip(1e-12))
+    reduced=np.exp(logsv[ring]-fraction*select[:,None]*spread[ring])
+    adjusted=(u[ring]*reduced[:,None,:])@vt[ring]
+    target=(adjusted-base[ring]).transpose(0,2,1).reshape(-1,3)
+    ww=np.repeat(w,3)
+    M=diags(ww)@G
+    shifts=np.stack([lsmr(M,ww*target[:,k],damp=.12,atol=1e-6,btol=1e-6,maxiter=120)[0]
+                     for k in range(3)],axis=1)
+    # Soft predictor only. Actual acceptance is the same independently
+    # checked finite-strain, swept surface and bone-contact gates.
+    shifts*=np.minimum(1.,.027/np.maximum(np.abs(shifts).sum(1),1e-20))[:,None]
+    for rate in (1.,.5,.25,.125):
+        z=x.copy(); z[nodes]+=rate*shifts
+        trial=F(z)
+        if np.linalg.det(trial).min()<=0:continue
+        v=np.log(np.linalg.svd(trial,compute_uv=False))
+        score=lambda q:float(np.maximum(np.abs(q-q.mean(1,keepdims=True))-np.log(3),0.).sum())
+        if score(v)<score(logsv):
+            assert np.array_equal(z[lock],x[lock])
+            diag.update(rate=rate,fromScore=score(logsv),toScore=score(v),maxCorrection=float(np.linalg.norm(z-x,axis=1).max()))
+            return z,diag
+    return x,diag
+
+def quality(z):
+    sv=np.linalg.svd(F(z),compute_uv=False)
+    v=np.log(sv)
+    spread=np.abs(v-v.mean(1,keepdims=True)).max(1)
+    hot=radial<18.
+    selected=(sv[:,0]>5)|(sv[:,2]<.2)
+    return dict(spreadScore=float(np.maximum(spread[hot]-np.log(3),0.).sum()),
+        worstProbeCompression=float(sv[77587,-1]), worstProbeStretch=float(sv[77587,0]),
+        shoulderExtremeTets=int((selected&hot).sum()), wholeExtremeTets=int(selected.sum()),
+        shoulderWorstCompression=float(sv[hot,-1].min()), shoulderWorstStretch=float(sv[hot,0].max()))
+def score(z):
+    q=quality(z)
+    return q['spreadScore']
+relief=read(items/'relief/wide-study.json')
+assert relief['rows'][0]['angle']==45 and relief['rows'][1]['angle']==50
+assert relief['inheritedShapeSha256']==sha(src)
+assert all(any(t.get('eligibleForPoseComparison') and t['quality']['worstProbeCompression']>row['baseline']['worstProbeCompression']
+               for t in row['trials']) for row in relief['rows'][:2])
+points=[45.]
+saved=[packed[0].copy()]
+summary['purpose']='Alternative earlier trajectory with exact original 45-degree join'
+for j,elevation in enumerate(angles[1:13],1):
+    reference=packed[j]
+    prev=saved[-1]
+    old=packed[j-1]
+    pose=ps[round((elevation-45)*8)]
+    baseline=quality(reference)
+    results=[]
+    row=dict(angle=elevation,baseline=baseline,trials=results,accepted=False)
+    ramp=np.clip((elevation-45)/1.5,0.,1.)
+    ramp=float(ramp*ramp*(3-2*ramp))
+    winner=None
+    for gain,flow in ((.24,.0),(.65,.0),(.24,.35),(.65,.35)):
+        warm,p=strain_predictor(reference,gain*ramp)
+        warm=(1-flow)*warm+flow*(reference+(prev-old))
+        offset=warm-reference
+        offset*=np.minimum(1,.022/np.maximum(np.abs(offset).sum(1),1e-20))[:,None]
+        warm=reference+offset
+        warm[lock]=reference[lock]
+        cand,lp=repair_with_slack(prev,reference,balanced=warm)
+        if not certify(F(prev),F(cand))['allElementsWithinGuard']:
+            cand,_=sphere_tail(prev,cand,reference)
+        cand,_=repair_sweep_endpoint(local,prev,cand,reference)
+        assert np.array_equal(cand[lock],reference[lock])
+        assert np.linalg.norm(cand[fixed]-pins(pose),axis=1).max()<1e-8
+        q=quality(cand)
+        result=dict(gain=gain,propagation=flow,ramp=ramp,predictor=p,quality=q,
+            deviationMm=float(np.linalg.norm(cand-reference,axis=1).max()),iterations=len(lp))
+        results.append(result)
+        J=certify(F(prev),F(cand))
+        result['unresolvedJ']=J['unresolvedCount']
+        if not J['allElementsWithinGuard'] or result['deviationMm']>.035:continue
+        # Reject the failure mode of the late static candidate, where the
+        # aggregate count improved while the most affected tissue worsened.
+        if not (q['spreadScore']<baseline['spreadScore'] and
+                q['worstProbeCompression']>=baseline['worstProbeCompression'] and
+                q['worstProbeStretch']<=baseline['worstProbeStretch'] and
+                q['shoulderWorstCompression']>=baseline['shoulderWorstCompression'] and
+                q['shoulderWorstStretch']<=baseline['shoulderWorstStretch']):continue
+        d=screen_linear_motion(as32(prev[:n]),as32(cand[:n]),faces)
+        h=audit_shared_motion(as32(prev[:n]),as32(cand[:n]),faces)
+        result['distinct']=d['unresolvedCount'];result['shared']=sum(g['unresolvedCount'] for g in h['groups'])
+        if not d['allNonadjacentPairsSeparatedByScreen'] or not h['allSharedPairsSeparatedBeyondSharedFeature']:continue
+        bc=contact.scan(cand,pose)[0]
+        result['sampledBones']=bc
+        if max(b['maxDepthIncreaseMm'] for b in bc)>=.05:continue
+        result['accepted']=True
+        winner=cand.copy()
+        break
+    if winner is not None:
+        row['accepted']=True;points.append(elevation);saved.append(winner)
+    summary['rows'].append(row)
+    print('EDGE_EARLY_RELIEF '+json.dumps(row),flush=True)
+    f=area/'45-50-shoulder-relief-path.npz'
+    tmp=area/'temp.npz'
+    np.savez_compressed(tmp,nodes=np.asarray(saved),faces=faces,angles=points)
+    tmp.replace(f)
+    summary.update(lastDegree=points[-1],file=f.name,sha256=sha(f),planarProof=False)
+    (area/'wide-study.json').write_text(json.dumps(summary,indent=2)+'\n')
+    if winner is None:break
