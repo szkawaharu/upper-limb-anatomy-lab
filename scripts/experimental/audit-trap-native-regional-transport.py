@@ -55,7 +55,10 @@ from scipy.spatial import cKDTree
 from scipy.sparse.linalg import spsolve
 area=items/'regional-transport';area.mkdir(exist_ok=True)
 src=items/'previous/45-56-isochoric-strain.npz'
-assert sha(src)=='c7c3f4c2b890572f5f66a35cf7853d3d82f60e756a2e12bb49bf4442bded044d'
+# The Actions digest checked by the workflow belongs to the ZIP, not its payload.
+input_manifest=read(src.parent/'wide-study.json')
+assert input_manifest['file']==src.name and input_manifest['lastDegree']==53.625
+assert input_manifest['gridSha256']==grid_sha and sha(src)==input_manifest['sha256']
 with np.load(src,allow_pickle=False) as f:
     assert f['angles'][0]==45 and np.array_equal(f['faces'],faces)
     base=f['nodes'][0].astype('f8')
