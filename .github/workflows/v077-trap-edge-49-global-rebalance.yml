@@ -52,6 +52,7 @@ jobs:
       - name: Audit exact archive named and hashed by the selected candidate manifest
         run: |
           set -euo pipefail
+          python -m py_compile experiment/scripts/experimental/audit-trap-native-49-global-rebalance.py
           python -m pip install -r baseline/scripts/calibration/requirements.txt
           mkdir -p /tmp/upper-limb-atlas
           for record in FMA13322:f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be FMA13395:c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b; do

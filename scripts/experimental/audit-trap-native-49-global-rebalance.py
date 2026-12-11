@@ -42,42 +42,7 @@ reserve={}
 for key,label in [('b','clavicle'),('scapula','scapula')]:
     a=read(root/f'rig-bound-{label}.json')
     assert a['bone']==label and a['gridSha256']==grid_sha
-    assert all(a['poses'][str(i+30)]==pose[key] def rebalance(start):
-    x=start.copy()
-    hist=[]
-    cell=local.tets
-    xyz=cell[:,:,None]*3+np.arange(3)
-    free=(local.free[:,None]*3+np.arange(3)).ravel()
-    grads=np.concatenate((-local.inverse.sum(1)[:,None,:],local.inverse),axis=1)
-    rid=np.broadcast_to(np.arange(len(cell))[:,None,None],xyz.shape)
-    score=lambda v:float(np.linalg.norm(np.maximum(np.abs(v-1)-.045,0)))
-    for k in range(8):
-        A=F(x)
-        J=np.linalg.det(A)
-        if bad(J)==0 or J.min()<=0:break
-        coeff=np.einsum('tij,taj->tai',np.linalg.inv(A).transpose(0,2,1),grads)*J[:,None,None]
-        goal=np.clip(J,.961,1.039)-J
-        weights=np.where(np.abs(J-1)>.038,1.,.21)
-        M=coo_matrix(((coeff*weights[:,None,None]).ravel(),(rid.ravel(),xyz.ravel())),
-                     shape=(len(cell),x.size)).tocsr()[:,free]
-        delta=lsmr(M,goal*weights,damp=.2,atol=2e-5,btol=2e-5,maxiter=180)[0].reshape(-1,3)
-        peak=np.linalg.norm(delta,axis=1).max()
-        if not np.isfinite(peak) or peak<=0:break
-        delta*=min(1.,.012/peak)
-        candidates=[]
-        for rate in (1.,.5,.25):
-            y=x.copy();y[local.free]+=rate*delta
-            if np.linalg.norm(y-start,axis=1).max()>.025:continue
-            jy=np.linalg.det(F(y))
-            v=score(jy)
-            if jy.min()>0 and v<score(J):candidates.append((v,bad(jy),y))
-        if not candidates:break
-        v,b,x=min(candidates,key=lambda q:q[:2])
-        hist.append(dict(outside=b,score=v))
-    assert np.array_equal(x[local.fixed],start[local.fixed])
-    return x,hist
-
-for i,pose in enumerate(ps))
+    assert all(a['poses'][str(i+30)]==pose[key] for i,pose in enumerate(ps))
     reserve[key]=[round(float(np.ceil(z['pointBoundMm']*1000)/1000),3) for z in a['rows'][30:44]]
     assert len(reserve[key])==14 and max(reserve[key])<.05
 
@@ -122,6 +87,41 @@ def report(z):
 area=items/'wide-study'; area.mkdir(exist_ok=True)
 summary=dict(gridSha256=grid_sha,inheritedShapeSha256=sha(src),acceptedForRelease=False,rows=[])
 as32=lambda x:x.astype('f4').astype(float)
+def rebalance(start):
+    x=start.copy()
+    hist=[]
+    cell=local.tets
+    xyz=cell[:,:,None]*3+np.arange(3)
+    free=(local.free[:,None]*3+np.arange(3)).ravel()
+    grads=np.concatenate((-local.inverse.sum(1)[:,None,:],local.inverse),axis=1)
+    rid=np.broadcast_to(np.arange(len(cell))[:,None,None],xyz.shape)
+    score=lambda v:float(np.linalg.norm(np.maximum(np.abs(v-1)-.045,0)))
+    for k in range(8):
+        A=F(x)
+        J=np.linalg.det(A)
+        if bad(J)==0 or J.min()<=0:break
+        coeff=np.einsum('tij,taj->tai',np.linalg.inv(A).transpose(0,2,1),grads)*J[:,None,None]
+        goal=np.clip(J,.961,1.039)-J
+        weights=np.where(np.abs(J-1)>.038,1.,.21)
+        M=coo_matrix(((coeff*weights[:,None,None]).ravel(),(rid.ravel(),xyz.ravel())),
+                     shape=(len(cell),x.size)).tocsr()[:,free]
+        delta=lsmr(M,goal*weights,damp=.2,atol=2e-5,btol=2e-5,maxiter=180)[0].reshape(-1,3)
+        peak=np.linalg.norm(delta,axis=1).max()
+        if not np.isfinite(peak) or peak<=0:break
+        delta*=min(1.,.012/peak)
+        candidates=[]
+        for rate in (1.,.5,.25):
+            y=x.copy();y[local.free]+=rate*delta
+            if np.linalg.norm(y-start,axis=1).max()>.025:continue
+            jy=np.linalg.det(F(y))
+            v=score(jy)
+            if jy.min()>0 and v<score(J):candidates.append((v,bad(jy),y))
+        if not candidates:break
+        v,b,x=min(candidates,key=lambda q:q[:2])
+        hist.append(dict(outside=b,score=v))
+    assert np.array_equal(x[local.fixed],start[local.fixed])
+    return x,hist
+
 for i,pose in enumerate(ps[9:],9):
     prev00,prev0,prev=packed[-3:]
     target=pins(pose)
