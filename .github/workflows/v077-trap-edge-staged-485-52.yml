@@ -49,7 +49,7 @@ jobs:
           run-id: 48673423186
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: test-results/previous/
-      - name: Verify exact 48.5 degree shape and solve separate affected neighborhoods
+      - name: Resume from the certified 48.5 degree archive and solve separate affected neighborhoods
         run: |
           set -euo pipefail
           python -m pip install -r baseline/scripts/calibration/requirements.txt

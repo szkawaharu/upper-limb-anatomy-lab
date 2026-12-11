@@ -55,7 +55,7 @@ assert manifest['file']=='45-52-blocks.npz'
 src=old/manifest['file']
 assert sha(src)==manifest['sha256']=='68c40db1c2b0d34aa03d597fddbfd5a06724083e3373d9c15800248baef064a9'
 with np.load(src,allow_pickle=False) as f:
-    assert np.array_equal(f['angles'],[45,45.5,46,46.5,47,47.5,48]) and np.array_equal(faces,f['faces'])
+    assert np.array_equal(f['angles'],[45,45.5,46,46.5,47,47.5,48,48.5]) and np.array_equal(faces,f['faces'])
     packed=[x.copy() for x in f['nodes']]
 pins=lambda pose:boundary_targets(rest,fixed,classes,pose,center,scale)
 assert all(np.linalg.norm(x[fixed]-pins(ps[i]),axis=1).max()<1e-8 for i,x in enumerate(packed))
