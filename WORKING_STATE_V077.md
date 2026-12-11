@@ -4,6 +4,13 @@
 
 最優先は僧帽筋上部の局所変形と三角筋中部の局所体積。v0.76で検証した右肩甲挙筋の限定研究経路、ハイライト、自動フィット初期OFFを維持する。
 
+## 12月12日 01:30 JST：公開前の現在地
+
+- 公開版は v0.76.0、既存の端末用プレビューも未変更。僧帽筋上部を他の筋と同じ通常画面で動かす。途中から筋を消す版や、試験表示だけの版は公開しない。
+- 従来の検証経路は [53.625°まで体積・交差・両骨の連続接触を検査](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/48783181780)。[53.5°の通常描画での折り返し](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/48773764463) は背面・斜めの撮影点で既知のめくれが見られなかったが、高角度で局所に大きな伸縮が残る。
+- 形が崩れる前の45°から変形を分散させる別案を用意。同じ45°形状から開始し、[48.5°まで](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/48792765791)、[50.5°まで](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/48808962256)、[50.75°まで](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/48819870363) の連続した体積・交差・鎖骨と肩甲骨の接触を、それぞれ独立に確認。[50.5°までの通常描画比較](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/48814559784) は撮影した背面・斜めで目立つめくれの再発なし。
+- 51°では別の箇所に伸びが集中した案を不採用。最も伸びる箇所と最も縮む箇所の両方を保つ補正を比較中。90°の形崩れ、通常操作での通し確認、iPhone/iPadの実機確認は未完了。公開版の反映まで既存の合格基準は維持する。
+
 ## 12月11日 20:30 JST：公開前の現在地
 
 - 公開版の main（v0.76.0）は未変更。既存の端末用プレビューは53°台の試作を含まない。僧帽筋上部は他の筋肉・骨と同じ通常モデルで動かし、範囲外で非表示にする試作は公開版に入れない。
