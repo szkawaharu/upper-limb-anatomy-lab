@@ -1,0 +1,47 @@
+
+name: v0.77 measure ordinary geometry transitions at both ends of the short path
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-canonical-seam-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect-seams:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for(const [id,run,name,sha] of [
+              [16604010052,48942018235,'v5-trap-native-full-fifteen-bridge','e48814ed17bbe374e81b70d13156546123502697f64d3a65902fccb2891f1fec'],
+              [16615797924,48971624289,'v5-trap-canonical-browser-path','b3cf23c1aec22740d6f6b6fd7d2f716dfb12ce6516cb109ed53dd5adec6abed8']
+            ]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+sha)
+                throw Error('Unexpected registered seam fixture');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-trap-native-full-fifteen-bridge
+          run-id: 48942018235
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/bridge/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-trap-canonical-browser-path
+          run-id: 48971624289
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/canonical/
+      - run: |
+          python -m pip install pillow numpy
+          python scripts/experimental/review-trap-canonical-seams.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v5-trap-canonical-seam-review
+          path: test-results/seam-review/
+          if-no-files-found: error
