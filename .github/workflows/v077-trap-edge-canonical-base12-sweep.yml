@@ -66,7 +66,7 @@ jobs:
           node --check experiment/scripts/experimental/audit-v077-trap-edge-rig-bound.mjs
           for pair in clavicle:FMA13322 scapula:FMA13395; do
             bone=${pair%:*}; atlas=${pair#*:}
-            node experiment/scripts/experimental/audit-v077-trap-edge-rig-bound.mjs test-results/rig-bound/targets.json /tmp/upper-limb-atlas/$atlas.stl "$bone" "test-results/rig-bound/rig-bound-$bone.json" --1225-to-13-pilot
+            (cd experiment && node scripts/experimental/audit-v077-trap-edge-rig-bound.mjs ../test-results/rig-bound/targets.json /tmp/upper-limb-atlas/$atlas.stl "$bone" "../test-results/rig-bound/rig-bound-$bone.json" --1225-to-13-pilot)
           done
           OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=experiment/scripts/experimental python experiment/scripts/experimental/audit-trap-canonical-base12-sweep.py
       - uses: actions/upload-artifact@v4
