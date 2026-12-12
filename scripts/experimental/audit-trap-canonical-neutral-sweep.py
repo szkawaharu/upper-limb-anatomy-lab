@@ -43,8 +43,13 @@ grid.write_text(json.dumps(H,separators=(',',':'))+'\n')
 assert sha(grid)=='e7391334849bb0d4e75a090b446920a450c8c889368a9f8b86245f8df89cce14'
 if sys.argv[1:]==['--prepare']:
     sys.exit(0)
+archived=H['poses']
+grid=rigdir/'complete-targets.json'
+complete=read(grid)
+poses=complete['poses']
+assert len(poses)==len(archived) and all({k:p[k] for k in q}==q for p,q in zip(poses,archived))
+assert all('scapula' in p for p in poses)
 report={'frameGridSha256':sha(grid)}
-poses=H['poses']
 assert all(p['a']==poses[0]['a'] for p in poses)
 def saved(folder,idx):
     path,=folder.glob(f'accepted-*-index-{idx:03}.npz')

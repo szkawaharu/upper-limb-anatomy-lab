@@ -47,6 +47,22 @@ const sampled={rows:intervals.flatMap(([i,j])=>Array.from({length:15},(_,n)=>{
 const raw=readFileSync('docs/validation/v076/contact-rms/rig-calibration.json');
 assert.equal(JSON.parse(raw).scale,(waypointMode||returnMode)?grid.scale:grid.worldUnitsPerMm);
 const fixture=JSON.parse(raw),rig=new ShoulderKinematics.ShoulderModel(fixture);
+let outputGridEvidence=source;
+if(returnMode){
+  // Older capture saved the prescribed clavicle but not the scapula.
+  // Reconstruct only the missing field from the unchanged calibrated rig.
+  for(const saved of grid.poses){
+    const actual=rig.pose({elev:saved.elev,plane:0});
+    assert.equal(actual.diagnostics.backend,'validated-field');
+    assert.deepEqual(actual.bones.clavicle,saved.b);
+    if(saved.scapula)assert.deepEqual(actual.bones.scapula,saved.scapula);
+    else saved.scapula=actual.bones.scapula;
+  }
+  outputGridEvidence=JSON.stringify(grid)+'\n';
+  const evidenceFile=gridPath.replace(/targets\.json$/,'complete-targets.json');
+  assert.notEqual(evidenceFile,gridPath);
+  writeFileSync(evidenceFile,outputGridEvidence);
+}
 const f=rig.field,E=f.elevationKnots,P=f.planeKnots;
 assert.equal(P[0],0);
 const rad=Math.PI/180;
@@ -149,7 +165,7 @@ for(const ids of intervals){
   rows.push({fromIndex:i,toIndex:j,pointBoundMm,pivotBoundMm,sampleMaxMm});
 }
 assert.equal(rows.length,nextGrid?grid.poses.length-1:advance16?9:advance1525?3:advance15?12:reverse13?9:(advance13||beyondSecond)?2:beyondMode?1:returnMode?26:waypointMode?4:pilotMode?8:6);
-const summary={bone,gridSha256:sha(source),intervals:rows.length,atlasVertices:vertexCount,radiusMm,acFromScMm,
+const summary={bone,gridSha256:sha(outputGridEvidence),intervals:rows.length,atlasVertices:vertexCount,radiusMm,acFromScMm,
   worst:rows.reduce((a,b)=>b.pointBoundMm>a.pointBoundMm?b:a),
   derivation:'linked SC/AC cubic Hermite derivatives and rotation-matrix chord bound',
   quaternionAndFieldFloatingPointExact:false,normalRigContactPassed:false,productAccepted:false};

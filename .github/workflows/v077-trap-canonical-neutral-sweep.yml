@@ -76,5 +76,7 @@ jobs:
         if: always()
         with:
           name: v077-trap-canonical-neutral-sweep
-          path: test-results/neutral-sweep/
+          path: |
+            test-results/neutral-sweep/
+            test-results/neutral-rig/
           if-no-files-found: error
