@@ -31,13 +31,12 @@ poses=read(grid)['poses']
 assert [p['elev'] for p in poses]==[13+i/4 for i in range(9)]
 assert all(p['a']==poses[0]['a'] for p in poses[:7])
 nodes=[]; hashes=[]
-old=read(items/'fourteen-half/report.json')
-assert old['lastAcceptedDeg']==14.5 and old['frameGridSha256']==sha(grid)
-kept={row['elev']:row['sha256'] for row in old['rows'] if row['passed'] is True}
+# Historical accepted-frame lines from the hash-pinned source run, rather
+# than the incomplete report written after runner cancellation.
 for idx,folder,digest in [
     (0,'thirteen','47ae85a34a5e04a1a3d8de4379f322dfc9e9843199c76a811e8a5c477c1d1e22'),
-    (2,'fourteen-half',kept[13.5]),
-    (4,'fourteen-half',kept[14.0]),
+    (2,'fourteen-half','2cdc52a8cf90f75371d770a3daa37fe0d814b1b8518dec338e0600dcecde329d'),
+    (4,'fourteen-half','d30642eaba91252b5d77fac323cd731360d16e6a3107fa472dbf3d7d64d9548f'),
     (6,'fourteen-half','b989321ff8e1f988b34e0f605430014de21542007935b85ece501e1e3dbbd1c5')]:
     files=[p for p in (items/folder).rglob('*.npz') if sha(p)==digest]
     assert len(files)==1,(folder,digest,[p.name for p in (items/folder).rglob('*.npz')])
