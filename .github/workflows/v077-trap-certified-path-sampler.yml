@@ -1,0 +1,20 @@
+name: v0.77 check deterministic shoulder-path sampling and reversals
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'scripts/experimental/trap-certified-path-sampler.mjs'
+      - 'scripts/experimental/trap-certified-path-sampler.test.mjs'
+      - '.github/workflows/v077-trap-certified-path-sampler.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/experimental/trap-certified-path-sampler.test.mjs
