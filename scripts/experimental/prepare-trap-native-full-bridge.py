@@ -52,9 +52,9 @@ starting_pose=next(p for p in read(r/'quarter/targets.json')['poses'] if p['elev
 assert starting_pose['a']==a['a']
 lo15=frame(sp,sp.parent,'5b84d7e7f84a7b6e205fb05c936ee48b0075653aab04a8785b465a379cae1040')
 keys={15.:lo15,15.25:archive(15.25,'quarter'),15.5:archive(15.5,'half'),15.75:lo,16.:hi}
-def ret(theta,folder,tag,indices,expected):
+def ret(theta,folder,tag,indices,expected,report_tag=None):
     folder=r/folder
-    j=read(folder/f'volume-{tag}-return.json')
+    j=read(folder/f'volume-{report_tag or tag}-return.json')
     assert j['midDeg']==theta and j['midpointOutsideVolume']==0
     assert j['midpointSha256']==expected
     assert [q['indices'] for q in j['segments']]==indices
@@ -66,7 +66,7 @@ reverse=dict(keys)
 reverse.update({15.875:mid,
   15.625:ret(15.625,'middle','15625',[[4,3],[3,2]],'0e5b84d9a84f5c5c9d9ba2018b574e1f41f2fca58c4343dffe252d6e5ee6d7bb'),
   15.375:ret(15.375,'middle','15375',[[2,1],[1,0]],'ebf34dbf02098d449b428d746b53e4355d1a434719cb7271db0828dd4b44eb4f'),
-  15.125:ret(15.125,'return15','15125',[[2,1],[1,0]],'70289cebb85568fafd5758f01384fe1c70e67bea461a32775d4e96db2224974d')})
+  15.125:ret(15.125,'return15','15125',[[2,1],[1,0]],'70289cebb85568fafd5758f01384fe1c70e67bea461a32775d4e96db2224974d',report_tag='15')})
 seq=[]
 degrees=[15.+i/8 for i in range(9)]
 for direction,ls in [('out',degrees),('back',degrees[::-1])]:
