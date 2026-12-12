@@ -23,11 +23,12 @@ for i,side in enumerate(('lower','upper')):
         for a in selected:
             row=next(r for r in canonical if r['view']==view and r['dir']=='out' and r['angle']==a)
             assert row['mode']==('ordinary-fallback' if a==selected[0] else 'canonical')
-            img.append(trial/f'{view}-out-{a}.png')
-        orig=next(r for r in rows if r['view']==view and r['angle']==edge and r['mode']=='original')
-        hide=next(r for r in rows if r['view']==view and r['angle']==edge and r['mode']=='hidden')
-        img.extend([base/orig['name'],base/hide['name']])
-        v['camera_match'](orig['camera'],hide['camera'])
+            img.append(trial/f'{view}-out-{a:g}.png')
+        if side!='lower' or view!='oblique':
+            orig=next(r for r in rows if r['view']==view and r['angle']==edge and r['mode']=='original')
+            hide=next(r for r in rows if r['view']==view and r['angle']==edge and r['mode']=='hidden')
+            img.extend([base/orig['name'],base/hide['name']])
+            v['camera_match'](orig['camera'],hide['camera'])
         for k,p in enumerate(img):
             source=Image.open(p).convert('RGB')
             y=(i*2+j)*246
