@@ -85,7 +85,7 @@ try {
         assert.ok(s.camera.target.every((x,i)=>Math.abs(x-fixed.target[i])<1e-8));
         if(expected){
           assert.equal(s.seen.points.length,probeIds.length);
-          s.seen.points.forEach((row,i)=>row.forEach((v,k)=>assert.ok(Math.abs(v-expected.points[i][k])<1e-12)));
+          s.seen.points.forEach((row,i)=>row.forEach((v,k)=>assert.ok(Math.abs(v-expected.points[i][k])<1e-12,`expected ${view}/${dir}/${angle} vertex ${probeIds[i]} coordinate ${k}: ${v} vs ${expected.points[i][k]}`)));
         }
         if([14.875,15.,16.,16.125,18.].includes(angle)){
           const image=await page.locator('#viewer').screenshot({path:out+`${view}-${dir}-${angle}.png`});

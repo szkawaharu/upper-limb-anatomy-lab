@@ -2,7 +2,7 @@ name: v0.77 test repaired motion across the prior 15 and 16 degree jumps
 on:
   push:
     branches: [redesign/v077-muscle]
-    paths: ['.github/workflows/v077-trap-canonical-both-connections.yml']
+    paths: ['.github/workflows/v077-trap-canonical-both-connections.yml','scripts/experimental/prepare-trap-canonical-both-connections.py','scripts/experimental/render-trap-canonical-both-connections.mjs']
   workflow_dispatch:
 permissions:
   contents: read

@@ -113,7 +113,10 @@ for x in grid_sample:
     if x in reverse:z=reverse[x]
     else:
         k=np.searchsorted(degrees,x)
-        z=(reverse[degrees[k-1]]+reverse[degrees[k]])*.5
+        lo,hi=degrees[k-1],degrees[k]
+        alpha=(x-lo)/(hi-lo)
+        assert 0<alpha<1
+        z=reverse[lo]+alpha*(reverse[hi]-reverse[lo])
     arr=material_to_world(z,a,center,scale)
     checks.append(dict(angle=x,points=arr[[0,1,2659,2670,11345,23186]].tolist()))
 (r/'canonical-reference.json').write_text(json.dumps(checks))
