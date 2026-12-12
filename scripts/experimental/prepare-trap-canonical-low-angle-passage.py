@@ -1,0 +1,151 @@
+"""Prepare the verified native short trajectory, without editing the site."""
+import hashlib,json
+from pathlib import Path
+import numpy as np
+from material_pose import material_to_world,rigid
+r=Path('test-results')
+read=lambda p:json.loads(p.read_text())
+poses=read(r/'volume/high-angle-rig.json')
+rows=read(r/'volume/high-angle-volume-predictor.json')
+with np.load(r/'pilot/reference/cage.npz',allow_pickle=False) as cage:
+    center=cage['centerWorld']; scale=float(cage['worldUnitsPerMm'])
+    faces=cage['sourceFaces']
+assert scale==.00555 and len(faces)==46402
+seed=r/'seed'
+sr=read(seed/'report.json')
+ss=sr['rows'][-1]
+assert ss['passed'] is True and ss['elev']==15.75 and sr['boundedStageCompleted'] is True
+assert ss['sha256']=='89604f5144e5d609a89fc07f43f3fb8691089059f027462fac0045f933bfe58c'
+rv=read(r/'return/volume-16-return.json')
+assert rv['midDeg']==15.875 and rv['midpointOutsideVolume']==0
+assert [s['indices'] for s in rv['segments']]==[[6,5],[5,4]]
+assert all(s['volume']['allElementsWithinGuard'] and s['distinct']['allNonadjacentPairsSeparatedByScreen'] and
+           s['shared']['allSharedPairsSeparatedBeyondSharedFeature'] and
+           len(s['bones'])==2 and all(b['allTriangleDepthIntervalsWithinGuard'] for b in s['bones'].values())
+           for s in rv['segments'])
+rec,=[x for x in rows if x['angle']==16 and x['mode']=='corrected-0.25']
+root=r/'return'
+def frame(path,folder,sha):
+    assert path.parent==folder and hashlib.sha256(path.read_bytes()).hexdigest()==sha
+    with np.load(path,allow_pickle=False) as d:
+        assert np.array_equal(faces,d['faces'])
+        z=d['nodes'][:23187].astype('f4').astype(float)
+        assert z.shape==(23187,3) and np.isfinite(z).all()
+        return z
+lo=frame(seed/ss['file'],seed,ss['sha256'])
+mid=frame(root/'volume-15875-return.npz',root,rv['midpointSha256'])
+hi=frame(r/'volume'/rec['file'],r/'volume',rec['sha256'])
+grid=read(seed/'targets.json')['poses']
+a,b,c=(next(x for x in grid if x['elev']==angle) for angle in (15.75,15.875,16))
+assert a['a']==b['a']==c['a']==poses[1]['a']
+f=faces.ravel().tolist()
+poses_by_elev={x['elev']:x for x in grid}
+def archive(deg,directory):
+    folder=r/directory
+    doc=read(folder/'report.json')
+    [record]=[x for x in doc['rows'] if x['elev']==deg and x['passed'] is True]
+    assert doc['lastAcceptedDeg']==deg and doc['boundedStageCompleted']
+    return frame(folder/record['file'],folder,record['sha256'])
+folder=r/'fifteen'
+[sp]=[f for f in folder.rglob('*.npz') if hashlib.sha256(f.read_bytes()).hexdigest()=='5b84d7e7f84a7b6e205fb05c936ee48b0075653aab04a8785b465a379cae1040']
+starting_pose=next(p for p in read(r/'quarter/targets.json')['poses'] if p['elev']==15)
+assert starting_pose['a']==a['a']
+lo15=frame(sp,sp.parent,'5b84d7e7f84a7b6e205fb05c936ee48b0075653aab04a8785b465a379cae1040')
+keys={15.:lo15,15.25:archive(15.25,'quarter'),15.5:archive(15.5,'half'),15.75:lo,16.:hi}
+def ret(theta,folder,tag,indices,expected,report_tag=None):
+    folder=r/folder
+    j=read(folder/f'volume-{report_tag or tag}-return.json')
+    assert j['midDeg']==theta and j['midpointOutsideVolume']==0
+    assert j['midpointSha256']==expected
+    assert [q['indices'] for q in j['segments']]==indices
+    assert all(q['volume']['allElementsWithinGuard'] and q['distinct']['allNonadjacentPairsSeparatedByScreen']
+        and q['shared']['allSharedPairsSeparatedBeyondSharedFeature'] and len(q['bones'])==2
+        and all(b['allTriangleDepthIntervalsWithinGuard'] for b in q['bones'].values()) for q in j['segments'])
+    return frame(folder/f'volume-{tag}-return.npz',folder,j['midpointSha256'])
+reverse=dict(keys)
+reverse.update({15.875:mid,
+  15.625:ret(15.625,'middle','15625',[[4,3],[3,2]],'0e5b84d9a84f5c5c9d9ba2018b574e1f41f2fca58c4343dffe252d6e5ee6d7bb'),
+  15.375:ret(15.375,'middle','15375',[[2,1],[1,0]],'ebf34dbf02098d449b428d746b53e4355d1a434719cb7271db0828dd4b44eb4f'),
+  15.125:ret(15.125,'return15','15125',[[2,1],[1,0]],'70289cebb85568fafd5758f01384fe1c70e67bea461a32775d4e96db2224974d',report_tag='15')})
+
+assert sorted(reverse)==[15+i/8 for i in range(9)]
+from volumetric_reference import Solid
+from linear_volume_band import certify
+wide=r/'outbound/bridge-16-30-outbound.npz'
+assert hashlib.sha256(wide.read_bytes()).hexdigest()=='db0984808a47fe7cf5551ebb9c651a3b826bdf127eefb8bd5ebe722505bf6e36'
+widegrid=r/'rig-bound/targets.json'
+assert hashlib.sha256(widegrid.read_bytes()).hexdigest()=='a4734308b2cf732aa4f720789166e7b16f54984badc620bcb4a34444368608bd'
+wideposes=read(widegrid)['poses'][:9]
+assert all(z['a']==a['a'] for z in wideposes)
+assert [p['elev'] for p in wideposes]==[16+i/2 for i in range(9)]
+with np.load(r/'pilot/reference/cage.npz',allow_pickle=False) as cage:
+    cage_solid=Solid(cage['nodes'],cage['tets'],np.flatnonzero(cage['classes']>=0),cage['weights'])
+with np.load(wide,allow_pickle=False) as data:
+    assert np.array_equal(data['angles'][:9],[z['elev'] for z in wideposes]) and np.array_equal(data['faces'],faces)
+    Y=data['nodes'][:9].astype('f4').astype(float)
+    assert np.array_equal(Y[0,:23187],reverse[16.])
+    for l,r1 in zip(Y[:-1],Y[1:]):
+        assert certify(cage_solid.edges(l)@cage_solid.inverse,cage_solid.edges(r1)@cage_solid.inverse)['allElementsWithinGuard']
+    reverse.update({float(q['elev']):y[:23187] for q,y in zip(wideposes[1:],Y[1:])})
+lower=r/'lower'
+lower_report=read(lower/'lower-sweep.json')
+packed_lower=lower/'14_5-to-15-certified.npz'
+assert lower_report['allAssignedIntervalsPassed'] and lower_report['degrees']==[14.5,14.75,15]
+assert hashlib.sha256(packed_lower.read_bytes()).hexdigest()==lower_report['bundleSha256']=='fc3499c14d879dac681f4c2337b6fe848931a372917811304059dcd4b638c85b'
+lowergrid=r/'lower-rig/targets.json'
+assert hashlib.sha256(lowergrid.read_bytes()).hexdigest()==lower_report['gridSha256']
+assert all(q['a']==a['a'] for q in read(lowergrid)['poses'][6:9])
+with np.load(packed_lower,allow_pickle=False) as data:
+    assert np.array_equal(data['angles'],lower_report['degrees']) and np.array_equal(data['faces'],faces)
+    Z=data['nodes'][:,:23187].astype('f4').astype(float)
+    assert np.array_equal(Z[-1],reverse[15.])
+    reverse.update({14.5:Z[0],14.75:Z[1]})
+earlier=r/'earlier'
+earlier_report=read(earlier/'earlier-sweep.json')
+arc=earlier/'13-to-14_5-certified.npz'
+assert earlier_report['allAssignedIntervalsPassed'] and earlier_report['degrees']==[13,13.5,14,14.5]
+assert hashlib.sha256(arc.read_bytes()).hexdigest()==earlier_report['bundleSha256']=='45bea810b2bc678e7757d0ff615ec8e3290cb625efc8eb46e05bf6f29ef30ebf'
+assert earlier_report['gridSha256']==lower_report['gridSha256']
+assert all(q['a']==a['a'] for q in read(lowergrid)['poses'][:7])
+with np.load(arc,allow_pickle=False) as data:
+    assert np.array_equal(data['angles'],earlier_report['degrees']) and np.array_equal(data['faces'],faces)
+    W=data['nodes'][:,:23187].astype('f4').astype(float)
+    assert np.array_equal(W[-1],reverse[14.5])
+    reverse.update({13.:W[0],13.5:W[1],14.:W[2]})
+for folder,file,angles in [
+ ('base12','12_25-to-13-certified.npz',[12.25,12.5,13]),
+ ('short12','12-to-12_25-certified.npz',[12,12.125,12.25]),
+ ('mount10','10_5-to-12-certified.npz',[10.5+i/4 for i in range(7)])]:
+    doc=read(r/folder/f'{folder}-sweep.json')
+    gridfile=r/f'{folder}-rig'/'targets.json'
+    fp=r/folder/file
+    assert doc['allAssignedIntervalsPassed'] and doc['degrees']==angles
+    assert hashlib.sha256(fp.read_bytes()).hexdigest()==doc['bundleSha256']
+    assert hashlib.sha256(gridfile.read_bytes()).hexdigest()==doc['gridSha256']
+    form={q['elev']:q for q in read(gridfile)['poses']}
+    assert all(form[x]['a']==a['a'] for x in angles)
+    with np.load(fp,allow_pickle=False) as d:
+        assert np.array_equal(d['faces'],faces) and np.array_equal(d['angles'],angles)
+        x=d['nodes'][:,:23187].astype('f4').astype(float)
+        assert np.array_equal(x[-1],reverse[angles[-1]])
+        reverse.update(dict(zip(angles[:-1],x[:-1])))
+degrees=sorted(reverse)
+R,t=rigid(a['a'])
+bundle=dict(angles=degrees,frames=[reverse[x].ravel().tolist() for x in degrees],
+            faces=f, matrix=R.tolist(),offset=t.tolist(),center=center.tolist(),scale=scale)
+(r/'canonical-material.json').write_text(json.dumps(bundle,separators=(',',':')))
+# Non-knot samples are computed independently in Python from archived
+# Float32 knots; these references are never passed to the renderer.
+checks=[]
+grid_sample=[10.5,10.625,11.,11.5,12.,12.375,12.875,13.,16.125,20.]
+for x in grid_sample:
+    if x in reverse:z=reverse[x]
+    else:
+        k=np.searchsorted(degrees,x)
+        lo,hi=degrees[k-1],degrees[k]
+        alpha=(x-lo)/(hi-lo)
+        assert 0<alpha<1
+        z=reverse[lo]+alpha*(reverse[hi]-reverse[lo])
+    arr=material_to_world(z,a,center,scale)
+    checks.append(dict(angle=x,points=arr[[0,1,2659,2670,11345,23186]].tolist()))
+(r/'canonical-reference.json').write_text(json.dumps(checks))
