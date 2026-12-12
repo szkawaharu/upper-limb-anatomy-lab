@@ -81,14 +81,38 @@ metric=np.maximum(np.linalg.norm(rest[edges[:,0]]-rest[edges[:,1]],axis=1),.1)
 ii,jj=edges.T; g=1./metric
 W=coo_matrix((np.r_[g,g],(np.r_[ii,jj],np.r_[jj,ii])),shape=(len(rest),len(rest))).tocsr()
 L=diags(np.asarray(W.sum(axis=1)).ravel())-W
-harmonic=np.zeros(len(rest)); harmonic[pins1]=1
-harmonic[free]=spsolve(L[free][:,free],-(L[free][:,fixed]@harmonic[fixed]))
-assert np.isfinite(harmonic).all() and harmonic.min()>=-1e-9 and harmonic.max()<=1+1e-9
 d0=cKDTree(rest[pins0]).query(rest)[0];d1=cKDTree(rest[pins1]).query(rest)[0]
 assert np.min(d0+d1)>0.
 ratio=d0/(d0+d1)
 smooth=ratio**2/(ratio**2+(1.-ratio)**2)
-weights={'distanceSmooth':smooth,'harmonic':harmonic.clip(0,1)}
+weights={'distanceSmooth':smooth}
+# Solve each connected region with real Dirichlet constraints. An unused
+# control vertex or disconnected unpinned island would make a global
+# Laplacian singular; isolate it without changing the certified input.
+from scipy.sparse.csgraph import connected_components
+n_components,labels=connected_components(W,directed=False)
+population=np.bincount(labels,minlength=n_components)
+c0count=np.bincount(labels[pins0],minlength=n_components)
+c1count=np.bincount(labels[pins1],minlength=n_components)
+kinds=np.zeros(n_components,dtype=int)
+kinds[c0count>0]+=1;kinds[c1count>0]+=2
+mixed=free[kinds[labels[free]]==3]
+harmonic=smooth.copy()
+harmonic[kinds[labels]==1]=0.
+harmonic[kinds[labels]==2]=1.
+if len(mixed):
+    harmonic[mixed]=spsolve(L[mixed][:,mixed],-np.asarray(L[mixed][:,pins1].sum(1)).ravel())
+unanchored=np.flatnonzero(kinds[labels]==0)
+used=np.unique(T)
+unanchored_active=np.intersect1d(unanchored,used)
+finite=bool(np.isfinite(harmonic).all())
+lo=float(harmonic.min()) if finite else None
+hi=float(harmonic.max()) if finite else None
+usable=finite and lo>=-1e-9 and hi<=1+1e-9 and not len(unanchored_active)
+print('REGIONAL_GRAPH '+json.dumps(dict(components=n_components,unanchoredNodes=len(unanchored),
+      unanchoredNodesInMaterial=len(unanchored_active),largest=int(population.max()),mixedFree=len(mixed),
+      finite=finite,minWeight=lo,maxWeight=hi,harmonicAcceptedForComparison=usable)),flush=True)
+if usable: weights['harmonic']=harmonic.clip(0,1)
 for key,w in weights.items():
     assert (w[pins0]==0).all() and (w[pins1]==1).all(),key
 R0,t0=material_to_bone(p0,'b',center,scale)
