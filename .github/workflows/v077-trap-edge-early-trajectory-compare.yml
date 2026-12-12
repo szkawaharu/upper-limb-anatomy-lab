@@ -1,0 +1,67 @@
+name: v0.77 isolate how much of the visible early shoulder fold the archived reference removes
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-edge-early-trajectory-compare.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  webkit-repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: experiment
+      - uses: actions/checkout@v4
+        with:
+          ref: 2e006ddb19dad6c4c345b98a97ce766a257b13b2
+          path: baseline
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for(const [id,run,name,digest] of [
+              [16291676385,48312379015,"trap15-same-model-test-only","f369f9817fdd9acbacd9c8af003a7cd04ada1825f72c96835c784862e91e890a"],
+              [16341819935,48421282897,"v5-edge-muscle-isolation","a473927fda708b450559530e8b0a294d0870cd7ab2d49d44b85c30b3c41af8b5"],
+            ]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+digest)
+                throw Error('Unexpected pinned visual input');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-same-model-test-only
+          run-id: 48312379015
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/deployed-preview/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-edge-muscle-isolation
+          run-id: 48421282897
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/isolation/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npx playwright install --with-deps webkit
+        working-directory: baseline
+      - name: Replay the suspected fold in pinned WebKit view
+        run: |
+          set -euo pipefail
+          python -m pip install -r baseline/scripts/calibration/requirements.txt
+          ln -s baseline/node_modules node_modules
+          mkdir -p test-results/edge-frames
+          python3 -m http.server 8730 --bind 127.0.0.1 --directory test-results/deployed-preview >test-results/edge-frames/server.log 2>&1 &
+          for i in {1..10}; do curl -fsS http://127.0.0.1:8730/ >/dev/null && break; sleep 1; done
+          cp experiment/scripts/experimental/render-trap-early-trajectory-compare.mjs .
+          node --check render-trap-early-trajectory-compare.mjs
+          node render-trap-early-trajectory-compare.mjs
+          python experiment/scripts/experimental/summarize-trap-early-trajectory-compare.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v5-trap-early-trajectory-comparison
+          path: test-results/edge-frames/
+          if-no-files-found: error
