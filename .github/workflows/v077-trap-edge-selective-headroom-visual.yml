@@ -22,10 +22,10 @@ jobs:
       - uses: actions/github-script@v7
         with:
           script: |
-            for (const [id,run,name,digest] of [[16291676385,48312379015,"trap15-same-model-test-only","f369f9817fdd9acbacd9c8af003a7cd04ada1825f72c96835c784862e91e890a"],[15611451750,46894433693,"v077-trap-band","d61ab773022c2ea4c78c77389e056effbbf019d9887c3460b688d8e87539e332"],[16414949471,48568945690,"v077-trap-30-to-90-rig","f5cdbd7607cccb69660a60084140780b20e17cc701a8988b8e313ff4a4cb51e7"],[16341819935,48421282897,"v5-edge-muscle-isolation","a473927fda708b450559530e8b0a294d0870cd7ab2d49d64b85c30b3c41af8b5"],[16525034267,48790832844,"v077-trap-native-early-shoulder-relief-path","edb7a326b30b2916772f34407ab1e687a7de2cad7cc8240d106e51f9f9e21b21"],[16610076762,48957967155,"v077-trap-native-selective-knot-headroom","e6ed6bac8fae943c2524b4d1b9081502e127bd471656fccd6c2e3d552c9821df"],[16610494866,48960817134,"v077-trap-native-selective-headroom-sweep","d3e916190e76ac78fc9279221f4972c86f8d9e10d63813c2f828631039fc3d3b"]]) {
+            for (const [id,run,name,digest] of [[16291676385,48312379015,"trap15-same-model-test-only","f369f9817fdd9acbacd9c8af003a7cd04ada1825f72c96835c784862e91e890a"],[15611451750,46894433693,"v077-trap-band","d61ab773022c2ea4c78c77389e056effbbf019d9887c3460b688d8e87539e332"],[16414949471,48568945690,"v077-trap-30-to-90-rig","f5cdbd7607cccb69660a60084140780b20e17cc701a8988b8e313ff4a4cb51e7"],[16341819935,48421282897,"v5-edge-muscle-isolation","a473927fda708b450559530e8b0a294d0870cd7ab2d49d44b85c30b3c41af8b5"],[16525034267,48790832844,"v077-trap-native-early-shoulder-relief-path","edb7a326b30b2916772f34407ab1e687a7de2cad7cc8240d106e51f9f9e21b21"],[16610076762,48957967155,"v077-trap-native-selective-knot-headroom","e6ed6bac8fae943c2524b4d1b9081502e127bd471656fccd6c2e3d552c9821df"],[16610494866,48960817134,"v077-trap-native-selective-headroom-sweep","d3e916190e76ac78fc9279221f4972c86f8d9e10d63813c2f828631039fc3d3b"]]) {
               const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
               if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+digest)
-                throw Error('Unexpected immutable visual input');
+                throw Error(`Unexpected immutable visual input ${name} (${id})`);
             }
       - uses: actions/download-artifact@v4
         with:
