@@ -22,7 +22,7 @@ jobs:
       - uses: actions/github-script@v7
         with:
           script: |
-            for (const [id,run,name,digest] of [[15611451750,46894433693,"v077-trap-band","d61ab773022c2ea4c78c77389e056effbbf019d9887c3460b688d8e87539e332"],[16043029341,47780876267,"trap-extend-12","1ae2c2a67cfccec048681fabdd76ddec7a256a63eb5800a5568057b6e212b"],[16039729281,47764257134,"trap-extend-12","541f9a4feba99a2d80c292d55acce71b2612cdde138f31a5a98d47a6a6c197f4"]]) {
+            for (const [id,run,name,digest] of [[15611451750,46894433693,"v077-trap-band","d61ab773022c2ea4c78c77389e056effbbf019d9887c3460b688d8e87539e332"],[16043029341,47780876267,"trap-extend-12","1ae2c2a67cfccec048681fabdd76ddec7a256a63eb5800a5568057b6eb7e212b"],[16039729281,47764257134,"trap-extend-12","541f9a4feba99a2d80c292d55acce71b2612cdde138f31a5a98d47a6a6c197f4"]]) {
               const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
               if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+digest)
                 throw Error(`Unexpected exact prior input ${name} ${id}`);
