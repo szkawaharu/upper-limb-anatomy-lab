@@ -1,0 +1,53 @@
+name: v0.77 bound material transfer onto the exact 45-degree remesh
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-posed-material-bounds.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: experiment
+      - uses: actions/checkout@v4
+        with:
+          ref: 2e006ddb19dad6c4c345b98a97ce766a257b13b2
+          path: baseline
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for(const [id,run,name,digest] of [
+              [16691770880,49150483128,'v077-trap-posed-45-conforming-cage','9a00e9fee5fdd10b78e459680f172444e19d6541ff85d12c0ea1cd0f368ff9d8'],
+              ]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+digest)
+                throw Error('Unexpected immutable volume fixture or seed');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-posed-45-conforming-cage
+          run-id: 49150483128
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/remesh/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Bound inherited reference density over the new interior
+        timeout-minutes: 24
+        run: |
+          set -euo pipefail
+          python -m py_compile experiment/scripts/experimental/audit-trap-posed-material-bounds.py
+          python -m pip install -r baseline/scripts/calibration/requirements.txt
+          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=experiment/scripts/experimental python experiment/scripts/experimental/audit-trap-posed-material-bounds.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-posed-material-bounds
+          path: test-results/material-bounds/
+          if-no-files-found: error
