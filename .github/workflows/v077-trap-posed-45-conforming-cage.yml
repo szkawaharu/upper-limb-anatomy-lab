@@ -59,7 +59,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Audit exact archive named and hashed by the selected candidate manifest
+      - name: Verify both exact boundary and material-domain fill
         timeout-minutes: 24
         run: |
           set -euo pipefail

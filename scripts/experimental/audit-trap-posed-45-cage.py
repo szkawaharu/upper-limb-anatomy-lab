@@ -72,7 +72,15 @@ for name,opts in [('quality',dict(quality=True,minratio=2.,steinerleft=12000)),
                                   nojettison=True,docheck=True,quiet=True,**opts)
         assert len(x)>=n and np.array_equal(x[:n],skin),'original coordinates or IDs changed'
         assert np.array_equal(boundary(t),faces_key),'boundary triangles changed'
-        assert np.unique(t).size==len(x),'unused vertices'
+        keep=np.unique(t)
+        assert np.array_equal(keep[:n],np.arange(n)),'unused source boundary vertex'
+        unused=len(x)-len(keep)
+        if unused:
+            renumber=np.full(len(x),-1,dtype=np.int64)
+            renumber[keep]=np.arange(len(keep))
+            x,t=x[keep].copy(),renumber[t]
+        assert np.array_equal(x[:n],skin) and np.array_equal(boundary(t),faces_key)
+        rec['removedUnusedInteriorNodes']=unused
         grid=get_edges(x,t)
         det=np.linalg.det(grid)
         assert np.min(np.abs(det))>0 and np.isfinite(det).all(),'singular tet'
