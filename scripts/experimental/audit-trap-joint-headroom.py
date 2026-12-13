@@ -41,8 +41,8 @@ with np.load(p,allow_pickle=False) as a,np.load(q,allow_pickle=False) as b:
 assert np.array_equal(src[fixed],pins(53.25).astype('f4'))
 F=lambda z:solid.edges(z)@solid.inverse
 T=solid.tets
-row=np.broadcast_to(np.arange(len(T))[:,None,None],(len(T),4,3)).ravel()
-col=(3*T[:,:,None]+np.arange(3)).ravel()
+gradient_rows=np.broadcast_to(np.arange(len(T))[:,None,None],(len(T),4,3)).ravel()
+gradient_columns=(3*T[:,:,None]+np.arange(3)).ravel()
 temp=items/'fine-batch';temp.mkdir(exist_ok=True)
 # Per-element padding is bounded using coordinate spacing rather than the
 # optimizer's unrounded result. The true rounded endpoint and cubic sweep
@@ -62,7 +62,7 @@ def grad(z):
     a,b,c=np.moveaxis(solid.edges(z),2,0)
     dv=np.stack([np.cross(b,c),np.cross(c,a),np.cross(a,b)],axis=1)/(6*solid.volumes[:,None,None])
     dv=np.concatenate([-dv.sum(1,keepdims=True),dv],axis=1)
-    return coo_matrix((dv.ravel(),(row,col)),shape=(len(T),z.size)).tocsr()
+    return coo_matrix((dv.ravel(),(gradient_rows,gradient_columns)),shape=(len(T),z.size)).tocsr()
 def cubic_repair(z0,direction,minGap,A,B,P,start):
     x=round32(z0)
     progress=[]
