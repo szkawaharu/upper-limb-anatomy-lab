@@ -1,0 +1,42 @@
+name: v0.77 test independent interior discretization without moving the surface
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-volume-discretization.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  mesh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:15611451750});
+            if(a.expired||a.name!=='v077-trap-band'||a.workflow_run?.id!==46894433693||
+              a.digest!=='sha256:d61ab773022c2ea4c78c77389e056effbbf019d9887c3460b688d8e87539e332')
+              throw Error('Unexpected source model');
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-band
+          run-id: 46894433693
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/pilot/
+      - name: Check exact surface identity and interior geometry
+        run: |
+          set -euo pipefail
+          python -m pip install scipy tetgen==0.8.3
+          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python scripts/experimental/audit-trap-volume-discretization.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-volume-discretization
+          path: test-results/discretization/
+          if-no-files-found: error
