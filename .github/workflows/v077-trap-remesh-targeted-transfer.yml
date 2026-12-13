@@ -1,0 +1,67 @@
+name: v0.77 tighten material bounds at limiting shoulder cells
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-remesh-targeted-transfer.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: experiment
+      - uses: actions/checkout@v4
+        with:
+          ref: 2e006ddb19dad6c4c345b98a97ce766a257b13b2
+          path: baseline
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for(const [id,run,name,digest] of [
+              [16692733359,49153702325,'v077-trap-posed-material-bounds','1389cd35302a8364c701dc9b7ab24919115d83d7b767c452631227acc07d2208'],
+              [16691770880,49150483128,'v077-trap-posed-45-conforming-cage','9a00e9fee5fdd10b78e459680f172444e19d6541ff85d12c0ea1cd0f368ff9d8'],
+              [16695471895,49160159965,'v077-trap-remesh-shape-volume','fe03519029d80042bc38f97f79f0b3ee5984f16bf6f221d8accc8dd2b695cc65'],
+              ]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+digest)
+                throw Error('Unexpected immutable volume fixture or seed');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-posed-material-bounds
+          run-id: 49153702325
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/material/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-posed-45-conforming-cage
+          run-id: 49150483128
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/remesh/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-remesh-shape-volume
+          run-id: 49160159965
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/path/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Refine old material density on a bounded subset
+        timeout-minutes: 38
+        run: |
+          set -euo pipefail
+          python -m py_compile experiment/scripts/experimental/audit-trap-remesh-targeted-transfer.py
+          python -m pip install -r baseline/scripts/calibration/requirements.txt
+          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=experiment/scripts/experimental python experiment/scripts/experimental/audit-trap-remesh-targeted-transfer.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-remesh-targeted-transfer
+          path: test-results/targeted-transfer/
+          if-no-files-found: error
