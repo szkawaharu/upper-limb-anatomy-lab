@@ -1,0 +1,62 @@
+name: v0.77 verify a lossless compact fixture through 52.75 degrees
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-relief-frame-packing.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for(const [id,run,name,digest] of [[16538226218,48814419708,"v077-trap-native-targeted-relief-path","sha256:ca1e919fe7b5f789fbf589b06838373c0bb3cb074b41ce89a4e68f8429505e87"],[16539528442,48819870363,"v077-trap-native-505-to-5075-targeted-relief-sweep","sha256:53f127a7ec85d4d6d6dab9d2425d077b2f387a86b849419915667515a0b21f6a"],[16550530885,48831190432,"v077-trap-native-ring-relief-path","sha256:d5a76ea5477f77c68cf705a32696e46be2c289e46fff00a72f9696905162d366"],[16550379711,48837226788,"v077-trap-native-5075-to-5275-ring-relief-sweep","sha256:07617e4a2d6d2dd891b93cab894551d38a296f66a64889ed163a2669eeb42b28"],[16532156736,48803316311,"v077-trap-native-quantized-relief-path","sha256:0df9eb554da16184abca97b5c0639fa16e343abf133a5d2eb97ddb87a9fd041b"]]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!==digest)
+                throw Error('Unexpected pinned candidate input');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-targeted-relief-path
+          run-id: 48814419708
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/targeted/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-505-to-5075-targeted-relief-sweep
+          run-id: 48819870363
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/target-proof/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-ring-relief-path
+          run-id: 48831190432
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/ring/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-5075-to-5275-ring-relief-sweep
+          run-id: 48837226788
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/ring-proof/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-native-quantized-relief-path
+          run-id: 48803316311
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/prefix/
+      - run: |
+          python -m pip install numpy
+          python scripts/experimental/package-trap-relief-frames.py
+          node scripts/experimental/check-trap-relief-frame-packing.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v077-trap-relief-frame-packing
+          path: test-results/relief-pack/
+          if-no-files-found: error
