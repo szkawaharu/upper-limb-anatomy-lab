@@ -1,0 +1,122 @@
+"""Bounded one-step tangent feasibility from the exact displayed 52.75° key."""
+import hashlib,json
+from pathlib import Path
+import numpy as np
+from scipy.optimize import linprog
+from scipy.sparse import coo_matrix, csr_matrix, hstack, vstack
+from volumetric_reference import Solid
+from material_pose import boundary_targets
+from linear_volume_band import certify
+
+items=Path('test-results')
+read=lambda p:json.loads(p.read_text())
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+fixture=items/'pilot/reference'
+c=np.load(fixture/'cage.npz',allow_pickle=False)
+s=np.load(fixture/'conforming.npz',allow_pickle=False)
+rest=c['nodes']; faces=c['sourceFaces']; classes=c['classes']; fixed=np.flatnonzero(classes>=0)
+solid=Solid(rest,c['tets'],fixed,element_weights=c['weights'])
+scale=float(c['worldUnitsPerMm']); center=c['centerWorld']; n=len(c['sourcePoints'])
+assert scale==.00555 and n==23187 and len(faces)==46402 and np.array_equal(rest[:n],s['points'])
+grid=items/'wide-rig'/'targets.json'
+assert sha(grid)=='6d989c46e2e6ecf53d5472fa8c6e00971801d595bd329972e8abf1f927017f61'
+frames={p['elev']:p for p in read(grid)['poses']}
+p=items/'certified-anchor'/'45-535-ring-relief-path.npz'
+assert sha(p)=='cf244630434876cf4d3190cc0416d677d3c2fc2928f01b8f3294424259c6885d'
+with np.load(p,allow_pickle=False) as z:
+    assert np.array_equal(z['faces'],faces)
+    idx={float(a):i for i,a in enumerate(z['angles'])}
+    assert 52.5 in idx and 52.75 in idx
+    src=z['nodes'][idx[52.75]].astype(float)
+    prev=z['nodes'][idx[52.5]].astype(float)
+pins=lambda degree:boundary_targets(rest,fixed,classes,frames[degree],center,scale)
+assert np.linalg.norm(src[fixed]-pins(52.75),axis=1).max()<1e-8
+target=pins(52.875)
+F=lambda z:solid.edges(z)@solid.inverse
+startF=F(src.astype('f4').astype(float))
+startJ=np.linalg.det(startF)
+assert ((startJ>=.95)&(startJ<=1.05)).all()
+T=solid.tets
+row=np.broadcast_to(np.arange(len(T))[:,None,None],(len(T),4,3)).ravel()
+col=(3*T[:,:,None]+np.arange(3)).ravel()
+temp=items/'tangent-projection';temp.mkdir(exist_ok=True)
+lo,hi=.950012,1.049988
+round32=lambda x:x.astype('f4').astype(float)
+def loss(J):
+    L=np.maximum(np.maximum(lo-J,J-hi),0.)
+    return float(L.max()),float(np.dot(L,L))
+def log(z):
+    J=np.linalg.det(F(round32(z)))
+    J0=np.linalg.det(F(z))
+    return dict(outside=int(((J<.95)|(J>1.05)).sum()),
+        minJ=float(J.min()),maxJ=float(J.max()),slack=loss(J0)[0],
+        maxSurfaceMotionMm=float(np.linalg.norm((z-src)[:n],axis=1).max()))
+def grad(z):
+    a,b,c=np.moveaxis(solid.edges(z),2,0)
+    dv=np.stack([np.cross(b,c),np.cross(c,a),np.cross(a,b)],axis=1)/(6*solid.volumes[:,None,None])
+    dv=np.concatenate([-dv.sum(1,keepdims=True),dv],axis=1)
+    return coo_matrix((dv.ravel(),(row,col)),shape=(len(T),z.size)).tocsr()
+harmonic=solid.predict_boundary(src,target)
+velocity=src+(src-prev)*.5
+velocity=solid.predict_boundary(velocity,target)
+free=solid.free
+out=[]
+for name,seed in [('continue',velocity),('harmonic',harmonic)]:
+    z=seed.copy()
+    J=np.linalg.det(F(z))
+    D=grad(z)
+    d=np.sin(np.arange(z.size)).reshape(z.shape)*1e-7
+    numeric=(np.linalg.det(F(z+d))-J)/1e-7
+    np.testing.assert_allclose(numeric,D@(d.ravel()/1e-7),atol=2e-4,rtol=2e-4)
+    result=dict(seed=name,before=log(z),stages=[],releaseEligible=False)
+    previous_active=np.zeros(len(T),dtype=bool)
+    for stage,radius in enumerate((.003,.006,.012,.018,.024,.03)):
+        X=F(z); J=np.linalg.det(X); before=loss(J)
+        if before[0]<1e-8:break
+        D=grad(z)
+        near=(J<lo+.0006)|(J>hi-.0006)
+        core=np.unique(T[near])
+        nodes=np.intersect1d(np.unique(T[np.isin(T,core).any(1)]),free)
+        if not len(nodes):break
+        coords=(3*nodes[:,None]+np.arange(3)).ravel()
+        D=D[:,coords]
+        reach=np.asarray(np.abs(D).sum(1)).ravel()*radius
+        # Refuse to skip any element that can enter a guard in this box.
+        active=near|previous_active|(J-reach<lo)|(J+reach>hi)
+        previous_active|=near
+        E=D[active]; m=E.shape[0]
+        slack=csr_matrix(-np.ones((m,1)))
+        C=vstack([hstack([E,slack]),hstack([-E,slack])],format='csr')
+        rhs=np.r_[hi-J[active],J[active]-lo]
+        seen=z[nodes]-seed[nodes]
+        limits=list(zip(np.maximum(-radius,-.04-seen).ravel(),np.minimum(radius,.04-seen).ravel()))
+        opt=linprog(np.r_[np.zeros(len(coords)),1.],A_ub=C,b_ub=rhs,
+            bounds=limits+[(0,None)],method='highs',options={'time_limit':50})
+        record=dict(stage=stage,nodes=len(nodes),constraints=int(active.sum()),status=int(opt.status))
+        result['stages'].append(record)
+        if not opt.success: continue
+        record['linearSlack']=float(opt.fun)
+        alternatives=[]
+        for step in (1.,.5,.25,.125):
+            q=z.copy();q[nodes]+=step*opt.x[:-1].reshape(-1,3)
+            JJ=np.linalg.det(F(q))
+            if (JJ>0).all():
+                alternatives.append((loss(JJ),step,q))
+        if not alternatives:continue
+        after,step,q=min(alternatives,key=lambda item:item[0])
+        if after<before:
+            z=q
+            record.update(log(z))
+    assert np.array_equal(z[fixed],target)
+    result['after']=log(z)
+    result['maxCorrectionFromSeedMm']=float(np.linalg.norm(z-seed,axis=1).max())
+    if not result['after']['outside']:
+        band=certify(startF,F(round32(z)))
+        result['sweptVolumeUnresolved']=band['unresolvedCount']
+        if not band['unresolvedCount']:
+            # Static and continuous mesh intersection, actual bones, and
+            # ordinary display remain independently required.
+            np.savez_compressed(temp/f'52.875-{name}-unverified.npz',nodes=z.astype('f4'),angles=[52.875],faces=faces)
+    print('TANGENT_PROJECTION '+json.dumps(result,allow_nan=False),flush=True)
+    out.append(result)
+    (temp/'trial.json').write_text(json.dumps(out,allow_nan=False,indent=2)+'\n')
