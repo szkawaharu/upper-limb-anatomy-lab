@@ -1,0 +1,348 @@
+"""Diagnostic A/B: coupled volume and deviatoric shape correction from pinned 45 degrees."""
+import hashlib, json, os, time
+from pathlib import Path
+import numpy as np
+from scipy.optimize import linprog, minimize
+from scipy.spatial.transform import Rotation
+from scipy.sparse import eye, hstack, vstack, csr_matrix
+from scipy.sparse import coo_matrix, diags
+from scipy.sparse.linalg import lsmr
+from volumetric_reference import Solid
+from material_pose import boundary_targets,material_to_bone
+from sparse_volume_blocks import repair_blocks
+from repair_sweep_endpoint import repair_sweep_endpoint
+from coupled_tet_frontier import repair_coupled_volume
+from volumetric_preconditioner import coupled_boundary_predictor
+from linear_volume_band import certify, controls
+from linear_swept_separation import screen_linear_motion, axes_at
+from linear_shared_feature import audit_shared_motion
+from actual_bone_contact import ActualBoneContact,atlas_bones
+
+items=Path('test-results')
+read=lambda p:json.loads(p.read_text())
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+fixture=items/'pilot/reference'
+c=np.load(fixture/'cage.npz',allow_pickle=False)
+s=np.load(fixture/'conforming.npz',allow_pickle=False)
+rest=c['nodes']; faces=c['sourceFaces']; classes=c['classes']; fixed=np.flatnonzero(classes>=0)
+solid=Solid(rest,c['tets'],fixed,element_weights=c['weights'])
+scale=float(c['worldUnitsPerMm']); center=c['centerWorld']; n=len(c['sourcePoints'])
+assert scale==.00555 and n==23187 and len(faces)==46402 and np.array_equal(rest[:n],s['points'])
+coverage={'bones':[{'key':'b','boneId':'clavicle','file':'FMA13322.stl'},
+                   {'key':'scapula','boneId':'scapula','file':'FMA13395.stl'}]}
+cal=read(Path('experiment/docs/validation/v076/source-bones/browser-numeric/rig-calibration.json'))
+bones=atlas_bones(coverage,cal,center,scale)
+assert [b['sha256'] for b in bones]==['f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be','c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b']
+contact=ActualBoneContact(s,bones,center,scale)
+
+root=items/'wide-rig'
+gridfile=root/'targets.json'
+grid_sha=sha(gridfile)
+assert grid_sha=='6d989c46e2e6ecf53d5472fa8c6e00971801d595bd329972e8abf1f927017f61'
+grid=read(gridfile); ps=grid['poses'][:89]
+assert grid['worldUnitsPerMm']==scale and [q['elev'] for q in ps]==[45+i/8 for i in range(89)]
+reserve={}
+for key,label in [('b','clavicle'),('scapula','scapula')]:
+    a=read(root/f'rig-bound-{label}.json')
+    assert a['bone']==label and a['gridSha256']==grid_sha
+    assert all(a['poses'][str(i)]==pose[key] for i,pose in enumerate(ps))
+    reserve[key]=[round(float(np.ceil(z['pointBoundMm']*1000)/1000),3) for z in a['rows'][:88]]
+    assert len(reserve[key])==88 and max(reserve[key])<=.001
+
+
+
+from scipy.spatial import cKDTree
+from scipy.sparse.linalg import spsolve
+area=items/'regional-transport';area.mkdir(exist_ok=True)
+src=items/'previous/45-56-isochoric-strain.npz'
+# The Actions digest checked by the workflow belongs to the ZIP, not its payload.
+input_manifest=read(src.parent/'wide-study.json')
+assert input_manifest['file']==src.name and input_manifest['lastDegree']==53.625
+assert input_manifest['gridSha256']==grid_sha and sha(src)==input_manifest['sha256']
+with np.load(src,allow_pickle=False) as f:
+    assert f['angles'][0]==45 and np.array_equal(f['faces'],faces)
+    base=f['nodes'][0].astype('f8')
+wide=items/'wide-ninety/targets.json'
+assert sha(wide)=='264776596c2954b30cc36d5d52232feb25e260773a65da53a0124e54e77d912f'
+frames={p['elev']:p for p in read(wide)['poses']}
+p0=ps[0]
+assert np.unique(classes[fixed]).tolist()==[0,1]
+p0fixed=boundary_targets(rest,fixed,classes,p0,center,scale)
+# Same checked reference tolerance as the inherited independent solver.
+# Keep the saved 45-degree seam byte-for-byte in the exported fixture.
+seed_error=float(np.linalg.norm(base[fixed]-p0fixed,axis=1).max())
+print('REGIONAL_INHERITED_PIN_ERROR_MM '+str(seed_error),flush=True)
+assert seed_error<1e-8,seed_error
+pins0=fixed[classes[fixed]==0];pins1=fixed[classes[fixed]==1]
+free=np.flatnonzero(classes<0)
+T=solid.tets
+edges=np.unique(np.sort(np.concatenate([T[:,[i,j]] for i in range(4) for j in range(i+1,4)]),axis=1),axis=0)
+metric=np.maximum(np.linalg.norm(rest[edges[:,0]]-rest[edges[:,1]],axis=1),.1)
+ii,jj=edges.T; g=1./metric
+W=coo_matrix((np.r_[g,g],(np.r_[ii,jj],np.r_[jj,ii])),shape=(len(rest),len(rest))).tocsr()
+L=diags(np.asarray(W.sum(axis=1)).ravel())-W
+d0=cKDTree(rest[pins0]).query(rest)[0];d1=cKDTree(rest[pins1]).query(rest)[0]
+assert np.min(d0+d1)>0.
+ratio=d0/(d0+d1)
+smooth=ratio**2/(ratio**2+(1.-ratio)**2)
+weights={'distanceSmooth':smooth}
+# Solve each connected region with real Dirichlet constraints. An unused
+# control vertex or disconnected unpinned island would make a global
+# Laplacian singular; isolate it without changing the certified input.
+from scipy.sparse.csgraph import connected_components
+n_components,labels=connected_components(W,directed=False)
+population=np.bincount(labels,minlength=n_components)
+c0count=np.bincount(labels[pins0],minlength=n_components)
+c1count=np.bincount(labels[pins1],minlength=n_components)
+kinds=np.zeros(n_components,dtype=int)
+kinds[c0count>0]+=1;kinds[c1count>0]+=2
+mixed=free[kinds[labels[free]]==3]
+harmonic=smooth.copy()
+harmonic[kinds[labels]==1]=0.
+harmonic[kinds[labels]==2]=1.
+if len(mixed):
+    harmonic[mixed]=spsolve(L[mixed][:,mixed],-np.asarray(L[mixed][:,pins1].sum(1)).ravel())
+unanchored=np.flatnonzero(kinds[labels]==0)
+used=np.unique(T)
+unanchored_active=np.intersect1d(unanchored,used)
+finite=bool(np.isfinite(harmonic).all())
+lo=float(harmonic.min()) if finite else None
+hi=float(harmonic.max()) if finite else None
+usable=finite and lo>=-1e-9 and hi<=1+1e-9 and not len(unanchored_active)
+print('REGIONAL_GRAPH '+json.dumps(dict(components=n_components,unanchoredNodes=len(unanchored),
+      unanchoredNodesInMaterial=len(unanchored_active),largest=int(population.max()),mixedFree=len(mixed),
+      finite=finite,minWeight=lo,maxWeight=hi,harmonicAcceptedForComparison=usable)),flush=True)
+if usable: weights['harmonic']=harmonic.clip(0,1)
+for key,w in weights.items():
+    assert (w[pins0]==0).all() and (w[pins1]==1).all(),key
+R0,t0=material_to_bone(p0,'b',center,scale)
+anchor=base[pins1].mean(axis=0)
+F=lambda z:solid.edges(z.astype('f4').astype('f8'))@solid.inverse
+tri=base[faces]
+u=tri[:,1]-tri[:,0];v=tri[:,2]-tri[:,0]
+a=np.linalg.norm(u,axis=1);b=np.sum(u*v,axis=1)/a
+c0=np.linalg.norm(v-b[:,None]*u/a[:,None],axis=1)
+assert a.min()>0 and c0.min()>0
+def shape_metrics(z):
+    fl=F(z);j=np.linalg.det(fl)
+    t=z[faces];du=(t[:,1]-t[:,0])/a[:,None];dv=(t[:,2]-t[:,0]-b[:,None]*du)/c0[:,None]
+    sv=np.linalg.svd(np.stack([du,dv],axis=2),compute_uv=False)
+    o=(j<.95)|(j>1.05)
+    return dict(inverted=int((j<=0).sum()),volumeOutside=int(o.sum()),minJ=float(j.min()),maxJ=float(j.max()),
+        surfaceOutside=int(((sv[:,1]<.25)|(sv[:,0]>4)).sum()),
+        minSurfaceStretch=float(sv[:,1].min()),maxSurfaceStretch=float(sv[:,0].max()))
+
+
+out=area/'regional-volume-flux.json'
+xyz=T[:,:,None]*3+np.arange(3)
+row=np.broadcast_to(np.arange(len(T))[:,None,None],xyz.shape)
+grad=np.concatenate((-solid.inverse.sum(1)[:,None,:],solid.inverse),axis=1)
+free_dofs=(free[:,None]*3+np.arange(3)).ravel()
+rest_conditions=np.linalg.cond(solid.edges(rest))
+centroids=rest[T].mean(axis=1)
+dist_to_pin=cKDTree(rest[fixed]).query(centroids)[0]
+pin_count=np.isin(T,fixed).sum(axis=1)
+surface_touch=(T<n).any(axis=1)
+def profile(j):
+    worst=np.argsort(j)[:20]
+    fail=(j<.95)|(j>1.05)
+    sets={'inside':~surface_touch,'surface':surface_touch,'onPins':pin_count>0,
+          'nearPinNoSharedNodes':(pin_count==0)&(dist_to_pin<5.),'farPin':dist_to_pin>=5.}
+    group={k:dict(total=int(m.sum()),out=int((m&fail).sum()),nearCollapse=int((m&(j<.25)).sum())) for k,m in sets.items()}
+    return dict(groups=group,worst=[dict(i=int(i),J=float(j[i]),nodes=T[i].tolist(),pinCount=int(pin_count[i]),
+        condition=float(rest_conditions[i]),sourceCenter=centroids[i].tolist(),nearestPinMm=float(dist_to_pin[i])) for i in worst])
+# Span the broad deformation with a coarse pressure/volume component
+# rather than relying on per-element residuals alone. Cell J acceptance
+# is unchanged and remains independent of the preconditioner.
+weights_vol=np.abs(np.linalg.det(solid.edges(rest)))/6.
+assert np.isfinite(weights_vol).all() and weights_vol.min()>0
+bins=np.floor((centroids-centroids.min(axis=0))/12.).astype(int)
+_,label=np.unique(bins,axis=0,return_inverse=True)
+counts=np.bincount(label)
+totals=np.bincount(label,weights=weights_vol)
+coeff=weights_vol/totals[label]*np.sqrt(counts[label])
+P=coo_matrix((coeff,(label,np.arange(len(T)))),shape=(len(counts),len(T))).tocsr()
+coarse_target=P@np.ones(len(T))
+def flux(j):
+    local=P@j/np.sqrt(counts)
+    return dict(mean=float(weights_vol@j/weights_vol.sum()),regionCount=len(counts),
+         minRegion=float(local.min()),maxRegion=float(local.max()),
+         rmsRegion=float(np.linalg.norm(local-1.)/np.sqrt(len(local))))
+def merit(j):
+    err=np.maximum(np.abs(j-1.)-.044,0.)
+    return float(np.linalg.norm(err)+3.*err.max()+.55*np.linalg.norm(P@j-coarse_target))
+def project(z,clamp):
+    # Apply local volume correction incrementally at the new prescribed
+    # pins; never use a flipped predictor as an initial condition.
+    first=z.copy()
+    for k in range(8):
+        D=F(z);J=np.linalg.det(D)
+        if J.min()<=0 or not ((J<.95)|(J>1.05)).any():break
+        M=np.stack((np.cross(D[:,:,1],D[:,:,2]),np.cross(D[:,:,2],D[:,:,0]),np.cross(D[:,:,0],D[:,:,1])),axis=2)
+        jac=grad@M.transpose(0,2,1)
+        d=np.where(np.abs(J-1.)>.044,1.,.35)*np.where(J<.65,1.+3.*(.65-J),1.)
+        Dv=coo_matrix((jac.ravel(),(row.ravel(),xyz.ravel())),shape=(len(J),z.size)).tocsr()[:,free_dofs]
+        B=diags(d)@Dv
+        reg=np.repeat(np.where(free<n,1.3,.25),3)
+        system=vstack((B,.85*(P@Dv),diags(reg)),format='csr')
+        error=np.r_[d*(np.clip(J,.968,1.032)-J),.85*(coarse_target-P@J),np.zeros(len(reg))]
+        s=lsmr(system,error,atol=2e-5,btol=2e-5,maxiter=160)[0].reshape(-1,3)
+        norms=np.linalg.norm(s,axis=1)
+        if not np.isfinite(norms).all():break
+        s*=np.minimum(1.,.04/np.maximum(norms,1e-20))[:,None]
+        accepted=[]
+        for rate in (1.,.5,.25,.125):
+            y=z.copy();y[free]+=rate*s
+            if np.linalg.norm(y[:n]-first[:n],axis=1).max()>clamp:continue
+            test=np.linalg.det(F(y))
+            if test.min()<max(1e-8,.90*J.min()) or merit(test)>=merit(J):continue
+            accepted.append((merit(test),-rate,y))
+        if not accepted:break
+        _,_,z=min(accepted,key=lambda q:q[:2])
+    assert np.array_equal(z[fixed],first[fixed])
+    return z
+
+
+# Distortion is measured relative to the verified start, not to an
+# identity pose that would erase the already accepted 45-degree shape.
+inv_start=np.linalg.inv(F(base))
+basis=np.array([
+    [[1,-0.,0],[0,-1,0],[0,0,0]],
+    [[1,0,0],[0,1,0],[0,0,-2]],
+    [[0,1,0],[1,0,0],[0,0,0]],
+    [[0,0,1],[0,0,0],[1,0,0]],
+    [[0,0,0],[0,0,1],[0,1,0]],
+],dtype=float)
+basis/=np.sqrt((basis**2).sum((1,2)))[:,None,None]
+shape_row=np.broadcast_to(np.arange(len(T)*5).reshape(-1,5,1,1),(len(T),5,4,3)).ravel()
+shape_col=np.broadcast_to(xyz[:,None,:,:],(len(T),5,4,3)).ravel()
+def shape_log(D):
+    # Spatial Hencky strain, dropping its isotropic (volume) component.
+    U,s,_=np.linalg.svd(D@inv_start)
+    return np.einsum('tik,tk,tjk,hij->th',U,np.log(np.maximum(s,1e-12)),U,basis,optimize=True)
+def joint_merit(D):
+    J=np.linalg.det(D)
+    m=merit(J)
+    H=shape_log(D)
+    return m+.18*np.linalg.norm(H[surface_touch])+.08*np.linalg.norm(H[~surface_touch])
+def coupled(z,clamp):
+    first=z.copy()
+    for _ in range(8):
+        D=F(z);J=np.linalg.det(D)
+        if J.min()<=0:break
+        G=grad@np.linalg.inv(D)
+        A=coo_matrix((G.ravel(),(row.ravel(),xyz.ravel())),shape=(len(T),z.size)).tocsr()[:,free_dofs]
+        AV=diags(J)@A
+        H=shape_log(D)
+        d=np.where(np.abs(J-1.)>.044,1.,.35)*np.where(J<.65,1.+3.*(.65-J),1.)
+        sh=np.where(surface_touch,.38,.19)
+        S=coo_matrix(((np.einsum('tai,kij->tkaj',G,basis)*sh[:,None,None,None]).ravel(),
+                   (shape_row,shape_col)),shape=(len(T)*5,z.size)).tocsr()[:,free_dofs]
+        reg=np.repeat(np.where(free<n,1.3,.25),3)
+        K=vstack((diags(d)@AV,.85*(P@AV),S,diags(reg)),format='csr')
+        rhs=np.r_[d*(np.clip(J,.968,1.032)-J),.85*(coarse_target-P@J),
+                  (-sh[:,None]*H).ravel(),np.zeros(len(reg))]
+        step=lsmr(K,rhs,atol=2e-5,btol=2e-5,maxiter=160)[0].reshape(-1,3)
+        norm=np.linalg.norm(step,axis=1)
+        if not np.isfinite(norm).all():break
+        step*=np.minimum(1.,.04/np.maximum(norm,1e-20))[:,None]
+        prev=joint_merit(D)
+        pool=[]
+        for rate in (1.,.5,.25,.125):
+            y=z.copy();y[free]+=rate*step
+            if np.linalg.norm(y[:n]-first[:n],axis=1).max()>clamp:continue
+            DF=F(y);check=np.linalg.det(DF)
+            if check.min()<max(1e-8,.90*J.min()):continue
+            m=joint_merit(DF)
+            if m<prev:pool.append((m,-rate,y))
+        if not pool:break
+        _,_,z=min(pool,key=lambda q:q[:2])
+    assert np.array_equal(z[fixed],first[fixed])
+    return z
+
+rows=[]
+for mode in ['coupledShape']:
+    q=base.copy()
+    for degree in np.arange(47.5,90.01,2.5):
+        degree=float(degree)
+        pin=boundary_targets(rest,fixed,classes,frames[degree],center,scale)
+        y=solid.predict_boundary(q,pin)
+        J=np.linalg.det(F(y))
+        if J.min()<=0:
+            print('COUPLED_HIGH_STOP '+json.dumps(dict(mode=mode,degree=degree,lowest=float(J.min()))),flush=True)
+            break
+        z=(coupled if mode=='coupledShape' else project)(y,.12)
+        assert np.array_equal(z[fixed],pin)
+        E=shape_log(F(z))
+        result=dict(mode=mode,degree=degree,after=shape_metrics(z),
+                    flux=flux(np.linalg.det(F(z))),sweptFailures=certify(F(q),F(z))['unresolvedCount'],
+                    devRmsSurface=float(np.sqrt(np.mean(E[surface_touch]**2))),
+                    devRmsInterior=float(np.sqrt(np.mean(E[~surface_touch]**2))) if (~surface_touch).any() else None,releaseEligible=False)
+        rows.append(result)
+        print('COUPLED_HIGH '+json.dumps(result),flush=True)
+        (area/'coupled-shape-high.json').write_text(json.dumps(rows,indent=2)+'\n')
+        # Never promote these diagnostic intermediates to release files.
+        q=z
+
+# Standalone feasibility test at 90: apply no new pose increment. Unlike
+# the fixed correction cap along the inherited path, keep an explicit
+# surface distortion budget and give the active local constraints priority.
+assert rows and rows[-1]['degree']==90
+original=q.copy()
+pose=frames[90.]
+pin=boundary_targets(rest,fixed,classes,pose,center,scale)
+assert np.array_equal(original[fixed],pin)
+def volume_error(J):
+    violation=np.maximum(np.abs(J-1.)-.049,0.)
+    return float(np.sum(weights_vol*violation**2)/weights_vol.sum()+np.mean(violation**2)+.15*violation.max()**2)
+def guide(D):
+    j=np.linalg.det(D)
+    return volume_error(j)
+z=original
+history=[]
+scale_vol=np.sqrt(weights_vol/np.mean(weights_vol))
+for it in range(36):
+    D=F(z);J=np.linalg.det(D)
+    if np.all((J>=.95)&(J<=1.05)):break
+    G=grad@np.linalg.inv(D)
+    A=diags(J)@coo_matrix((G.ravel(),(row.ravel(),xyz.ravel())),shape=(len(T),z.size)).tocsr()[:,free_dofs]
+    H=shape_log(D)
+    sh=np.where(surface_touch,.22,.16)
+    C=coo_matrix(((np.einsum('tai,kij->tkaj',G,basis)*sh[:,None,None,None]).ravel(),(shape_row,shape_col)),
+                 shape=(len(T)*5,z.size)).tocsr()[:,free_dofs]
+    residual=np.clip(J,.954,1.046)-J
+    w=(1.+np.clip(scale_vol,.0,3.))*np.where(np.abs(J-1.)>=.045,2.,.12)
+    w*=1+5*np.minimum(.5,np.abs(residual))
+    reg=np.repeat(np.where(free<n,.14,.065),3)
+    K=vstack((diags(w)@A,C,diags(reg)),format='csr')
+    # The deviatoric term regularizes the change about this accepted
+    # diagnostic surface; no claim of physical equilibrium.
+    move=lsmr(K,np.r_[w*residual,np.zeros(C.shape[0]+len(reg))],atol=7e-6,btol=7e-6,maxiter=195)[0].reshape(-1,3)
+    assert np.isfinite(move).all()
+    cap=np.where(free<n,.08,.18)
+    move*=np.minimum(1.,cap/np.maximum(np.linalg.norm(move,axis=1),1e-30))[:,None]
+    v0=guide(D); pool=[]
+    for f in (1.,.5,.25,.125):
+        y=z.copy();y[free]+=f*move
+        DY=F(y);j=np.linalg.det(DY)
+        if j.min()<=0 or guide(DY)>=v0:continue
+        info=shape_metrics(y)
+        if info['surfaceOutside'] or info['minSurfaceStretch']<.49 or info['maxSurfaceStretch']>2.0:continue
+        pool.append((guide(DY),-f,y,info))
+    if not pool:break
+    score,frac,z,metrics=min(pool,key=lambda q:q[:2])
+    assert np.array_equal(z[fixed],pin)
+    entry=dict(iteration=it+1,merit=score,gain=-frac,metrics=metrics,
+               maxMoveMm=float(np.linalg.norm(z[:n]-original[:n],axis=1).max()))
+    history.append(entry)
+    print('HIGH_FEASIBILITY_STEP '+json.dumps(entry),flush=True)
+    if v0-score<1e-9:break
+def static(x):
+    return dict(shape=shape_metrics(x),
+                unresolvedNonAdjacent=screen_linear_motion(x,x,faces,max_depth=0)['unresolvedCount'],
+                sampledActualBones=contact.scan(x,pose)[0],
+                jMerit=guide(F(x)))
+result=dict(reference=static(original),candidate=static(z),history=history,
+    exactPins=True,motionCertified=False,releaseEligible=False)
+(area/'high-feasibility.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
+print('HIGH_FEASIBILITY_OUTCOME '+json.dumps({k:v for k,v in result.items() if k!='history'}),flush=True)
