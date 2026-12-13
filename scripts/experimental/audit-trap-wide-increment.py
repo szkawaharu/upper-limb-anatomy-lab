@@ -68,6 +68,7 @@ def grad(z):
     dv=np.concatenate([-dv.sum(1,keepdims=True),dv],axis=1)
     return coo_matrix((dv.ravel(),(row,col)),shape=(len(T),z.size)).tocsr()
 def step(src,target,startF,name,seed):
+    free=solid.free
     z=seed.copy()
     J=np.linalg.det(F(z))
     D=grad(z)

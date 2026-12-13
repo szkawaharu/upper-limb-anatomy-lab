@@ -76,6 +76,7 @@ jobs:
           set -euo pipefail
           python -m py_compile experiment/scripts/experimental/audit-trap-wide-increment.py
           python -m pip install -r baseline/scripts/calibration/requirements.txt
+          # Keep this workflow path in the push so the corrected solver is tested.
           OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=experiment/scripts/experimental python experiment/scripts/experimental/audit-trap-wide-increment.py
       - uses: actions/upload-artifact@v4
         if: always()
