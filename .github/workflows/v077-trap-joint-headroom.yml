@@ -77,7 +77,7 @@ jobs:
           run-id: 48729100442
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: test-results/wide-rig/
-      - name: Fit the pinned poses with shared trajectory constraints
+      - name: Test geometry at intermediate proposed clearance
         timeout-minutes: 30
         run: |
           set -euo pipefail

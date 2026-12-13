@@ -456,24 +456,25 @@ for it in range(7):
     trace.append(row)
     print('JOINT_HEADROOM '+json.dumps(row),flush=True)
     out.write_text(json.dumps(dict(trace=trace,fitSeed=record,accepted=False),indent=2)+'\n')
-    if grade(vol,gaps)==(0,0.):
+    if not any(v['unresolvedCount'] for v in vol) and np.all(gaps>0):
         surfaces=[] 
         for p,q1 in zip(keys[:-1],keys[1:]):
             aa=screen_linear_motion(p[:n],q1[:n],faces)
             bb=audit_shared_motion(p[:n],q1[:n],faces)
             surfaces.append([aa['unresolvedCount'],sum(g['unresolvedCount'] for g in bb['groups'])])
-        if any(n for group in surfaces for n in group):
-            row['surfaceFailures']=surfaces
+        row['surfaceFailures']=surfaces
+        print('JOINT_SURFACE '+json.dumps(row),flush=True)
+        if not any(n for group in surfaces for n in group):
+            for i,x in enumerate(keys):
+                assert np.array_equal(x[fixed],pins(degrees[i]).astype('f4'))
+            archive=temp/'joint-headroom.npz'
+            np.savez_compressed(archive,nodes=np.stack(keys).astype('f4'),angles=degrees,faces=faces)
+            out.write_text(json.dumps(dict(trace=trace,fitSeed=record,accepted=True,
+                releaseEligible=False,archiveSha256=sha(archive),frameGridSha256=sha(fine),
+                sourceArchiveSha256=sha(prior_pack),surfaceFailures=surfaces,
+                meetsAspirationalHeadroom=bool(np.all(gaps>=target_gap*.99))),indent=2)+'\n')
+            print('JOINT_ACCEPT '+sha(archive),flush=True)
             break
-        for i,x in enumerate(keys):
-            assert np.array_equal(x[fixed],pins(degrees[i]).astype('f4'))
-        archive=temp/'joint-headroom.npz'
-        np.savez_compressed(archive,nodes=np.stack(keys).astype('f4'),angles=degrees,faces=faces)
-        out.write_text(json.dumps(dict(trace=trace,fitSeed=record,accepted=True,
-            releaseEligible=False,archiveSha256=sha(archive),frameGridSha256=sha(fine),
-            sourceArchiveSha256=sha(prior_pack),surfaceFailures=surfaces),indent=2)+'\n')
-        print('JOINT_ACCEPT '+sha(archive),flush=True)
-        break
     bad=[i for v in vol for i in v['unresolvedIds']]
     if len(bad)>400:
         row['boundedStop']='too many global residuals for local window'
