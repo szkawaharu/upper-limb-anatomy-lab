@@ -130,5 +130,8 @@ def compute(x,y):
     return [go(M,1e-8,1e6),go(M,.95,1.05),np.union1d(go(L,-1e6,1.05),go(H,.95,1e6))]
 for k,a0 in enumerate(pp['angles'][:-1]):
     base=compute(p[k],p[k+1]); aft=compute(q[k],q[k+1])
-    print(json.dumps(dict(angle=float(a0),base=list(map(len,base)),candidate=list(map(len,aft)),
-      newlyFlagged=[np.setdiff1d(y,x).tolist() for x,y in zip(base,aft)])),flush=True)
+    revbase=compute(p[k+1],p[k]); revaft=compute(q[k+1],q[k])
+    assert all(np.array_equal(u,v) for u,v in zip(base+aft,revbase+revaft))
+    new=[np.setdiff1d(y,x).tolist() for x,y in zip(base,aft)]
+    print(json.dumps(dict(angle=float(a0),base=list(map(len,base)),candidate=list(map(len,aft)),newlyFlagged=new,reverseIdentical=True)),flush=True)
+    assert not any(new)
