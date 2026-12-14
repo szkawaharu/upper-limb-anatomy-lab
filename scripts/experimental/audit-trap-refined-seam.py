@@ -7,7 +7,7 @@ from linear_shared_feature import audit_shared_motion
 from continuous_bone_triangle_depth import screen_triangle_depth,synthetic
 from material_pose import boundary_targets,material_to_world
 
-root=Path('test-results');out=root/'refined-seam';out.mkdir()
+root=Path('test-results');out=root/'refined-seam';out.mkdir(exist_ok=True)
 read=lambda p:json.loads(p.read_text())
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 z=root/'wide'/'diagnostic-passage.npz'
