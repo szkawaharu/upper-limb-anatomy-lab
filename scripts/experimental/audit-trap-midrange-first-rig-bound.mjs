@@ -149,7 +149,7 @@ for(const ids of intervals){
   if(advance1525||advance16) assert.ok(pointBoundMm<.05,'insufficient bone motion reserve');
   rows.push({fromIndex:i,toIndex:j,pointBoundMm,pivotBoundMm,sampleMaxMm});
 }
-assert.equal(rows.length,nextGrid?grid.poses.length-1:advance16?9:advance1525?3:advance15?12:reverse13?9:(advance13||beyondSecond)?2:beyondMode?1:returnMode?27:waypointMode?4:pilotMode?8:6);
+assert.equal(rows.length,midFirst?2:nextGrid?grid.poses.length-1:advance16?9:advance1525?3:advance15?12:reverse13?9:(advance13||beyondSecond)?2:beyondMode?1:returnMode?27:waypointMode?4:pilotMode?8:6);
 const summary={bone,gridSha256:sha(source),intervals:rows.length,atlasVertices:vertexCount,radiusMm,acFromScMm,
   worst:rows.reduce((a,b)=>b.pointBoundMm>a.pointBoundMm?b:a),
   derivation:'linked SC/AC cubic Hermite derivatives and rotation-matrix chord bound',
