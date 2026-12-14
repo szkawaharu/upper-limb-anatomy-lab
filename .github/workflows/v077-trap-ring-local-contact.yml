@@ -73,7 +73,7 @@ jobs:
           done
           mkdir -p test-results/ring-contact
           (cd test-results/wide && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python ../../experiment/scripts/experimental/probe-trap-ring-local.py) | tee test-results/ring-contact/local.jsonl
-          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=experiment/scripts/experimental python experiment/scripts/experimental/audit-trap-remesh-gradient-85-90-contact.py
+          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=experiment/scripts/experimental python experiment/scripts/experimental/audit-trap-ring-local-contact.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
