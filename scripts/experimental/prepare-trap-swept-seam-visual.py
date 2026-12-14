@@ -13,9 +13,9 @@ assert c['sourceSha256']==sha(src) and c['rigSha256']==sha(rig)
 assert len(c['rows'])==40 and all(row['passed'] for row in c['rows'])
 with np.load(src,allow_pickle=False) as d:
     nodes=d['nodes'];angles=d['angles'].tolist();faces=d['faces']
-endpoint=r/'swept-fit'/'refined'/'wide'/'ring-swept-repaired.npz'
+endpoint=r/'swept-contact'/'refined'/'wide'/'ring-swept-repaired.npz'
 assert sha(endpoint)=='eb881019924491a9368dab4aa801f0600521e966cd31239d21459b66424d650d'
-seam=read(r/'swept-contact'/'wide-contact.json')
+seam=read(r/'swept-contact'/'refined-seam'/'wide-contact.json')
 assert seam['allAssignedBoneIntervalsPassed'] and not seam['releaseEligible'] and not seam['volumeCertified']
 assert len(seam['rows'])==4 and all(row['passed'] for row in seam['rows'])
 assert seam['rigSha256']==sha(rig) and seam['sourceSha256']==sha(src)
