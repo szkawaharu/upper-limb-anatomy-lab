@@ -63,7 +63,7 @@ jobs:
         timeout-minutes: 38
         run: |
           set -euo pipefail
-          python -m py_compile experiment/scripts/experimental/audit-trap-remesh-gradient-85-90-contact.py
+          python -m py_compile experiment/scripts/experimental/{probe-trap-ring-local,audit-trap-ring-local-contact}.py
           python -m pip install -r baseline/scripts/calibration/requirements.txt
           mkdir -p /tmp/upper-limb-atlas
           for record in FMA13322:f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be FMA13395:c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b; do
