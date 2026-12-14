@@ -29,7 +29,6 @@ jobs:
               [15611451750,46894433693,'v077-trap-band','d61ab773022c2ea4c78c77389e056effbbf019d9887c3460b688d8e87539e332'],
               [16710144420,49195596411,"v077-trap-remesh-gradient-85-90","4cf388fcb41f938a11ec458a6f5c17cad072bd0fcd02be33e154f0717a491d86"],
               [16711503788,49198870434,"v077-trap-remesh-gradient-85-90-contact","35c24b6c9830b6cdb6057ec60e7ecc3897d0fd5fe1395b2f27559e8f45770d44"],
-              [16725182268,49231820391,"v077-trap-refined-seam","b9ae2136d0921477b5e3d48150ae39d4720e0cdb77ba01ab86891c986dbf7772"],
               [16727695495,49235587314,"v077-trap-refined-seam","04381b2033b4114cca068d3506f56e3a00a1451e6a481baf090bef6d6abbfdcc"],
               ]){
               const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
@@ -60,12 +59,6 @@ jobs:
           run-id: 48568945690
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: test-results/wide-ninety/
-      - uses: actions/download-artifact@v4
-        with:
-          name: v077-trap-refined-seam
-          run-id: 49231820391
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: test-results/swept-fit/
       - uses: actions/download-artifact@v4
         with:
           name: v077-trap-refined-seam
