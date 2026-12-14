@@ -149,16 +149,26 @@ def fit_gradient(z0,neighbor):
         return score,(gf*hx[:,None]).ravel()
     z=np.zeros(nfree*3)
     f,g=objective(z)
-    d=np.sin(np.arange(z.size)+.5)
-    eps=2e-5
-    finite=(objective(z+eps*d)[0]-objective(z-eps*d)[0])/(2*eps)
-    np.testing.assert_allclose(finite,g@d,rtol=1e-3,atol=1e-7)
+    # The active hinge sets can change across a broad finite-difference
+    # step. Confirm the same analytical directional derivative on a
+    # converging submicrometre scale, retaining the original error limit.
+    discrepancies=[]
+    for phase in (.5,1.4):
+        d=np.sin(np.arange(z.size)+phase)
+        analytic=float(g@d)
+        probes=[]
+        for eps in (1e-6,2e-7,5e-8):
+            finite=(objective(z+eps*d)[0]-objective(z-eps*d)[0])/(2*eps)
+            probes.append(float(finite))
+        print('GRADIENT_PROBE '+json.dumps(dict(phase=phase,analytic=analytic,central=probes)),flush=True)
+        np.testing.assert_allclose(probes[-2:],analytic,rtol=1e-3,atol=1e-7)
+        discrepancies.append(max(abs(p-analytic) for p in probes[-2:]))
     cap=bounds_physical/np.repeat(hx,3)
     res=minimize(objective,z,jac=True,method='L-BFGS-B',bounds=np.c_[-cap,cap],
                  options=dict(maxiter=48,maxls=24,ftol=3e-12,gtol=3e-9,maxcor=7))
     candidate=pack(res.x)
     return candidate,dict(initial=float(f),final=float(res.fun),iterations=int(res.nit),
-                          status=int(res.status),directionalProbeError=float(abs(finite-g@d)))
+                          status=int(res.status),directionalProbeError=max(discrepancies))
 
 from linear_shared_feature import audit_shared_motion
 track=r/'path'/'remesh-diagnostic-poses.npz'
