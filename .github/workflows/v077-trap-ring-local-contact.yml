@@ -59,7 +59,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Screen both exact bone meshes
+      - name: Verify independent separation and both exact bone meshes
         timeout-minutes: 38
         run: |
           set -euo pipefail
