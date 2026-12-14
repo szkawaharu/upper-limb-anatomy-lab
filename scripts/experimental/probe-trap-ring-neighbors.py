@@ -4,8 +4,8 @@ from pathlib import Path
 import hashlib,json
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, minimize
-from fixed_axis import axes_at,oriented_gaps,certify_batch
-from shared_axis import certify_shared
+from linear_swept_separation import axes_at,oriented_gaps,certify_batch
+from linear_shared_feature import certify_shared
 
 def pinned(name,h):
     if hashlib.sha256(Path(name).read_bytes()).hexdigest()!=h: raise ValueError(name)
