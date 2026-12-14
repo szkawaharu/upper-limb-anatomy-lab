@@ -1,0 +1,85 @@
+name: v0.77 verify varying interior relief without changing the displayed surface
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-interior-stage2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: experiment
+      - uses: actions/checkout@v4
+        with:
+          ref: 2e006ddb19dad6c4c345b98a97ce766a257b13b2
+          path: baseline
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for(const [id,run,name,digest] of [
+              [16710144420,49195596411,"v077-trap-remesh-gradient-85-90","4cf388fcb41f938a11ec458a6f5c17cad072bd0fcd02be33e154f0717a491d86"],
+              [16692733359,49153702325,"v077-trap-posed-material-bounds","1389cd35302a8364c701dc9b7ab24919115d83d7b767c452631227acc07d2208"],
+              [16721803998,49223985625,"v077-trap-ring-local-contact","f6aceaeddd503177037b7e3bebd48bb5d7c5cfa783c51bd1043f34a091621b8d"],
+              [16739852381,49265824427,"v077-trap-varying-interior","efea2831d71a75a4bc99897c3144544ac194787a7ec76849e56fe81b76c120eb"],
+              ]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+digest)
+                throw Error('Unexpected immutable volume fixture or seed');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-remesh-gradient-85-90
+          run-id: 49195596411
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/wide/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-posed-material-bounds
+          run-id: 49153702325
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/mass/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-ring-local-contact
+          run-id: 49223985625
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/refined/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-varying-interior
+          run-id: 49265824427
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/region/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reproduce the interior-only path and verify both directions
+        run: |
+          set -euo pipefail
+          python -m pip install numpy==2.3.5 scipy==1.17.0
+          python -m py_compile experiment/scripts/experimental/verify-trap-interior-stage2.py
+          cp test-results/{mass/reference-density-envelopes.npz,refined/wide/binding-cell-refined.npz,region/region-varying-1.npz} test-results/wide/
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH="$PWD/experiment/scripts/experimental"
+          script="$PWD/experiment/scripts/experimental/verify-trap-interior-stage2.py"
+          cd test-results/wide
+          {
+            for k in $(seq 0 10); do python "$script" fit "$k"; done
+            python "$script" assemble '[1,1,1,1,1,1,1,1,1,1,1]' interior-stage2.npz
+            echo '49f5f1631e744fe6c87962e2af6613489b56d233879d3db23c1a4d7637bee5de  interior-stage2.npz' | sha256sum -c
+            python "$script" screen interior-stage2.npz
+            echo 'DIAGNOSTIC_ONLY volumeCertified=false releaseEligible=false'
+          } | tee interior-stage2-log.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-interior-stage2
+          path: |
+            test-results/wide/interior-stage2-log.jsonl
+            test-results/wide/interior-stage2.npz
+          if-no-files-found: error
