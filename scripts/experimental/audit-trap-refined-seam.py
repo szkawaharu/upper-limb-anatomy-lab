@@ -27,8 +27,8 @@ assert [p['elev'] for p in poses]==[89.5,90.0]
 before=nodes[-2:].copy()
 nodes=before.copy()
 assert sha(z)=='633c365b893f3de896a7d9419f7598e9a712b4e0c0f1866d88277a9f4cd5c628'
-trial=root/'refined'/'wide'/'ring-refined-static-only.npz'
-assert sha(trial)=='b4d65bff8d2d655626833de2793295d2ff9832729733b12194b1e75b125bee67'
+trial=root/'refined'/'wide'/'ring-swept-repaired.npz'
+assert sha(trial)=='eb881019924491a9368dab4aa801f0600521e966cd31239d21459b66424d650d'
 with np.load(trial,allow_pickle=False) as f:
     assert float(f['angle'])==90. and np.array_equal(f['faces'],faces)
     assert f['nodes'].dtype==np.dtype('float32')
