@@ -1,4 +1,4 @@
-name: v0.77 verify seam into refined ninety-degree pose
+name: v0.77 verify continuously fitted ninety-degree seam
 on:
   push:
     branches: [redesign/v077-muscle]
@@ -85,10 +85,16 @@ jobs:
             bone=${item%:*}; id=${item#*:}
             (cd experiment && node scripts/experimental/audit-v077-trap-edge-rig-bound.mjs ../test-results/rig/targets.json "/tmp/upper-limb-atlas/$id.stl" "$bone" "../test-results/rig/85-90-$bone.json" --30-to-90-bridge 264776596c2954b30cc36d5d52232feb25e260773a65da53a0124e54e77d912f)
           done
+          cp test-results/wide/diagnostic-passage.npz test-results/mass/reference-density-envelopes.npz test-results/refined/wide/
+          mkdir -p test-results/refined-seam
+          (cd test-results/refined/wide && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python ../../../experiment/scripts/experimental/fit-trap-swept-seam.py) | tee test-results/refined-seam/fit.jsonl
+          test -f test-results/refined/wide/ring-swept-repaired.npz
           OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=experiment/scripts/experimental python experiment/scripts/experimental/audit-trap-refined-seam.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: v077-trap-refined-seam
-          path: test-results/refined-seam/
+          path: |
+            test-results/refined-seam/
+            test-results/refined/wide/ring-swept-repaired.npz
           if-no-files-found: error
