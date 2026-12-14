@@ -1,4 +1,4 @@
-name: v0.77 screen shoulder neighborhood against both bones
+name: v0.77 audit refined shoulder region against both bones
 on:
   push:
     branches: [redesign/v077-muscle]
@@ -27,6 +27,8 @@ jobs:
               [16414949471,48568945690,"v077-trap-30-to-90-rig","f5cdbd7607cccb69660a60084140780b20e17cc701a8988b8e313ff4a4cb51e7"],
               [16710144420,49195596411,"v077-trap-remesh-gradient-85-90","4cf388fcb41f938a11ec458a6f5c17cad072bd0fcd02be33e154f0717a491d86"],
               [16692733359,49153702325,"v077-trap-posed-material-bounds","1389cd35302a8364c701dc9b7ab24919115d83d7b767c452631227acc07d2208"],
+              [16691770880,49150483128,"v077-trap-posed-45-conforming-cage","9a00e9fee5fdd10b78e459680f172444e19d6541ff85d12c0ea1cd0f368ff9d8"],
+              [16720855750,49219732414,"v077-trap-ring-local-contact","9cbbba9b4eb07e88c83e2b561718999968f00585cbf07697665dd58ca916615b"],
               ]){
               const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
               if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+digest)
@@ -56,6 +58,18 @@ jobs:
           run-id: 49153702325
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: test-results/wide/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-posed-45-conforming-cage
+          run-id: 49150483128
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/wide/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-ring-local-contact
+          run-id: 49219732414
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/region-seed/
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -63,7 +77,7 @@ jobs:
         timeout-minutes: 38
         run: |
           set -euo pipefail
-          python -m py_compile experiment/scripts/experimental/{probe-trap-ring-neighbors,audit-trap-ring-local-contact}.py
+          python -m py_compile experiment/scripts/experimental/{probe-trap-refined-shoulder-region,audit-trap-ring-local-contact}.py
           python -m pip install -r baseline/scripts/calibration/requirements.txt
           mkdir -p /tmp/upper-limb-atlas
           for record in FMA13322:f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be FMA13395:c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b; do
@@ -72,13 +86,15 @@ jobs:
             printf '%s  %s\n' "$digest" "/tmp/upper-limb-atlas/$file.stl" | sha256sum -c
           done
           mkdir -p test-results/ring-contact
-          (cd test-results/wide && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python ../../experiment/scripts/experimental/probe-trap-ring-neighbors.py) | tee test-results/ring-contact/local.jsonl
-          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=experiment/scripts/experimental python experiment/scripts/experimental/audit-trap-ring-local-contact.py --neighbor-trial
+          cp test-results/region-seed/wide/ring-21-static-only.npz test-results/wide/
+          (cd test-results/wide && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python ../../experiment/scripts/experimental/probe-trap-refined-shoulder-region.py) | tee test-results/ring-contact/local.jsonl
+          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=experiment/scripts/experimental python experiment/scripts/experimental/audit-trap-ring-local-contact.py --refined-region
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: v077-trap-ring-local-contact
           path: |
             test-results/ring-contact/
-            test-results/wide/ring-21-static-only.npz
+            test-results/wide/ring-refined-static-only.npz
+            test-results/wide/binding-cell-refined.npz
           if-no-files-found: error
