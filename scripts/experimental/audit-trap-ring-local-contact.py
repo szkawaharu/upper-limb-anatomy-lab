@@ -1,6 +1,6 @@
 """Compare an isolated 90-degree ring change against both bone surfaces."""
 from pathlib import Path
-import hashlib,json,numpy as np,trimesh
+import hashlib,json,sys,numpy as np,trimesh
 from continuous_bone_triangle_depth import screen_triangle_depth,synthetic
 from material_pose import boundary_targets,material_to_world
 
@@ -21,12 +21,14 @@ g=root/'rig'/'targets.json'
 assert sha(g)=='264776596c2954b30cc36d5d52232feb25e260773a65da53a0124e54e77d912f'
 [pose]=[p for p in read(g)['poses'] if p['elev']==90 and p['plane']==0]
 seed=nodes[-1]
-trial=root/'wide/ring-local-static-only.npz'
+neighbor_trial=sys.argv[1:]==['--neighbor-trial']
+assert neighbor_trial or not sys.argv[1:]
+trial=root/'wide'/('ring-21-static-only.npz' if neighbor_trial else 'ring-local-static-only.npz')
 with np.load(trial,allow_pickle=False) as c:
     assert float(c['angle'])==90 and np.array_equal(c['faces'],faces)
     candidate=c['nodes'].astype(float)
 changed=np.flatnonzero(np.any(candidate!=seed,axis=1))
-assert sorted(changed.tolist())==[2369,2662,2663,2664]
+assert sorted(changed.tolist())==([2363, 2365, 2368, 2369, 2371, 2372, 2639, 2643, 2656, 2657, 2658, 2659, 2660, 2662, 2663, 2664, 2667, 2668, 2670, 24457, 25424] if neighbor_trial else [2369,2662,2663,2664])
 for v in (seed,candidate):
     assert pose['plane']==0 and np.array_equal(v[fixed],boundary_targets(rest,fixed,classes,pose,center,scale).astype('f4'))
 cal=read(Path('experiment/docs/validation/v076/source-bones/browser-numeric/rig-calibration.json'))
@@ -62,5 +64,5 @@ for key,label,file,digest in [('b','clavicle','FMA13322.stl','f340050375ea4397a8
         unresolved=val['unresolvedCells']))
 record=dict(seedSha256=sha(z),candidateSha256=sha(trial),rows=results,
     bothPassed=all(r['passed'] for r in results),releaseEligible=False)
-(out/'ring-contact.json').write_text(json.dumps(record,indent=2,allow_nan=False)+'\n')
+(out/('ring-21-contact.json' if neighbor_trial else 'ring-contact.json')).write_text(json.dumps(record,indent=2,allow_nan=False)+'\n')
 print(json.dumps(record,allow_nan=False),flush=True)
