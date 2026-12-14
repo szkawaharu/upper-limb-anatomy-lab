@@ -4,7 +4,7 @@ import hashlib,json,numpy as np,trimesh
 from continuous_bone_triangle_depth import screen_triangle_depth,synthetic
 from material_pose import boundary_targets,material_to_world
 
-root=Path('test-results');out=root/'ring-contact';out.mkdir()
+root=Path('test-results');out=root/'ring-contact';out.mkdir(exist_ok=True)
 read=lambda p:json.loads(p.read_text())
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 z=root/'wide'/'diagnostic-passage.npz'
@@ -58,7 +58,7 @@ for key,label,file,digest in [('b','clavicle','FMA13322.stl','f340050375ea4397a8
     val=screen_triangle_depth(rest[faces],world[0][faces],world[1][faces],
         b['q'],b['q'],b['p'],b['p'],scale,restore,signed,tolerance=.100,relative_bound=True)
     results.append(dict(bone=label,passed=val['allTriangleDepthIntervalsWithinGuard'],
-        upperMm=val['maxCertifiedUpperIncreaseMm'],observedMm=val['maxObservedIncreaseMm'],
+        upperMm=val['maxCertifiedUpperIncreaseMm'] if val['allTriangleDepthIntervalsWithinGuard'] else None,observedMm=val['maxObservedIncreaseMm'],
         unresolved=val['unresolvedCells']))
 record=dict(seedSha256=sha(z),candidateSha256=sha(trial),rows=results,
     bothPassed=all(r['passed'] for r in results),releaseEligible=False)
