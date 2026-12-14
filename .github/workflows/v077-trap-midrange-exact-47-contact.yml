@@ -148,7 +148,7 @@ jobs:
                       value[ii]=np.where(bone.contains(q[ii]),dist,-dist)
                   return value
               rigpath=root/'moving-bone'/'rig'/f'46-48-{label}.json'
-              expect={'clavicle':'74079e53332e24c41b0fa022766cdec37f75e81137e1aee42615ebbabdef30f1','scapula':'a60aeabd295ac84697df6f785cfbadfb9c42c3bf025939ceb8444264dbb'}
+              expect={'clavicle':'74079e53332e24c41b0fa022766cdec37f75e81137e1aee42615ebbabdef30f1','scapula':'a60aeabd295ac84697df6f785cfbadfb9c42c3bf025939cd897ceb8444264dbb'}
               assert sha(rigpath)==expect[label]
               rig=read(rigpath)
               assert rig['bone']==label and rig['gridSha256']==sha(g)
