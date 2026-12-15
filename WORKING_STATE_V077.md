@@ -4,6 +4,11 @@
 
 最優先は僧帽筋上部の局所変形と三角筋中部の局所体積。v0.76で検証した右肩甲挙筋の限定研究経路、ハイライト、自動フィット初期OFFを維持する。
 
+## 12月15日 19:30 JST：体積をまとめて補正した候補が接触検査に合格
+
+- 50°の形状と骨への付着位置を固定したまま、体積基準外だった63箇所のうち35箇所を補正した候補が[鎖骨・肩甲骨との接触および筋表面の交差検査](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/49513960646)に合格。体積は元の要素28箇所と置き換え16領域が残る。[この候補のブラウザ比較](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/49519129965)を実行中。
+- 先に1箇所だけ追加で補正した候補は、[50〜51°のブラウザ往復](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/49513712623)で目立つめくれがなく、同じ角度の往復画像も一致した。残る領域は周辺と合わせて調整中。全可動域・実機は未確認で、公開版は変更していない。
+
 ## 12月15日 19:00 JST：50〜51°の残りをまとめて補正
 
 - 50°の形状と付着位置は固定。追加した1箇所は体積検査と[骨との接触・筋表面の交差検査](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/49508374378)に合格した。[同じ候補のブラウザ表示](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/49513712623)を再確認中。
