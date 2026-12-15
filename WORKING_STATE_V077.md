@@ -4,6 +4,11 @@
 
 最優先は僧帽筋上部の局所変形と三角筋中部の局所体積。v0.76で検証した右肩甲挙筋の限定研究経路、ハイライト、自動フィット初期OFFを維持する。
 
+## 12月15日 15:30 JST：50〜51°の表示を確認、50°の微修正を比較中
+
+- 元の50°を使った[50〜51°の往復](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/49472004119)は骨との接触および筋表面の交差検査に合格。[通常表示相当のWebKit](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/49475490374)で背面・斜め各9姿勢を比較し、確認した姿勢には目立つめくれや輪郭の急変がなかった。同角度の往復画像と前の50°の表示が一致した。
+- 50°で体積に外れがあった箇所への変更は、付着を固定し、動かす外側の頂点を2点（約0.0043 mm以内）に限定した候補で[49.5〜50.5°の骨との接触・筋表面の交差検査](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/49475909862)に合格。この候補自体の[表示比較](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/49480118034)は実行中。内部の複数箇所の補正は重なる範囲も合わせて再検査しており、50°の全体体積、全可動域と実機は未合格。公開版・既存プレビューは変更しない。
+
 ## 12月15日 14:30 JST：49.5〜50°を通常表示で確認
 
 - [49.5〜50°の往復](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/49464100347)は筋表面の交差がなく、鎖骨・肩甲骨との接触は4件とも基準内。[通常表示相当のWebKit比較](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/49467635963)では背面・斜め各5姿勢で、僧帽筋を表示したまま目立つめくれや輪郭の急変は見られなかった。同じ角度の往復画像と、49.5°で前の試作画像が一致。
