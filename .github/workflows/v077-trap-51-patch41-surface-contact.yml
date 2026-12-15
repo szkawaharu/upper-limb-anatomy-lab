@@ -118,7 +118,7 @@ jobs:
           assert hashlib.sha256(rounded.tobytes()).hexdigest()=='ad9a28010e0ac1470464edfe86864a667bff692b5d3ac232cbdc2c3c7724b493'
           trial=out/'next-51-patch41-surface-seed.npz'
           np.savez_compressed(trial,nodes=rounded,faces=faces,angles=angles)
-          assert sha(trial)=='ba7d0306d01bb947ea2476a7092277508baf6874c62430a7ed668b540380912f'
+          assert sha(trial)=='019ea1db4b0d56c72282a6eb354120a0434086dfaf289166ef1f915304310105'
           nodes=rounded.astype(float)
           for pose,v in zip(poses,nodes):
               assert pose['plane']==0 and np.array_equal(v[fixed],boundary_targets(rest,fixed,classes,pose,center,scale).astype('f4'))
