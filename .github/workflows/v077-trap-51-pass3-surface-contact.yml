@@ -1,0 +1,191 @@
+name: v0.77 independently screen the 50 to 51 degree combined internal-and-surface local corrections
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-51-pass3-surface-contact.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: experiment
+      - uses: actions/checkout@v4
+        with:
+          ref: 2e006ddb19dad6c4c345b98a97ce766a257b13b2
+          path: baseline
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for(const [id,run,name,digest] of [
+              [15611451750,46894433693,"v077-trap-band","d61ab773022c2ea4c78c77389e056effbbf019d9887c3460b688d8e87539e332"],
+              [16414949471,48568945690,"v077-trap-30-to-90-rig","f5cdbd7607cccb69660a60084140780b20e17cc701a8988b8e313ff4a4cb51e7"],
+              [16865372417,49513960646,"v077-trap-51-pass2-surface-contact","caee057627369336740c2e7a4d9828b39a51b2127a26c8f4232f3cee9d989e3c"],
+              [16853536824,49485450850,"v077-trap-50-combined-shell-contact","3d07f28875492b984538fe047edb2f652599b2b850b01d687c03132e94578de3"],
+              ]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+digest)
+                throw Error('Unexpected immutable source or rig fixture');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-band
+          run-id: 46894433693
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/pilot/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-30-to-90-rig
+          run-id: 48568945690
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/rig/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-51-pass2-surface-contact
+          run-id: 49513960646
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/raw/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-50-combined-shell-contact
+          run-id: 49485450850
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/source/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rebuild candidate and screen both exact bone meshes
+        timeout-minutes: 38
+        run: |
+          set -euo pipefail
+          python -m pip install -r baseline/scripts/calibration/requirements.txt
+          mkdir -p /tmp/upper-limb-atlas test-results/midrange-contact
+          for record in FMA13322:f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be FMA13395:c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b; do
+            file=${record%:*}; digest=${record#*:}
+            curl --fail --retry 3 -sSL "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$file.stl" -o "/tmp/upper-limb-atlas/$file.stl"
+            printf '%s  %s\n' "$digest" "/tmp/upper-limb-atlas/$file.stl" | sha256sum -c
+          done
+          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=experiment/scripts/experimental python - <<'PY'
+          """Audit revised shoulder-surface candidate, diagnostic only."""
+          from pathlib import Path
+          import hashlib,json,numpy as np,trimesh
+          from linear_swept_separation import screen_linear_motion
+          from linear_shared_feature import audit_shared_motion
+          from continuous_bone_triangle_depth import screen_triangle_depth,synthetic
+          from material_pose import boundary_targets,material_to_world
+          
+          root=Path('test-results');out=root/'midrange-contact';out.mkdir(exist_ok=True)
+          read=lambda p:json.loads(p.read_text())
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          base=root/'source'/'next-50-combined-shell-trial.npz'
+          assert sha(base)=='395a32c28a18cdc079dc55d9fc33f9fe3ed57e56ad26d78f1555b4c743b42c31'
+          raw=root/'raw'/'next-51-pass2-surface-seed.npz'
+          assert sha(raw)=='b9914d2925a3429b45692170412d24c7cc9f4adb58aa78645ec11d0f93eaa180'
+          with np.load(root/'pilot/reference/cage.npz',allow_pickle=False) as c:
+              rest=c['nodes'];faces=c['sourceFaces'];classes=c['classes'];fixed=np.flatnonzero(classes>=0)
+              scale=float(c['worldUnitsPerMm']);center=c['centerWorld'];n=len(c['sourcePoints'])
+          g=root/'rig'/'targets.json'
+          assert sha(g)=='264776596c2954b30cc36d5d52232feb25e260773a65da53a0124e54e77d912f'
+          angles=[50.,50.5,51.]
+          poses=[v for v in read(g)['poses'] if v['elev'] in angles]
+          assert [v['elev'] for v in poses]==angles and [v['index'] for v in poses]==[40,41,42]
+          with np.load(base,allow_pickle=False) as a,np.load(raw,allow_pickle=False) as b:
+              assert a['angles'].tolist()==[49.5,50.,50.5] and b['angles'].tolist()==angles
+              assert np.array_equal(faces,a['faces']) and np.array_equal(faces,b['faces'])
+              assert np.array_equal(a['nodes'][1],b['nodes'][0])
+              rounded=b['nodes'].copy()
+              selected=[223,234,322,425,431,571,611,665,668,669,733,736,742,757,758,766,793,866,904,905,907,911,913,1048,1051,1052,1053,1054,1066,1067,1282,1283,1289,1296,1481,1486,1598,1831,1847,1849,2079]
+              assert all(classes[v]<0 and v in faces for v in selected)
+              assert np.array_equal(rounded[1:,selected],[[[49.730567932128906,-32.77284622192383,13.37905216217041],[49.50075149536133,-32.499305725097656,14.207452774047852],[47.4807014465332,-32.687625885009766,14.467345237731934],[43.538848876953125,-34.33436584472656,12.257112503051758],[45.01029586791992,-38.98539733886719,14.244511604309082],[44.2156982421875,-39.234954833984375,14.569438934326172],[43.288455963134766,-35.10429000854492,1.9793140888214111],[41.86819076538086,-34.318809509277344,13.989265441894531],[40.89930725097656,-39.929710388183594,17.732851028442383],[40.93567657470703,-40.061729431152344,18.18610382080078],[41.69910430908203,-36.17325210571289,0.5959160327911377],[40.266151428222656,-34.94111633300781,1.4908205270767212],[42.256378173828125,-35.06499481201172,2.6153225898742676],[41.0632438659668,-34.06512451171875,6.897665977478027],[40.94043731689453,-34.02535629272461,7.770484924316406],[40.037513732910156,-34.051029205322266,7.695971488952637],[40.21150588989258,-40.416072845458984,17.3968505859375],[39.65354919433594,-36.470252990722656,-4.357895851135254],[40.275390625,-34.453243255615234,2.340773820877075],[40.421295166015625,-34.77488708496094,2.915994882583618],[39.40648651123047,-34.250335693359375,2.746858835220337],[39.31564712524414,-35.31897735595703,1.2306687831878662],[39.337806701660156,-35.10655975341797,1.367190957069397],[38.796844482421875,-36.900882720947266,-5.547206878662109],[39.43135452270508,-36.43391036987305,-4.732004165649414],[36.9215087890625,-36.06553649902344,-4.5989532470703125],[37.38581848144531,-35.94384002685547,-4.152151584625244],[36.83851623535156,-36.480682373046875,-5.2281494140625],[36.94896697998047,-35.72620391845703,-3.7381091117858887],[37.57905197143555,-35.80970764160156,-2.547595977783203],[36.292510986328125,-36.32807922363281,-5.398236274719238],[35.02650451660156,-36.34675216674805,-5.628939628601074],[35.38642120361328,-35.06584930419922,-4.130359649658203],[35.05632400512695,-35.18814468383789,-3.09781551361084],[33.64274597167969,-40.422035217285156,-3.649074077606201],[34.734954833984375,-35.000858306884766,-3.7510194778442383],[36.32048797607422,-40.02271270751953,-23.700546264648438],[33.494537353515625,-40.71216583251953,-26.69546890258789],[35.202857971191406,-40.05725860595703,-24.307886123657227],[34.87324142456055,-39.3525276184082,-23.466161727905273],[32.97372055053711,-41.726173400878906,-28.650897979736328]],[[49.541568756103516,-32.7313117980957,13.498379707336426],[49.3104133605957,-32.45741271972656,14.325804710388184],[47.292598724365234,-32.64260482788086,14.581587791442871],[43.358795166015625,-34.289520263671875,12.363783836364746],[44.84235763549805,-38.970619201660156,14.352364540100098],[44.054847717285156,-39.22119903564453,14.675209045410156],[43.11470031738281,-35.0746955871582,2.0878405570983887],[41.70903778076172,-34.273868560791016,14.088504791259766],[40.7697639465332,-39.92878723144531,17.82709312438965],[40.80881118774414,-40.0646858215332,18.275625228881836],[41.52756881713867,-36.14492416381836,0.7016516327857971],[40.1043701171875,-34.913719177246094,1.5953195095062256],[42.08182144165039,-35.037200927734375,2.7219815254211426],[40.903106689453125,-34.016117095947266,6.995991230010986],[40.786685943603516,-33.97784423828125,7.866532325744629],[39.888370513916016,-34.002967834472656,7.792327404022217],[40.089073181152344,-40.415496826171875,17.48105239868164],[39.48959732055664,-36.44075393676758,-4.252593517303467],[40.11471939086914,-34.42432403564453,2.4389841556549072],[40.25304412841797,-34.74856185913086,3.024758815765381],[39.25278091430664,-34.21369171142578,2.850477933883667],[39.1417350769043,-35.2818717956543,1.3291054964065552],[39.16539764404297,-35.06971740722656,1.4694828987121582],[38.63601303100586,-36.87063217163086,-5.445554733276367],[39.268123626708984,-36.404422760009766,-4.627083778381348],[36.755775451660156,-36.04106140136719,-4.499514102935791],[37.22010803222656,-35.918365478515625,-4.048501968383789],[36.676204681396484,-36.453857421875,-5.127871990203857],[36.77986145019531,-35.7014274597168,-3.6406257152557373],[37.41043472290039,-35.78371047973633,-2.448770761489868],[36.129085540771484,-36.30343246459961,-5.298061847686768],[34.866416931152344,-36.32081985473633,-5.53131628036499],[35.22028350830078,-35.04425048828125,-4.047109127044678],[34.88761520385742,-35.15584182739258,-2.9982521533966064],[33.482723236083984,-40.4066047668457,-3.5563526153564453],[34.57058334350586,-34.96608352661133,-3.652927875518799],[36.1867790222168,-39.983978271484375,-23.603593826293945],[33.365509033203125,-40.67474365234375,-26.602231979370117],[35.06991958618164,-40.0195198059082,-24.211217880249023],[34.738895416259766,-39.31540298461914,-23.369394302368164],[32.8482780456543,-41.68840026855469,-28.559410095214844]]])
+              rounded[1:,selected]=[[[49.736759185791016,-32.77288055419922,13.375988960266113],[49.497642517089844,-32.49771499633789,14.209776878356934],[47.48213577270508,-32.68828582763672,14.474808692932129],[43.53520965576172,-34.338932037353516,12.261072158813477],[45.030296325683594,-38.9778938293457,14.243301391601562],[44.21418762207031,-39.2356071472168,14.577258110046387],[43.28883361816406,-35.10136413574219,1.9831218719482422],[41.88145065307617,-34.32281494140625,13.999080657958984],[40.909217834472656,-39.92589569091797,17.729999542236328],[40.939109802246094,-40.05874252319336,18.18710708618164],[41.68288040161133,-36.159332275390625,0.6103298664093018],[40.265750885009766,-34.93532180786133,1.4960960149765015],[42.25827407836914,-35.06454086303711,2.612478256225586],[41.106014251708984,-34.053863525390625,6.899155139923096],[40.92910385131836,-33.99424362182617,7.76740837097168],[40.020751953125,-34.05387878417969,7.699878692626953],[40.191505432128906,-40.41228103637695,17.389835357666016],[39.662498474121094,-36.47808074951172,-4.357067108154297],[40.26525115966797,-34.45077133178711,2.344888687133789],[40.42623519897461,-34.77360534667969,2.9170405864715576],[39.3903923034668,-34.24559783935547,2.7458462715148926],[39.31401443481445,-35.30702209472656,1.2426291704177856],[39.33027648925781,-35.09081268310547,1.3796132802963257],[38.80945587158203,-36.89610290527344,-5.528520584106445],[39.442630767822266,-36.44009017944336,-4.729012489318848],[36.94855880737305,-36.07747268676758,-4.579251766204834],[37.42485427856445,-35.95395278930664,-4.121494293212891],[36.86503982543945,-36.49242401123047,-5.232064723968506],[36.98941421508789,-35.73272705078125,-3.7318859100341797],[37.57685470581055,-35.80265426635742,-2.5454463958740234],[36.311798095703125,-36.2898063659668,-5.408517360687256],[35.01736068725586,-36.32282638549805,-5.620179176330566],[35.37983703613281,-35.03849411010742,-4.120314598083496],[35.09074401855469,-35.18281936645508,-3.09002423286438],[33.686824798583984,-40.4135627746582,-3.639353036880493],[34.75410461425781,-34.99018096923828,-3.718766689300537],[36.32319259643555,-40.02041244506836,-23.695695877075195],[33.474544525146484,-40.692291259765625,-26.680137634277344],[35.20606231689453,-40.05442810058594,-24.30255889892578],[34.88359832763672,-39.35356521606445,-23.4639835357666],[32.97285079956055,-41.7224006652832,-28.645479202270508]],[[49.54410934448242,-32.731285095214844,13.497567176818848],[49.308204650878906,-32.45571517944336,14.328629493713379],[47.2942008972168,-32.6434440612793,14.589905738830566],[43.35354232788086,-34.295066833496094,12.368407249450684],[44.86235809326172,-38.96235656738281,14.34740924835205],[44.05193328857422,-39.22224807739258,14.683188438415527],[43.11507034301758,-35.072181701660156,2.0888025760650635],[41.70594787597656,-34.26264190673828,14.098901748657227],[40.76484680175781,-39.9312629699707,17.823713302612305],[40.80937957763672,-40.065673828125,18.272916793823242],[41.529815673828125,-36.135009765625,0.7091475129127502],[40.12042999267578,-34.90872573852539,1.598639726638794],[42.084224700927734,-35.036842346191406,2.7211427688598633],[40.94436264038086,-34.003055572509766,7.001475811004639],[40.77819061279297,-33.94685363769531,7.863226413726807],[39.86461639404297,-34.00399398803711,7.794754505157471],[40.089080810546875,-40.409339904785156,17.474306106567383],[39.499290466308594,-36.443695068359375,-4.25970458984375],[40.1068000793457,-34.422035217285156,2.4480862617492676],[40.25539779663086,-34.747169494628906,3.028548002243042],[39.243099212646484,-34.21205139160156,2.849684953689575],[39.149845123291016,-35.28084945678711,1.3328601121902466],[39.15957260131836,-35.05992126464844,1.4747759103775024],[38.64886474609375,-36.86701202392578,-5.429764270782471],[39.2840690612793,-36.407100677490234,-4.629377841949463],[36.77128601074219,-36.04618453979492,-4.488713264465332],[37.25965118408203,-35.92251968383789,-4.032932281494141],[36.70100784301758,-36.46272277832031,-5.133172988891602],[36.8277473449707,-35.706119537353516,-3.6490581035614014],[37.41709899902344,-35.782657623291016,-2.4486024379730225],[36.137718200683594,-36.27763366699219,-5.301003456115723],[34.858089447021484,-36.29759979248047,-5.519993305206299],[35.21385192871094,-35.01870346069336,-4.023746013641357],[34.92390060424805,-35.16044998168945,-2.9906005859375],[33.522987365722656,-40.396305084228516,-3.545240879058838],[34.59091567993164,-34.9614372253418,-3.6217687129974365],[36.19038772583008,-39.98169708251953,-23.600929260253906],[33.385311126708984,-40.67125701904297,-26.600231170654297],[35.07340621948242,-40.016544342041016,-24.20660400390625],[34.75011444091797,-39.315616607666016,-23.36762046813965],[32.8493537902832,-41.68523406982422,-28.555540084838867]]]
+              assert np.array_equal(rounded[0],a['nodes'][1])
+              assert np.flatnonzero(np.any(rounded[1:]!=b['nodes'][1:],axis=(0,2))).tolist()==selected
+              assert np.max(np.linalg.norm((rounded[1:,selected]-b['nodes'][1:,selected]).astype(float),axis=2))<.051
+          assert hashlib.sha256(rounded.tobytes()).hexdigest()=='69940e52c24a5c0dbd522396430f8d5fdb3d1eabe37ed0d431c9995b96eb6101'
+          trial=out/'next-51-pass3-surface-seed.npz'
+          np.savez_compressed(trial,nodes=rounded,faces=faces,angles=angles)
+          assert sha(trial)=='c1d4618a4975ae27ff4d981eeccf0b8f3d30b773c007e24dc4f7a3b4ae02efb2'
+          nodes=rounded.astype(float)
+          for pose,v in zip(poses,nodes):
+              assert pose['plane']==0 and np.array_equal(v[fixed],boundary_targets(rest,fixed,classes,pose,center,scale).astype('f4'))
+          directions=[(0,1),(1,0),(1,2),(2,1)]
+          geometry=[]
+          for i,j in directions:
+              row=screen_linear_motion(nodes[i],nodes[j],faces)
+              h=audit_shared_motion(nodes[i],nodes[j],faces)
+              geometry.append(dict(angles=[angles[i],angles[j]],distinct=row['unresolvedCount'],shared=sum(q['unresolvedCount'] for q in h['groups'])))
+          (out/'surface.json').write_text(json.dumps(dict(geometry=geometry, candidateSha256=sha(trial),releaseEligible=False),indent=2)+'\n')
+          assert all(x['distinct']==x['shared']==0 for x in geometry),geometry
+          cal=read(Path('experiment/docs/validation/v076/source-bones/browser-numeric/rig-calibration.json'))
+          assert cal['scale']==scale
+          Q=np.array([[-1,0,0],[0,0,1],[0,1,0]],float)
+          offset=np.asarray(cal['landmarks']['SC'])/scale-Q@np.array([-14.91024,-129.66467,1341.37453])
+          synthetic()
+          world=[material_to_world(v[:n],p,center,scale) for v,p in zip(nodes,poses)]
+          results=[]
+          for key,label,file,digest in [('b','clavicle','FMA13322.stl','f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be'),
+                           ('scapula','scapula','FMA13395.stl','c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b')]:
+              path=Path('/tmp/upper-limb-atlas')/file
+              assert sha(path)==digest
+              bone=trimesh.load_mesh(path,process=True)
+              assert bone.is_watertight and bone.is_winding_consistent
+              bone.vertices=np.asarray(bone.vertices)@Q.T+offset-center/scale
+              def signed(q):
+                  lo,hi=bone.bounds
+                  box=np.linalg.norm(np.maximum(np.maximum(lo-q,q-hi),0),axis=1)
+                  value=-box
+                  inside=np.flatnonzero(box==0)
+                  for i in range(0,len(inside),128):
+                      ii=inside[i:i+128]
+                      _,dist,_=trimesh.proximity.closest_point(bone,q[ii])
+                      value[ii]=np.where(bone.contains(q[ii]),dist,-dist)
+                  return value
+              for (i,j) in directions:
+                  fixture=root/'rig'/f'rig-bound-{label}.json'
+                  digests={'clavicle':'451505a86fbe68086398780b4b63ad1f863b21088324a88435f44dbd0fee6eff','scapula':'78bd1fcf9bd51801bbae14cd2f2d7121aab15f296e8112d8b141c6be1715496f'}
+                  assert sha(fixture)==digests[label]
+                  rig=read(fixture)
+                  assert rig['bone']==label and rig['gridSha256']==sha(g)
+                  assert rig['quaternionAndFieldFloatingPointExact'] is False
+                  b0,b1=poses[i][key],poses[j][key]
+                  assert b0['rest']==b1['rest']
+                  x,y=poses[i]['index'],poses[j]['index']
+                  assert rig['poses'][str(x)]==b0 and rig['poses'][str(y)]==b1
+                  [rec]=[v for v in rig['rows'] if (v['fromIndex'],v['toIndex'])==tuple(sorted((x,y)))]
+                  bound=float(rec['pointBoundMm'])
+                  assert 0<=rec['sampleMaxMm']<=bound<.05
+                  reserve=float(np.ceil(bound*1000)/1000)
+                  to_mm=lambda local:(local+np.asarray(b0['rest'])-center)/scale
+                  val=screen_triangle_depth(rest[faces],world[i][faces],world[j][faces],
+                      b0['q'],b1['q'],b0['p'],b1['p'],scale,to_mm,signed,tolerance=.100-reserve,
+                      max_cells=2000000,relative_bound=True)
+                  passing=val['allTriangleDepthIntervalsWithinGuard']
+                  row=dict(bone=label,angles=[poses[i]['elev'],poses[j]['elev']],passed=passing,reserveMm=reserve,
+                     combinedMm=float(val['maxCertifiedUpperIncreaseMm']+reserve) if passing else None,
+                     sampledMm=val['maxObservedIncreaseMm'],unresolved=val['unresolvedCells'])
+                  results.append(row)
+                  print('WIDE_CONTACT '+json.dumps(row,allow_nan=False),flush=True)
+                  (out/'wide-contact.json').write_text(json.dumps(dict(rows=results,candidateSha256=sha(trial),rigSha256=sha(g),releaseEligible=False),indent=2,allow_nan=False)+'\n')
+          summary=dict(rows=results,geometry=geometry,allSurfacePairsCleared=all(v['distinct']==v['shared']==0 for v in geometry),allAssignedBoneIntervalsPassed=len(results)==8 and all(r['passed'] and r['combinedMm']<=.100 for r in results),
+                       candidateSha256=sha(trial),rigSha256=sha(g),releaseEligible=False,volumeCertified=False)
+          (out/'wide-contact.json').write_text(json.dumps(summary,indent=2,allow_nan=False)+'\n')
+          print('WIDE_CONTACT_SUMMARY '+str(summary['allAssignedBoneIntervalsPassed']),flush=True)
+          
+          assert summary['allAssignedBoneIntervalsPassed'] and summary['allSurfacePairsCleared']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-51-pass3-surface-contact
+          path: |
+            test-results/midrange-contact/
+          if-no-files-found: error
+
