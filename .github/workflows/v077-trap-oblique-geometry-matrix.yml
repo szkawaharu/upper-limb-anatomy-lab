@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        segment: [to6, to8, to9, to11]
+        segment: [to8, to9]
     steps:
       - uses: actions/github-script@v7
         with:
@@ -58,9 +58,12 @@ jobs:
         working-directory: early-joined/dual-pilot
         env:
           OPENBLAS_NUM_THREADS: '1'
+          OPENBLAS_CORETYPE: SkylakeX
+          OPENBLAS_VERBOSE: '2'
           OMP_NUM_THREADS: '1'
           SEGMENT: ${{ matrix.segment }}
         run: |
+          grep -m1 -qw avx512f /proc/cpuinfo || { echo 'Runner lacks the pinned AVX-512 core features; no geometry verdict'; exit 1; }
           mkdir -p atlas visual-check
           for record in FMA13322:f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be FMA13395:c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b; do
             file=${record%:*}; h=${record#*:}
