@@ -1,5 +1,11 @@
 # v0.77 筋変形根本改修 — 開発開始
 
+## 12月16日 17:01 JST：52〜53°の往復検査と通常表示に合格
+
+- 第14候補（挙上面0°）は52°の合格形状と付着位置を固定。置き換えていない90,469要素と置き換え75領域について、基準外・未判定ともにゼロ。最後に補正した範囲は厳密な体積検査700件で再確認。検証済み体積データ SHA-256 `4ba1cfeef96e9eba8a6f8a8ddf01ef6c35a73250f4a05c8e7dc206741f18720a`。
+- 同じ表面（SHA-256 `6ca41fdac52556d2b0ff4fbf67d1aa35bee32ea9edc8ec8c9fe0227c1f0e0cc3`）の[鎖骨・肩甲骨との接触8件と交差4件](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/49739805210)に合格。[WebKitの通常表示](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/49744691335)は背面・斜め各9姿勢で同角度の往復画像が一致。52°は前区間と画素差ゼロで、目視でも肩側の目立つめくれは見られなかった。
+- この53°から作った53〜54°の暫定表面も[往復の骨接触・交差](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/49744795922)は合格。局所体積は通常部216箇所と置き換え39領域が基準外のため調整中。全可動域・他の挙上面・実機は未確認。公開版とプレビューは未変更。
+
 ## 12月16日 12:30 JST：僧帽筋上部 52〜53°の第9候補の検証
 
 - 51〜52°（挙上面 0°）では、付着と51°の基準形状を固定し、区間内の局所体積、鎖骨・肩甲骨との接触、表面の交差を往復とも検証済み。[接触・交差の検査](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/49615969047)と[通常表示のWebKit比較](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/49622241305)で、後ろ・斜め各9姿勢の往復画像が一致し、肩側の目立つめくれは見られなかった。
