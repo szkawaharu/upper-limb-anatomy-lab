@@ -388,7 +388,7 @@ jobs:
           seed=root/'plane3-first2-dense-shell.npz'
           assert digest(seed)=='20b54f744434c94b40feb13255bbdf4bf539f949f863d8b10e7e2297a9061bab'
           base=preview/'research/trap-preview/data'
-          assert digest(base/'manifest.json')=='49098e83e00b3d6a0dc344546f07efc97866168a4e5dfe62be34b872abcfab'
+          assert digest(base/'manifest.json')=='49098e83e00b3d6a0dc344546f07efc97866168a4e5a5dfe62be34b872abcfab'
           m=json.loads((base/'manifest.json').read_text());c=np.asarray(m['worldCenter']);s=m['worldUnitsPerMm']
           with np.load(seed,allow_pickle=False) as z:
            assert z['angles'].tolist()==np.linspace(0,2,33).tolist()
