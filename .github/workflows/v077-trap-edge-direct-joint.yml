@@ -232,7 +232,13 @@ jobs:
             }
             const mode=page.locator('#v572Quality');
             assert.equal(await mode.inputValue(),'auto');
-            if(quality==='high')await mode.selectOption('high');
+            // In the archived mobile layout the advanced setting is hidden.
+            // Configure only the high-resolution control lane; leave the default auto lane untouched.
+            if(quality==='high')await mode.evaluate(e=>{
+             if(!Array.from(e.options).some(x=>x.value==='high'))throw Error('Archived page lacks its high-quality option');
+             e.value='high';e.dispatchEvent(new Event('change',{bubbles:true}));
+            });
+            assert.equal(await mode.inputValue(),quality);
             await page.locator('#directJointChoice').selectOption('elev');
             // Select the single-axis fixture; the default two-axis gesture is a different scope.
             await page.locator('#v58Drag2D').evaluate(e=>{e.checked=false;e.dispatchEvent(new Event('change',{bubbles:true}));});
