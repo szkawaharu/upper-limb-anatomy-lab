@@ -1,0 +1,729 @@
+name: v0.77 replay the native shoulder seam with a real two-axis touch gesture
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-native18-motion.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  chromium-native-contour:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for(const [id,run,name,digest] of [
+              [16388217892,48515422286,'v5-edge-high-angle-volume-correction','64396409623abfbf8cb0db108cc96a88015f54f22ec8ba163487e84811e9009f'],
+              [16291676385,48312379015,'trap15-same-model-test-only','f369f9817fdd9acbacd9c8af003a7cd04ada1825f72c96835c784862e91e890a'],
+              [15611451750,46894433693,'v077-trap-band','d61ab773022c2ea4c78c77389e056effbbf019d9887c3460b688d8e87539e332'],
+              [17027793436,49860400280,'v077-trap-edge-neutral-alias','d3133b929e4042a63428cbe64072c531e8d64e8664f447dda1d1b516e10f3c74']
+            ]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired||a.name!==name||a.workflow_run?.id!==run||a.digest!=='sha256:'+digest)throw Error('unexpected immutable input');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-same-model-test-only
+          run-id: 48312379015
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: early-joined/preview/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-band
+          run-id: 46894433693
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: midrange-audit/visual-local/test-results/pilot/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-edge-neutral-alias
+          run-id: 49860400280
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: early-joined/dual-pilot/neutral-alias-pass/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-edge-high-angle-volume-correction
+          run-id: 48515422286
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: early-joined/dual-pilot/plane0-native-archive/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install browser and pinned mesh fixture libraries
+        run: |
+          python -m pip install numpy==2.3.5 scipy==1.17.0 playwright==1.62.0 Pillow==11.3.0
+          python -m playwright install --with-deps chromium
+      - name: Reconstruct pinned candidate and compare archive and trial on the same model
+        working-directory: early-joined/dual-pilot
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OPENBLAS_CORETYPE: SkylakeX
+          OMP_NUM_THREADS: '1'
+        run: |
+          grep -m1 -qw avx512f /proc/cpuinfo || { echo 'Pinned AVX-512 core unavailable; no visual verdict'; exit 1; }
+          mkdir -p atlas visual-check
+          for record in FMA13322:f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be FMA13395:c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b; do
+            file=${record%:*}; h=${record#*:}
+            curl --fail --retry 3 -sSL "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$file.stl" -o "atlas/$file.stl"
+            printf '%s  %s\n' "$h" "atlas/$file.stl" | sha256sum -c
+          done
+          cat > ../../midrange-audit/visual-local/material_pose.py <<'OBLIQUE_LOCAL_0'
+          """Exact mappings between a source-mm material chart and final rigid bones.
+          No joint interpolation or anatomical angle model lives in this module.
+          """
+          import numpy as np
+          from scipy.spatial.transform import Rotation
+          
+          
+          def rigid(frame):
+              R = Rotation.from_quat(frame['q']).as_matrix()
+              t = np.asarray(frame['p']) - R @ np.asarray(frame['rest'])
+              return R, t
+          
+          
+          def material_to_bone(target, key, center, scale):
+              """Row-vector x @ R + t, material mm -> rest bone chart mm."""
+              RA, ta = rigid(target['a'])
+              RB, tb = rigid(target[key])
+              return RA.T @ RB, ((np.asarray(center) @ RA.T + ta - tb) @ RB - center) / scale
+          
+          
+          def material_to_world(nodes, target, center, scale):
+              R, t = rigid(target['a'])
+              return (np.asarray(nodes) * scale + center) @ R.T + t
+          
+          
+          def boundary_targets(rest, fixed, classes, target, center, scale, bone_keys=None):
+              """Rigid attachment regions may refer to any number of final bone frames.
+              Default two-bone data remain compatible; unregistered labels are rejected
+              rather than silently following the material-reference bone.
+              """
+              result = np.asarray(rest)[fixed].copy()
+              labels = np.asarray(classes)[fixed]
+              keys = {0: 'a', 1: 'b'} if bone_keys is None else bone_keys
+              unique = np.unique(labels)
+              for label in unique:
+                  if label not in keys:
+                      raise ValueError('Attachment class has no registered bone: ' + str(label))
+              for label in unique:
+                  key = keys[label]
+                  if key == 'a':
+                      continue
+                  R, t = material_to_bone(target, key, center, scale)
+                  mask = labels == label
+                  result[mask] = (result[mask] - t) @ R.T
+              return result
+          
+          OBLIQUE_LOCAL_0
+          cat > bound-plane0-native-16-to22.mjs <<'INPUT_BOUND_PLANE0_NATIVE_16_TO22'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          for(const id of ['engine/math','anatomy/shoulder-rig-data','engine/joint-frames','engine/pose-field','anatomy/shoulder-pose-field-v076','anatomy/thorax-contact-data-v076','engine/convex-contact','engine/shoulder-kinematics'])await import('../preview/'+id+'.js');
+          const digest=x=>createHash('sha256').update(x).digest('hex');
+          const raw=readFileSync('../preview/docs/validation/v076/contact-rms/rig-calibration.json');
+          assert.equal(digest(raw),'128ba4a142da025d3b392923bd18e4c3ab25fff285e1d0c10010afaa7f590c32');
+          const raw2=readFileSync('plane0-native-archive/high-angle-rig.json');
+          const anchor=JSON.parse(raw2).find(x=>x.angle===16);
+          assert.ok(anchor&&anchor.scale===.00555);
+          const fixture=JSON.parse(raw),model=new ShoulderKinematics.ShoulderModel(fixture);
+          const f=model.field,E=f.elevationKnots,P=f.planeKnots;
+          assert.equal(f.signature,'fnv1a32-6fa804f7');
+          const plane=0, l=P.findIndex((v,k)=>v<=plane&&plane<P[k+1]),scale=fixture.scale,rad=Math.PI/180;
+          assert.ok(l>=0);
+          const norm=v=>Math.hypot(...v),sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+          const add=(a,b)=>a.map((v,i)=>v+b[i]),mix=(a,b,t)=>a.map((v,i)=>v*(1-t)+b[i]*t),unit=a=>a.map(v=>v/norm(a));
+          const align=(a,b)=>dot(a,b)<0?b.map(v=>-v):b;
+          const gap=(a,b)=>4*Math.asin(Math.min(1,norm(sub(unit(a),align(unit(a),unit(b))))/2));
+          function slerp(a,b,t){a=unit(a);b=align(a,unit(b));const q=Math.acos(Math.min(1,Math.max(-1,dot(a,b))));
+           if(q<1e-5)return unit(mix(a,b,t));const v=Math.sin(q);return unit(a.map((e,i)=>(e*Math.sin((1-t)*q)+b[i]*Math.sin(t*q))/v));}
+          const {SC,AC}=fixture.landmarks;
+          const ac=sub(AC,SC).map(v=>v/scale), clavPivot=[-14.91024,-129.66467,1341.37453],
+           scapPivot=add(clavPivot,[-ac[0],ac[2],ac[1]]);
+          const atlas=[['clavicle','FMA13322','f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be',clavPivot],
+           ['scapula','FMA13395','c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b',scapPivot]];
+          const ks=[16,17,18,19,20,21,22], rows=[];
+          function coeff(a,b,c,d,k,K){const h=K[k+1]-K[k],m=k===0?0:(c-a)*h/(K[k+1]-K[k-1]),n=k===K.length-2?0:(d-b)*h/(K[k+2]-K[k]);return [b,m,3*(c-b)-2*m-n,2*(b-c)+m+n];}
+          const value=([y,m,a,b],t)=>y+t*(m+t*(a+t*b));
+          function eff(e,c){
+           const cell=(j)=>f.values[(Math.max(0,Math.min(E.length-1,e))*P.length+Math.max(0,Math.min(P.length-1,j)))*6+c];
+           return value(coeff(cell(l-1),cell(l),cell(l+1),cell(l+2),l,P),(plane-P[l])/(P[l+1]-P[l]));
+          }
+          function cubic(k,c){return coeff(eff(k-1,c),eff(k,c),eff(k+1,c),eff(k+2,c),k,E);}
+          const pose=elev=>{let p=model.pose({elev,plane,axial:0,sync:true,fit:true});assert.equal(p.diagnostics.backend,'validated-field');return p;};
+          for(const [name,key] of [['clavicle','b'],['scapula','scapula']]){
+           const x=pose(16).bones[name],y=anchor[key];
+           for(const k of ['p','q','rest']) assert.ok(norm(sub(x[k],y[k]))<1e-12,[name,k,x[k],y[k]]);
+          }
+          for(const [bone,id,expected,pivot] of atlas){
+           const b=readFileSync('atlas/'+id+'.stl');assert.equal(digest(b),expected);
+           const faceCount=b.readUInt32LE(80); assert.equal(b.length,84+50*faceCount);
+           let radius=0;
+           for(let n=0;n<faceCount;n++)for(let j=0;j<3;j++){const o=96+n*50+j*12;radius=Math.max(radius,norm(sub([b.readFloatLE(o),b.readFloatLE(o+4),b.readFloatLE(o+8)],pivot)))}
+           const radi=radius+1e-7, scap=bone==='scapula';
+           function visit(fromIndex,lo,hi,depth){
+             const i=E.findIndex((v,k)=>v<=lo&&hi<=E[k+1]);assert.ok(i>=0);const h=hi-lo,width=E[i+1]-E[i], u=(lo-E[i])/width,v=(hi-E[i])/width;
+             const C=Array.from({length:scap?6:3},(_,ci)=>cubic(i,ci));
+             const lim=C.map(([,m,a,b])=>{
+               const xx=[u,v],p=b===0?Infinity:-a/(3*b);
+               if(u<p&&p<v)xx.push(p);
+               return [Math.max(...xx.map(t=>Math.abs(m+t*(2*a+3*b*t))))*rad/width+1e-11,Math.max(...[u,v].map(t=>Math.abs(2*a+6*b*t)))*rad/(width*width)+1e-11];
+             });
+             const accel=q=>q.reduce((s,t)=>s+t[1],0)+q.reduce((s,t)=>s+t[0],0)**2;
+             const first=pose(lo).bones[bone],last=pose(hi).bones[bone],theta=gap(first.q,last.q);
+             const pivotBoundMm=scap?norm(ac)*h*h*accel(lim.slice(0,3))/8:0;
+             const pointBoundMm=pivotBoundMm+radi*(h*h*accel(lim)+theta*theta)/8+1e-8;
+             if(pointBoundMm>.004||h>.0625){assert.ok(depth<12);const m=(lo+hi)/2;visit(fromIndex,lo,m,depth+1);visit(fromIndex,m,hi,depth+1);return;}
+             let sampleMaxMm=0;
+             for(let k=0;k<=16;k++){
+               const t=k/16,x=lo+t*h,p=pose(x);
+               for(let j=0;j<C.length;j++)assert.ok(Math.abs(value(C[j],(x-E[i])/width)-p.parameters[j])<1e-10);
+               const a=p.bones[bone];
+               sampleMaxMm=Math.max(sampleMaxMm,norm(sub(a.p,mix(first.p,last.p,t)))/scale+radi*2*Math.sin(gap(a.q,slerp(first.q,last.q,t))/2));
+             }
+             assert.ok(sampleMaxMm<=pointBoundMm);
+             rows.push({bone,fromIndex,lo,hi,first,last,pointBoundMm,sampleMaxMm,roundedReserveMm:Math.ceil(pointBoundMm*1000)/1000,radiusMm:radi,atlasSha256:expected});
+           }
+           for(let k=0;k<ks.length-1;k++){
+            const breaks=[ks[k],...E.filter(v=>ks[k]<v&&v<ks[k+1]),ks[k+1]];
+            for(let j=0;j<breaks.length-1;j++)visit(k,breaks[j],breaks[j+1],0);
+           }
+          }
+          const summary={plane,fieldSignature:f.signature,rigSha256:digest(raw2),guardMethod:'piecewise cubic derivatives plus rigid-rotation and pivot second-derivative chord envelope, with floating-point reserve',rows};
+          writeFileSync('plane0-native-16-to22-rig.json',JSON.stringify(summary,null,2)+'\n');
+          for(const [name] of atlas){const a=rows.filter(x=>x.bone===name);console.log(name,'intervals',a.length,'largestreserve',Math.max(...a.map(x=>x.roundedReserveMm)),'max probe',Math.max(...a.map(x=>x.sampleMaxMm)));}
+          INPUT_BOUND_PLANE0_NATIVE_16_TO22
+          cat > build-plane0-native-16-to22.py <<'INPUT_BUILD_PLANE0_NATIVE_16_TO22'
+          """Candidate seeds from exact 16° renderer anchor; neither seed is a release."""
+          import hashlib,json,sys
+          from pathlib import Path
+          import numpy as np
+          from scipy.sparse import coo_matrix,diags
+          from scipy.sparse.linalg import splu
+          sys.path.insert(0,'../../midrange-audit/visual-local')
+          from material_pose import boundary_targets
+          sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+          cage=Path('../../midrange-audit/visual-local/test-results/pilot/reference/cage.npz')
+          assert sha(cage)=='e42a0db7fb3613d57811af8825e56440053ce185ef61beaf99a3759fabfb8378'
+          with np.load(cage,allow_pickle=False) as d:
+           X=d['sourcePoints'];F=d['sourceFaces'];labels=d['classes'][:len(X)]
+           T=d['tets'];center=d['centerWorld']; scale=float(d['worldUnitsPerMm'])
+          assert T.min()>=0 and T.max()<len(X) and len(X)==23187
+          a16=Path('plane0-native-archive/volume-16-corrected-0.25.npz')
+          a30=Path('plane0-native-archive/volume-30-corrected-0.25.npz')
+          assert sha(a16)=='9838e8ffd0882c9defbbdae4101b3b73f42f8b54244538318c9866d5d673bc36'
+          assert sha(a30)=='296e547b9644dbe966d265bcdf8fa160d7795d5f20282a9b25d6e120ccbc1f27'
+          with np.load(a16) as b,np.load(a30) as c:
+           assert np.array_equal(b['faces'],F) and np.array_equal(c['faces'],F)
+           lo=b['nodes'][:len(X)].astype('f4').astype(float);hi=c['nodes'][:len(X)]
+          pin=np.flatnonzero(labels>=0);free=np.flatnonzero(labels<0)
+          edges=np.unique(np.sort(np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]),axis=1),axis=0)
+          u,v=edges.T; w=1/np.linalg.norm(X[u]-X[v],axis=1)
+          graph=coo_matrix((np.r_[w,w],(np.r_[u,v],np.r_[v,u])),shape=(len(X),len(X))).tocsr()
+          L=diags(np.asarray(graph.sum(1)).ravel())-graph;fac=splu(L[free][:,free].tocsc()); coupling=L[free][:,pin]
+          g=Path('plane0-native-16-to22-rig.json')
+          r=json.loads(g.read_text()); assert r['plane']==0 and r['fieldSignature']=='fnv1a32-6fa804f7'
+          cv=[x for x in r['rows'] if x['bone']=='clavicle']
+          angles=[16]+[x['hi'] for x in cv];assert np.array_equal(angles,np.linspace(16,22,97))
+          rigs=[cv[0]['first']]+[x['last'] for x in cv]
+          A=dict(q=[0,0,0,1],p=[0]*3,rest=[0]*3)
+          base_normal=np.cross(lo[F[:,1]]-lo[F[:,0]],lo[F[:,2]]-lo[F[:,0]])
+          norm=np.linalg.norm(base_normal,axis=1);assert np.all(norm>0)
+          def det(x):
+           v=x[T[:,1:]]-x[T[:,[0]]]
+           return np.einsum('ij,ij->i',v[:,0],np.cross(v[:,1],v[:,2]))
+          d0=det(X);assert np.all(d0>0)
+          radius=max(np.linalg.norm(X[labels==1]-(np.asarray(cv[0]['first']['rest'])-center)/scale,axis=1))
+          allCases=[]
+          for mode in ['transport16','blendToward30']:
+           arr=[]; rows=[]
+           for e,b in zip(angles,rigs):
+            target=boundary_targets(X,pin,labels,dict(a=A,b=b),center,scale)
+            x=lo.copy() if mode=='transport16' else lo+(e-16)/14*(hi-lo)
+            if e!=16:
+             delta=target-x[pin];x[free]+=fac.solve(-coupling@delta);x[pin]=target
+            fix=float(np.linalg.norm(x[pin]-target,axis=1).max())
+            assert fix<5e-5 and np.isfinite(x).all()
+            normal=np.cross(x[F[:,1]]-x[F[:,0]],x[F[:,2]]-x[F[:,0]])
+            v=(base_normal*normal).sum(axis=1); ratio=np.linalg.norm(normal,axis=1)/norm; j=det(x)/d0
+            arr.append(x)
+            rows.append(dict(angle=e,anchorErrorMm=fix,invertedFacesComparedTo16=int((v<=0).sum()),areaRatio=[float(ratio.min()),float(ratio.max())],localVolumeRatio=[float(j.min()),float(j.max())],cellsOutsideVolume=int(((j<.95)|(j>1.05)).sum()),nonpositive=int((j<=0).sum()),maxTravelFrom16Mm=float(np.linalg.norm(x-lo,axis=1).max())))
+           upper=max(q['pointBoundMm']*max(1,radius/q['radiusMm'])+max(rows[i]['anchorErrorMm'],rows[i+1]['anchorErrorMm']) for i,q in enumerate(cv))
+           assert upper<.005 and np.array_equal(arr[0],lo)
+           p=Path(f'plane0-native-16-to22-{mode}.npz')
+           np.savez_compressed(p,angles=angles,nodes=arr,sourceFaces=F.astype('<u4'))
+           z=dict(mode=mode,shellSha=sha(p),rigSha=sha(g),anchorContinuousUpperMm=upper,rows=rows,releaseEligible=False)
+           allCases.append(z)
+           print(mode,sha(p),upper,{e:(m['cellsOutsideVolume'],m['localVolumeRatio'],m['invertedFacesComparedTo16']) for m in rows if float(e:=m['angle']).is_integer() if e in [16,17,18,20,22]},flush=True)
+          Path('plane0-native-16-to22-seeds.json').write_text(json.dumps({'firstFrameMatchesPriorRendererExactly':True,'scope':'discrete volume diagnostics only; no contact or surface-crossing verification','cases':allCases},indent=2)+'\n')
+          INPUT_BUILD_PLANE0_NATIVE_16_TO22
+          cat > trial-plane0-native17-volume.py <<'INPUT_TRIAL_PLANE0_NATIVE17_VOLUME'
+          """Reversible trial; minimum coordinate change for a pinned local set only."""
+          from pathlib import Path
+          import hashlib,json
+          import numpy as np
+          from scipy.optimize import linprog
+          from scipy.sparse import csr_matrix
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          base=Path('../../midrange-audit/visual-local/test-results/pilot/reference/cage.npz')
+          assert sha(base)=='e42a0db7fb3613d57811af8825e56440053ce185ef61beaf99a3759fabfb8378'
+          with np.load(base) as w:
+           X=w['sourcePoints'];T=w['tets'];F=w['sourceFaces'];C=w['classes'][:len(X)]
+          det=lambda e:np.einsum('ij,ij->i',e[:,0],np.cross(e[:,1],e[:,2]))
+          den=det(X[T[:,1:]]-X[T[:,[0]]]);assert np.all(den>0)
+          rows=[]
+          for p,control in [('native17','5e766f2f3d1430ef590940e2e880787993d9f0856bf5e73efa5a837a42ce1e93')]:
+           src=Path('plane0-native-16-to22-blendToward30.npz')
+           assert sha(src)==control
+           with np.load(src) as z: V=z['nodes'][:17];angles=z['angles'][:17];assert np.array_equal(F,z['sourceFaces'])
+           keep=V.copy()
+           all_edits=[]
+           for k,x in enumerate(V):
+            ratio=det(x[T[:,1:]]-x[T[:,[0]]])/den
+            bad=np.flatnonzero((ratio<.9501)|(ratio>1.0499))
+            if not len(bad): continue
+            assert k!=0,(p,k,bad)
+            S=np.unique(T[bad]);S=S[C[S]<0]; assert len(S)
+            affected=np.flatnonzero(np.any(np.isin(T,S),axis=1))
+            H=T[affected]; B=den[affected]
+            dim=3*len(S)
+            identify={v:i for i,v in enumerate(S)}
+            displacement=[]
+            for it in range(5):
+             e=x[H[:,1:]]-x[H[:,[0]]]
+             g1=np.cross(e[:,1],e[:,2]);g2=np.cross(e[:,2],e[:,0]);g3=np.cross(e[:,0],e[:,1])
+             gg=np.stack([-g1-g2-g3,g1,g2,g3],axis=1)/B[:,None,None]
+             J=np.zeros((len(H),dim))
+             for j in range(4):
+              for row,node in enumerate(H[:,j]):
+               if node in identify:J[row,3*identify[node]:3*identify[node]+3]=gg[row,j]
+             have=det(e)/B
+             if np.all((have>=.95015)&(have<=1.04985)):break
+             m=np.max(abs(J),axis=1);assert np.all(m>0)
+             A=np.c_[J/m[:,None],np.zeros(len(H))]
+             d=np.r_[np.c_[np.eye(dim),-np.ones(dim)], np.c_[-np.eye(dim),-np.ones(dim)]]
+             result=linprog(np.r_[np.zeros(dim),1.],A_ub=csr_matrix(np.r_[A,-A,d]),
+              b_ub=np.r_[(1.0498-have)/m,(have-.9502)/m,np.zeros(2*dim)],
+              bounds=[(-.02,.02)]*dim+[(0,.02)],method='highs')
+             assert result.success,(p,k,bad,result.message)
+             step=result.x[:-1].reshape(-1,3)
+             x[S]+=step;displacement.append(float(np.max(np.linalg.norm(step,axis=1))))
+            newRatio=det(x[T[:,1:]]-x[T[:,[0]]])/den
+            assert newRatio.min()>=.95 and newRatio.max()<=1.05
+            assert np.array_equal(x[C>=0],keep[k,C>=0])
+            changed=np.flatnonzero(np.any(x!=keep[k],axis=1))
+            print('frame',float(angles[k]),'initialViolations',len(bad),'maxDisplacement',float(np.linalg.norm(x[changed]-keep[k,changed],axis=1).max()),flush=True)
+            all_edits.append(dict(angle=float(angles[k]),offenders=bad.tolist(),changedVertices=changed.tolist(),affectedCells=len(affected),maxMoveMm=float(np.linalg.norm(x[changed]-keep[k,changed],axis=1).max()),newMin=float(newRatio.min()),newMax=float(newRatio.max())))
+           assert np.array_equal(V[0],keep[0]) and np.array_equal(V[:,C>=0],keep[:,C>=0])
+           comp=Path('plane0-native-16-to17-volume-trial.npz');np.savez_compressed(comp,angles=angles,sourceFaces=F.astype('<u4'),nodes=V)
+           rows.append(dict(part=p,inputSha=control,trialSha=sha(comp),edits=all_edits))
+          s=dict(scope='discrete local repair trial, not certified between snapshots; motion, contact and rendering verification must follow',sections=rows,releaseEligible=False)
+          Path('plane0-native-16-to17-volume-trial.json').write_text(json.dumps(s,indent=2)+'\n')
+          for a in rows:print(a['part'],a['trialSha'],len(a['edits']),max(i['maxMoveMm'] for i in a['edits']),flush=True)
+          INPUT_TRIAL_PLANE0_NATIVE17_VOLUME
+          cat > refine-plane0-native17-volume.py <<'INPUT_REFINE_PLANE0_NATIVE17_VOLUME'
+          """Reversible trial; minimum coordinate change for a pinned local set only."""
+          from pathlib import Path
+          import hashlib,json
+          import numpy as np
+          from scipy.optimize import linprog
+          from scipy.sparse import csr_matrix
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          base=Path('../../midrange-audit/visual-local/test-results/pilot/reference/cage.npz')
+          assert sha(base)=='e42a0db7fb3613d57811af8825e56440053ce185ef61beaf99a3759fabfb8378'
+          with np.load(base) as w:
+           X=w['sourcePoints'];T=w['tets'];F=w['sourceFaces'];C=w['classes'][:len(X)]
+          det=lambda e:np.einsum('ij,ij->i',e[:,0],np.cross(e[:,1],e[:,2]))
+          den=det(X[T[:,1:]]-X[T[:,[0]]]);assert np.all(den>0)
+          rows=[]
+          for p,control in [('native17','e78676f719aa8fea0c213719129ae7160dbf850af3980e8c8d81a79194cb4fc8')]:
+           src=Path('plane0-native-16-to17-volume-trial.npz')
+           assert sha(src)==control
+           with np.load(src) as z: V=z['nodes'][:17];angles=z['angles'][:17];assert np.array_equal(F,z['sourceFaces'])
+           keep=V.copy()
+           all_edits=[]
+           for k,x in enumerate(V):
+            ratio=det(x[T[:,1:]]-x[T[:,[0]]])/den
+            if angles[k] not in (16.9375,17.):continue
+            bad=np.array([12253,53772],dtype=int)
+            if not len(bad): continue
+            assert k!=0,(p,k,bad)
+            S=np.unique(T[bad]);S=S[C[S]<0]; assert len(S)
+            affected=np.flatnonzero(np.any(np.isin(T,S),axis=1))
+            H=T[affected]; B=den[affected]
+            upper=np.where(np.isin(affected,bad),1.0475,1.0498)
+            dim=3*len(S)
+            identify={v:i for i,v in enumerate(S)}
+            displacement=[]
+            for it in range(5):
+             e=x[H[:,1:]]-x[H[:,[0]]]
+             g1=np.cross(e[:,1],e[:,2]);g2=np.cross(e[:,2],e[:,0]);g3=np.cross(e[:,0],e[:,1])
+             gg=np.stack([-g1-g2-g3,g1,g2,g3],axis=1)/B[:,None,None]
+             J=np.zeros((len(H),dim))
+             for j in range(4):
+              for row,node in enumerate(H[:,j]):
+               if node in identify:J[row,3*identify[node]:3*identify[node]+3]=gg[row,j]
+             have=det(e)/B
+             if np.all((have>=.95015)&(have<=upper+0.00005)):break
+             m=np.max(abs(J),axis=1);assert np.all(m>0)
+             A=np.c_[J/m[:,None],np.zeros(len(H))]
+             d=np.r_[np.c_[np.eye(dim),-np.ones(dim)], np.c_[-np.eye(dim),-np.ones(dim)]]
+             result=linprog(np.r_[np.zeros(dim),1.],A_ub=csr_matrix(np.r_[A,-A,d]),
+              b_ub=np.r_[(upper-have)/m,(have-.9502)/m,np.zeros(2*dim)],
+              bounds=[(-.02,.02)]*dim+[(0,.02)],method='highs')
+             assert result.success,(p,k,bad,result.message)
+             step=result.x[:-1].reshape(-1,3)
+             x[S]+=step;displacement.append(float(np.max(np.linalg.norm(step,axis=1))))
+            newRatio=det(x[T[:,1:]]-x[T[:,[0]]])/den
+            assert newRatio.min()>=.95 and newRatio.max()<=1.05
+            assert np.array_equal(x[C>=0],keep[k,C>=0])
+            changed=np.flatnonzero(np.any(x!=keep[k],axis=1))
+            print('frame',float(angles[k]),'initialViolations',len(bad),'maxDisplacement',float(np.linalg.norm(x[changed]-keep[k,changed],axis=1).max()),flush=True)
+            all_edits.append(dict(angle=float(angles[k]),offenders=bad.tolist(),changedVertices=changed.tolist(),affectedCells=len(affected),maxMoveMm=float(np.linalg.norm(x[changed]-keep[k,changed],axis=1).max()),newMin=float(newRatio.min()),newMax=float(newRatio.max())))
+           assert np.array_equal(V[0],keep[0]) and np.array_equal(V[:,C>=0],keep[:,C>=0])
+           comp=Path('plane0-native-16-to17-volume-refined.npz');np.savez_compressed(comp,angles=angles,sourceFaces=F.astype('<u4'),nodes=V)
+           rows.append(dict(part=p,inputSha=control,trialSha=sha(comp),edits=all_edits))
+          s=dict(scope='discrete local repair trial, not certified between snapshots; motion, contact and rendering verification must follow',sections=rows,releaseEligible=False)
+          Path('plane0-native-16-to17-volume-refined.json').write_text(json.dumps(s,indent=2)+'\n')
+          for a in rows:print(a['part'],a['trialSha'],len(a['edits']),max(i['maxMoveMm'] for i in a['edits']),flush=True)
+          INPUT_REFINE_PLANE0_NATIVE17_VOLUME
+          cat > continue-plane0-native17-to22-ring.py <<'INPUT_CONTINUE_PLANE0_NATIVE17_TO22_RING'
+          """Candidate-only one-degree trajectory continuation. Durable per-frame outputs."""
+          from pathlib import Path
+          from hashlib import sha256
+          import json,os
+          import numpy as np
+          from scipy.optimize import linprog
+          from scipy.sparse import csr_matrix,eye,hstack,vstack
+          sha=lambda p:sha256(Path(p).read_bytes()).hexdigest()
+          cage=Path('../../midrange-audit/visual-local/test-results/pilot/reference/cage.npz')
+          raw=Path('plane0-native-16-to22-blendToward30.npz')
+          anchor=Path('plane0-native-16-to17-volume-refined.npz')
+          pins={'cage':'e42a0db7fb3613d57811af8825e56440053ce185ef61beaf99a3759fabfb8378','raw':'5e766f2f3d1430ef590940e2e880787993d9f0856bf5e73efa5a837a42ce1e93','anchor':'4d16b00027c54ea4442091800eccd8ee90f4028b81e661f2278d8acd2be20b35'}
+          assert all(sha(p)==pins[k] for k,p in [('cage',cage),('raw',raw),('anchor',anchor)])
+          with np.load(cage,allow_pickle=False) as d:
+           X=d['sourcePoints']; F=d['sourceFaces']; T=d['tets']; fixed=d['classes'][:len(X)]>=0
+          with np.load(raw,allow_pickle=False) as a,np.load(anchor,allow_pickle=False) as b:
+           v=a['nodes'][16:];angles=a['angles'][16:];start=b['nodes'][-1]
+           assert np.array_equal(a['sourceFaces'],F) and np.array_equal(b['sourceFaces'],F) and np.array_equal(angles,np.linspace(17,22,81)) and b['angles'][-1]==17
+          assert np.array_equal(start[fixed],v[0,fixed])
+          def det(e):
+           a,b,c=e[:,0],e[:,1],e[:,2];return np.einsum('ij,ij->i',a,np.cross(b,c))
+          def edges(y,h=T):return y[h[:,1:]]-y[h[:,[0]]]
+          den=det(edges(X));assert np.all(den>0)
+          state=Path('plane0-native17-to22-work');state.mkdir(exist_ok=True)
+          lo=17
+          parent=start.copy(); all_frames=[parent.copy()]; rows=[]
+          for i,a in enumerate(angles[1:],1):
+           if a>float(os.getenv('TARGET_ELEV','22')):break
+           record=state/f'frame-{i:03}.json'; data=state/f'frame-{i:03}.npy'
+           if record.exists():
+            q=json.loads(record.read_text())
+            assert q['angle']==a and q['inputPins']==pins and q['parentSha']==sha256(parent.tobytes()).hexdigest() and q['resultSha']==sha(data)
+            parent=np.load(data,allow_pickle=False);assert np.array_equal(parent[fixed],v[i,fixed]);all_frames.append(parent.copy());rows.append(q);continue
+           # Transport the last small correction with the next calibrated reference motion.
+           x=parent+(v[i]-v[i-1]);x[fixed]=v[i, fixed]
+           original=x.copy(); touched=set()
+           for step in range(8):
+            have=det(edges(x))/den
+            bad=np.flatnonzero((have<.95016)|(have>1.04984))
+            if not len(bad):break
+            S=np.unique(T[bad]);S=S[~fixed[S]]
+            assert len(S) and np.all(np.any(np.isin(T[bad],S),axis=1)),(a,bad.tolist())
+            for rings in range(3):
+             Hids=np.flatnonzero(np.any(np.isin(T,S),axis=1));H=T[Hids];B=den[Hids]
+             e=edges(x,H);g1=np.cross(e[:,1],e[:,2]);g2=np.cross(e[:,2],e[:,0]);g3=np.cross(e[:,0],e[:,1])
+             grad=np.stack([-g1-g2-g3,g1,g2,g3],axis=1)/B[:,None,None]
+             mapping=np.full(len(X),-1);mapping[S]=np.arange(len(S))
+             ir,ic=np.where(mapping[H]>=0)
+             zr=np.repeat(ir,3);zc=(3*mapping[H[ir,ic]][:,None]+np.arange(3)).ravel()
+             z=csr_matrix((grad[ir,ic].ravel(),(zr,zc)),shape=(len(H),3*len(S)))
+             m=np.asarray(abs(z).max(axis=1).toarray()).ravel();assert np.all(m>0)
+             A=z.multiply(1/m[:,None]).tocsr()
+             dim=A.shape[1]
+             I=eye(dim,format='csr');u=csr_matrix(-np.ones((dim,1)))
+             N=hstack([A,csr_matrix((len(H),1))])
+             limit=vstack([N,-N,hstack([I,u]),hstack([-I,u])],format='csr')
+             b=np.r_[(1.04978-have[Hids])/m,(have[Hids]-.95022)/m,np.zeros(2*dim)]
+             res=linprog(np.r_[np.zeros(dim),1.],A_ub=limit,b_ub=b,bounds=[(-.015,.015)]*dim+[(0,.015)],method='highs')
+             if res.success:break
+             print('expand free ring',a,'activeVertices',len(S),'solver',res.message,flush=True)
+             S=np.unique(T[Hids]);S=S[~fixed[S]]
+            else:raise RuntimeError((a,res.message,bad[:20].tolist()))
+            x[S]+=res.x[:-1].reshape(-1,3);touched.update(Hids.tolist())
+           ratios=det(edges(x))/den
+           assert .95<=ratios.min()<=ratios.max()<=1.05,(a,ratios.min(),ratios.max())
+           assert np.array_equal(x[fixed],v[i,fixed])
+           with data.with_suffix('.tmp').open('wb') as f:np.save(f,x,allow_pickle=False)
+           data.with_suffix('.tmp').replace(data)
+           q=dict(angle=float(a),inputPins=pins,parentSha=sha256(parent.tobytes()).hexdigest(),resultSha=sha(data),ratio=[float(ratios.min()),float(ratios.max())],correctedCells=len(touched),perStepAdjustmentMm=float(np.linalg.norm(x-original,axis=1).max()),rawAdjustmentMm=float(np.linalg.norm(x-v[i],axis=1).max()))
+           tmp=record.with_suffix('.tmp');tmp.write_text(json.dumps(q,indent=2)+'\n');tmp.replace(record)
+           parent=x;all_frames.append(x.copy());rows.append(q)
+           if i%4==0: print(q['angle'],q['ratio'],len(touched),q['rawAdjustmentMm'],flush=True)
+           if int(a)==a:
+            e=int(a)
+            out=Path(f'plane0-native-{e-1}-to{e}-candidate.npz');np.savez_compressed(out,angles=angles[i-16:i+1],nodes=all_frames[i-16:i+1],sourceFaces=F.astype('<u4'))
+            print('checkpoint',e,sha(out),flush=True)
+          Path('plane0-native17-to22-candidate.json').write_text(json.dumps(dict(inputPins=pins,rows=rows,releaseEligible=False,scope='candidate only; displacement and discrete volume screening, pending continuous audits'),indent=2)+'\n')
+          INPUT_CONTINUE_PLANE0_NATIVE17_TO22_RING
+          cat > render-plane0-native18-motion.py <<'INPUT_RENDER_PLANE0_NATIVE18_MOTION'
+          """Diagnostic screenshot regression only; no release or runtime changes."""
+          from pathlib import Path
+          from functools import partial
+          from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+          from threading import Thread
+          from hashlib import sha256
+          import json
+          import numpy as np
+          from PIL import Image,ImageChops,ImageDraw
+          from playwright.sync_api import sync_playwright
+          root=Path.cwd(); out=root/'visual-check';out.mkdir(exist_ok=True)
+          preview=root.parent/'preview'
+          digest=lambda path:sha256(Path(path).read_bytes()).hexdigest()
+          assert digest(preview/'index.html')=='acfcc678ce2372d6955c82cefd22412ba708b9a873fe22c1ab10b87eb578823a'
+          seed=root/'plane0-native-16-to17-volume-refined.npz'
+          candidate=root/'plane0-native-17-to18-candidate.npz'
+          proof=digest(seed)
+          assert digest(candidate)=='a4fa53062200ba424aedf785b9f366a1df53559c8955c19cb5c85de82e3d4049'
+          assert proof=='4d16b00027c54ea4442091800eccd8ee90f4028b81e661f2278d8acd2be20b35'
+          base=preview/'research/trap-preview/data'
+          assert digest(base/'manifest.json')=='49098e83e00b3d6a0dc344546f07efc97866168a4e5a5dfe62be34b872abcfab'
+          m=json.loads((base/'manifest.json').read_text());c=np.asarray(m['worldCenter']);s=m['worldUnitsPerMm']
+          with np.load(seed,allow_pickle=False) as z,np.load(candidate,allow_pickle=False) as y:
+           assert np.array_equal(z['angles'],np.linspace(16,17,17))
+           assert np.array_equal(y['angles'],np.linspace(17,18,17))
+           assert np.array_equal(z['nodes'][-1],y['nodes'][0]) and np.array_equal(z['sourceFaces'],y['sourceFaces'])
+           t=z['sourceFaces']; xy=np.concatenate([z['nodes'],y['nodes'][1:]],axis=0)*s+c
+           assert sha256(np.asarray(xy[0],dtype='<f8').tobytes()).hexdigest()=='bc0dd6e4e25ae5c7ba8768f9dcfdeb9e7cdb18c4671b47600b9967ab476052a3'
+           angles=np.linspace(17,18,9).tolist()
+           shape={str(a).removesuffix('.0'):xy[i*2].tolist() for i,a in enumerate(np.linspace(16,18,17))}
+          assert t.shape==(46402,3) and int(t.min())==0 and int(t.max())==23186
+          proof=proof+':'+digest(candidate)
+          raw=json.dumps(dict(vertices=shape,faces=t.reshape(-1).tolist(),candidate=proof),separators=(',',':'))
+          cameras={
+           'back': dict(zoom=7.615189629796814,target=[.42250482466785355,.766213820445925,.00496879356812166],yaw=0,pitch=.12),
+           'oblique': dict(zoom=7.020372303691905,target=[-.02525276088939632,.7073246965076685,-.37325138310752354],yaw=2.4504422698000385,pitch=.1)}
+          probe="""
+          const __pilotData=DATA_PAYLOAD;
+          
+          window.__dualRead=()=>({pose:{elev:settings.elev,plane:settings.plane,axial:settings.axial,elbow:settings.elbow}, defaultTwoAxis:$('v58Drag2D').checked,
+           precision:window.__labPerformance(), diag:window.__labNormalTrapReference(), camera:window.__labCamera(),
+           active:directDrag&&{side:directDrag.side,field:directDrag.field,lock:directDrag.directionLock&&{mode:directDrag.directionLock.mode,angleDir:directDrag.directionLock.angleDir.slice(),initialScreenDir:directDrag.directionLock.initialScreenDir.slice(),polePlane:directDrag.directionLock.polePlane}}});
+          window.__dualCamera=c=>{state.zoom=c.zoom;state.target=c.target;state.yaw=c.yaw;state.pitch=c.pitch;autoFit=false;request();};
+          window.__dualHit=()=>{
+           const rect=canvas.getBoundingClientRect();
+           for(const h of v621Handles().filter(h=>h.id==='elev'&&h.side==='right')){
+            for(const t of [.45,.5,.55,.35,.65,.25,.75,.2,.8]){
+             const x=Math.round(rect.left+h.a[0]+t*(h.b[0]-h.a[0])),y=Math.round(rect.top+h.a[1]+t*(h.b[1]-h.a[1]));
+             if(y<30||y>innerHeight-30||document.elementFromPoint(x,y)!==canvas)continue;
+             const hit=v621Pick(x,y);
+             if(hit?.field==='elev'&&hit.side==='right')return {x,y};
+            }
+           }
+           return null;
+          };
+          window.__dualVector=(scenario)=>{
+           const p=v622Pose(), screen=pose=>v622Project(v622Point(pose,'elev'),'right');
+           const a=screen(p),b=screen({...p,elev:p.elev+10});
+           const v=[b[0]-a[0],b[1]-a[1]],u=Math.hypot(...v);
+           if(u<.1)throw Error('degenerate projected shoulder motion');
+           const [x,y]=v.map(n=>n/u);
+           return scenario==='out'?[.70*x-.714*y,.70*y+.714*x]:[x,y];
+          };
+          window.__dualBones=()=>Object.fromEntries(['clavicle','scapula','humerus'].map(name=>[name,v58Anchor(name)]));
+          window.__dualTrace=[];
+          for(const type of ['pointerdown','pointermove','pointerup','pointercancel'])canvas.addEventListener(type,e=>
+           window.__dualTrace.push({type:e.type,id:e.pointerId,trusted:e.isTrusted,pointerType:e.pointerType,x:e.clientX,y:e.clientY}));
+          
+          const __pilotGPU=new Map();
+          window.__pilotActive=false;
+          window.__pilotObserved=null;
+          window.__pilotCamera=c=>{state.zoom=c.zoom;state.target=c.target;state.yaw=c.yaw;state.pitch=c.pitch;autoFit=false;request();};
+          window.__pilotSet=(arg)=>{
+           window.__pilotActive=arg.candidate;
+           window.__pilotObserved=null;
+           const enabled=$('normalTrapEnable');
+           if(enabled.checked!==arg.preview){enabled.checked=arg.preview;enabled.dispatchEvent(new Event('change',{bubbles:true}));}
+           for(const [k,v] of [['elev',arg.elev],['plane',arg.plane]])$(k).value=String(v);
+           update();
+           request();
+          };
+          window.__pilotRead=()=>({elev:settings.elev,plane:settings.plane,axial:settings.axial,diag:window.__labNormalTrapReference(),observed:window.__pilotObserved});
+          function __pilotAt(side){
+           if(!window.__pilotActive||side!=='right'||!$('normalTrapEnable').checked||!realReady||SOFTWARE||!v77TrapRef||!settings.sync||
+              settings.plane!==0||settings.axial!==0||v73NeckAngleValue()!==0||!Object.hasOwn(__pilotData.vertices,settings.elev))return null;
+           const p=shoulderPoseFor(settings.elev,0,0,settings.sync);
+           const same=v77TrapGate({side,elev:settings.elev,plane:0,axial:0,neck:0,scale:atlasScale,
+              backend:p.diagnostics.backend,signature:v76ShoulderModel().field?.signature,calibrated:p.bones.clavicle,
+              actual:v58Anchor('clavicle'),calibratedScapula:p.bones.scapula,actualScapula:v58Anchor('scapula')},18);
+           if(!same)return null;
+           return settings.elev;
+          }
+          function __pilotBounds(i){
+           const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+           for(const p of __pilotData.vertices[i])for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],p[j]);hi[j]=Math.max(hi[j],p[j]);}
+           return [lo,hi];
+          }
+          """.replace('DATA_PAYLOAD',raw)
+          def replace(src,old,new):
+           assert src.count(old)==1,old
+           return src.replace(old,new,1)
+          def route_fn(route):
+           response=route.fetch(); source=response.text()
+           source=replace(source,'function v77TrapSuppress(spec,side){',probe+'\nfunction v77TrapSuppress(spec,side){\n if(spec.id===\'v59TrapUpper\'&&__pilotAt(side)!==null)return false;')
+           mark=" if(spec.id!=='v59TrapUpper'||v56DrawMirror||!v73Enabled())return false;"
+           source=replace(source,mark,mark+"""
+           const pilot=__pilotAt('right');
+           if(pilot!==null){
+            if(!__pilotGPU.has(pilot))__pilotGPU.set(pilot,gpu(mesh(__pilotData.vertices[pilot],__pilotData.faces)));
+            gl.useProgram(program);
+            drawPart(__pilotGPU.get(pilot),ID,OR,highlightColor(spec.id,[.67,.26,.30]),1,1);
+            window.__pilotObserved={angle:pilot,plane:0,candidate:__pilotData.candidate};
+            v77TrapRendered=true;return true;
+           }""")
+           source=replace(source,'function v77TrapBounds(spec,side){',"""function v77TrapBounds(spec,side){
+           if(spec.id==='v59TrapUpper'){
+            const pilot=__pilotAt(side);
+            if(pilot!==null)return __pilotBounds(pilot);
+           }""")
+           route.fulfill(response=response,body=source)
+          class Silent(SimpleHTTPRequestHandler):
+           def log_message(self,*a):pass
+          server=ThreadingHTTPServer(('127.0.0.1',0),partial(Silent,directory=preview))
+          Thread(target=server.serve_forever,daemon=True).start()
+          url=f'http://127.0.0.1:{server.server_port}/'
+          records=[]
+          with sync_playwright() as p:
+           b=p.chromium.launch(args=['--no-sandbox','--enable-unsafe-swiftshader'])
+           for view,camera in cameras.items():
+            page=b.new_page(**p.devices['iPhone 13']);page.route(url,route_fn)
+            page.on('pageerror',lambda e:print('pageerror',e,flush=True))
+            page.goto(url,wait_until='domcontentloaded')
+            page.wait_for_function("typeof window.__pilotSet==='function' && typeof window.__labNormalTrapReference==='function'")
+            page.locator('#normalTrapEnable').evaluate("""e=>{if(e.checked)throw Error('initial default changed');e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}));}""")
+            page.wait_for_function('window.__labNormalTrapReference()?.rendered',timeout=90000)
+            page.wait_for_function("""()=>{const t=document.querySelector('#v58Status')?.textContent??'';return t.includes('取得済み')&&!t.includes('取得中')}""",timeout=180000)
+            page.evaluate('c=>window.__pilotCamera(c)',camera)
+            page.locator('#elev').evaluate("x=>{x.step='any'}")
+            for mode,order in [('original',[17,17.5,18]),('candidate',[*angles,*angles[-2::-1]]),('negative',[18.125])]:
+             for step,elev in enumerate(order):
+              page.evaluate('arg=>window.__pilotSet(arg)',dict(candidate=mode!='original',preview=mode!='original',elev=elev,plane=0))
+              show=mode=='candidate'
+              page.wait_for_function("""({e,show,arch})=>{
+               const r=window.__pilotRead();
+               return r.elev===e&&r.plane===0&&r.axial===0&&r.diag.loaded&&r.diag.enabled===!arch&&r.diag.rendered===show&&r.diag.suppressed===(!show&&!arch)&&
+                (show?r.observed?.angle===e:r.observed===null);
+              }""",arg=dict(e=elev,show=show,arch=mode=='original'),timeout=30000)
+              page.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
+              file=f'{view}-{mode}-{step}-{elev}.png'
+              page.locator('#viewer').screenshot(path=str(out/file),timeout=20000)
+              r=page.evaluate('window.__pilotRead()');records.append(dict(view=view,mode=mode,step=step,file=file,**r))
+              (out/'frames.json').write_text(json.dumps(records,indent=2)+'\n')
+            page.close()
+           # Repeat the already captured default two-axis trusted touch gesture unchanged, on a new page.
+           all_runs=[]
+           view='back';c=cameras[view];start=11;scenario='up'
+           def pin(page,c):page.evaluate('c => window.__dualCamera(c)', c)
+           def draw(page):page.evaluate('() => new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))))')
+           for _ in [0]:
+            ctx=b.new_context(**p.devices['iPhone 13'])
+            page=ctx.new_page();session=ctx.new_cdp_session(page)
+            page.on('pageerror',lambda e: print('gesture pageerror',e,flush=True))
+            page.route(url,route_fn)
+            page.goto(url,wait_until='domcontentloaded')
+            page.wait_for_function("typeof window.__dualRead==='function' && typeof window.__labNormalTrapReference==='function'")
+            page.locator('#normalTrapEnable').evaluate("""e=>{if(e.checked)throw Error('unexpected ON default');e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}));}""")
+            page.wait_for_function('window.__labNormalTrapReference()?.rendered',timeout=90000)
+            page.wait_for_function("""()=>{const t=document.querySelector('#v58Status')?.textContent??'';return t.includes('取得済み')&&!t.includes('取得中')}""",timeout=180000)
+            menu=page.locator('#edgeMenuButton');menu.click()
+            group=page.get_by_text('肩・肘・前腕',exact=True)
+            if not group.evaluate('e=>e.parentElement.open'):group.click()
+            el=page.locator('#elev');el.focus();page.keyboard.press('Home')
+            # Set the fresh page's initial pose only; the gesture remains browser touch.
+            el.evaluate("(e,n)=>{e.value=String(n);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));}",start)
+            page.wait_for_function("start=>{const d=window.__dualRead();return d.pose.elev===start&&d.pose.plane===0&&d.diag.rendered&&d.diag.angle===start}",arg=start,timeout=30000)
+            page.locator('#directJointChoice').select_option('elev')
+            page.locator('#edgeMenuClose').click()
+            if page.locator('#edgeQuickGrab').get_attribute('aria-pressed')!='true':page.locator('#edgeQuickGrab').click()
+            pin(page,c);draw(page)
+            page.evaluate('()=>{window.__pilotActive=true}')
+            before=page.evaluate('window.__dualRead()')
+            assert before['pose']==dict(elev=start,plane=0,axial=0,elbow=0) and before['defaultTwoAxis'] and before['diag']['rendered'],before
+            page.wait_for_function('()=>!window.__labPerformance().moving&&window.__labPerformance().pixelRatio===2')
+            initial=page.evaluate('window.__dualBones()')
+            page.locator('#viewer').screenshot(path=str(out/'initial-static.png'))
+            at=page.evaluate('window.__dualHit()');assert at,(view,scenario)
+            page.evaluate('window.__dualTrace.length=0')
+            items=[]
+            def send(kind,xy=None):
+             ts=[] if xy is None else [{'x':xy[0],'y':xy[1],'id':1}]
+             session.send('Input.dispatchTouchEvent',dict(type=kind,touchPoints=ts))
+             draw(page)
+            send('touchStart',[at['x'],at['y']])
+            cap=page.evaluate('window.__dualRead()')
+            assert cap['active'] and cap['active']['field']=='elev' and cap['active']['side']=='right',cap
+            vec=page.evaluate('scenario=>window.__dualVector(scenario)',scenario)
+            for i,d in enumerate([0,8,12,8,4,0]):
+             if i:send('touchMove',[at['x']+round(d*vec[0]),at['y']+round(d*vec[1])])
+             s=page.evaluate('window.__dualRead()');assert s['defaultTwoAxis'] and s['active'] and s['pose']['axial']==0,s
+             # Archive actual state; don't force plane 0, assume a return, or claim a render when the model suppresses the trial.
+             file=f'{view}-{scenario}-{i:02}.png'
+             page.locator('#viewer').screenshot(path=str(out/file))
+             items.append(dict(distance=d,file=file,pilot=page.evaluate('window.__pilotRead()'),**s))
+            send('touchEnd')
+            page.wait_for_function('()=>!window.__labPerformance().moving&&window.__labPerformance().pixelRatio===2')
+            e=page.evaluate('window.__dualTrace');post=page.evaluate('window.__dualRead()')
+            final=page.evaluate('window.__dualBones()')
+            page.locator('#viewer').screenshot(path=str(out/'returned-static.png'))
+            accepted=page.evaluate('window.__pilotRead()')
+            assert len(e)==7 and all(q['trusted'] and q['pointerType']=='touch' and q['id']==e[0]['id'] for q in e),e
+            assert e[0]['type']=='pointerdown' and e[-1]['type']=='pointerup' and not post['active']
+            all_runs.append(dict(view=view,scenario=scenario,vector=vec,items=items,events=e,post=post,initialBones=initial,finalBones=final,finalPilot=accepted))
+            (out/'trusted-gesture.json').write_text(json.dumps(all_runs,indent=2))
+            print(view,scenario,[(x['pose']['elev'],x['pose']['plane'],x['diag']['rendered'],x['diag']['suppressed']) for x in items],flush=True)
+            ctx.close()
+           [r]=all_runs
+           observed=[(x['pose']['elev'],x['pose']['plane']) for x in r['items']]
+           assert observed==[(11,0),(15,0),(17,0),(15,0),(13,0),(11,0)],observed
+           assert all(x['diag']['rendered'] and not x['diag']['suppressed'] for x in r['items'])
+           assert r['items'][2]['pilot']['observed']['candidate']==proof and r['items'][2]['pilot']['observed']['angle']==17
+           assert r['post']['pose']==dict(elev=11,plane=0,axial=0,elbow=0) and r['initialBones']==r['finalBones']
+           assert r['post']['diag']['rendered']
+           b.close()
+          box=(365,418,755,815)
+          pic=lambda r:Image.open(out/r['file']).convert('RGB').crop(box)
+          sheet=Image.new('RGB',(1150,420),'white')
+          draw=ImageDraw.Draw(sheet)
+          assert len(records)==42
+          for iv,view in enumerate(cameras):
+           cand=[r for r in records if r['view']==view and r['mode']=='candidate']
+           orig=[r for r in records if r['view']==view and r['mode']=='original']
+           assert [r['elev'] for r in cand]==[*angles,*angles[-2::-1]]
+           assert all(r['observed']['candidate']==proof for r in cand)
+           for j,k in enumerate([0,4,8]): assert ImageChops.difference(pic(cand[k]),pic(orig[j])).getbbox()
+           for j in range(8): assert not ImageChops.difference(pic(cand[j]),pic(cand[-j-1])).getbbox()
+           for col,r in enumerate([*orig,*[cand[i] for i in [0,4,8]]]):
+            img=pic(r);img.thumbnail((180,178));x=col*190;y=iv*210
+            draw.text((x+3,y+3),f'{view} {r["mode"]} {r["elev"]}deg',fill='black');sheet.paste(img,(x,y+22))
+          sheet.save(out/'comparison.jpg',quality=95)
+          (out/'summary.json').write_text(json.dumps(dict(candidates=proof,scope='Chromium 17–18 stationary and one trusted half-length gesture 11→17→11° with default two-axis mode; plane0; diagnostics only',matchedViews=list(cameras),exactPrevious17Anchor=True,sameAtReciprocalStationaryAngles=True,releaseEligible=False),indent=2)+'\n')
+          INPUT_RENDER_PLANE0_NATIVE18_MOTION
+          node bound-plane0-native-16-to22.mjs
+          python -u build-plane0-native-16-to22.py
+          python -u trial-plane0-native17-volume.py
+          python -u refine-plane0-native17-volume.py
+          TARGET_ELEV=18 python -u continue-plane0-native17-to22-ring.py
+          python -u render-plane0-native18-motion.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-native18-motion
+          path: |
+            early-joined/dual-pilot/visual-check/
+            early-joined/dual-pilot/plane0-native-16-to17-volume-refined.json
+          if-no-files-found: warn
