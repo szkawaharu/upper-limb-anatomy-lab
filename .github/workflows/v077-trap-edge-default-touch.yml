@@ -70,6 +70,14 @@ jobs:
            }
            return null;
           };
+          window.__dualVector=(scenario)=>{
+           const p=v622Pose(), screen=pose=>v622Project(v622Point(pose,'elev'),'right');
+           const a=screen(p),b=screen({...p,elev:p.elev+10});
+           const v=[b[0]-a[0],b[1]-a[1]],u=Math.hypot(...v);
+           if(u<.1)throw Error('degenerate projected shoulder motion');
+           const [x,y]=v.map(n=>n/u);
+           return scenario==='out'?[.70*x-.714*y,.70*y+.714*x]:[x,y];
+          };
           window.__dualTrace=[];
           for(const type of ['pointerdown','pointermove','pointerup','pointercancel'])canvas.addEventListener(type,e=>
            window.__dualTrace.push({type:e.type,id:e.pointerId,trusted:e.isTrusted,pointerType:e.pointerType,x:e.clientX,y:e.clientY}));
@@ -83,9 +91,15 @@ jobs:
             ctx=b.new_context(**p.devices['iPhone 13'])
             page=ctx.new_page();session=ctx.new_cdp_session(page)
             page.on('pageerror',lambda e:print('pageerror',e,flush=True))
+            def install_probe(route):
+             response=route.fetch()
+             original=response.text()
+             marker='function v77TrapSuppress(spec,side){'
+             assert original.count(marker)==1,marker
+             route.fulfill(response=response,body=original.replace(marker,probe+'\n'+marker,1))
+            page.route(url,install_probe)
             page.goto(url,wait_until='domcontentloaded')
-            page.wait_for_function("typeof window.__labNormalTrapReference==='function'")
-            page.evaluate(probe)
+            page.wait_for_function("typeof window.__dualRead==='function' && typeof window.__labNormalTrapReference==='function'")
             page.locator('#normalTrapEnable').evaluate("""e=>{if(e.checked)throw Error('unexpected ON default');e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}));}""")
             page.wait_for_function('window.__labNormalTrapReference()?.rendered',timeout=90000)
             page.wait_for_function("""()=>{const t=document.querySelector('#v58Status')?.textContent??'';return t.includes('取得済み')&&!t.includes('取得中')}""",timeout=180000)
@@ -114,7 +128,7 @@ jobs:
              send('touchStart',[at['x'],at['y']])
              cap=page.evaluate('window.__dualRead()')
              assert cap['active'] and cap['active']['field']=='elev' and cap['active']['side']=='right',cap
-             vec={'up':(.94,-.34),'out':(.54,.84),'neutral-out':(.94,-.34)}[scenario]
+             vec=page.evaluate('scenario=>window.__dualVector(scenario)',scenario)
              for i,d in enumerate([0,8,12,16,20,24,20,16,12,8,4,0]):
               if i:send('touchMove',[at['x']+round(d*vec[0]),at['y']+round(d*vec[1])])
               s=page.evaluate('window.__dualRead()');assert s['defaultTwoAxis'] and s['active'] and s['pose']['axial']==0,s
@@ -126,11 +140,14 @@ jobs:
              e=page.evaluate('window.__dualTrace');post=page.evaluate('window.__dualRead()')
              assert len(e)>=8 and all(q['trusted'] and q['pointerType']=='touch' and q['id']==e[0]['id'] for q in e),e
              assert e[0]['type']=='pointerdown' and e[-1]['type']=='pointerup' and not post['active']
-             all_runs.append(dict(view=view,scenario=scenario,items=items,events=e,post=post))
+             all_runs.append(dict(view=view,scenario=scenario,vector=vec,items=items,events=e,post=post))
              (root/'trace.json').write_text(json.dumps(all_runs,indent=2))
              print(view,scenario,[(x['pose']['elev'],x['pose']['plane'],x['diag']['rendered'],x['diag']['suppressed']) for x in items],flush=True)
             ctx.close()
            b.close()
+          assert len(all_runs)==6
+          assert all(any(x['active']['lock'] for x in r['items']) for r in all_runs),'direction lock unobserved'
+          assert all(len({(x['pose']['elev'],x['pose']['plane']) for x in r['items']})>1 for r in all_runs),'motion unobserved'
           TRACE_PY
           python -m py_compile test-results/touch-trace/trace.py
           python -u test-results/touch-trace/trace.py
