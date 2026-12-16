@@ -1,0 +1,1407 @@
+name: v0.77 verify integer oblique poses in WebKit
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-oblique-integer-webkit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  webkit-contour:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for(const [id,run,name,digest] of [
+              [16291676385,48312379015,'trap15-same-model-test-only','f369f9817fdd9acbacd9c8af003a7cd04ada1825f72c96835c784862e91e890a'],
+              [15611451750,46894433693,'v077-trap-band','d61ab773022c2ea4c78c77389e056effbbf019d9887c3460b688d8e87539e332'],
+              [17027793436,49860400280,'v077-trap-edge-neutral-alias','d3133b929e4042a63428cbe64072c531e8d64e8664f447dda1d1b516e10f3c74']
+            ]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired||a.name!==name||a.workflow_run?.id!==run||a.digest!=='sha256:'+digest)throw Error('unexpected immutable input');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-same-model-test-only
+          run-id: 48312379015
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: early-joined/preview/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-band
+          run-id: 46894433693
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: midrange-audit/visual-local/test-results/pilot/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-edge-neutral-alias
+          run-id: 49860400280
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: early-joined/dual-pilot/neutral-alias-pass/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install browser and pinned mesh fixture libraries
+        run: |
+          python -m pip install numpy==2.3.5 scipy==1.17.0 playwright==1.62.0 Pillow==11.3.0
+          python -m playwright install --with-deps webkit
+      - name: Reconstruct pinned candidate and compare archive and trial on the same model
+        working-directory: early-joined/dual-pilot
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          mkdir -p atlas visual-check
+          for record in FMA13322:f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be FMA13395:c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b; do
+            file=${record%:*}; h=${record#*:}
+            curl --fail --retry 3 -sSL "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$file.stl" -o "atlas/$file.stl"
+            printf '%s  %s\n' "$h" "atlas/$file.stl" | sha256sum -c
+          done
+          cat > ../../midrange-audit/visual-local/material_pose.py <<'OBLIQUE_LOCAL_0'
+          """Exact mappings between a source-mm material chart and final rigid bones.
+          No joint interpolation or anatomical angle model lives in this module.
+          """
+          import numpy as np
+          from scipy.spatial.transform import Rotation
+          
+          
+          def rigid(frame):
+              R = Rotation.from_quat(frame['q']).as_matrix()
+              t = np.asarray(frame['p']) - R @ np.asarray(frame['rest'])
+              return R, t
+          
+          
+          def material_to_bone(target, key, center, scale):
+              """Row-vector x @ R + t, material mm -> rest bone chart mm."""
+              RA, ta = rigid(target['a'])
+              RB, tb = rigid(target[key])
+              return RA.T @ RB, ((np.asarray(center) @ RA.T + ta - tb) @ RB - center) / scale
+          
+          
+          def material_to_world(nodes, target, center, scale):
+              R, t = rigid(target['a'])
+              return (np.asarray(nodes) * scale + center) @ R.T + t
+          
+          
+          def boundary_targets(rest, fixed, classes, target, center, scale, bone_keys=None):
+              """Rigid attachment regions may refer to any number of final bone frames.
+              Default two-bone data remain compatible; unregistered labels are rejected
+              rather than silently following the material-reference bone.
+              """
+              result = np.asarray(rest)[fixed].copy()
+              labels = np.asarray(classes)[fixed]
+              keys = {0: 'a', 1: 'b'} if bone_keys is None else bone_keys
+              unique = np.unique(labels)
+              for label in unique:
+                  if label not in keys:
+                      raise ValueError('Attachment class has no registered bone: ' + str(label))
+              for label in unique:
+                  key = keys[label]
+                  if key == 'a':
+                      continue
+                  R, t = material_to_bone(target, key, center, scale)
+                  mask = labels == label
+                  result[mask] = (result[mask] - t) @ R.T
+              return result
+          
+          OBLIQUE_LOCAL_0
+          cat > prepare-oblique-rig.mjs <<'OBLIQUE_LOCAL_1'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          for(const id of ['engine/math','anatomy/shoulder-rig-data','engine/joint-frames','engine/pose-field','anatomy/shoulder-pose-field-v076','anatomy/thorax-contact-data-v076','engine/convex-contact','engine/shoulder-kinematics'])await import('../preview/'+id+'.js');
+          const digest=x=>createHash('sha256').update(x).digest('hex');
+          const fixture=readFileSync('../preview/docs/validation/v076/contact-rms/rig-calibration.json');
+          assert.equal(digest(fixture),'128ba4a142da025d3b392923bd18e4c3ab25fff285e1d0c10010afaa7f590c32');
+          const data=JSON.parse(fixture),model=new ShoulderKinematics.ShoulderModel(data);
+          assert.equal(model.field.signature,'fnv1a32-6fa804f7');
+          const [r]=JSON.parse(readFileSync('./neutral-alias-pass/trace.json'));
+          const e=[...new Set(r.items.map(x=>x.pose.elev))].sort((a,b)=>a-b);
+          assert.deepEqual(e,[0,2,4,6,8,9,11]);
+          const a={q:[0,0,0,1],p:[0,0,0],rest:[0,0,0]};
+          const rows=e.map(elev=>[0,3].map(plane=>{
+           const p=model.pose({elev,plane,axial:0,sync:true,fit:true});
+           assert.equal(p.diagnostics.backend,'validated-field');
+           return {elev,plane,axial:0,neck:0,a,b:p.bones.clavicle,scapula:p.bones.scapula,humerus:p.bones.humerus};
+          }));
+          for(const k of ['b','scapula','humerus']){
+           assert.deepEqual(rows[0][0][k],rows[0][1][k]);
+           for(const q of ['q','p','rest'])assert.ok(rows[0][1][k][q].every((v,i)=>Math.abs(v-r.finalBones[k==='b'?'clavicle':k][q][i])<1e-14));
+          }
+          writeFileSync('oblique-target-frames.json',JSON.stringify({scope:'exact calibrated bone frames, clear of release claims',scale:data.scale,rigSha256:digest(fixture),sourceTraceSha256:digest(readFileSync('./neutral-alias-pass/trace.json')),rows},null,2)+'\n');
+          OBLIQUE_LOCAL_1
+          cat > oblique-shell-reseated.py <<'OBLIQUE_LOCAL_2'
+          """Prepare only a non-publishable small-angle shell initial guess. No contact or volume claims."""
+          import hashlib,json
+          from pathlib import Path
+          import numpy as np
+          from scipy.sparse import coo_matrix,diags
+          from scipy.sparse.csgraph import connected_components
+          from scipy.sparse.linalg import splu
+          import sys
+          store=Path('../../midrange-audit/visual-local')
+          sys.path.insert(0,str(store))
+          from material_pose import boundary_targets
+          root=Path('../preview/research/trap-preview/data')
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          for f,h in {'manifest.json':'49098e83e00b3d6a0dc344546f07efc97866168a4e5a5dfe62be34b872abcfab','positions.f32le':'b705c40ac5c79040306fabe6cc93a47eb2b0039c4473ad0e4d56b62cc4d12817','triangles.u32le':'0cae72ca0aee75e4d6a596f043f64eb9d7280e788361014e9de33ef906413f61'}.items():
+           assert sha(root/f)==h
+          m=json.loads((root/'manifest.json').read_text()); x=np.fromfile(root/'positions.f32le',dtype='<f4').reshape(-1,m['vertexCount'],3)
+          f=np.fromfile(root/'triangles.u32le',dtype='<u4').reshape(-1,3)
+          cage=store/'test-results/pilot/reference/cage.npz'
+          assert sha(cage)=='e42a0db7fb3613d57811af8825e56440053ce185ef61beaf99a3759fabfb8378'
+          with np.load(cage,allow_pickle=False) as w:
+           n=len(w['sourcePoints']); rest=w['nodes'][:n]; classes=w['classes'][:n]; center=w['centerWorld']; scale=float(w['worldUnitsPerMm'])
+           assert np.array_equal(f,w['sourceFaces']) and np.array_equal(rest,w['sourcePoints'])
+           assert np.array_equal(center,m['worldCenter']) and scale==m['worldUnitsPerMm']
+          fixed=np.flatnonzero(classes>=0); free=np.flatnonzero(classes<0)
+          pairs=np.unique(np.sort(np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),axis=1),axis=0)
+          u,v=pairs.T; length=np.linalg.norm(rest[u]-rest[v],axis=1)
+          assert np.all(length>0)
+          weights=1/length
+          graph=coo_matrix((np.r_[weights,weights],(np.r_[u,v],np.r_[v,u])),shape=(n,n)).tocsr()
+          _,labels=connected_components(graph,directed=False)
+          assert set(labels[fixed])==set(labels)
+          L=diags(np.asarray(graph.sum(axis=1)).ravel())-graph
+          system=splu(L[free][:,free].tocsc()); coupling=L[free][:,fixed]
+          g=Path('oblique-target-frames.json')
+          rig=json.loads(g.read_text()); assert rig['scale']==scale
+          grid=np.asarray(m['angles'])
+          in_rows=rig['rows']
+          excluded=[]
+          out=[]; meta=[]; corrected=[]
+          for base,tgt in in_rows:
+           angle=tgt['elev']; assert base['plane']==0 and tgt['plane']==3 and base['elev']==angle
+           j=np.searchsorted(grid,angle)
+           if grid[j]==angle: source=x[j].astype(float)
+           else:
+            t=(angle-grid[j-1])/(grid[j]-grid[j-1]); source=(x[j-1].astype(float)*(1-t)+x[j].astype(float)*t).astype('f4').astype(float)
+           b0=boundary_targets(rest,fixed,classes,base,center,scale)
+           b1=boundary_targets(rest,fixed,classes,tgt,center,scale)
+           err=float(np.linalg.norm(source[fixed]-b0,axis=1).max())
+           old=source.copy()
+           sourceWasReseated=err>=.005
+           if sourceWasReseated:
+            # Explicit new source, never accept the rejected archive interpolation as-is.
+            seating=np.zeros_like(source);seating[fixed]=b0-source[fixed]
+            seating[free]=system.solve(-coupling@seating[fixed])
+            source=source+seating;source[fixed]=b0
+            assert np.array_equal(source[fixed],b0)
+            corrected.append(angle)
+            assert float(np.linalg.norm(seating,axis=1).max())<.006
+           sourceCorrectionMm=float(np.linalg.norm(old-source,axis=1).max())
+           delta=np.zeros_like(source);delta[fixed]=b1-source[fixed]
+           if angle==0:
+            # Use the prior exact neutral surface unchanged; its fixed points have only archived Float32 roundoff.
+            assert np.array_equal(b1,b0)
+            trial=source.copy()
+           else:
+            delta[free]=system.solve(-coupling@delta[fixed])
+            trial=source+delta;trial[fixed]=b1
+           assert np.isfinite(trial).all()
+           assert float(np.linalg.norm(trial[fixed]-b1,axis=1).max())<5e-5
+           normal=lambda q:np.cross(q[f[:,1]]-q[f[:,0]],q[f[:,2]]-q[f[:,0]])
+           a,b=normal(source),normal(trial)
+           assert np.all(np.einsum('ij,ij->i',a,b)>0),(angle,'triangle collapse or local normal reversal')
+           ratio=np.linalg.norm(b,axis=1)/np.linalg.norm(a,axis=1)
+           out.append(trial)
+           meta.append(dict(elevation=angle,plane=3,archivedSourceAttachmentErrorMm=err,sourceWasReseated=sourceWasReseated,sourceCorrectionMm=sourceCorrectionMm,
+                            maxMoveMm=float(np.linalg.norm(trial-source,axis=1).max()),
+                            fixedNodes=len(fixed),surfaceTriangles=len(f),triangleAreaRatio=[float(ratio.min()),float(ratio.max())]))
+          assert [t['elevation'] for t in meta]==[0,2,4,6,8,9,11]
+          assert corrected==[2,4]
+          np.savez_compressed('plane3-reseated-shell-seed.npz',angles=np.asarray([t['elevation'] for t in meta]),sourceFaces=f,nodes=np.asarray(out))
+          report=dict(rigSha256=sha(g),assetSha256=m['positionsSha256'],candidateSha256=sha(Path('plane3-reseated-shell-seed.npz')),
+           rows=meta,excluded=excluded,releaseEligible=False,contactChecked=False,wholeSurfaceIntersectionChecked=False,volumeChecked=False)
+          Path('plane3-reseated-shell-seed.json').write_text(json.dumps(report,indent=2)+'\n')
+          print(json.dumps(report,indent=2))
+          OBLIQUE_LOCAL_2
+          cat > bound-oblique-rig-first2-dense.mjs <<'OBLIQUE_LOCAL_3'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          for(const id of ['engine/math','anatomy/shoulder-rig-data','engine/joint-frames','engine/pose-field','anatomy/shoulder-pose-field-v076','anatomy/thorax-contact-data-v076','engine/convex-contact','engine/shoulder-kinematics'])await import('../preview/'+id+'.js');
+          const digest=x=>createHash('sha256').update(x).digest('hex');
+          const raw=readFileSync('../preview/docs/validation/v076/contact-rms/rig-calibration.json');
+          assert.equal(digest(raw),'128ba4a142da025d3b392923bd18e4c3ab25fff285e1d0c10010afaa7f590c32');
+          const raw2=readFileSync('oblique-target-frames.json');
+          assert.equal(digest(raw2),'641a50d33b207a9dde3bc1cac5f9713aae6ef690fc2bc387e83a09171208ff8f');
+          const {rows:anchors}=JSON.parse(raw2);
+          const fixture=JSON.parse(raw),model=new ShoulderKinematics.ShoulderModel(fixture);
+          const f=model.field,E=f.elevationKnots,P=f.planeKnots;
+          assert.equal(f.signature,'fnv1a32-6fa804f7');
+          const plane=3, l=P.findIndex((v,k)=>v<=plane&&plane<P[k+1]),scale=fixture.scale,rad=Math.PI/180;
+          assert.ok(l>=0);
+          const norm=v=>Math.hypot(...v),sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+          const add=(a,b)=>a.map((v,i)=>v+b[i]),mix=(a,b,t)=>a.map((v,i)=>v*(1-t)+b[i]*t),unit=a=>a.map(v=>v/norm(a));
+          const align=(a,b)=>dot(a,b)<0?b.map(v=>-v):b;
+          const gap=(a,b)=>4*Math.asin(Math.min(1,norm(sub(unit(a),align(unit(a),unit(b))))/2));
+          function slerp(a,b,t){a=unit(a);b=align(a,unit(b));const q=Math.acos(Math.min(1,Math.max(-1,dot(a,b))));
+           if(q<1e-5)return unit(mix(a,b,t));const v=Math.sin(q);return unit(a.map((e,i)=>(e*Math.sin((1-t)*q)+b[i]*Math.sin(t*q))/v));}
+          const {SC,AC}=fixture.landmarks;
+          const ac=sub(AC,SC).map(v=>v/scale), clavPivot=[-14.91024,-129.66467,1341.37453],
+           scapPivot=add(clavPivot,[-ac[0],ac[2],ac[1]]);
+          const atlas=[['clavicle','FMA13322','f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be',clavPivot],
+           ['scapula','FMA13395','c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b',scapPivot]];
+          const ks=[0,2,4,6,8,9,11], rows=[];
+          function coeff(a,b,c,d,k,K){const h=K[k+1]-K[k],m=k===0?0:(c-a)*h/(K[k+1]-K[k-1]),n=k===K.length-2?0:(d-b)*h/(K[k+2]-K[k]);return [b,m,3*(c-b)-2*m-n,2*(b-c)+m+n];}
+          const value=([y,m,a,b],t)=>y+t*(m+t*(a+t*b));
+          function eff(e,c){
+           const cell=(j)=>f.values[(Math.max(0,Math.min(E.length-1,e))*P.length+Math.max(0,Math.min(P.length-1,j)))*6+c];
+           return value(coeff(cell(l-1),cell(l),cell(l+1),cell(l+2),l,P),(plane-P[l])/(P[l+1]-P[l]));
+          }
+          function cubic(k,c){return coeff(eff(k-1,c),eff(k,c),eff(k+1,c),eff(k+2,c),k,E);}
+          const pose=elev=>{let p=model.pose({elev,plane,axial:0,sync:true,fit:true});assert.equal(p.diagnostics.backend,'validated-field');return p;};
+          for(const [e,p] of anchors.map(x=>[x[1].elev,x[1]])) {
+           const m=pose(e);assert.deepEqual(m.bones.clavicle,p.b);assert.deepEqual(m.bones.scapula,p.scapula);
+          }
+          for(const [bone,id,expected,pivot] of atlas){
+           const b=readFileSync('atlas/'+id+'.stl');assert.equal(digest(b),expected);
+           const faceCount=b.readUInt32LE(80); assert.equal(b.length,84+50*faceCount);
+           let radius=0;
+           for(let n=0;n<faceCount;n++)for(let j=0;j<3;j++){const o=96+n*50+j*12;radius=Math.max(radius,norm(sub([b.readFloatLE(o),b.readFloatLE(o+4),b.readFloatLE(o+8)],pivot)))}
+           const radi=radius+1e-7, scap=bone==='scapula';
+           function visit(fromIndex,lo,hi,depth){
+             const i=E.findIndex((v,k)=>v<=lo&&hi<=E[k+1]);assert.ok(i>=0);const h=hi-lo,width=E[i+1]-E[i], u=(lo-E[i])/width,v=(hi-E[i])/width;
+             const C=Array.from({length:scap?6:3},(_,ci)=>cubic(i,ci));
+             const lim=C.map(([,m,a,b])=>{
+               const xx=[u,v],p=b===0?Infinity:-a/(3*b);
+               if(u<p&&p<v)xx.push(p);
+               return [Math.max(...xx.map(t=>Math.abs(m+t*(2*a+3*b*t))))*rad/width+1e-11,Math.max(...[u,v].map(t=>Math.abs(2*a+6*b*t)))*rad/(width*width)+1e-11];
+             });
+             const accel=q=>q.reduce((s,t)=>s+t[1],0)+q.reduce((s,t)=>s+t[0],0)**2;
+             const first=pose(lo).bones[bone],last=pose(hi).bones[bone],theta=gap(first.q,last.q);
+             const pivotBoundMm=scap?norm(ac)*h*h*accel(lim.slice(0,3))/8:0;
+             const pointBoundMm=pivotBoundMm+radi*(h*h*accel(lim)+theta*theta)/8+1e-8;
+             if(pointBoundMm>.004||h>.0625){assert.ok(depth<12);const m=(lo+hi)/2;visit(fromIndex,lo,m,depth+1);visit(fromIndex,m,hi,depth+1);return;}
+             let sampleMaxMm=0;
+             for(let k=0;k<=16;k++){
+               const t=k/16,x=lo+t*h,p=pose(x);
+               for(let j=0;j<C.length;j++)assert.ok(Math.abs(value(C[j],(x-E[i])/width)-p.parameters[j])<1e-10);
+               const a=p.bones[bone];
+               sampleMaxMm=Math.max(sampleMaxMm,norm(sub(a.p,mix(first.p,last.p,t)))/scale+radi*2*Math.sin(gap(a.q,slerp(first.q,last.q,t))/2));
+             }
+             assert.ok(sampleMaxMm<=pointBoundMm);
+             rows.push({bone,fromIndex,lo,hi,first,last,pointBoundMm,sampleMaxMm,roundedReserveMm:Math.ceil(pointBoundMm*1000)/1000,radiusMm:radi,atlasSha256:expected});
+           }
+           for(let k=0;k<1;k++){
+            const breaks=[ks[k],...E.filter(v=>ks[k]<v&&v<ks[k+1]),ks[k+1]];
+            for(let j=0;j<breaks.length-1;j++)visit(k,breaks[j],breaks[j+1],0);
+           }
+          }
+          const summary={plane,fieldSignature:f.signature,rigSha256:digest(raw2),guardMethod:'piecewise cubic derivatives plus rigid-rotation and pivot second-derivative chord envelope, with floating-point reserve',rows};
+          writeFileSync('plane3-first2-dense-rig.json',JSON.stringify(summary,null,2)+'\n');
+          for(const [name] of atlas){const a=rows.filter(x=>x.bone===name);console.log(name,'intervals',a.length,'largestreserve',Math.max(...a.map(x=>x.roundedReserveMm)),'max probe',Math.max(...a.map(x=>x.sampleMaxMm)));}
+          OBLIQUE_LOCAL_3
+          cat > refine-oblique-first2.py <<'OBLIQUE_LOCAL_4'
+          """Prepare only a non-publishable small-angle shell initial guess. No contact or volume claims."""
+          import hashlib,json
+          from pathlib import Path
+          import numpy as np
+          from scipy.sparse import coo_matrix,diags
+          from scipy.sparse.csgraph import connected_components
+          from scipy.sparse.linalg import splu
+          import sys
+          store=Path('../../midrange-audit/visual-local')
+          sys.path.insert(0,str(store))
+          from material_pose import boundary_targets
+          root=Path('../preview/research/trap-preview/data')
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          for f,h in {'manifest.json':'49098e83e00b3d6a0dc344546f07efc97866168a4e5a5dfe62be34b872abcfab','positions.f32le':'b705c40ac5c79040306fabe6cc93a47eb2b0039c4473ad0e4d56b62cc4d12817','triangles.u32le':'0cae72ca0aee75e4d6a596f043f64eb9d7280e788361014e9de33ef906413f61'}.items():
+           assert sha(root/f)==h
+          m=json.loads((root/'manifest.json').read_text()); x=np.fromfile(root/'positions.f32le',dtype='<f4').reshape(-1,m['vertexCount'],3)
+          f=np.fromfile(root/'triangles.u32le',dtype='<u4').reshape(-1,3)
+          cage=store/'test-results/pilot/reference/cage.npz'
+          assert sha(cage)=='e42a0db7fb3613d57811af8825e56440053ce185ef61beaf99a3759fabfb8378'
+          with np.load(cage,allow_pickle=False) as w:
+           n=len(w['sourcePoints']); rest=w['nodes'][:n]; classes=w['classes'][:n]; center=w['centerWorld']; scale=float(w['worldUnitsPerMm'])
+           assert np.array_equal(f,w['sourceFaces']) and np.array_equal(rest,w['sourcePoints'])
+           assert np.array_equal(center,m['worldCenter']) and scale==m['worldUnitsPerMm']
+          fixed=np.flatnonzero(classes>=0); free=np.flatnonzero(classes<0)
+          pairs=np.unique(np.sort(np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),axis=1),axis=0)
+          u,v=pairs.T; length=np.linalg.norm(rest[u]-rest[v],axis=1)
+          assert np.all(length>0)
+          weights=1/length
+          graph=coo_matrix((np.r_[weights,weights],(np.r_[u,v],np.r_[v,u])),shape=(n,n)).tocsr()
+          _,labels=connected_components(graph,directed=False)
+          assert set(labels[fixed])==set(labels)
+          L=diags(np.asarray(graph.sum(axis=1)).ravel())-graph
+          system=splu(L[free][:,free].tocsc()); coupling=L[free][:,fixed]
+          
+          g=Path('plane3-first2-dense-rig.json'); r=json.loads(g.read_text())
+          pairs=[x for x in r['rows'] if x['bone']=='clavicle']
+          assert pairs[0]['lo']==0 and pairs[-1]['hi']==2 and all(a['hi']==b['lo'] for a,b in zip(pairs,pairs[1:]))
+          q=Path('plane3-reseated-shell-seed.npz');assert sha(q)=='d34f6dd239938e8a62327e7f6ab56c654c074bbcdfe02b1e3a6993d4f2f43513'
+          with np.load(q,allow_pickle=False) as a:
+           assert a['angles'][:2].tolist()==[0,2] and np.array_equal(a['sourceFaces'],f)
+           first,last=a['nodes'][:2]
+          a=dict(q=[0,0,0,1],p=[0]*3,rest=[0]*3); angles=[0]+[x['hi'] for x in pairs]
+          frames=[pairs[0]['first']]+[x['last'] for x in pairs]
+          vertices=[]; reports=[]
+          for angle,clav in zip(angles,frames):
+           t=angle/2; baseline=first*(1-t)+last*t
+           goal=boundary_targets(rest,fixed,classes,dict(a=a,b=clav),center,scale)
+           delta=np.zeros_like(baseline);delta[fixed]=goal-baseline[fixed]
+           if angle in (0,2):
+            trial=baseline.copy()
+           else:
+            delta[free]=system.solve(-coupling@delta[fixed])
+            trial=baseline+delta;trial[fixed]=goal
+           assert np.all(np.isfinite(trial))
+           err=float(np.linalg.norm(trial[fixed]-goal,axis=1).max())
+           assert err<5e-5,(angle,err)
+           normal=lambda z:np.cross(z[f[:,1]]-z[f[:,0]],z[f[:,2]]-z[f[:,0]])
+           assert np.all(np.einsum('ij,ij->i',normal(baseline),normal(trial))>0)
+           correction=float(np.linalg.norm(trial-baseline,axis=1).max())
+           vertices.append(trial)
+           reports.append(dict(angle=angle,anchorErrorMm=err,correctionMm=correction))
+          radius=max(np.linalg.norm(rest[classes==1]-(np.asarray(pairs[0]['first']['rest'])-center)/scale,axis=1))
+          upper=max(x['pointBoundMm']*max(1,radius/x['radiusMm'])+max(reports[i]['anchorErrorMm'],reports[i+1]['anchorErrorMm']) for i,x in enumerate(pairs))
+          assert upper<.005
+          p=Path('plane3-first2-dense-shell.npz');np.savez_compressed(p,angles=angles,sourceFaces=f,nodes=vertices)
+          out=dict(denseSeedSha256=sha(p),coarseSeedSha256=sha(q),rigBoundsSha256=sha(g),continuousAnchorErrorBoundMm=upper,rows=reports,
+           releaseEligible=False,contactChecked=False,surfaceCrossingChecked=False,volumeChecked=False)
+          Path('plane3-first2-dense-shell.json').write_text(json.dumps(out,indent=2)+'\n')
+          print('dense nodes',len(angles),'anchor bound',upper,'max correction',max(x['correctionMm'] for x in reports),'SHA',sha(p))
+          OBLIQUE_LOCAL_4
+          cat > bound-oblique-rig-next2-dense.mjs <<'DUAL_NEXT_RIG'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          for(const id of ['engine/math','anatomy/shoulder-rig-data','engine/joint-frames','engine/pose-field','anatomy/shoulder-pose-field-v076','anatomy/thorax-contact-data-v076','engine/convex-contact','engine/shoulder-kinematics'])await import('../preview/'+id+'.js');
+          const digest=x=>createHash('sha256').update(x).digest('hex');
+          const raw=readFileSync('../preview/docs/validation/v076/contact-rms/rig-calibration.json');
+          assert.equal(digest(raw),'128ba4a142da025d3b392923bd18e4c3ab25fff285e1d0c10010afaa7f590c32');
+          const raw2=readFileSync('oblique-target-frames.json');
+          assert.equal(digest(raw2),'641a50d33b207a9dde3bc1cac5f9713aae6ef690fc2bc387e83a09171208ff8f');
+          const {rows:anchors}=JSON.parse(raw2);
+          const fixture=JSON.parse(raw),model=new ShoulderKinematics.ShoulderModel(fixture);
+          const f=model.field,E=f.elevationKnots,P=f.planeKnots;
+          assert.equal(f.signature,'fnv1a32-6fa804f7');
+          const plane=3, l=P.findIndex((v,k)=>v<=plane&&plane<P[k+1]),scale=fixture.scale,rad=Math.PI/180;
+          assert.ok(l>=0);
+          const norm=v=>Math.hypot(...v),sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+          const add=(a,b)=>a.map((v,i)=>v+b[i]),mix=(a,b,t)=>a.map((v,i)=>v*(1-t)+b[i]*t),unit=a=>a.map(v=>v/norm(a));
+          const align=(a,b)=>dot(a,b)<0?b.map(v=>-v):b;
+          const gap=(a,b)=>4*Math.asin(Math.min(1,norm(sub(unit(a),align(unit(a),unit(b))))/2));
+          function slerp(a,b,t){a=unit(a);b=align(a,unit(b));const q=Math.acos(Math.min(1,Math.max(-1,dot(a,b))));
+           if(q<1e-5)return unit(mix(a,b,t));const v=Math.sin(q);return unit(a.map((e,i)=>(e*Math.sin((1-t)*q)+b[i]*Math.sin(t*q))/v));}
+          const {SC,AC}=fixture.landmarks;
+          const ac=sub(AC,SC).map(v=>v/scale), clavPivot=[-14.91024,-129.66467,1341.37453],
+           scapPivot=add(clavPivot,[-ac[0],ac[2],ac[1]]);
+          const atlas=[['clavicle','FMA13322','f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be',clavPivot],
+           ['scapula','FMA13395','c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b',scapPivot]];
+          const ks=[0,2,4,6,8,9,11], rows=[];
+          function coeff(a,b,c,d,k,K){const h=K[k+1]-K[k],m=k===0?0:(c-a)*h/(K[k+1]-K[k-1]),n=k===K.length-2?0:(d-b)*h/(K[k+2]-K[k]);return [b,m,3*(c-b)-2*m-n,2*(b-c)+m+n];}
+          const value=([y,m,a,b],t)=>y+t*(m+t*(a+t*b));
+          function eff(e,c){
+           const cell=(j)=>f.values[(Math.max(0,Math.min(E.length-1,e))*P.length+Math.max(0,Math.min(P.length-1,j)))*6+c];
+           return value(coeff(cell(l-1),cell(l),cell(l+1),cell(l+2),l,P),(plane-P[l])/(P[l+1]-P[l]));
+          }
+          function cubic(k,c){return coeff(eff(k-1,c),eff(k,c),eff(k+1,c),eff(k+2,c),k,E);}
+          const pose=elev=>{let p=model.pose({elev,plane,axial:0,sync:true,fit:true});assert.equal(p.diagnostics.backend,'validated-field');return p;};
+          for(const [e,p] of anchors.map(x=>[x[1].elev,x[1]])) {
+           const m=pose(e);assert.deepEqual(m.bones.clavicle,p.b);assert.deepEqual(m.bones.scapula,p.scapula);
+          }
+          for(const [bone,id,expected,pivot] of atlas){
+           const b=readFileSync('atlas/'+id+'.stl');assert.equal(digest(b),expected);
+           const faceCount=b.readUInt32LE(80); assert.equal(b.length,84+50*faceCount);
+           let radius=0;
+           for(let n=0;n<faceCount;n++)for(let j=0;j<3;j++){const o=96+n*50+j*12;radius=Math.max(radius,norm(sub([b.readFloatLE(o),b.readFloatLE(o+4),b.readFloatLE(o+8)],pivot)))}
+           const radi=radius+1e-7, scap=bone==='scapula';
+           function visit(fromIndex,lo,hi,depth){
+             const i=E.findIndex((v,k)=>v<=lo&&hi<=E[k+1]);assert.ok(i>=0);const h=hi-lo,width=E[i+1]-E[i], u=(lo-E[i])/width,v=(hi-E[i])/width;
+             const C=Array.from({length:scap?6:3},(_,ci)=>cubic(i,ci));
+             const lim=C.map(([,m,a,b])=>{
+               const xx=[u,v],p=b===0?Infinity:-a/(3*b);
+               if(u<p&&p<v)xx.push(p);
+               return [Math.max(...xx.map(t=>Math.abs(m+t*(2*a+3*b*t))))*rad/width+1e-11,Math.max(...[u,v].map(t=>Math.abs(2*a+6*b*t)))*rad/(width*width)+1e-11];
+             });
+             const accel=q=>q.reduce((s,t)=>s+t[1],0)+q.reduce((s,t)=>s+t[0],0)**2;
+             const first=pose(lo).bones[bone],last=pose(hi).bones[bone],theta=gap(first.q,last.q);
+             const pivotBoundMm=scap?norm(ac)*h*h*accel(lim.slice(0,3))/8:0;
+             const pointBoundMm=pivotBoundMm+radi*(h*h*accel(lim)+theta*theta)/8+1e-8;
+             if(pointBoundMm>.004||h>.0625){assert.ok(depth<12);const m=(lo+hi)/2;visit(fromIndex,lo,m,depth+1);visit(fromIndex,m,hi,depth+1);return;}
+             let sampleMaxMm=0;
+             for(let k=0;k<=16;k++){
+               const t=k/16,x=lo+t*h,p=pose(x);
+               for(let j=0;j<C.length;j++)assert.ok(Math.abs(value(C[j],(x-E[i])/width)-p.parameters[j])<1e-10);
+               const a=p.bones[bone];
+               sampleMaxMm=Math.max(sampleMaxMm,norm(sub(a.p,mix(first.p,last.p,t)))/scale+radi*2*Math.sin(gap(a.q,slerp(first.q,last.q,t))/2));
+             }
+             assert.ok(sampleMaxMm<=pointBoundMm);
+             rows.push({bone,fromIndex,lo,hi,first,last,pointBoundMm,sampleMaxMm,roundedReserveMm:Math.ceil(pointBoundMm*1000)/1000,radiusMm:radi,atlasSha256:expected});
+           }
+           for(let k=1;k<2;k++){
+            const breaks=[ks[k],...E.filter(v=>ks[k]<v&&v<ks[k+1]),ks[k+1]];
+            for(let j=0;j<breaks.length-1;j++)visit(k,breaks[j],breaks[j+1],0);
+           }
+          }
+          const summary={plane,fieldSignature:f.signature,rigSha256:digest(raw2),guardMethod:'piecewise cubic derivatives plus rigid-rotation and pivot second-derivative chord envelope, with floating-point reserve',rows};
+          writeFileSync('plane3-next2-dense-rig.json',JSON.stringify(summary,null,2)+'\n');
+          for(const [name] of atlas){const a=rows.filter(x=>x.bone===name);console.log(name,'intervals',a.length,'largestreserve',Math.max(...a.map(x=>x.roundedReserveMm)),'max probe',Math.max(...a.map(x=>x.sampleMaxMm)));}
+          DUAL_NEXT_RIG
+          cat > refine-oblique-next2.py <<'DUAL_NEXT_SHELL'
+          """Prepare only a non-publishable small-angle shell initial guess. No contact or volume claims."""
+          import hashlib,json
+          from pathlib import Path
+          import numpy as np
+          from scipy.sparse import coo_matrix,diags
+          from scipy.sparse.csgraph import connected_components
+          from scipy.sparse.linalg import splu
+          import sys
+          store=Path('../../midrange-audit/visual-local')
+          sys.path.insert(0,str(store))
+          from material_pose import boundary_targets
+          root=Path('../preview/research/trap-preview/data')
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          for f,h in {'manifest.json':'49098e83e00b3d6a0dc344546f07efc97866168a4e5a5dfe62be34b872abcfab','positions.f32le':'b705c40ac5c79040306fabe6cc93a47eb2b0039c4473ad0e4d56b62cc4d12817','triangles.u32le':'0cae72ca0aee75e4d6a596f043f64eb9d7280e788361014e9de33ef906413f61'}.items():
+           assert sha(root/f)==h
+          m=json.loads((root/'manifest.json').read_text()); x=np.fromfile(root/'positions.f32le',dtype='<f4').reshape(-1,m['vertexCount'],3)
+          f=np.fromfile(root/'triangles.u32le',dtype='<u4').reshape(-1,3)
+          cage=store/'test-results/pilot/reference/cage.npz'
+          assert sha(cage)=='e42a0db7fb3613d57811af8825e56440053ce185ef61beaf99a3759fabfb8378'
+          with np.load(cage,allow_pickle=False) as w:
+           n=len(w['sourcePoints']); rest=w['nodes'][:n]; classes=w['classes'][:n]; center=w['centerWorld']; scale=float(w['worldUnitsPerMm'])
+           assert np.array_equal(f,w['sourceFaces']) and np.array_equal(rest,w['sourcePoints'])
+           assert np.array_equal(center,m['worldCenter']) and scale==m['worldUnitsPerMm']
+          fixed=np.flatnonzero(classes>=0); free=np.flatnonzero(classes<0)
+          pairs=np.unique(np.sort(np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),axis=1),axis=0)
+          u,v=pairs.T; length=np.linalg.norm(rest[u]-rest[v],axis=1)
+          assert np.all(length>0)
+          weights=1/length
+          graph=coo_matrix((np.r_[weights,weights],(np.r_[u,v],np.r_[v,u])),shape=(n,n)).tocsr()
+          _,labels=connected_components(graph,directed=False)
+          assert set(labels[fixed])==set(labels)
+          L=diags(np.asarray(graph.sum(axis=1)).ravel())-graph
+          system=splu(L[free][:,free].tocsc()); coupling=L[free][:,fixed]
+          
+          g=Path('plane3-next2-dense-rig.json'); r=json.loads(g.read_text())
+          pairs=[x for x in r['rows'] if x['bone']=='clavicle']
+          assert pairs[0]['lo']==2 and pairs[-1]['hi']==4 and all(a['hi']==b['lo'] for a,b in zip(pairs,pairs[1:]))
+          q=Path('plane3-reseated-shell-seed.npz');assert sha(q)=='d34f6dd239938e8a62327e7f6ab56c654c074bbcdfe02b1e3a6993d4f2f43513'
+          with np.load(q,allow_pickle=False) as a:
+           assert a['angles'][1:3].tolist()==[2,4] and np.array_equal(a['sourceFaces'],f)
+           first,last=a['nodes'][1:3]
+          a=dict(q=[0,0,0,1],p=[0]*3,rest=[0]*3); angles=[2]+[x['hi'] for x in pairs]
+          frames=[pairs[0]['first']]+[x['last'] for x in pairs]
+          vertices=[]; reports=[]
+          for angle,clav in zip(angles,frames):
+           t=(angle-2)/2; baseline=first*(1-t)+last*t
+           goal=boundary_targets(rest,fixed,classes,dict(a=a,b=clav),center,scale)
+           delta=np.zeros_like(baseline);delta[fixed]=goal-baseline[fixed]
+           if angle in (2,4):
+            trial=baseline.copy()
+           else:
+            delta[free]=system.solve(-coupling@delta[fixed])
+            trial=baseline+delta;trial[fixed]=goal
+           assert np.all(np.isfinite(trial))
+           err=float(np.linalg.norm(trial[fixed]-goal,axis=1).max())
+           assert err<5e-5,(angle,err)
+           normal=lambda z:np.cross(z[f[:,1]]-z[f[:,0]],z[f[:,2]]-z[f[:,0]])
+           assert np.all(np.einsum('ij,ij->i',normal(baseline),normal(trial))>0)
+           correction=float(np.linalg.norm(trial-baseline,axis=1).max())
+           vertices.append(trial)
+           reports.append(dict(angle=angle,anchorErrorMm=err,correctionMm=correction))
+          radius=max(np.linalg.norm(rest[classes==1]-(np.asarray(pairs[0]['first']['rest'])-center)/scale,axis=1))
+          upper=max(x['pointBoundMm']*max(1,radius/x['radiusMm'])+max(reports[i]['anchorErrorMm'],reports[i+1]['anchorErrorMm']) for i,x in enumerate(pairs))
+          assert upper<.005
+          p=Path('plane3-next2-dense-shell.npz');np.savez_compressed(p,angles=angles,sourceFaces=f,nodes=vertices)
+          out=dict(denseSeedSha256=sha(p),coarseSeedSha256=sha(q),rigBoundsSha256=sha(g),continuousAnchorErrorBoundMm=upper,rows=reports,
+           releaseEligible=False,contactChecked=False,surfaceCrossingChecked=False,volumeChecked=False)
+          Path('plane3-next2-dense-shell.json').write_text(json.dumps(out,indent=2)+'\n')
+          print('dense nodes',len(angles),'anchor bound',upper,'max correction',max(x['correctionMm'] for x in reports),'SHA',sha(p))
+          DUAL_NEXT_SHELL
+          cat > bound-oblique-rig-to6-dense.mjs <<'NEXT_bound_oblique_rig_to6_dense_mjs'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          for(const id of ['engine/math','anatomy/shoulder-rig-data','engine/joint-frames','engine/pose-field','anatomy/shoulder-pose-field-v076','anatomy/thorax-contact-data-v076','engine/convex-contact','engine/shoulder-kinematics'])await import('../preview/'+id+'.js');
+          const digest=x=>createHash('sha256').update(x).digest('hex');
+          const raw=readFileSync('../preview/docs/validation/v076/contact-rms/rig-calibration.json');
+          assert.equal(digest(raw),'128ba4a142da025d3b392923bd18e4c3ab25fff285e1d0c10010afaa7f590c32');
+          const raw2=readFileSync('oblique-target-frames.json');
+          assert.equal(digest(raw2),'641a50d33b207a9dde3bc1cac5f9713aae6ef690fc2bc387e83a09171208ff8f');
+          const {rows:anchors}=JSON.parse(raw2);
+          const fixture=JSON.parse(raw),model=new ShoulderKinematics.ShoulderModel(fixture);
+          const f=model.field,E=f.elevationKnots,P=f.planeKnots;
+          assert.equal(f.signature,'fnv1a32-6fa804f7');
+          const plane=3, l=P.findIndex((v,k)=>v<=plane&&plane<P[k+1]),scale=fixture.scale,rad=Math.PI/180;
+          assert.ok(l>=0);
+          const norm=v=>Math.hypot(...v),sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+          const add=(a,b)=>a.map((v,i)=>v+b[i]),mix=(a,b,t)=>a.map((v,i)=>v*(1-t)+b[i]*t),unit=a=>a.map(v=>v/norm(a));
+          const align=(a,b)=>dot(a,b)<0?b.map(v=>-v):b;
+          const gap=(a,b)=>4*Math.asin(Math.min(1,norm(sub(unit(a),align(unit(a),unit(b))))/2));
+          function slerp(a,b,t){a=unit(a);b=align(a,unit(b));const q=Math.acos(Math.min(1,Math.max(-1,dot(a,b))));
+           if(q<1e-5)return unit(mix(a,b,t));const v=Math.sin(q);return unit(a.map((e,i)=>(e*Math.sin((1-t)*q)+b[i]*Math.sin(t*q))/v));}
+          const {SC,AC}=fixture.landmarks;
+          const ac=sub(AC,SC).map(v=>v/scale), clavPivot=[-14.91024,-129.66467,1341.37453],
+           scapPivot=add(clavPivot,[-ac[0],ac[2],ac[1]]);
+          const atlas=[['clavicle','FMA13322','f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be',clavPivot],
+           ['scapula','FMA13395','c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b',scapPivot]];
+          const ks=[0,2,4,6,8,9,11], rows=[];
+          function coeff(a,b,c,d,k,K){const h=K[k+1]-K[k],m=k===0?0:(c-a)*h/(K[k+1]-K[k-1]),n=k===K.length-2?0:(d-b)*h/(K[k+2]-K[k]);return [b,m,3*(c-b)-2*m-n,2*(b-c)+m+n];}
+          const value=([y,m,a,b],t)=>y+t*(m+t*(a+t*b));
+          function eff(e,c){
+           const cell=(j)=>f.values[(Math.max(0,Math.min(E.length-1,e))*P.length+Math.max(0,Math.min(P.length-1,j)))*6+c];
+           return value(coeff(cell(l-1),cell(l),cell(l+1),cell(l+2),l,P),(plane-P[l])/(P[l+1]-P[l]));
+          }
+          function cubic(k,c){return coeff(eff(k-1,c),eff(k,c),eff(k+1,c),eff(k+2,c),k,E);}
+          const pose=elev=>{let p=model.pose({elev,plane,axial:0,sync:true,fit:true});assert.equal(p.diagnostics.backend,'validated-field');return p;};
+          for(const [e,p] of anchors.map(x=>[x[1].elev,x[1]])) {
+           const m=pose(e);assert.deepEqual(m.bones.clavicle,p.b);assert.deepEqual(m.bones.scapula,p.scapula);
+          }
+          for(const [bone,id,expected,pivot] of atlas){
+           const b=readFileSync('atlas/'+id+'.stl');assert.equal(digest(b),expected);
+           const faceCount=b.readUInt32LE(80); assert.equal(b.length,84+50*faceCount);
+           let radius=0;
+           for(let n=0;n<faceCount;n++)for(let j=0;j<3;j++){const o=96+n*50+j*12;radius=Math.max(radius,norm(sub([b.readFloatLE(o),b.readFloatLE(o+4),b.readFloatLE(o+8)],pivot)))}
+           const radi=radius+1e-7, scap=bone==='scapula';
+           function visit(fromIndex,lo,hi,depth){
+             const i=E.findIndex((v,k)=>v<=lo&&hi<=E[k+1]);assert.ok(i>=0);const h=hi-lo,width=E[i+1]-E[i], u=(lo-E[i])/width,v=(hi-E[i])/width;
+             const C=Array.from({length:scap?6:3},(_,ci)=>cubic(i,ci));
+             const lim=C.map(([,m,a,b])=>{
+               const xx=[u,v],p=b===0?Infinity:-a/(3*b);
+               if(u<p&&p<v)xx.push(p);
+               return [Math.max(...xx.map(t=>Math.abs(m+t*(2*a+3*b*t))))*rad/width+1e-11,Math.max(...[u,v].map(t=>Math.abs(2*a+6*b*t)))*rad/(width*width)+1e-11];
+             });
+             const accel=q=>q.reduce((s,t)=>s+t[1],0)+q.reduce((s,t)=>s+t[0],0)**2;
+             const first=pose(lo).bones[bone],last=pose(hi).bones[bone],theta=gap(first.q,last.q);
+             const pivotBoundMm=scap?norm(ac)*h*h*accel(lim.slice(0,3))/8:0;
+             const pointBoundMm=pivotBoundMm+radi*(h*h*accel(lim)+theta*theta)/8+1e-8;
+             if(pointBoundMm>.004||h>.0625){assert.ok(depth<12);const m=(lo+hi)/2;visit(fromIndex,lo,m,depth+1);visit(fromIndex,m,hi,depth+1);return;}
+             let sampleMaxMm=0;
+             for(let k=0;k<=16;k++){
+               const t=k/16,x=lo+t*h,p=pose(x);
+               for(let j=0;j<C.length;j++)assert.ok(Math.abs(value(C[j],(x-E[i])/width)-p.parameters[j])<1e-10);
+               const a=p.bones[bone];
+               sampleMaxMm=Math.max(sampleMaxMm,norm(sub(a.p,mix(first.p,last.p,t)))/scale+radi*2*Math.sin(gap(a.q,slerp(first.q,last.q,t))/2));
+             }
+             assert.ok(sampleMaxMm<=pointBoundMm);
+             rows.push({bone,fromIndex,lo,hi,first,last,pointBoundMm,sampleMaxMm,roundedReserveMm:Math.ceil(pointBoundMm*1000)/1000,radiusMm:radi,atlasSha256:expected});
+           }
+           for(let k=2;k<3;k++){
+            const breaks=[ks[k],...E.filter(v=>ks[k]<v&&v<ks[k+1]),ks[k+1]];
+            for(let j=0;j<breaks.length-1;j++)visit(k,breaks[j],breaks[j+1],0);
+           }
+          }
+          const summary={plane,fieldSignature:f.signature,rigSha256:digest(raw2),guardMethod:'piecewise cubic derivatives plus rigid-rotation and pivot second-derivative chord envelope, with floating-point reserve',rows};
+          writeFileSync('plane3-to6-dense-rig.json',JSON.stringify(summary,null,2)+'\n');
+          for(const [name] of atlas){const a=rows.filter(x=>x.bone===name);console.log(name,'intervals',a.length,'largestreserve',Math.max(...a.map(x=>x.roundedReserveMm)),'max probe',Math.max(...a.map(x=>x.sampleMaxMm)));}
+          NEXT_bound_oblique_rig_to6_dense_mjs
+          cat > refine-oblique-to6.py <<'NEXT_refine_oblique_to6_py'
+          """Prepare only a non-publishable small-angle shell initial guess. No contact or volume claims."""
+          import hashlib,json
+          from pathlib import Path
+          import numpy as np
+          from scipy.sparse import coo_matrix,diags
+          from scipy.sparse.csgraph import connected_components
+          from scipy.sparse.linalg import splu
+          import sys
+          store=Path('../../midrange-audit/visual-local')
+          sys.path.insert(0,str(store))
+          from material_pose import boundary_targets
+          root=Path('../preview/research/trap-preview/data')
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          for f,h in {'manifest.json':'49098e83e00b3d6a0dc344546f07efc97866168a4e5a5dfe62be34b872abcfab','positions.f32le':'b705c40ac5c79040306fabe6cc93a47eb2b0039c4473ad0e4d56b62cc4d12817','triangles.u32le':'0cae72ca0aee75e4d6a596f043f64eb9d7280e788361014e9de33ef906413f61'}.items():
+           assert sha(root/f)==h
+          m=json.loads((root/'manifest.json').read_text()); x=np.fromfile(root/'positions.f32le',dtype='<f4').reshape(-1,m['vertexCount'],3)
+          f=np.fromfile(root/'triangles.u32le',dtype='<u4').reshape(-1,3)
+          cage=store/'test-results/pilot/reference/cage.npz'
+          assert sha(cage)=='e42a0db7fb3613d57811af8825e56440053ce185ef61beaf99a3759fabfb8378'
+          with np.load(cage,allow_pickle=False) as w:
+           n=len(w['sourcePoints']); rest=w['nodes'][:n]; classes=w['classes'][:n]; center=w['centerWorld']; scale=float(w['worldUnitsPerMm'])
+           assert np.array_equal(f,w['sourceFaces']) and np.array_equal(rest,w['sourcePoints'])
+           assert np.array_equal(center,m['worldCenter']) and scale==m['worldUnitsPerMm']
+          fixed=np.flatnonzero(classes>=0); free=np.flatnonzero(classes<0)
+          pairs=np.unique(np.sort(np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),axis=1),axis=0)
+          u,v=pairs.T; length=np.linalg.norm(rest[u]-rest[v],axis=1)
+          assert np.all(length>0)
+          weights=1/length
+          graph=coo_matrix((np.r_[weights,weights],(np.r_[u,v],np.r_[v,u])),shape=(n,n)).tocsr()
+          _,labels=connected_components(graph,directed=False)
+          assert set(labels[fixed])==set(labels)
+          L=diags(np.asarray(graph.sum(axis=1)).ravel())-graph
+          system=splu(L[free][:,free].tocsc()); coupling=L[free][:,fixed]
+          
+          g=Path('plane3-to6-dense-rig.json'); r=json.loads(g.read_text())
+          pairs=[x for x in r['rows'] if x['bone']=='clavicle']
+          assert pairs[0]['lo']==4 and pairs[-1]['hi']==6 and all(a['hi']==b['lo'] for a,b in zip(pairs,pairs[1:]))
+          q=Path('plane3-reseated-shell-seed.npz');assert sha(q)=='d34f6dd239938e8a62327e7f6ab56c654c074bbcdfe02b1e3a6993d4f2f43513'
+          with np.load(q,allow_pickle=False) as a:
+           assert a['angles'][2:4].tolist()==[4,6] and np.array_equal(a['sourceFaces'],f)
+           first,last=a['nodes'][2:4]
+          a=dict(q=[0,0,0,1],p=[0]*3,rest=[0]*3); angles=[4]+[x['hi'] for x in pairs]
+          frames=[pairs[0]['first']]+[x['last'] for x in pairs]
+          vertices=[]; reports=[]
+          for angle,clav in zip(angles,frames):
+           t=(angle-4)/2; baseline=first*(1-t)+last*t
+           goal=boundary_targets(rest,fixed,classes,dict(a=a,b=clav),center,scale)
+           delta=np.zeros_like(baseline);delta[fixed]=goal-baseline[fixed]
+           if angle in (4,6):
+            trial=baseline.copy()
+           else:
+            delta[free]=system.solve(-coupling@delta[fixed])
+            trial=baseline+delta;trial[fixed]=goal
+           assert np.all(np.isfinite(trial))
+           err=float(np.linalg.norm(trial[fixed]-goal,axis=1).max())
+           assert err<5e-5,(angle,err)
+           normal=lambda z:np.cross(z[f[:,1]]-z[f[:,0]],z[f[:,2]]-z[f[:,0]])
+           assert np.all(np.einsum('ij,ij->i',normal(baseline),normal(trial))>0)
+           correction=float(np.linalg.norm(trial-baseline,axis=1).max())
+           vertices.append(trial)
+           reports.append(dict(angle=angle,anchorErrorMm=err,correctionMm=correction))
+          radius=max(np.linalg.norm(rest[classes==1]-(np.asarray(pairs[0]['first']['rest'])-center)/scale,axis=1))
+          upper=max(x['pointBoundMm']*max(1,radius/x['radiusMm'])+max(reports[i]['anchorErrorMm'],reports[i+1]['anchorErrorMm']) for i,x in enumerate(pairs))
+          assert upper<.005
+          p=Path('plane3-to6-dense-shell.npz');np.savez_compressed(p,angles=angles,sourceFaces=f,nodes=vertices)
+          out=dict(denseSeedSha256=sha(p),coarseSeedSha256=sha(q),rigBoundsSha256=sha(g),continuousAnchorErrorBoundMm=upper,rows=reports,
+           releaseEligible=False,contactChecked=False,surfaceCrossingChecked=False,volumeChecked=False)
+          Path('plane3-to6-dense-shell.json').write_text(json.dumps(out,indent=2)+'\n')
+          print('dense nodes',len(angles),'anchor bound',upper,'max correction',max(x['correctionMm'] for x in reports),'SHA',sha(p))
+          NEXT_refine_oblique_to6_py
+          cat > bound-oblique-rig-to8-dense.mjs <<'NEXT_bound_oblique_rig_to8_dense_mjs'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          for(const id of ['engine/math','anatomy/shoulder-rig-data','engine/joint-frames','engine/pose-field','anatomy/shoulder-pose-field-v076','anatomy/thorax-contact-data-v076','engine/convex-contact','engine/shoulder-kinematics'])await import('../preview/'+id+'.js');
+          const digest=x=>createHash('sha256').update(x).digest('hex');
+          const raw=readFileSync('../preview/docs/validation/v076/contact-rms/rig-calibration.json');
+          assert.equal(digest(raw),'128ba4a142da025d3b392923bd18e4c3ab25fff285e1d0c10010afaa7f590c32');
+          const raw2=readFileSync('oblique-target-frames.json');
+          assert.equal(digest(raw2),'641a50d33b207a9dde3bc1cac5f9713aae6ef690fc2bc387e83a09171208ff8f');
+          const {rows:anchors}=JSON.parse(raw2);
+          const fixture=JSON.parse(raw),model=new ShoulderKinematics.ShoulderModel(fixture);
+          const f=model.field,E=f.elevationKnots,P=f.planeKnots;
+          assert.equal(f.signature,'fnv1a32-6fa804f7');
+          const plane=3, l=P.findIndex((v,k)=>v<=plane&&plane<P[k+1]),scale=fixture.scale,rad=Math.PI/180;
+          assert.ok(l>=0);
+          const norm=v=>Math.hypot(...v),sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+          const add=(a,b)=>a.map((v,i)=>v+b[i]),mix=(a,b,t)=>a.map((v,i)=>v*(1-t)+b[i]*t),unit=a=>a.map(v=>v/norm(a));
+          const align=(a,b)=>dot(a,b)<0?b.map(v=>-v):b;
+          const gap=(a,b)=>4*Math.asin(Math.min(1,norm(sub(unit(a),align(unit(a),unit(b))))/2));
+          function slerp(a,b,t){a=unit(a);b=align(a,unit(b));const q=Math.acos(Math.min(1,Math.max(-1,dot(a,b))));
+           if(q<1e-5)return unit(mix(a,b,t));const v=Math.sin(q);return unit(a.map((e,i)=>(e*Math.sin((1-t)*q)+b[i]*Math.sin(t*q))/v));}
+          const {SC,AC}=fixture.landmarks;
+          const ac=sub(AC,SC).map(v=>v/scale), clavPivot=[-14.91024,-129.66467,1341.37453],
+           scapPivot=add(clavPivot,[-ac[0],ac[2],ac[1]]);
+          const atlas=[['clavicle','FMA13322','f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be',clavPivot],
+           ['scapula','FMA13395','c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b',scapPivot]];
+          const ks=[0,2,4,6,8,9,11], rows=[];
+          function coeff(a,b,c,d,k,K){const h=K[k+1]-K[k],m=k===0?0:(c-a)*h/(K[k+1]-K[k-1]),n=k===K.length-2?0:(d-b)*h/(K[k+2]-K[k]);return [b,m,3*(c-b)-2*m-n,2*(b-c)+m+n];}
+          const value=([y,m,a,b],t)=>y+t*(m+t*(a+t*b));
+          function eff(e,c){
+           const cell=(j)=>f.values[(Math.max(0,Math.min(E.length-1,e))*P.length+Math.max(0,Math.min(P.length-1,j)))*6+c];
+           return value(coeff(cell(l-1),cell(l),cell(l+1),cell(l+2),l,P),(plane-P[l])/(P[l+1]-P[l]));
+          }
+          function cubic(k,c){return coeff(eff(k-1,c),eff(k,c),eff(k+1,c),eff(k+2,c),k,E);}
+          const pose=elev=>{let p=model.pose({elev,plane,axial:0,sync:true,fit:true});assert.equal(p.diagnostics.backend,'validated-field');return p;};
+          for(const [e,p] of anchors.map(x=>[x[1].elev,x[1]])) {
+           const m=pose(e);assert.deepEqual(m.bones.clavicle,p.b);assert.deepEqual(m.bones.scapula,p.scapula);
+          }
+          for(const [bone,id,expected,pivot] of atlas){
+           const b=readFileSync('atlas/'+id+'.stl');assert.equal(digest(b),expected);
+           const faceCount=b.readUInt32LE(80); assert.equal(b.length,84+50*faceCount);
+           let radius=0;
+           for(let n=0;n<faceCount;n++)for(let j=0;j<3;j++){const o=96+n*50+j*12;radius=Math.max(radius,norm(sub([b.readFloatLE(o),b.readFloatLE(o+4),b.readFloatLE(o+8)],pivot)))}
+           const radi=radius+1e-7, scap=bone==='scapula';
+           function visit(fromIndex,lo,hi,depth){
+             const i=E.findIndex((v,k)=>v<=lo&&hi<=E[k+1]);assert.ok(i>=0);const h=hi-lo,width=E[i+1]-E[i], u=(lo-E[i])/width,v=(hi-E[i])/width;
+             const C=Array.from({length:scap?6:3},(_,ci)=>cubic(i,ci));
+             const lim=C.map(([,m,a,b])=>{
+               const xx=[u,v],p=b===0?Infinity:-a/(3*b);
+               if(u<p&&p<v)xx.push(p);
+               return [Math.max(...xx.map(t=>Math.abs(m+t*(2*a+3*b*t))))*rad/width+1e-11,Math.max(...[u,v].map(t=>Math.abs(2*a+6*b*t)))*rad/(width*width)+1e-11];
+             });
+             const accel=q=>q.reduce((s,t)=>s+t[1],0)+q.reduce((s,t)=>s+t[0],0)**2;
+             const first=pose(lo).bones[bone],last=pose(hi).bones[bone],theta=gap(first.q,last.q);
+             const pivotBoundMm=scap?norm(ac)*h*h*accel(lim.slice(0,3))/8:0;
+             const pointBoundMm=pivotBoundMm+radi*(h*h*accel(lim)+theta*theta)/8+1e-8;
+             if(pointBoundMm>.004||h>.0625){assert.ok(depth<12);const m=(lo+hi)/2;visit(fromIndex,lo,m,depth+1);visit(fromIndex,m,hi,depth+1);return;}
+             let sampleMaxMm=0;
+             for(let k=0;k<=16;k++){
+               const t=k/16,x=lo+t*h,p=pose(x);
+               for(let j=0;j<C.length;j++)assert.ok(Math.abs(value(C[j],(x-E[i])/width)-p.parameters[j])<1e-10);
+               const a=p.bones[bone];
+               sampleMaxMm=Math.max(sampleMaxMm,norm(sub(a.p,mix(first.p,last.p,t)))/scale+radi*2*Math.sin(gap(a.q,slerp(first.q,last.q,t))/2));
+             }
+             assert.ok(sampleMaxMm<=pointBoundMm);
+             rows.push({bone,fromIndex,lo,hi,first,last,pointBoundMm,sampleMaxMm,roundedReserveMm:Math.ceil(pointBoundMm*1000)/1000,radiusMm:radi,atlasSha256:expected});
+           }
+           for(let k=3;k<4;k++){
+            const breaks=[ks[k],...E.filter(v=>ks[k]<v&&v<ks[k+1]),ks[k+1]];
+            for(let j=0;j<breaks.length-1;j++)visit(k,breaks[j],breaks[j+1],0);
+           }
+          }
+          const summary={plane,fieldSignature:f.signature,rigSha256:digest(raw2),guardMethod:'piecewise cubic derivatives plus rigid-rotation and pivot second-derivative chord envelope, with floating-point reserve',rows};
+          writeFileSync('plane3-to8-dense-rig.json',JSON.stringify(summary,null,2)+'\n');
+          for(const [name] of atlas){const a=rows.filter(x=>x.bone===name);console.log(name,'intervals',a.length,'largestreserve',Math.max(...a.map(x=>x.roundedReserveMm)),'max probe',Math.max(...a.map(x=>x.sampleMaxMm)));}
+          NEXT_bound_oblique_rig_to8_dense_mjs
+          cat > refine-oblique-to8.py <<'NEXT_refine_oblique_to8_py'
+          """Prepare only a non-publishable small-angle shell initial guess. No contact or volume claims."""
+          import hashlib,json
+          from pathlib import Path
+          import numpy as np
+          from scipy.sparse import coo_matrix,diags
+          from scipy.sparse.csgraph import connected_components
+          from scipy.sparse.linalg import splu
+          import sys
+          store=Path('../../midrange-audit/visual-local')
+          sys.path.insert(0,str(store))
+          from material_pose import boundary_targets
+          root=Path('../preview/research/trap-preview/data')
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          for f,h in {'manifest.json':'49098e83e00b3d6a0dc344546f07efc97866168a4e5a5dfe62be34b872abcfab','positions.f32le':'b705c40ac5c79040306fabe6cc93a47eb2b0039c4473ad0e4d56b62cc4d12817','triangles.u32le':'0cae72ca0aee75e4d6a596f043f64eb9d7280e788361014e9de33ef906413f61'}.items():
+           assert sha(root/f)==h
+          m=json.loads((root/'manifest.json').read_text()); x=np.fromfile(root/'positions.f32le',dtype='<f4').reshape(-1,m['vertexCount'],3)
+          f=np.fromfile(root/'triangles.u32le',dtype='<u4').reshape(-1,3)
+          cage=store/'test-results/pilot/reference/cage.npz'
+          assert sha(cage)=='e42a0db7fb3613d57811af8825e56440053ce185ef61beaf99a3759fabfb8378'
+          with np.load(cage,allow_pickle=False) as w:
+           n=len(w['sourcePoints']); rest=w['nodes'][:n]; classes=w['classes'][:n]; center=w['centerWorld']; scale=float(w['worldUnitsPerMm'])
+           assert np.array_equal(f,w['sourceFaces']) and np.array_equal(rest,w['sourcePoints'])
+           assert np.array_equal(center,m['worldCenter']) and scale==m['worldUnitsPerMm']
+          fixed=np.flatnonzero(classes>=0); free=np.flatnonzero(classes<0)
+          pairs=np.unique(np.sort(np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),axis=1),axis=0)
+          u,v=pairs.T; length=np.linalg.norm(rest[u]-rest[v],axis=1)
+          assert np.all(length>0)
+          weights=1/length
+          graph=coo_matrix((np.r_[weights,weights],(np.r_[u,v],np.r_[v,u])),shape=(n,n)).tocsr()
+          _,labels=connected_components(graph,directed=False)
+          assert set(labels[fixed])==set(labels)
+          L=diags(np.asarray(graph.sum(axis=1)).ravel())-graph
+          system=splu(L[free][:,free].tocsc()); coupling=L[free][:,fixed]
+          
+          g=Path('plane3-to8-dense-rig.json'); r=json.loads(g.read_text())
+          pairs=[x for x in r['rows'] if x['bone']=='clavicle']
+          assert pairs[0]['lo']==6 and pairs[-1]['hi']==8 and all(a['hi']==b['lo'] for a,b in zip(pairs,pairs[1:]))
+          q=Path('plane3-reseated-shell-seed.npz');assert sha(q)=='d34f6dd239938e8a62327e7f6ab56c654c074bbcdfe02b1e3a6993d4f2f43513'
+          with np.load(q,allow_pickle=False) as a:
+           assert a['angles'][3:5].tolist()==[6,8] and np.array_equal(a['sourceFaces'],f)
+           first,last=a['nodes'][3:5]
+          a=dict(q=[0,0,0,1],p=[0]*3,rest=[0]*3); angles=[6]+[x['hi'] for x in pairs]
+          frames=[pairs[0]['first']]+[x['last'] for x in pairs]
+          vertices=[]; reports=[]
+          for angle,clav in zip(angles,frames):
+           t=(angle-6)/2; baseline=first*(1-t)+last*t
+           goal=boundary_targets(rest,fixed,classes,dict(a=a,b=clav),center,scale)
+           delta=np.zeros_like(baseline);delta[fixed]=goal-baseline[fixed]
+           if angle in (6,8):
+            trial=baseline.copy()
+           else:
+            delta[free]=system.solve(-coupling@delta[fixed])
+            trial=baseline+delta;trial[fixed]=goal
+           assert np.all(np.isfinite(trial))
+           err=float(np.linalg.norm(trial[fixed]-goal,axis=1).max())
+           assert err<5e-5,(angle,err)
+           normal=lambda z:np.cross(z[f[:,1]]-z[f[:,0]],z[f[:,2]]-z[f[:,0]])
+           assert np.all(np.einsum('ij,ij->i',normal(baseline),normal(trial))>0)
+           correction=float(np.linalg.norm(trial-baseline,axis=1).max())
+           vertices.append(trial)
+           reports.append(dict(angle=angle,anchorErrorMm=err,correctionMm=correction))
+          radius=max(np.linalg.norm(rest[classes==1]-(np.asarray(pairs[0]['first']['rest'])-center)/scale,axis=1))
+          upper=max(x['pointBoundMm']*max(1,radius/x['radiusMm'])+max(reports[i]['anchorErrorMm'],reports[i+1]['anchorErrorMm']) for i,x in enumerate(pairs))
+          assert upper<.005
+          p=Path('plane3-to8-dense-shell.npz');np.savez_compressed(p,angles=angles,sourceFaces=f,nodes=vertices)
+          out=dict(denseSeedSha256=sha(p),coarseSeedSha256=sha(q),rigBoundsSha256=sha(g),continuousAnchorErrorBoundMm=upper,rows=reports,
+           releaseEligible=False,contactChecked=False,surfaceCrossingChecked=False,volumeChecked=False)
+          Path('plane3-to8-dense-shell.json').write_text(json.dumps(out,indent=2)+'\n')
+          print('dense nodes',len(angles),'anchor bound',upper,'max correction',max(x['correctionMm'] for x in reports),'SHA',sha(p))
+          NEXT_refine_oblique_to8_py
+          cat > bound-oblique-rig-to9-dense.mjs <<'NEXT_bound_oblique_rig_to9_dense_mjs'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          for(const id of ['engine/math','anatomy/shoulder-rig-data','engine/joint-frames','engine/pose-field','anatomy/shoulder-pose-field-v076','anatomy/thorax-contact-data-v076','engine/convex-contact','engine/shoulder-kinematics'])await import('../preview/'+id+'.js');
+          const digest=x=>createHash('sha256').update(x).digest('hex');
+          const raw=readFileSync('../preview/docs/validation/v076/contact-rms/rig-calibration.json');
+          assert.equal(digest(raw),'128ba4a142da025d3b392923bd18e4c3ab25fff285e1d0c10010afaa7f590c32');
+          const raw2=readFileSync('oblique-target-frames.json');
+          assert.equal(digest(raw2),'641a50d33b207a9dde3bc1cac5f9713aae6ef690fc2bc387e83a09171208ff8f');
+          const {rows:anchors}=JSON.parse(raw2);
+          const fixture=JSON.parse(raw),model=new ShoulderKinematics.ShoulderModel(fixture);
+          const f=model.field,E=f.elevationKnots,P=f.planeKnots;
+          assert.equal(f.signature,'fnv1a32-6fa804f7');
+          const plane=3, l=P.findIndex((v,k)=>v<=plane&&plane<P[k+1]),scale=fixture.scale,rad=Math.PI/180;
+          assert.ok(l>=0);
+          const norm=v=>Math.hypot(...v),sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+          const add=(a,b)=>a.map((v,i)=>v+b[i]),mix=(a,b,t)=>a.map((v,i)=>v*(1-t)+b[i]*t),unit=a=>a.map(v=>v/norm(a));
+          const align=(a,b)=>dot(a,b)<0?b.map(v=>-v):b;
+          const gap=(a,b)=>4*Math.asin(Math.min(1,norm(sub(unit(a),align(unit(a),unit(b))))/2));
+          function slerp(a,b,t){a=unit(a);b=align(a,unit(b));const q=Math.acos(Math.min(1,Math.max(-1,dot(a,b))));
+           if(q<1e-5)return unit(mix(a,b,t));const v=Math.sin(q);return unit(a.map((e,i)=>(e*Math.sin((1-t)*q)+b[i]*Math.sin(t*q))/v));}
+          const {SC,AC}=fixture.landmarks;
+          const ac=sub(AC,SC).map(v=>v/scale), clavPivot=[-14.91024,-129.66467,1341.37453],
+           scapPivot=add(clavPivot,[-ac[0],ac[2],ac[1]]);
+          const atlas=[['clavicle','FMA13322','f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be',clavPivot],
+           ['scapula','FMA13395','c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b',scapPivot]];
+          const ks=[0,2,4,6,8,9,11], rows=[];
+          function coeff(a,b,c,d,k,K){const h=K[k+1]-K[k],m=k===0?0:(c-a)*h/(K[k+1]-K[k-1]),n=k===K.length-2?0:(d-b)*h/(K[k+2]-K[k]);return [b,m,3*(c-b)-2*m-n,2*(b-c)+m+n];}
+          const value=([y,m,a,b],t)=>y+t*(m+t*(a+t*b));
+          function eff(e,c){
+           const cell=(j)=>f.values[(Math.max(0,Math.min(E.length-1,e))*P.length+Math.max(0,Math.min(P.length-1,j)))*6+c];
+           return value(coeff(cell(l-1),cell(l),cell(l+1),cell(l+2),l,P),(plane-P[l])/(P[l+1]-P[l]));
+          }
+          function cubic(k,c){return coeff(eff(k-1,c),eff(k,c),eff(k+1,c),eff(k+2,c),k,E);}
+          const pose=elev=>{let p=model.pose({elev,plane,axial:0,sync:true,fit:true});assert.equal(p.diagnostics.backend,'validated-field');return p;};
+          for(const [e,p] of anchors.map(x=>[x[1].elev,x[1]])) {
+           const m=pose(e);assert.deepEqual(m.bones.clavicle,p.b);assert.deepEqual(m.bones.scapula,p.scapula);
+          }
+          for(const [bone,id,expected,pivot] of atlas){
+           const b=readFileSync('atlas/'+id+'.stl');assert.equal(digest(b),expected);
+           const faceCount=b.readUInt32LE(80); assert.equal(b.length,84+50*faceCount);
+           let radius=0;
+           for(let n=0;n<faceCount;n++)for(let j=0;j<3;j++){const o=96+n*50+j*12;radius=Math.max(radius,norm(sub([b.readFloatLE(o),b.readFloatLE(o+4),b.readFloatLE(o+8)],pivot)))}
+           const radi=radius+1e-7, scap=bone==='scapula';
+           function visit(fromIndex,lo,hi,depth){
+             const i=E.findIndex((v,k)=>v<=lo&&hi<=E[k+1]);assert.ok(i>=0);const h=hi-lo,width=E[i+1]-E[i], u=(lo-E[i])/width,v=(hi-E[i])/width;
+             const C=Array.from({length:scap?6:3},(_,ci)=>cubic(i,ci));
+             const lim=C.map(([,m,a,b])=>{
+               const xx=[u,v],p=b===0?Infinity:-a/(3*b);
+               if(u<p&&p<v)xx.push(p);
+               return [Math.max(...xx.map(t=>Math.abs(m+t*(2*a+3*b*t))))*rad/width+1e-11,Math.max(...[u,v].map(t=>Math.abs(2*a+6*b*t)))*rad/(width*width)+1e-11];
+             });
+             const accel=q=>q.reduce((s,t)=>s+t[1],0)+q.reduce((s,t)=>s+t[0],0)**2;
+             const first=pose(lo).bones[bone],last=pose(hi).bones[bone],theta=gap(first.q,last.q);
+             const pivotBoundMm=scap?norm(ac)*h*h*accel(lim.slice(0,3))/8:0;
+             const pointBoundMm=pivotBoundMm+radi*(h*h*accel(lim)+theta*theta)/8+1e-8;
+             if(pointBoundMm>.004||h>.0625){assert.ok(depth<12);const m=(lo+hi)/2;visit(fromIndex,lo,m,depth+1);visit(fromIndex,m,hi,depth+1);return;}
+             let sampleMaxMm=0;
+             for(let k=0;k<=16;k++){
+               const t=k/16,x=lo+t*h,p=pose(x);
+               for(let j=0;j<C.length;j++)assert.ok(Math.abs(value(C[j],(x-E[i])/width)-p.parameters[j])<1e-10);
+               const a=p.bones[bone];
+               sampleMaxMm=Math.max(sampleMaxMm,norm(sub(a.p,mix(first.p,last.p,t)))/scale+radi*2*Math.sin(gap(a.q,slerp(first.q,last.q,t))/2));
+             }
+             assert.ok(sampleMaxMm<=pointBoundMm);
+             rows.push({bone,fromIndex,lo,hi,first,last,pointBoundMm,sampleMaxMm,roundedReserveMm:Math.ceil(pointBoundMm*1000)/1000,radiusMm:radi,atlasSha256:expected});
+           }
+           for(let k=4;k<5;k++){
+            const breaks=[ks[k],...E.filter(v=>ks[k]<v&&v<ks[k+1]),ks[k+1]];
+            for(let j=0;j<breaks.length-1;j++)visit(k,breaks[j],breaks[j+1],0);
+           }
+          }
+          const summary={plane,fieldSignature:f.signature,rigSha256:digest(raw2),guardMethod:'piecewise cubic derivatives plus rigid-rotation and pivot second-derivative chord envelope, with floating-point reserve',rows};
+          writeFileSync('plane3-to9-dense-rig.json',JSON.stringify(summary,null,2)+'\n');
+          for(const [name] of atlas){const a=rows.filter(x=>x.bone===name);console.log(name,'intervals',a.length,'largestreserve',Math.max(...a.map(x=>x.roundedReserveMm)),'max probe',Math.max(...a.map(x=>x.sampleMaxMm)));}
+          NEXT_bound_oblique_rig_to9_dense_mjs
+          cat > refine-oblique-to9.py <<'NEXT_refine_oblique_to9_py'
+          """Prepare only a non-publishable small-angle shell initial guess. No contact or volume claims."""
+          import hashlib,json
+          from pathlib import Path
+          import numpy as np
+          from scipy.sparse import coo_matrix,diags
+          from scipy.sparse.csgraph import connected_components
+          from scipy.sparse.linalg import splu
+          import sys
+          store=Path('../../midrange-audit/visual-local')
+          sys.path.insert(0,str(store))
+          from material_pose import boundary_targets
+          root=Path('../preview/research/trap-preview/data')
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          for f,h in {'manifest.json':'49098e83e00b3d6a0dc344546f07efc97866168a4e5a5dfe62be34b872abcfab','positions.f32le':'b705c40ac5c79040306fabe6cc93a47eb2b0039c4473ad0e4d56b62cc4d12817','triangles.u32le':'0cae72ca0aee75e4d6a596f043f64eb9d7280e788361014e9de33ef906413f61'}.items():
+           assert sha(root/f)==h
+          m=json.loads((root/'manifest.json').read_text()); x=np.fromfile(root/'positions.f32le',dtype='<f4').reshape(-1,m['vertexCount'],3)
+          f=np.fromfile(root/'triangles.u32le',dtype='<u4').reshape(-1,3)
+          cage=store/'test-results/pilot/reference/cage.npz'
+          assert sha(cage)=='e42a0db7fb3613d57811af8825e56440053ce185ef61beaf99a3759fabfb8378'
+          with np.load(cage,allow_pickle=False) as w:
+           n=len(w['sourcePoints']); rest=w['nodes'][:n]; classes=w['classes'][:n]; center=w['centerWorld']; scale=float(w['worldUnitsPerMm'])
+           assert np.array_equal(f,w['sourceFaces']) and np.array_equal(rest,w['sourcePoints'])
+           assert np.array_equal(center,m['worldCenter']) and scale==m['worldUnitsPerMm']
+          fixed=np.flatnonzero(classes>=0); free=np.flatnonzero(classes<0)
+          pairs=np.unique(np.sort(np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),axis=1),axis=0)
+          u,v=pairs.T; length=np.linalg.norm(rest[u]-rest[v],axis=1)
+          assert np.all(length>0)
+          weights=1/length
+          graph=coo_matrix((np.r_[weights,weights],(np.r_[u,v],np.r_[v,u])),shape=(n,n)).tocsr()
+          _,labels=connected_components(graph,directed=False)
+          assert set(labels[fixed])==set(labels)
+          L=diags(np.asarray(graph.sum(axis=1)).ravel())-graph
+          system=splu(L[free][:,free].tocsc()); coupling=L[free][:,fixed]
+          
+          g=Path('plane3-to9-dense-rig.json'); r=json.loads(g.read_text())
+          pairs=[x for x in r['rows'] if x['bone']=='clavicle']
+          assert pairs[0]['lo']==8 and pairs[-1]['hi']==9 and all(a['hi']==b['lo'] for a,b in zip(pairs,pairs[1:]))
+          q=Path('plane3-reseated-shell-seed.npz');assert sha(q)=='d34f6dd239938e8a62327e7f6ab56c654c074bbcdfe02b1e3a6993d4f2f43513'
+          with np.load(q,allow_pickle=False) as a:
+           assert a['angles'][4:6].tolist()==[8,9] and np.array_equal(a['sourceFaces'],f)
+           first,last=a['nodes'][4:6]
+          a=dict(q=[0,0,0,1],p=[0]*3,rest=[0]*3); angles=[8]+[x['hi'] for x in pairs]
+          frames=[pairs[0]['first']]+[x['last'] for x in pairs]
+          vertices=[]; reports=[]
+          for angle,clav in zip(angles,frames):
+           t=(angle-8)/1; baseline=first*(1-t)+last*t
+           goal=boundary_targets(rest,fixed,classes,dict(a=a,b=clav),center,scale)
+           delta=np.zeros_like(baseline);delta[fixed]=goal-baseline[fixed]
+           if angle in (8,9):
+            trial=baseline.copy()
+           else:
+            delta[free]=system.solve(-coupling@delta[fixed])
+            trial=baseline+delta;trial[fixed]=goal
+           assert np.all(np.isfinite(trial))
+           err=float(np.linalg.norm(trial[fixed]-goal,axis=1).max())
+           assert err<5e-5,(angle,err)
+           normal=lambda z:np.cross(z[f[:,1]]-z[f[:,0]],z[f[:,2]]-z[f[:,0]])
+           assert np.all(np.einsum('ij,ij->i',normal(baseline),normal(trial))>0)
+           correction=float(np.linalg.norm(trial-baseline,axis=1).max())
+           vertices.append(trial)
+           reports.append(dict(angle=angle,anchorErrorMm=err,correctionMm=correction))
+          radius=max(np.linalg.norm(rest[classes==1]-(np.asarray(pairs[0]['first']['rest'])-center)/scale,axis=1))
+          upper=max(x['pointBoundMm']*max(1,radius/x['radiusMm'])+max(reports[i]['anchorErrorMm'],reports[i+1]['anchorErrorMm']) for i,x in enumerate(pairs))
+          assert upper<.005
+          p=Path('plane3-to9-dense-shell.npz');np.savez_compressed(p,angles=angles,sourceFaces=f,nodes=vertices)
+          out=dict(denseSeedSha256=sha(p),coarseSeedSha256=sha(q),rigBoundsSha256=sha(g),continuousAnchorErrorBoundMm=upper,rows=reports,
+           releaseEligible=False,contactChecked=False,surfaceCrossingChecked=False,volumeChecked=False)
+          Path('plane3-to9-dense-shell.json').write_text(json.dumps(out,indent=2)+'\n')
+          print('dense nodes',len(angles),'anchor bound',upper,'max correction',max(x['correctionMm'] for x in reports),'SHA',sha(p))
+          NEXT_refine_oblique_to9_py
+          cat > bound-oblique-rig-to11-dense.mjs <<'NEXT_bound_oblique_rig_to11_dense_mjs'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          for(const id of ['engine/math','anatomy/shoulder-rig-data','engine/joint-frames','engine/pose-field','anatomy/shoulder-pose-field-v076','anatomy/thorax-contact-data-v076','engine/convex-contact','engine/shoulder-kinematics'])await import('../preview/'+id+'.js');
+          const digest=x=>createHash('sha256').update(x).digest('hex');
+          const raw=readFileSync('../preview/docs/validation/v076/contact-rms/rig-calibration.json');
+          assert.equal(digest(raw),'128ba4a142da025d3b392923bd18e4c3ab25fff285e1d0c10010afaa7f590c32');
+          const raw2=readFileSync('oblique-target-frames.json');
+          assert.equal(digest(raw2),'641a50d33b207a9dde3bc1cac5f9713aae6ef690fc2bc387e83a09171208ff8f');
+          const {rows:anchors}=JSON.parse(raw2);
+          const fixture=JSON.parse(raw),model=new ShoulderKinematics.ShoulderModel(fixture);
+          const f=model.field,E=f.elevationKnots,P=f.planeKnots;
+          assert.equal(f.signature,'fnv1a32-6fa804f7');
+          const plane=3, l=P.findIndex((v,k)=>v<=plane&&plane<P[k+1]),scale=fixture.scale,rad=Math.PI/180;
+          assert.ok(l>=0);
+          const norm=v=>Math.hypot(...v),sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+          const add=(a,b)=>a.map((v,i)=>v+b[i]),mix=(a,b,t)=>a.map((v,i)=>v*(1-t)+b[i]*t),unit=a=>a.map(v=>v/norm(a));
+          const align=(a,b)=>dot(a,b)<0?b.map(v=>-v):b;
+          const gap=(a,b)=>4*Math.asin(Math.min(1,norm(sub(unit(a),align(unit(a),unit(b))))/2));
+          function slerp(a,b,t){a=unit(a);b=align(a,unit(b));const q=Math.acos(Math.min(1,Math.max(-1,dot(a,b))));
+           if(q<1e-5)return unit(mix(a,b,t));const v=Math.sin(q);return unit(a.map((e,i)=>(e*Math.sin((1-t)*q)+b[i]*Math.sin(t*q))/v));}
+          const {SC,AC}=fixture.landmarks;
+          const ac=sub(AC,SC).map(v=>v/scale), clavPivot=[-14.91024,-129.66467,1341.37453],
+           scapPivot=add(clavPivot,[-ac[0],ac[2],ac[1]]);
+          const atlas=[['clavicle','FMA13322','f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be',clavPivot],
+           ['scapula','FMA13395','c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b',scapPivot]];
+          const ks=[0,2,4,6,8,9,11], rows=[];
+          function coeff(a,b,c,d,k,K){const h=K[k+1]-K[k],m=k===0?0:(c-a)*h/(K[k+1]-K[k-1]),n=k===K.length-2?0:(d-b)*h/(K[k+2]-K[k]);return [b,m,3*(c-b)-2*m-n,2*(b-c)+m+n];}
+          const value=([y,m,a,b],t)=>y+t*(m+t*(a+t*b));
+          function eff(e,c){
+           const cell=(j)=>f.values[(Math.max(0,Math.min(E.length-1,e))*P.length+Math.max(0,Math.min(P.length-1,j)))*6+c];
+           return value(coeff(cell(l-1),cell(l),cell(l+1),cell(l+2),l,P),(plane-P[l])/(P[l+1]-P[l]));
+          }
+          function cubic(k,c){return coeff(eff(k-1,c),eff(k,c),eff(k+1,c),eff(k+2,c),k,E);}
+          const pose=elev=>{let p=model.pose({elev,plane,axial:0,sync:true,fit:true});assert.equal(p.diagnostics.backend,'validated-field');return p;};
+          for(const [e,p] of anchors.map(x=>[x[1].elev,x[1]])) {
+           const m=pose(e);assert.deepEqual(m.bones.clavicle,p.b);assert.deepEqual(m.bones.scapula,p.scapula);
+          }
+          for(const [bone,id,expected,pivot] of atlas){
+           const b=readFileSync('atlas/'+id+'.stl');assert.equal(digest(b),expected);
+           const faceCount=b.readUInt32LE(80); assert.equal(b.length,84+50*faceCount);
+           let radius=0;
+           for(let n=0;n<faceCount;n++)for(let j=0;j<3;j++){const o=96+n*50+j*12;radius=Math.max(radius,norm(sub([b.readFloatLE(o),b.readFloatLE(o+4),b.readFloatLE(o+8)],pivot)))}
+           const radi=radius+1e-7, scap=bone==='scapula';
+           function visit(fromIndex,lo,hi,depth){
+             const i=E.findIndex((v,k)=>v<=lo&&hi<=E[k+1]);assert.ok(i>=0);const h=hi-lo,width=E[i+1]-E[i], u=(lo-E[i])/width,v=(hi-E[i])/width;
+             const C=Array.from({length:scap?6:3},(_,ci)=>cubic(i,ci));
+             const lim=C.map(([,m,a,b])=>{
+               const xx=[u,v],p=b===0?Infinity:-a/(3*b);
+               if(u<p&&p<v)xx.push(p);
+               return [Math.max(...xx.map(t=>Math.abs(m+t*(2*a+3*b*t))))*rad/width+1e-11,Math.max(...[u,v].map(t=>Math.abs(2*a+6*b*t)))*rad/(width*width)+1e-11];
+             });
+             const accel=q=>q.reduce((s,t)=>s+t[1],0)+q.reduce((s,t)=>s+t[0],0)**2;
+             const first=pose(lo).bones[bone],last=pose(hi).bones[bone],theta=gap(first.q,last.q);
+             const pivotBoundMm=scap?norm(ac)*h*h*accel(lim.slice(0,3))/8:0;
+             const pointBoundMm=pivotBoundMm+radi*(h*h*accel(lim)+theta*theta)/8+1e-8;
+             if(pointBoundMm>.004||h>.0625){assert.ok(depth<12);const m=(lo+hi)/2;visit(fromIndex,lo,m,depth+1);visit(fromIndex,m,hi,depth+1);return;}
+             let sampleMaxMm=0;
+             for(let k=0;k<=16;k++){
+               const t=k/16,x=lo+t*h,p=pose(x);
+               for(let j=0;j<C.length;j++)assert.ok(Math.abs(value(C[j],(x-E[i])/width)-p.parameters[j])<1e-10);
+               const a=p.bones[bone];
+               sampleMaxMm=Math.max(sampleMaxMm,norm(sub(a.p,mix(first.p,last.p,t)))/scale+radi*2*Math.sin(gap(a.q,slerp(first.q,last.q,t))/2));
+             }
+             assert.ok(sampleMaxMm<=pointBoundMm);
+             rows.push({bone,fromIndex,lo,hi,first,last,pointBoundMm,sampleMaxMm,roundedReserveMm:Math.ceil(pointBoundMm*1000)/1000,radiusMm:radi,atlasSha256:expected});
+           }
+           for(let k=5;k<6;k++){
+            const breaks=[ks[k],...E.filter(v=>ks[k]<v&&v<ks[k+1]),ks[k+1]];
+            for(let j=0;j<breaks.length-1;j++)visit(k,breaks[j],breaks[j+1],0);
+           }
+          }
+          const summary={plane,fieldSignature:f.signature,rigSha256:digest(raw2),guardMethod:'piecewise cubic derivatives plus rigid-rotation and pivot second-derivative chord envelope, with floating-point reserve',rows};
+          writeFileSync('plane3-to11-dense-rig.json',JSON.stringify(summary,null,2)+'\n');
+          for(const [name] of atlas){const a=rows.filter(x=>x.bone===name);console.log(name,'intervals',a.length,'largestreserve',Math.max(...a.map(x=>x.roundedReserveMm)),'max probe',Math.max(...a.map(x=>x.sampleMaxMm)));}
+          NEXT_bound_oblique_rig_to11_dense_mjs
+          cat > refine-oblique-to11.py <<'NEXT_refine_oblique_to11_py'
+          """Prepare only a non-publishable small-angle shell initial guess. No contact or volume claims."""
+          import hashlib,json
+          from pathlib import Path
+          import numpy as np
+          from scipy.sparse import coo_matrix,diags
+          from scipy.sparse.csgraph import connected_components
+          from scipy.sparse.linalg import splu
+          import sys
+          store=Path('../../midrange-audit/visual-local')
+          sys.path.insert(0,str(store))
+          from material_pose import boundary_targets
+          root=Path('../preview/research/trap-preview/data')
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          for f,h in {'manifest.json':'49098e83e00b3d6a0dc344546f07efc97866168a4e5a5dfe62be34b872abcfab','positions.f32le':'b705c40ac5c79040306fabe6cc93a47eb2b0039c4473ad0e4d56b62cc4d12817','triangles.u32le':'0cae72ca0aee75e4d6a596f043f64eb9d7280e788361014e9de33ef906413f61'}.items():
+           assert sha(root/f)==h
+          m=json.loads((root/'manifest.json').read_text()); x=np.fromfile(root/'positions.f32le',dtype='<f4').reshape(-1,m['vertexCount'],3)
+          f=np.fromfile(root/'triangles.u32le',dtype='<u4').reshape(-1,3)
+          cage=store/'test-results/pilot/reference/cage.npz'
+          assert sha(cage)=='e42a0db7fb3613d57811af8825e56440053ce185ef61beaf99a3759fabfb8378'
+          with np.load(cage,allow_pickle=False) as w:
+           n=len(w['sourcePoints']); rest=w['nodes'][:n]; classes=w['classes'][:n]; center=w['centerWorld']; scale=float(w['worldUnitsPerMm'])
+           assert np.array_equal(f,w['sourceFaces']) and np.array_equal(rest,w['sourcePoints'])
+           assert np.array_equal(center,m['worldCenter']) and scale==m['worldUnitsPerMm']
+          fixed=np.flatnonzero(classes>=0); free=np.flatnonzero(classes<0)
+          pairs=np.unique(np.sort(np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),axis=1),axis=0)
+          u,v=pairs.T; length=np.linalg.norm(rest[u]-rest[v],axis=1)
+          assert np.all(length>0)
+          weights=1/length
+          graph=coo_matrix((np.r_[weights,weights],(np.r_[u,v],np.r_[v,u])),shape=(n,n)).tocsr()
+          _,labels=connected_components(graph,directed=False)
+          assert set(labels[fixed])==set(labels)
+          L=diags(np.asarray(graph.sum(axis=1)).ravel())-graph
+          system=splu(L[free][:,free].tocsc()); coupling=L[free][:,fixed]
+          
+          g=Path('plane3-to11-dense-rig.json'); r=json.loads(g.read_text())
+          pairs=[x for x in r['rows'] if x['bone']=='clavicle']
+          assert pairs[0]['lo']==9 and pairs[-1]['hi']==11 and all(a['hi']==b['lo'] for a,b in zip(pairs,pairs[1:]))
+          q=Path('plane3-reseated-shell-seed.npz');assert sha(q)=='d34f6dd239938e8a62327e7f6ab56c654c074bbcdfe02b1e3a6993d4f2f43513'
+          with np.load(q,allow_pickle=False) as a:
+           assert a['angles'][5:7].tolist()==[9,11] and np.array_equal(a['sourceFaces'],f)
+           first,last=a['nodes'][5:7]
+          a=dict(q=[0,0,0,1],p=[0]*3,rest=[0]*3); angles=[9]+[x['hi'] for x in pairs]
+          frames=[pairs[0]['first']]+[x['last'] for x in pairs]
+          vertices=[]; reports=[]
+          for angle,clav in zip(angles,frames):
+           t=(angle-9)/2; baseline=first*(1-t)+last*t
+           goal=boundary_targets(rest,fixed,classes,dict(a=a,b=clav),center,scale)
+           delta=np.zeros_like(baseline);delta[fixed]=goal-baseline[fixed]
+           if angle in (9,11):
+            trial=baseline.copy()
+           else:
+            delta[free]=system.solve(-coupling@delta[fixed])
+            trial=baseline+delta;trial[fixed]=goal
+           assert np.all(np.isfinite(trial))
+           err=float(np.linalg.norm(trial[fixed]-goal,axis=1).max())
+           assert err<5e-5,(angle,err)
+           normal=lambda z:np.cross(z[f[:,1]]-z[f[:,0]],z[f[:,2]]-z[f[:,0]])
+           assert np.all(np.einsum('ij,ij->i',normal(baseline),normal(trial))>0)
+           correction=float(np.linalg.norm(trial-baseline,axis=1).max())
+           vertices.append(trial)
+           reports.append(dict(angle=angle,anchorErrorMm=err,correctionMm=correction))
+          radius=max(np.linalg.norm(rest[classes==1]-(np.asarray(pairs[0]['first']['rest'])-center)/scale,axis=1))
+          upper=max(x['pointBoundMm']*max(1,radius/x['radiusMm'])+max(reports[i]['anchorErrorMm'],reports[i+1]['anchorErrorMm']) for i,x in enumerate(pairs))
+          assert upper<.005
+          p=Path('plane3-to11-dense-shell.npz');np.savez_compressed(p,angles=angles,sourceFaces=f,nodes=vertices)
+          out=dict(denseSeedSha256=sha(p),coarseSeedSha256=sha(q),rigBoundsSha256=sha(g),continuousAnchorErrorBoundMm=upper,rows=reports,
+           releaseEligible=False,contactChecked=False,surfaceCrossingChecked=False,volumeChecked=False)
+          Path('plane3-to11-dense-shell.json').write_text(json.dumps(out,indent=2)+'\n')
+          print('dense nodes',len(angles),'anchor bound',upper,'max correction',max(x['correctionMm'] for x in reports),'SHA',sha(p))
+          NEXT_refine_oblique_to11_py
+          cat > trial-oblique-first4-local-volume.py <<'RESTORE_TRIAL_OBLIQUE_FIRST4_LOCAL_VOLUME'
+          """Reversible trial; minimum coordinate change for a pinned local set only."""
+          from pathlib import Path
+          import hashlib,json
+          import numpy as np
+          from scipy.optimize import linprog
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          base=Path('../../midrange-audit/visual-local/test-results/pilot/reference/cage.npz')
+          assert sha(base)=='e42a0db7fb3613d57811af8825e56440053ce185ef61beaf99a3759fabfb8378'
+          with np.load(base) as w:
+           X=w['sourcePoints'];T=w['tets'];F=w['sourceFaces'];C=w['classes'][:len(X)]
+          det=lambda e:np.einsum('ij,ij->i',e[:,0],np.cross(e[:,1],e[:,2]))
+          den=det(X[T[:,1:]]-X[T[:,[0]]]);assert np.all(den>0)
+          rows=[]
+          for p,control in [('first2','20b54f744434c94b40feb13255bbdf4bf539f949f863d8b10e7e2297a9061bab'),('next2','67e12be2a84ea59b3c6bc478b26f7b087100e1f3e5d0a9f045ae9aadee162676')]:
+           src=Path(f'plane3-{p}-dense-shell.npz')
+           assert sha(src)==control
+           with np.load(src) as z: V=z['nodes'];angles=z['angles'];assert np.array_equal(F,z['sourceFaces'])
+           keep=V.copy()
+           all_edits=[]
+           for k,x in enumerate(V):
+            ratio=det(x[T[:,1:]]-x[T[:,[0]]])/den
+            bad=np.flatnonzero((ratio<.9501)|(ratio>1.0499))
+            if not len(bad): continue
+            assert k not in (0,len(V)-1),(p,k,bad)
+            S=np.unique(T[bad]);S=S[C[S]<0]; assert len(S)
+            affected=np.flatnonzero(np.any(np.isin(T,S),axis=1))
+            H=T[affected]; B=den[affected]
+            dim=3*len(S)
+            identify={v:i for i,v in enumerate(S)}
+            displacement=[]
+            for it in range(5):
+             e=x[H[:,1:]]-x[H[:,[0]]]
+             g1=np.cross(e[:,1],e[:,2]);g2=np.cross(e[:,2],e[:,0]);g3=np.cross(e[:,0],e[:,1])
+             gg=np.stack([-g1-g2-g3,g1,g2,g3],axis=1)/B[:,None,None]
+             J=np.zeros((len(H),dim))
+             for j in range(4):
+              for row,node in enumerate(H[:,j]):
+               if node in identify:J[row,3*identify[node]:3*identify[node]+3]=gg[row,j]
+             have=det(e)/B
+             if np.all((have>=.95015)&(have<=1.04985)):break
+             m=np.max(abs(J),axis=1);assert np.all(m>0)
+             A=np.c_[J/m[:,None],np.zeros(len(H))]
+             d=np.r_[np.c_[np.eye(dim),-np.ones(dim)], np.c_[-np.eye(dim),-np.ones(dim)]]
+             result=linprog(np.r_[np.zeros(dim),1.],A_ub=np.r_[A,-A,d],
+              b_ub=np.r_[(1.0498-have)/m,(have-.9502)/m,np.zeros(2*dim)],
+              bounds=[(-.002,.002)]*dim+[(0,.002)],method='highs')
+             assert result.success,(p,k,bad,result.message)
+             step=result.x[:-1].reshape(-1,3)
+             x[S]+=step;displacement.append(float(np.max(np.linalg.norm(step,axis=1))))
+            newRatio=det(x[T[:,1:]]-x[T[:,[0]]])/den
+            assert newRatio.min()>=.95 and newRatio.max()<=1.05
+            assert np.array_equal(x[C>=0],keep[k,C>=0])
+            changed=np.flatnonzero(np.any(x!=keep[k],axis=1))
+            all_edits.append(dict(angle=float(angles[k]),offenders=bad.tolist(),changedVertices=changed.tolist(),affectedCells=len(affected),maxMoveMm=float(np.linalg.norm(x[changed]-keep[k,changed],axis=1).max()),newMin=float(newRatio.min()),newMax=float(newRatio.max())))
+           assert np.array_equal(V[[0,-1]],keep[[0,-1]]) and np.array_equal(V[:,C>=0],keep[:,C>=0])
+           comp=Path(f'plane3-{p}-dense-shell-volume-trial.npz');np.savez_compressed(comp,angles=angles,sourceFaces=F.astype('<u4'),nodes=V)
+           rows.append(dict(part=p,inputSha=control,trialSha=sha(comp),edits=all_edits))
+          s=dict(scope='discrete local repair trial, not certified between snapshots; motion, contact and rendering verification must follow',sections=rows,releaseEligible=False)
+          Path('plane3-first4-volume-trial.json').write_text(json.dumps(s,indent=2)+'\n')
+          for a in rows:print(a['part'],a['trialSha'],len(a['edits']),max(i['maxMoveMm'] for i in a['edits']),flush=True)
+          RESTORE_TRIAL_OBLIQUE_FIRST4_LOCAL_VOLUME
+          cat > trial-oblique-6-to-11-volume.py <<'RESTORE_TRIAL_OBLIQUE_6_TO_11_VOLUME'
+          """Reversible trial; minimum coordinate change for a pinned local set only."""
+          from pathlib import Path
+          import hashlib,json
+          import numpy as np
+          from scipy.optimize import linprog
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          base=Path('../../midrange-audit/visual-local/test-results/pilot/reference/cage.npz')
+          assert sha(base)=='e42a0db7fb3613d57811af8825e56440053ce185ef61beaf99a3759fabfb8378'
+          with np.load(base) as w:
+           X=w['sourcePoints'];T=w['tets'];F=w['sourceFaces'];C=w['classes'][:len(X)]
+          det=lambda e:np.einsum('ij,ij->i',e[:,0],np.cross(e[:,1],e[:,2]))
+          den=det(X[T[:,1:]]-X[T[:,[0]]]);assert np.all(den>0)
+          rows=[]
+          for p,control in [('to8', '62a32d79f8939a5c669564cfc4d0829e7731501b6c8d507124c2d57b9b6d315e'), ('to9', 'e77a26452934720c31f90e9dda33a55e607969e9b7b9819b676a435ba01f3e65'), ('to11', '7df853ffc0890d600aeff051ad3deb62f10d3eb35bebd94d2983cf675c1a218d')]:
+           src=Path(f'plane3-{p}-dense-shell.npz')
+           assert sha(src)==control
+           with np.load(src) as z: V=z['nodes'];angles=z['angles'];assert np.array_equal(F,z['sourceFaces'])
+           keep=V.copy()
+           all_edits=[]
+           for k,x in enumerate(V):
+            ratio=det(x[T[:,1:]]-x[T[:,[0]]])/den
+            bad=np.flatnonzero((ratio<.9501)|(ratio>1.0499))
+            if not len(bad): continue
+            assert float(angles[k])!=6,(p,k,bad)
+            S=np.unique(T[bad]);S=S[C[S]<0]; assert len(S)
+            affected=np.flatnonzero(np.any(np.isin(T,S),axis=1))
+            H=T[affected]; B=den[affected]
+            dim=3*len(S)
+            identify={v:i for i,v in enumerate(S)}
+            displacement=[]
+            for it in range(5):
+             e=x[H[:,1:]]-x[H[:,[0]]]
+             g1=np.cross(e[:,1],e[:,2]);g2=np.cross(e[:,2],e[:,0]);g3=np.cross(e[:,0],e[:,1])
+             gg=np.stack([-g1-g2-g3,g1,g2,g3],axis=1)/B[:,None,None]
+             J=np.zeros((len(H),dim))
+             for j in range(4):
+              for row,node in enumerate(H[:,j]):
+               if node in identify:J[row,3*identify[node]:3*identify[node]+3]=gg[row,j]
+             have=det(e)/B
+             if np.all((have>=.95015)&(have<=1.04985)):break
+             m=np.max(abs(J),axis=1);assert np.all(m>0)
+             A=np.c_[J/m[:,None],np.zeros(len(H))]
+             d=np.r_[np.c_[np.eye(dim),-np.ones(dim)], np.c_[-np.eye(dim),-np.ones(dim)]]
+             result=linprog(np.r_[np.zeros(dim),1.],A_ub=np.r_[A,-A,d],
+              b_ub=np.r_[(1.0498-have)/m,(have-.9502)/m,np.zeros(2*dim)],
+              bounds=[(-.002,.002)]*dim+[(0,.002)],method='highs')
+             assert result.success,(p,k,bad,result.message)
+             step=result.x[:-1].reshape(-1,3)
+             x[S]+=step;displacement.append(float(np.max(np.linalg.norm(step,axis=1))))
+            newRatio=det(x[T[:,1:]]-x[T[:,[0]]])/den
+            assert newRatio.min()>=.95 and newRatio.max()<=1.05
+            assert np.array_equal(x[C>=0],keep[k,C>=0])
+            changed=np.flatnonzero(np.any(x!=keep[k],axis=1))
+            all_edits.append(dict(angle=float(angles[k]),offenders=bad.tolist(),changedVertices=changed.tolist(),affectedCells=len(affected),maxMoveMm=float(np.linalg.norm(x[changed]-keep[k,changed],axis=1).max()),newMin=float(newRatio.min()),newMax=float(newRatio.max())))
+           assert np.array_equal(V[:,C>=0],keep[:,C>=0])
+           if partIsFirst := (p=='to8'): assert np.array_equal(V[0],keep[0])
+           comp=Path(f'plane3-{p}-dense-shell-volume-trial.npz');np.savez_compressed(comp,angles=angles,sourceFaces=F.astype('<u4'),nodes=V)
+           rows.append(dict(part=p,inputSha=control,trialSha=sha(comp),edits=all_edits))
+          s=dict(scope='discrete local repair trial, not certified between snapshots; motion, contact and rendering verification must follow',sections=rows,releaseEligible=False)
+          Path('plane3-6-to-11-volume-trial.json').write_text(json.dumps(s,indent=2)+'\n')
+          for a in rows:print(a['part'],a['trialSha'],len(a['edits']),max(i['maxMoveMm'] for i in a['edits']),flush=True)
+          RESTORE_TRIAL_OBLIQUE_6_TO_11_VOLUME
+          cat > render-oblique-integer-webkit.py <<'RENDER_INTEGER_WEBKIT'
+          """Diagnostic screenshot regression only; no release or runtime changes."""
+          from pathlib import Path
+          from functools import partial
+          from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+          from threading import Thread
+          from hashlib import sha256
+          import json
+          import numpy as np
+          from PIL import Image,ImageChops,ImageDraw
+          from playwright.sync_api import sync_playwright
+          root=Path.cwd(); out=root/'visual-check';out.mkdir(exist_ok=True)
+          preview=root.parent/'preview'
+          digest=lambda path:sha256(Path(path).read_bytes()).hexdigest()
+          assert digest(preview/'index.html')=='acfcc678ce2372d6955c82cefd22412ba708b9a873fe22c1ab10b87eb578823a'
+          fixture=[['plane3-first2-dense-shell-volume-trial.npz', 0, 2, '72d4d9496da5776f16d1b50310b1433824d106e773f59d5d66efa937f051396b'], ['plane3-next2-dense-shell-volume-trial.npz', 2, 4, '0cb63fae71dcbd7478d784a9c08a985375b32f5bc893624a5b4a01f9f4850a5a'], ['plane3-to6-dense-shell.npz', 4, 6, '069c82f88c9169b6faaea95ee7a0ff90896ed532ccb59e7dbcc04e5d76437f1b'], ['plane3-to8-dense-shell-volume-trial.npz', 6, 8, 'd4d4f19824bc43d504709e9dc897288d66db383384937ea810ff0b1b5db12f3c'], ['plane3-to9-dense-shell-volume-trial.npz', 8, 9, 'f25357441a3401097cbfe64941977a6a12df06684bd786a9cfb5b9a7d96f15db'], ['plane3-to11-dense-shell-volume-trial.npz', 9, 11, '994bd96406b4c2909740fc2a154bdf3be04c34e81345ae2475ee74f5490fe13c']]
+          base=preview/'research/trap-preview/data'
+          assert digest(base/'manifest.json')=='49098e83e00b3d6a0dc344546f07efc97866168a4e5a5dfe62be34b872abcfab'
+          m=json.loads((base/'manifest.json').read_text());c=np.asarray(m['worldCenter']);s=m['worldUnitsPerMm']
+          shape={};previous=None;t=None
+          for filename,lo,hi,pin in fixture:
+           p=root/filename
+           assert digest(p)==pin
+           with np.load(p,allow_pickle=False) as z:
+            assert np.array_equal(z['angles'],np.linspace(lo,hi,16*(hi-lo)+1))
+            if t is not None:
+             assert np.array_equal(t,z['sourceFaces']) and np.array_equal(previous,z['nodes'][0])
+            t=z['sourceFaces']; previous=z['nodes'][-1].copy()
+            for e in range(lo,hi+1):
+             q=(z['nodes'][16*(e-lo)]*s+c).tolist()
+             if str(e) in shape: assert shape[str(e)]==q
+             shape[str(e)]=q
+          assert t.shape==(46402,3) and int(t.min())>=0 and int(t.max())<23187 and len(shape)==12
+          proof=sha256(json.dumps(fixture).encode()).hexdigest()
+          raw=json.dumps(dict(vertices=shape,faces=t.reshape(-1).tolist(),candidate=proof),separators=(',',':'))
+          cameras={
+           'back': dict(zoom=7.615189629796814,target=[.42250482466785355,.766213820445925,.00496879356812166],yaw=0,pitch=.12),
+           'oblique': dict(zoom=7.020372303691905,target=[-.02525276088939632,.7073246965076685,-.37325138310752354],yaw=2.4504422698000385,pitch=.1)}
+          probe="""
+          const __pilotData=DATA_PAYLOAD;
+          const __pilotGPU=new Map();
+          window.__pilotActive=false;
+          window.__pilotObserved=null;
+          window.__pilotCamera=c=>{state.zoom=c.zoom;state.target=c.target;state.yaw=c.yaw;state.pitch=c.pitch;autoFit=false;request();};
+          window.__pilotSet=(arg)=>{
+           window.__pilotActive=arg.candidate;
+           window.__pilotObserved=null;
+           for(const [k,v] of [['elev',arg.elev],['plane',arg.plane]])$(k).value=String(v);
+           update();
+           request();
+          };
+          window.__pilotRead=()=>({elev:settings.elev,plane:settings.plane,axial:settings.axial,diag:window.__labNormalTrapReference(),observed:window.__pilotObserved});
+          function __pilotAt(side){
+           if(!window.__pilotActive||side!=='right'||!$('normalTrapEnable').checked||!realReady||SOFTWARE||!v77TrapRef||!settings.sync||
+              settings.plane!==3||settings.axial!==0||v73NeckAngleValue()!==0||!Object.hasOwn(__pilotData.vertices,settings.elev))return null;
+           const p=shoulderPoseFor(settings.elev,3,0,settings.sync);
+           const same=v77TrapGate({side,elev:settings.elev,plane:0,axial:0,neck:0,scale:atlasScale,
+              backend:p.diagnostics.backend,signature:v76ShoulderModel().field?.signature,calibrated:p.bones.clavicle,
+              actual:v58Anchor('clavicle'),calibratedScapula:p.bones.scapula,actualScapula:v58Anchor('scapula')},15);
+           if(!same)return null;
+           return settings.elev;
+          }
+          function __pilotBounds(i){
+           const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+           for(const p of __pilotData.vertices[i])for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],p[j]);hi[j]=Math.max(hi[j],p[j]);}
+           return [lo,hi];
+          }
+          """.replace('DATA_PAYLOAD',raw)
+          def replace(src,old,new):
+           assert src.count(old)==1,old
+           return src.replace(old,new,1)
+          def route_fn(route):
+           response=route.fetch(); source=response.text()
+           source=replace(source,'function v77TrapSuppress(spec,side){',probe+'\nfunction v77TrapSuppress(spec,side){\n if(spec.id===\'v59TrapUpper\'&&__pilotAt(side)!==null)return false;')
+           mark=" if(spec.id!=='v59TrapUpper'||v56DrawMirror||!v73Enabled())return false;"
+           source=replace(source,mark,mark+"""
+           const pilot=__pilotAt('right');
+           if(pilot!==null){
+            if(!__pilotGPU.has(pilot))__pilotGPU.set(pilot,gpu(mesh(__pilotData.vertices[pilot],__pilotData.faces)));
+            gl.useProgram(program);
+            drawPart(__pilotGPU.get(pilot),ID,OR,highlightColor(spec.id,[.67,.26,.30]),1,1);
+            window.__pilotObserved={angle:pilot,plane:3,candidate:__pilotData.candidate};
+            v77TrapRendered=true;return true;
+           }""")
+           source=replace(source,'function v77TrapBounds(spec,side){',"""function v77TrapBounds(spec,side){
+           if(spec.id==='v59TrapUpper'){
+            const pilot=__pilotAt(side);
+            if(pilot!==null)return __pilotBounds(pilot);
+           }""")
+           route.fulfill(response=response,body=source)
+          class Silent(SimpleHTTPRequestHandler):
+           def log_message(self,*a):pass
+          server=ThreadingHTTPServer(('127.0.0.1',0),partial(Silent,directory=preview))
+          Thread(target=server.serve_forever,daemon=True).start()
+          url=f'http://127.0.0.1:{server.server_port}/'
+          records=[]
+          with sync_playwright() as p:
+           b=p.webkit.launch()
+           for view,camera in cameras.items():
+            page=b.new_page(**p.devices['iPhone 13']);page.route(url,route_fn)
+            page.on('pageerror',lambda e:print('pageerror',e,flush=True))
+            page.goto(url,wait_until='domcontentloaded')
+            page.wait_for_function("typeof window.__pilotSet==='function' && typeof window.__labNormalTrapReference==='function'")
+            page.locator('#normalTrapEnable').evaluate("""e=>{if(e.checked)throw Error('initial default changed');e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}));}""")
+            page.wait_for_function('window.__labNormalTrapReference()?.rendered',timeout=90000)
+            page.wait_for_function("""()=>{const t=document.querySelector('#v58Status')?.textContent??'';return t.includes('取得済み')&&!t.includes('取得中')}""",timeout=180000)
+            page.evaluate('c=>window.__pilotCamera(c)',camera)
+            for mode,order in [('archived',[0,5,11]),('candidate',[*range(12),*range(10,-1,-1)]),('negative',[12])]:
+             for step,elev in enumerate(order):
+              page.evaluate('arg=>window.__pilotSet(arg)',dict(candidate=mode!='archived',elev=elev,plane=3))
+              show=mode=='candidate'
+              page.wait_for_function("""({e,show})=>{
+               const r=window.__pilotRead();
+               return r.elev===e&&r.plane===3&&r.axial===0&&r.diag.loaded&&r.diag.rendered===show&&r.diag.suppressed===!show&&
+                (show?r.observed?.angle===e:r.observed===null);
+              }""",arg=dict(e=elev,show=show),timeout=30000)
+              page.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
+              file=f'{view}-{mode}-{step}-{elev}.png'
+              page.locator('#viewer').screenshot(path=str(out/file),timeout=20000)
+              r=page.evaluate('window.__pilotRead()');records.append(dict(view=view,mode=mode,step=step,file=file,**r))
+              (out/'frames.json').write_text(json.dumps(records,indent=2)+'\n')
+            page.close()
+           b.close()
+          box=(365,418,755,815)
+          pic=lambda r:Image.open(out/r['file']).convert('RGB').crop(box)
+          sheet=Image.new('RGB',(1320,680),'white')
+          draw=ImageDraw.Draw(sheet)
+          assert len(records)==54
+          for iv,view in enumerate(cameras):
+           cand=[r for r in records if r['view']==view and r['mode']=='candidate']
+           orig=[r for r in records if r['view']==view and r['mode']=='archived']
+           assert [r['elev'] for r in cand]==[*range(12),*range(10,-1,-1)]
+           assert all(r['observed']['candidate']==proof for r in cand)
+           for e,r in zip([0,5,11],orig):
+            assert ImageChops.difference(pic(cand[e]),pic(r)).getbbox()
+           for j in range(11):
+            assert not ImageChops.difference(pic(cand[j]),pic(cand[-j-1])).getbbox()
+           for col,r in enumerate(cand[:12]):
+            row=2*iv+col//6; ix=col%6
+            img=pic(r);img.thumbnail((205,145));x=ix*220;y=row*170
+            draw.text((x+3,y+3),f'{view}  {r["elev"]} deg (+3 plane)',fill='black');sheet.paste(img,(x,y+20))
+          sheet.save(out/'comparison.jpg',quality=95)
+          (out/'summary.json').write_text(json.dumps(dict(engine='Playwright WebKit Linux',plot='all 12 integer elevation angles, fixed +3° plane; negative 12° control',scope='stationary pose normal renderer only, not physical iOS or drag',frameProof=proof,fixture=fixture,matchedViews=list(cameras),reciprocalAnglesPixelIdentical=True,releaseEligible=False),indent=2)+'\n')
+          RENDER_INTEGER_WEBKIT
+          node prepare-oblique-rig.mjs
+          python oblique-shell-reseated.py
+          node bound-oblique-rig-first2-dense.mjs
+          python refine-oblique-first2.py
+          node bound-oblique-rig-next2-dense.mjs
+          python refine-oblique-next2.py
+          node bound-oblique-rig-to6-dense.mjs
+          python refine-oblique-to6.py
+          node bound-oblique-rig-to8-dense.mjs
+          python refine-oblique-to8.py
+          node bound-oblique-rig-to9-dense.mjs
+          python refine-oblique-to9.py
+          node bound-oblique-rig-to11-dense.mjs
+          python refine-oblique-to11.py
+          python -u trial-oblique-first4-local-volume.py
+          python -u trial-oblique-6-to-11-volume.py
+          python -u render-oblique-integer-webkit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-oblique-integer-webkit
+          path: |
+            early-joined/dual-pilot/visual-check/
+            early-joined/dual-pilot/plane3-first2-dense-shell.json
+            early-joined/dual-pilot/plane3-next2-dense-shell.json
+          if-no-files-found: warn
