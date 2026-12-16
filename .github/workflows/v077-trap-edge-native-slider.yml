@@ -116,7 +116,7 @@ jobs:
           node-version: '22'
       - run: npm ci && npx playwright install --with-deps webkit
         working-directory: baseline
-      - name: Compare the pinned renderer with muscle shown, hidden, and replaced only in the test
+      - name: Use the normal drawer to drive trusted slider events and capture the unobstructed model
         run: |
           set -euo pipefail
           python -m pip install -r baseline/scripts/calibration/requirements.txt
@@ -192,18 +192,31 @@ jobs:
              const t=document.querySelector('#v58Status')?.textContent??'';
              return t.includes('取得済み')&&!t.includes('取得中');
             },undefined,{timeout:180000});
-            await page.locator('#edgeMenuButton').click();
-            await page.getByText('肩・肘・前腕',{exact:true}).click();
-            await input.scrollIntoViewIfNeeded();
-            await input.press('Home');
+            const menu=page.locator('#edgeMenuButton'), close=page.locator('#edgeMenuClose');
+            const group=page.getByText('肩・肘・前腕',{exact:true});
+            const open=async()=>{
+             await menu.click();
+             await page.waitForFunction(()=>document.querySelector('#edgeMenuButton').getAttribute('aria-expanded')==='true');
+             if(!await group.evaluate(e=>e.parentElement.open))await group.click();
+             await input.scrollIntoViewIfNeeded();
+             await input.focus();
+             assert.ok(await input.evaluate(e=>e===document.activeElement),'the real slider must have focus');
+            };
+            const press=async key=>{
+             await input.focus();
+             assert.ok(await input.evaluate(e=>e===document.activeElement),'focus before '+key);
+             await page.keyboard.press(key);
+            };
+            await open();
+            await press('Home');
             assert.equal(Number(await input.inputValue()),0);
             for(let a=1;a<=11;a++){
-             await input.press('ArrowRight');
+             await press('ArrowRight');
              assert.equal(Number(await input.inputValue()),a);
             }
             const angles=[11,12,13,14,15,16,15,14,13,12,11];
             for(const [i,angle] of angles.entries()){
-             if(i>0) await input.press(angle>angles[i-1]?'ArrowRight':'ArrowLeft');
+             if(i>0){await open();await press(angle>angles[i-1]?'ArrowRight':'ArrowLeft');}
              assert.equal(Number(await input.inputValue()),angle);
              const evt=await page.evaluate(()=>window.__edgeInputProbe.events.at(-1));
              assert.deepEqual(evt,{angle,trusted:true});
@@ -211,16 +224,16 @@ jobs:
               const d=window.__labNormalTrapReference(),d16=window.__edgeInputProbe.drawn16;
               return d.enabled&&d.rendered&&!d.suppressed&&(a===16?d16?.angle===16&&d16.sha256===sha:d.angle===a);
              },{a:angle,sha:frame.sha256},{timeout:30000});await handle.dispose();
+             await close.click();
+             await page.waitForFunction(()=>document.querySelector('#edgeMenuButton').getAttribute('aria-expanded')==='false'&&document.querySelector('#labTools').inert);
              await page.evaluate(camera=>window.__edgePinCamera(camera),c);
              await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
              const meta=await page.evaluate(()=>({camera:window.__labCamera(),diag:window.__labNormalTrapReference(),drawn16:window.__edgeInputProbe.drawn16}));
              assert.deepEqual(meta.camera.canvas,c.canvas);
              for(const k of ['yaw','pitch','zoom'])assert.ok(Math.abs(c[k]-meta.camera[k])<1e-8,k);
              assert.ok(c.target.every((u,j)=>Math.abs(u-meta.camera.target[j])<1e-8));
-             await page.addStyleTag({content:'#labTools,#edgeScrim{visibility:hidden!important}'});
              const file=[view,i,angle].join('-')+'.png';
              await page.locator('#viewer').screenshot({path:dir+file,timeout:20000});
-             await page.evaluate(()=>{const styles=[...document.querySelectorAll('style')];const s=styles.find(x=>x.textContent==='#labTools,#edgeScrim{visibility:hidden!important}');if(!s)throw Error('test CSS missing');s.remove()});
              records.push({view,i,angle,file,evt,...meta});
              writeFileSync(dir+'native-input-frames.json',JSON.stringify(records,null,2)+'\n');
             }
