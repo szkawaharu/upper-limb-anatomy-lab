@@ -1,0 +1,144 @@
+name: v0.77 trace standard two-axis touch gesture
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-edge-default-touch.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  chromium-touch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:16291676385});
+            if(a.expired || a.name!=='trap15-same-model-test-only' || a.workflow_run?.id!==48312379015 ||
+              a.digest!=='sha256:f369f9817fdd9acbacd9c8af003a7cd04ada1825f72c96835c784862e91e890a')
+              throw Error('Unexpected archived baseline');
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-same-model-test-only
+          run-id: 48312379015
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/preview/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Chromium for browser touch emulation
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Record real browser touch events and observed poses without changing the shoulder solver
+        run: |
+          mkdir -p test-results/touch-trace
+          cat > test-results/touch-trace/trace.py <<'TRACE_PY'
+          from functools import partial
+          from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+          from pathlib import Path
+          from threading import Thread
+          import json
+          from playwright.sync_api import sync_playwright
+          root=Path(__file__).resolve().parent
+          cameras={'back': {'gesture': 'rotate', 'invertedSwipe': True, 'zoom': 7.615189629796814, 'zoomScale': 1, 'cameraAuto': False, 'target': [0.42250482466785355, 0.766213820445925, 0.00496879356812166], 'yaw': 0, 'pitch': 0.12, 'autoFit': False, 'manualFraming': True, 'protectOnJointEnd': False, 'canvas': [390, 664]}, 'oblique': {'gesture': 'rotate', 'invertedSwipe': True, 'zoom': 7.020372303691905, 'zoomScale': 1, 'cameraAuto': False, 'target': [-0.02525276088939632, 0.7073246965076685, -0.37325138310752354], 'yaw': 2.4504422698000385, 'pitch': 0.1, 'autoFit': False, 'manualFraming': True, 'protectOnJointEnd': False, 'canvas': [390, 664]}}
+          preview=root.parent/'preview'
+          import hashlib
+          for name,want in {'index.html': 'acfcc678ce2372d6955c82cefd22412ba708b9a873fe22c1ab10b87eb578823a', 'joint-drag-v071.js': '59e5063612b25803eabd14c137101f4df466e7dfe08d6176d723474dc69ac8ce'}.items():
+           assert hashlib.sha256((preview/name).read_bytes()).hexdigest()==want,name
+          class Silent(SimpleHTTPRequestHandler):
+           def log_message(self,*a):pass
+          server=ThreadingHTTPServer(('127.0.0.1',0),partial(Silent,directory=root.parent/'preview'))
+          Thread(target=server.serve_forever,daemon=True).start()
+          url=f'http://127.0.0.1:{server.server_port}/'
+          probe="""
+          window.__dualRead=()=>({pose:{elev:settings.elev,plane:settings.plane,axial:settings.axial,elbow:settings.elbow}, defaultTwoAxis:$('v58Drag2D').checked,
+           precision:window.__labPerformance(), diag:window.__labNormalTrapReference(), camera:window.__labCamera(),
+           active:directDrag&&{side:directDrag.side,field:directDrag.field,lock:directDrag.directionLock&&{mode:directDrag.directionLock.mode,angleDir:directDrag.directionLock.angleDir.slice(),initialScreenDir:directDrag.directionLock.initialScreenDir.slice(),polePlane:directDrag.directionLock.polePlane}}});
+          window.__dualCamera=c=>{state.zoom=c.zoom;state.target=c.target;state.yaw=c.yaw;state.pitch=c.pitch;autoFit=false;request();};
+          window.__dualHit=()=>{
+           const rect=canvas.getBoundingClientRect();
+           for(const h of v621Handles().filter(h=>h.id==='elev'&&h.side==='right')){
+            for(const t of [.45,.5,.55,.35,.65,.25,.75,.2,.8]){
+             const x=Math.round(rect.left+h.a[0]+t*(h.b[0]-h.a[0])),y=Math.round(rect.top+h.a[1]+t*(h.b[1]-h.a[1]));
+             if(y<30||y>innerHeight-30||document.elementFromPoint(x,y)!==canvas)continue;
+             const hit=v621Pick(x,y);
+             if(hit?.field==='elev'&&hit.side==='right')return {x,y};
+            }
+           }
+           return null;
+          };
+          window.__dualTrace=[];
+          for(const type of ['pointerdown','pointermove','pointerup','pointercancel'])canvas.addEventListener(type,e=>
+           window.__dualTrace.push({type:e.type,id:e.pointerId,trusted:e.isTrusted,pointerType:e.pointerType,x:e.clientX,y:e.clientY}));
+          """
+          def pin(page,c):page.evaluate('c => window.__dualCamera(c)', c)
+          def draw(page):page.evaluate('() => new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))))')
+          all_runs=[]
+          with sync_playwright() as p:
+           b=p.chromium.launch(args=['--no-sandbox','--enable-unsafe-swiftshader'])
+           for view,c in cameras.items():
+            ctx=b.new_context(**p.devices['iPhone 13'])
+            page=ctx.new_page();session=ctx.new_cdp_session(page)
+            page.on('pageerror',lambda e:print('pageerror',e,flush=True))
+            page.goto(url,wait_until='domcontentloaded')
+            page.wait_for_function("typeof window.__labNormalTrapReference==='function'")
+            page.evaluate(probe)
+            page.locator('#normalTrapEnable').evaluate("""e=>{if(e.checked)throw Error('unexpected ON default');e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}));}""")
+            page.wait_for_function('window.__labNormalTrapReference()?.rendered',timeout=90000)
+            page.wait_for_function("""()=>{const t=document.querySelector('#v58Status')?.textContent??'';return t.includes('取得済み')&&!t.includes('取得中')}""",timeout=180000)
+            for scenario,start in [('up',11),('out',11),('neutral-out',0)]:
+             menu=page.locator('#edgeMenuButton');menu.click()
+             group=page.get_by_text('肩・肘・前腕',exact=True)
+             if not group.evaluate('e=>e.parentElement.open'):group.click()
+             el=page.locator('#elev');el.focus();page.keyboard.press('Home')
+             # Reset the plane through the existing slider only. The subsequent gesture uses real touch, not DOM events.
+             plane=page.locator('#plane');plane.evaluate("e=>{e.value='0';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));}")
+             el.focus()
+             for i in range(start):page.keyboard.press('ArrowRight')
+             page.locator('#directJointChoice').select_option('elev')
+             page.locator('#edgeMenuClose').click()
+             if page.locator('#edgeQuickGrab').get_attribute('aria-pressed')!='true':page.locator('#edgeQuickGrab').click()
+             pin(page,c);draw(page)
+             before=page.evaluate('window.__dualRead()')
+             assert before['pose']==dict(elev=start,plane=0,axial=0,elbow=0) and before['defaultTwoAxis'] and before['diag']['rendered'],before
+             at=page.evaluate('window.__dualHit()');assert at,(view,scenario)
+             page.evaluate('window.__dualTrace.length=0')
+             items=[]
+             def send(kind,xy=None):
+              ts=[] if xy is None else [{'x':xy[0],'y':xy[1],'id':1}]
+              session.send('Input.dispatchTouchEvent',dict(type=kind,touchPoints=ts))
+              draw(page)
+             send('touchStart',[at['x'],at['y']])
+             cap=page.evaluate('window.__dualRead()')
+             assert cap['active'] and cap['active']['field']=='elev' and cap['active']['side']=='right',cap
+             vec={'up':(.94,-.34),'out':(.54,.84),'neutral-out':(.94,-.34)}[scenario]
+             for i,d in enumerate([0,8,12,16,20,24,20,16,12,8,4,0]):
+              if i:send('touchMove',[at['x']+round(d*vec[0]),at['y']+round(d*vec[1])])
+              s=page.evaluate('window.__dualRead()');assert s['defaultTwoAxis'] and s['active'] and s['pose']['axial']==0,s
+              # Archive actual state; don't force plane 0, assume a return, or claim a render when the model suppresses the trial.
+              file=f'{view}-{scenario}-{i:02}.png'
+              page.locator('#viewer').screenshot(path=str(root/file))
+              items.append(dict(distance=d,file=file,**s))
+             send('touchEnd')
+             e=page.evaluate('window.__dualTrace');post=page.evaluate('window.__dualRead()')
+             assert len(e)>=8 and all(q['trusted'] and q['pointerType']=='touch' and q['id']==e[0]['id'] for q in e),e
+             assert e[0]['type']=='pointerdown' and e[-1]['type']=='pointerup' and not post['active']
+             all_runs.append(dict(view=view,scenario=scenario,items=items,events=e,post=post))
+             (root/'trace.json').write_text(json.dumps(all_runs,indent=2))
+             print(view,scenario,[(x['pose']['elev'],x['pose']['plane'],x['diag']['rendered'],x['diag']['suppressed']) for x in items],flush=True)
+            ctx.close()
+           b.close()
+          TRACE_PY
+          python -m py_compile test-results/touch-trace/trace.py
+          python -u test-results/touch-trace/trace.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-edge-default-touch
+          path: |
+            test-results/touch-trace/*.png
+            test-results/touch-trace/trace.json
+          if-no-files-found: warn
