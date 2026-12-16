@@ -141,7 +141,7 @@ jobs:
           const names={back:'back-off-trap-04-15.png',oblique:'initial-off-trap-04-15.png'};
           const b=await webkit.launch();const records=[];
           try{
-           for(const [view,name] of Object.entries(names)){
+           for(const quality of ['auto','high'])for(const [view,name] of Object.entries(names)){
             const c=cameras.find(x=>x.name===name)?.camera; assert.ok(c);
             const page=await b.newPage(devices['iPhone 13']);
             page.on('pageerror',e=>console.log('VISIBLE_INPUT_PAGE_ERROR',e.message));
@@ -230,6 +230,9 @@ jobs:
              await press('ArrowRight');
              assert.equal(Number(await input.inputValue()),a);
             }
+            const mode=page.locator('#v572Quality');
+            assert.equal(await mode.inputValue(),'auto');
+            if(quality==='high')await mode.selectOption('high');
             await page.locator('#directJointChoice').selectOption('elev');
             // Select the single-axis fixture; the default two-axis gesture is a different scope.
             await page.locator('#v58Drag2D').evaluate(e=>{e.checked=false;e.dispatchEvent(new Event('change',{bubbles:true}));});
@@ -250,17 +253,24 @@ jobs:
               return p.on&&p.side==='right'&&p.field==='elev'&&p.oneAxis&&p.angle===a&&p.plane===0&&p.axial===0&&
                 d.enabled&&d.rendered&&!d.suppressed&&(a===16?s?.angle===16&&s.sha256===sha:d.angle===a);
              },{a:angle,sha:frame.sha256},{timeout:30000});await h.dispose();
-             const meta=await page.evaluate(()=>({camera:window.__labCamera(),diag:window.__labNormalTrapReference(),drawn16:window.__edgeInputProbe.drawn16,
+             const meta=await page.evaluate(()=>({performance:window.__labPerformance(),framebuffer:[document.querySelector('#viewer').width,document.querySelector('#viewer').height],camera:window.__labCamera(),diag:window.__labNormalTrapReference(),drawn16:window.__edgeInputProbe.drawn16,
                  drag:window.__edgePointerState(),events:window.__edgeInputProbe.pointers.slice()}));
              assert.deepEqual(meta.camera.canvas,c.canvas);
              for(const k of ['yaw','pitch','zoom'])assert.ok(Math.abs(c[k]-meta.camera[k])<1e-8,k);
              assert.ok(c.target.every((u,j)=>Math.abs(u-meta.camera.target[j])<1e-8));
-             const file=[view,i,angle].join('-')+'.png';
+             assert.equal(meta.performance.mode,quality);
+             assert.equal(meta.performance.moving,i>0);
+             assert.equal(meta.performance.pixelRatio,quality==='auto'&&i>0?.85:2);
+             assert.deepEqual(meta.framebuffer,c.canvas.map(v=>Math.floor(v*meta.performance.pixelRatio)));
+             const file=[quality,view,i,angle].join('-')+'.png';
              await page.locator('#viewer').screenshot({path:dir+file,timeout:20000});
-             records.push({view,i,angle,file,...meta});
+             records.push({quality,view,i,angle,file,...meta});
              writeFileSync(dir+'joint-drag-frames.json',JSON.stringify(records,null,2)+'\n');
             }
             await page.mouse.up();
+            await page.waitForFunction(()=>!window.__labPerformance().moving&&document.querySelector('#viewer').width===780);
+            const settled=[quality,view,'settled',11].join('-')+'.png';
+            await page.locator('#viewer').screenshot({path:dir+settled,timeout:20000});
             const completed=await page.evaluate(()=>({state:window.__edgePointerState(),events:window.__edgeInputProbe.pointers}));
             assert.equal(completed.state.on,false);
             assert.equal(completed.state.angle,11);
@@ -268,7 +278,7 @@ jobs:
             assert.equal(series.at(-2)?.type,'pointerdown');assert.equal(series.at(-1)?.type,'pointerup');
             assert.equal(series.at(-2)?.id,series.at(-1)?.id);
             assert.ok(series.slice(-2).every(x=>x.trusted&&x.pointerType==='mouse'));
-            writeFileSync(dir+'joint-drag-event-'+view+'.json',JSON.stringify(completed,null,2)+'\n');
+            writeFileSync(dir+'joint-drag-event-'+quality+'-'+view+'.json',JSON.stringify(completed,null,2)+'\n');
             await page.close();
            }
           }finally{await b.close();}
@@ -281,34 +291,47 @@ jobs:
           p=Path('test-results/matched-visual')
           a=json.loads((o/'joint-drag-frames.json').read_text())
           b=json.loads((p/'frames.json').read_text())
-          assert len(a)==22
+          assert len(a)==44
           crop=(365,418,755,815)
           def cropimg(path):
               return Image.open(path).convert('RGB').crop(crop)
-          sheet=Image.new('RGB',(1000,375),'white')
+          sheet=Image.new('RGB',(1000,740),'white')
           draw=ImageDraw.Draw(sheet)
-          for k,view in enumerate(('back','oblique')):
-              rr=[r for r in a if r['view']==view]
+          for k,(quality,view) in enumerate((q,v) for q in ('auto','high') for v in ('back','oblique')):
+              rr=[r for r in a if (r['quality'],r['view'])==(quality,view)]
               assert [r['angle'] for r in rr]==[11,12,13,14,15,16,15,14,13,12,11]
-              e=json.loads((o/f'joint-drag-event-{view}.json').read_text())
+              e=json.loads((o/f'joint-drag-event-{quality}-{view}.json').read_text())
               active=[z for z in e['events'] if z['type']!='pointermove']
               assert [z['type'] for z in active]==['pointerdown','pointerup'] and not e['state']['on']
               assert active[0]['id']==active[1]['id']
+              outward={}
               for i,r in enumerate(rr):
+                  assert r['performance']['moving']==(i>0)
+                  scale=.85 if quality=='auto' and i>0 else 2
+                  assert r['performance']['pixelRatio']==scale
+                  assert r['framebuffer']==[int(v*scale) for v in r['camera']['canvas']]
                   assert r['drag']==dict(on=True,side='right',field='elev',angle=r['angle'],plane=0,axial=0,oneAxis=True)
                   assert r['events'][-1]['trusted'] and r['events'][-1]['id']==active[0]['id']
                   lab='early-rise' if i<5 else 'bridge-out-8' if i==5 else 'early-return'
                   [s]=[q for q in b if q['view']==view and q['angle']==r['angle'] and q['label']==lab]
                   if r['angle']==16:assert r['drawn16']['sha256']==s['sourceSha'] and r['drawn16']['cameraRig']==s['seen']['cameraRig']
                   patch=cropimg(o/r['file'])
-                  assert ImageChops.difference(patch,cropimg(p/s['name'])).getbbox() is None,(view,i,r['angle'],'shoulder crop')
+                  if i==0 or quality=='high':
+                      assert ImageChops.difference(patch,cropimg(p/s['name'])).getbbox() is None,(quality,view,i,r['angle'],'shoulder crop')
+                  if i<=5:
+                      outward[r['angle']]=patch
+                  elif 11<r['angle']<16 or quality=='high':
+                      assert ImageChops.difference(patch,outward[r['angle']]).getbbox() is None,(quality,view,i,r['angle'],'roundtrip crop')
+                  if i==10:
+                      assert ImageChops.difference(cropimg(o/f'{quality}-{view}-settled-11.png'),cropimg(p/s['name'])).getbbox() is None,(quality,view,'settled 11 crop')
                   if i in (0,3,4,5,6,10):
                       x=(0,3,4,5,6,10).index(i)*166;y=k*185
-                      patch.thumbnail((145,152));draw.text((x+2,y+3),f'{view} {r["angle"]} deg',fill='black');sheet.paste(patch,(x,y+18))
+                      patch.thumbnail((145,152));draw.text((x+2,y+3),f'{quality} {view} {r["angle"]} deg',fill='black');sheet.paste(patch,(x,y+18))
           sheet.save(o/'joint-drag-comparison.jpg',quality=94)
           (o/'joint-drag-summary.json').write_text(json.dumps(dict(trustedPointerDrag=True,pointerType='mouse',
             testedScope='right shoulder; one-axis setting only; iPhone WebKit viewport; integer poses',
-            sameShoulderCropAtAll22Samples=True,physicalTouch=False,releaseEligible=False),indent=2)+'\n')
+            highQualityMatchesReferenceAtAll22Samples=True,defaultAutoMovingReciprocalCropsAt12through15=True,
+            settledMatchesReferenceBothModes=True,physicalTouch=False,releaseEligible=False),indent=2)+'\n')
           TRUSTED_PY
           node --check native-input.mjs
           python -m py_compile native-input-review.py
