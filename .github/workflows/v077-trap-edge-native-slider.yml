@@ -1,0 +1,281 @@
+name: v0.77 verify the low-angle seam with trusted slider input
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-edge-native-slider.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  webkit-repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: experiment
+      - uses: actions/checkout@v4
+        with:
+          ref: 2e006ddb19dad6c4c345b98a97ce766a257b13b2
+          path: baseline
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for(const [id,run,name,digest] of [
+              [16996691435,49791723515,'v077-trap-edge-joined-low-sweep','6b46df1c932d229e864443405c103c15bb2480cd621fb752c5fc639a2d7f0240'],
+              [16212792264,48148738717,"trap15-ramp","e0e6cd07b6abb683eada0b301b5daa92c57335dcfd28134855c74834f89a8156"],
+              [16599382148,48933759372,"v5-trap-native-fifteen-return","856167f511e165293742025e9296a7b4a5bf789f9587090d7653465e0adca0d2"],
+              [16600896256,48936728901,"v5-trap-native-middle-return","75b9acf33c3f10d8260122a2bed0682300f17168527ae6e22c71eb9fd7340066"],
+              [16311122756,48349869494,'trap-1525-solved','744662a2778071257bd6a9545df9ae53028d5895a1b7e993f6d3c0adaefb91b1'],
+              [16325251158,48374716342,'trap-1550-solved','88e6a0256667b4ce040305e1cf0c6a2bd0ebd865736b4f13114a6de0d0097c49'],
+              [16291676385,48312379015,'trap15-same-model-test-only','f369f9817fdd9acbacd9c8af003a7cd04ada1825f72c96835c784862e91e890a'],
+              [15611451750,46894433693,'v077-trap-band','d61ab773022c2ea4c78c77389e056effbbf019d9887c3460b688d8e87539e332'],
+              [16388217892,48515422286,'v5-edge-high-angle-volume-correction','64396409623abfbf8cb0db108cc96a88015f54f22ec8ba163487e84811e9009f'],
+              [16331643412,48392537421,'trap-1575-solved','21a4ec8d59d3f6df1bb3c784c1d140ed0638425ee7365cba7dbcaf767555d923'],
+              [16399107194,48531214793,'v5-edge-native-volume-16-return','e6f166ff4c897a8d5e350c12213f3cc7bc76cf984614dce1797c6ff610045aee'],
+              [16341819935,48421282897,'v5-edge-muscle-isolation','a473927fda708b450559530e8b0a294d0870cd7ab2d49d44b85c30b3c41af8b5']]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+digest)
+                throw Error('Unexpected pinned visual input');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-same-model-test-only
+          run-id: 48312379015
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/deployed-preview/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-band
+          run-id: 46894433693
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/pilot/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-edge-high-angle-volume-correction
+          run-id: 48515422286
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/volume/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-edge-muscle-isolation
+          run-id: 48421282897
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/isolation/
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-1575-solved
+          run-id: 48392537421
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/seed/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-edge-native-volume-16-return
+          run-id: 48531214793
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/return/
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-1525-solved
+          run-id: 48349869494
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/quarter/
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap-1550-solved
+          run-id: 48374716342
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/half/
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-ramp
+          run-id: 48148738717
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/fifteen/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-trap-native-fifteen-return
+          run-id: 48933759372
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/return15/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-trap-native-middle-return
+          run-id: 48936728901
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/middle/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-edge-joined-low-sweep
+          run-id: 49791723515
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/matched-visual/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npx playwright install --with-deps webkit
+        working-directory: baseline
+      - name: Compare the pinned renderer with muscle shown, hidden, and replaced only in the test
+        run: |
+          set -euo pipefail
+          python -m pip install -r baseline/scripts/calibration/requirements.txt
+          PYTHONPATH=experiment/scripts/experimental python experiment/scripts/experimental/prepare-trap-native-full-bridge.py
+          ln -s baseline/node_modules node_modules
+          mkdir -p test-results/edge-frames
+          python3 -m http.server 8730 --bind 127.0.0.1 --directory test-results/deployed-preview >test-results/edge-frames/server.log 2>&1 &
+          for i in {1..10}; do curl -fsS http://127.0.0.1:8730/ >/dev/null && break; sleep 1; done
+          cat > native-input.mjs <<'TRUSTED_JS'
+          import {webkit,devices} from 'playwright';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const url='http://127.0.0.1:8730/';
+          const dir='test-results/edge-frames/';
+          const json=p=>JSON.parse(readFileSync(p,'utf8'));
+          const cameras=json('test-results/isolation/frames.json');
+          const archive=json('test-results/trajectory.json');
+          const tip=archive.find(x=>x.branch==='out'&&x.angle===16);
+          assert.ok(tip);assert.equal(tip.sha256,archive.find(x=>x.branch==='back'&&x.angle===16).sha256);
+          const frame=json('test-results/trajectory-'+tip.id+'.json');
+          assert.equal(frame.angle,16);assert.equal(frame.sha256,tip.sha256);assert.equal(frame.pts.length,23187);
+          const names={back:'back-off-trap-04-15.png',oblique:'initial-off-trap-04-15.png'};
+          const b=await webkit.launch();const records=[];
+          try{
+           for(const [view,name] of Object.entries(names)){
+            const c=cameras.find(x=>x.name===name)?.camera; assert.ok(c);
+            const page=await b.newPage(devices['iPhone 13']);
+            page.on('pageerror',e=>console.log('VISIBLE_INPUT_PAGE_ERROR',e.message));
+            await page.route(url,async r=>{
+             const response=await r.fetch(),original=await response.text();
+             const decl='function v77TrapSuppress(spec,side){', draw=" if(spec.id!=='v59TrapUpper'||v56DrawMirror||!v73Enabled())return false;";
+             const geometry='function v77TrapBounds(spec,side){';
+             for(const n of [decl,draw,geometry])assert.equal(original.split(n).length,2,n);
+             const patch=`const __edgeTrial16=${JSON.stringify(frame)};
+             let __edgeMesh16=null;
+             function __edgeTrialPose(side){
+              return side==='right'&&realReady&&!SOFTWARE&&v73Enabled()&&!!v77TrapRef&&
+                 $('normalTrapEnable').checked&&settings.sync&&settings.elev===16&&
+                 settings.plane===0&&settings.axial===0&&v73NeckAngleValue()===0;
+             }
+             function __edgeTrialBox(){
+              const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+              for(const p of __edgeTrial16.pts)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],p[i]);hi[i]=Math.max(hi[i],p[i]);}
+              return [lo,hi];
+             }
+             const __edge16Box=__edgeTrialBox();
+             window.__edgeInputProbe={events:[],drawn16:null};
+             document.querySelector('#elev').addEventListener('input',e=>window.__edgeInputProbe.events.push({angle:Number(e.target.value),trusted:e.isTrusted}));
+             window.__edgePinCamera=c=>{state.zoom=c.zoom;state.target=c.target;state.yaw=c.yaw;state.pitch=c.pitch;autoFit=false;request();};
+             `;
+             const only=`if(__edgeTrialPose('right')){
+                if(!__edgeMesh16)__edgeMesh16=gpu(mesh(__edgeTrial16.pts,__edgeTrial16.faces));
+                const f=v73MuscleState(spec,v58Meshes.get(spec.id));
+                const cameraRig={a:f.a,b:f.b,scapula:v58Anchor('scapula'),scale:atlasScale};
+                gl.useProgram(program);drawPart(__edgeMesh16,ID,OR,highlightColor(spec.id,[.67,.26,.30]),1,1);
+                window.__edgeInputProbe.drawn16={angle:settings.elev,sha256:__edgeTrial16.sha256,cameraRig};
+                v77TrapRendered=true;return true;
+             }`;
+             const changed=original.replace(decl,()=>patch+decl+"\n if(spec.id==='v59TrapUpper'&&__edgeTrialPose(side))return false;")
+                .replace(draw,()=>draw+"\n"+only)
+                .replace(geometry,()=>geometry+"\n if(spec.id==='v59TrapUpper'&&__edgeTrialPose(side))return __edge16Box;");
+             await r.fulfill({response,body:changed});
+            });
+            await page.goto(url,{waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>typeof window.__labNormalTrapReference==='function');
+            const input=page.locator('#elev');
+            const enable=page.locator('#normalTrapEnable');
+            assert.equal(await enable.isChecked(),false,'default-off unchanged');
+            assert.ok([null,'1'].includes(await input.getAttribute('step')),'native integer slider');
+            await enable.evaluate(e=>{e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}));});
+            await page.waitForFunction(()=>window.__labNormalTrapReference()?.rendered,undefined,{timeout:90000});
+            await page.waitForFunction(()=>{
+             const t=document.querySelector('#v58Status')?.textContent??'';
+             return t.includes('取得済み')&&!t.includes('取得中');
+            },undefined,{timeout:180000});
+            await page.locator('#edgeMenuButton').click();
+            await page.getByText('肩・肘・前腕',{exact:true}).click();
+            await input.scrollIntoViewIfNeeded();
+            await input.press('Home');
+            assert.equal(Number(await input.inputValue()),0);
+            for(let a=1;a<=11;a++){
+             await input.press('ArrowRight');
+             assert.equal(Number(await input.inputValue()),a);
+            }
+            const angles=[11,12,13,14,15,16,15,14,13,12,11];
+            for(const [i,angle] of angles.entries()){
+             if(i>0) await input.press(angle>angles[i-1]?'ArrowRight':'ArrowLeft');
+             assert.equal(Number(await input.inputValue()),angle);
+             const evt=await page.evaluate(()=>window.__edgeInputProbe.events.at(-1));
+             assert.deepEqual(evt,{angle,trusted:true});
+             const handle=await page.waitForFunction(({a,sha})=>{
+              const d=window.__labNormalTrapReference(),d16=window.__edgeInputProbe.drawn16;
+              return d.enabled&&d.rendered&&!d.suppressed&&(a===16?d16?.angle===16&&d16.sha256===sha:d.angle===a);
+             },{a:angle,sha:frame.sha256},{timeout:30000});await handle.dispose();
+             await page.evaluate(camera=>window.__edgePinCamera(camera),c);
+             await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+             const meta=await page.evaluate(()=>({camera:window.__labCamera(),diag:window.__labNormalTrapReference(),drawn16:window.__edgeInputProbe.drawn16}));
+             assert.deepEqual(meta.camera.canvas,c.canvas);
+             for(const k of ['yaw','pitch','zoom'])assert.ok(Math.abs(c[k]-meta.camera[k])<1e-8,k);
+             assert.ok(c.target.every((u,j)=>Math.abs(u-meta.camera.target[j])<1e-8));
+             await page.addStyleTag({content:'#labTools,#edgeScrim{visibility:hidden!important}'});
+             const file=[view,i,angle].join('-')+'.png';
+             await page.locator('#viewer').screenshot({path:dir+file,timeout:20000});
+             await page.evaluate(()=>{const styles=[...document.querySelectorAll('style')];const s=styles.find(x=>x.textContent==='#labTools,#edgeScrim{visibility:hidden!important}');if(!s)throw Error('test CSS missing');s.remove()});
+             records.push({view,i,angle,file,evt,...meta});
+             writeFileSync(dir+'native-input-frames.json',JSON.stringify(records,null,2)+'\n');
+            }
+            await page.close();
+           }
+          }finally{await b.close();}
+          TRUSTED_JS
+          cat > native-input-review.py <<'TRUSTED_PY'
+          from pathlib import Path
+          import json, runpy
+          from PIL import Image, ImageChops, ImageDraw
+          r=Path('test-results/edge-frames')
+          p=Path('test-results/matched-visual')
+          rows=json.loads((r/'native-input-frames.json').read_text())
+          joined=json.loads((p/'frames.json').read_text())
+          assert len(rows)==22
+          sheet=Image.new('RGB',(1000,375),'white')
+          draw=ImageDraw.Draw(sheet)
+          def load_image(path):
+              with Image.open(path) as im:
+                  return im.convert('RGB')
+          def same(a,b):
+              return ImageChops.difference(a,b).getbbox() is None
+          for n,view in enumerate(('back','oblique')):
+              a=[z for z in rows if z['view']==view]
+              assert [z['angle'] for z in a]==[11,12,13,14,15,16,15,14,13,12,11]
+              assert all(z['evt']==dict(angle=z['angle'],trusted=True) for z in a)
+              for i,z in enumerate(a):
+                  img=load_image(r/z['file'])
+                  if i < 5:
+                      assert same(img,load_image(r/a[-1-i]['file'])),'return mismatch'
+                  label='early-rise' if i<5 else 'bridge-out-8' if i==5 else 'early-return'
+                  q=[j for j in joined if j['view']==view and j['angle']==z['angle'] and j['label']==label]
+                  assert len(q)==1
+                  assert same(img,load_image(p/q[0]['name'])),f'previous validated render differs: {view}, {i}, {z["angle"]}'
+                  if i==5:
+                      assert z['drawn16']['cameraRig']==q[0]['seen']['cameraRig']
+              for column,i in enumerate((0,3,4,5,6,10)):
+                  z=a[i]
+                  img=load_image(r/z['file']).crop((365,418,755,815))
+                  img.thumbnail((145,150))
+                  x=column*165;y=n*183
+                  draw.text((x+2,y+2),f'{view} {z["angle"]} deg',fill='black')
+                  sheet.paste(img,(x,y+17))
+          sheet.save(r/'native-input-comparison.jpg',quality=94)
+          (r/'native-input-summary.json').write_text(json.dumps(dict(verified=True,trustedNativeIntegerInput=True,posesPerView=11,matchedPriorRendersExactly=True,scope='iPhone WebKit emulation; keyboard events; only the fixture; not touch or physical device',releaseEligible=False),indent=2)+'\n')
+          TRUSTED_PY
+          node --check native-input.mjs
+          python -m py_compile native-input-review.py
+          node native-input.mjs
+          python native-input-review.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-edge-native-slider
+          path: test-results/edge-frames/
+          if-no-files-found: error
+# The fifteen return uses separate shape and report basename conventions.
