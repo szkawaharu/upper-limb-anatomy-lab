@@ -1,0 +1,191 @@
+name: v0.77 screen 52 to 53 degree tenth trapezius volume repair
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-53-pass10-surface-contact.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: experiment
+      - uses: actions/checkout@v4
+        with:
+          ref: 2e006ddb19dad6c4c345b98a97ce766a257b13b2
+          path: baseline
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for(const [id,run,name,digest] of [
+              [15611451750,46894433693,"v077-trap-band","d61ab773022c2ea4c78c77389e056effbbf019d9887c3460b688d8e87539e332"],
+              [16414949471,48568945690,"v077-trap-30-to-90-rig","f5cdbd7607cccb69660a60084140780b20e17cc701a8988b8e313ff4a4cb51e7"],
+              [16950026571,49689141836,"v077-trap-53-pass9-surface-contact","4d3e909d7921aa71b8538bb64f3dbfd47d4b8b076063796e438eff3a0311637d"],
+              [16914754354,49615969047,"v077-trap-52-pass8-surface-contact","a552e9b7d90e9e6d3007dd117b0521e904e398dec016db43a03c3296ec0dbcfc"],
+              ]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired || a.name!==name || a.workflow_run?.id!==run || a.digest!=='sha256:'+digest)
+                throw Error('Unexpected immutable source or rig fixture');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-band
+          run-id: 46894433693
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/pilot/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-30-to-90-rig
+          run-id: 48568945690
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/rig/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-53-pass9-surface-contact
+          run-id: 49689141836
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/raw/
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-52-pass8-surface-contact
+          run-id: 49615969047
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: test-results/source/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rebuild candidate and screen both exact bone meshes
+        timeout-minutes: 38
+        run: |
+          set -euo pipefail
+          python -m pip install -r baseline/scripts/calibration/requirements.txt
+          mkdir -p /tmp/upper-limb-atlas test-results/midrange-contact
+          for record in FMA13322:f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be FMA13395:c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b; do
+            file=${record%:*}; digest=${record#*:}
+            curl --fail --retry 3 -sSL "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/$file.stl" -o "/tmp/upper-limb-atlas/$file.stl"
+            printf '%s  %s\n' "$digest" "/tmp/upper-limb-atlas/$file.stl" | sha256sum -c
+          done
+          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=experiment/scripts/experimental python - <<'PY'
+          """Audit revised shoulder-surface candidate, diagnostic only."""
+          from pathlib import Path
+          import hashlib,json,numpy as np,trimesh
+          from linear_swept_separation import screen_linear_motion
+          from linear_shared_feature import audit_shared_motion
+          from continuous_bone_triangle_depth import screen_triangle_depth,synthetic
+          from material_pose import boundary_targets,material_to_world
+          
+          root=Path('test-results');out=root/'midrange-contact';out.mkdir(exist_ok=True)
+          read=lambda p:json.loads(p.read_text())
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          base=root/'source'/'next-52-pass8-surface-seed.npz'
+          assert sha(base)=='8250fead3d0d89299276765d996c107776cbdf12d5168dbf79be1bfd50044a23'
+          raw=root/'raw'/'next-53-pass9-surface-seed.npz'
+          assert sha(raw)=='cb515081ce8dbeb1a585da47bd00a90f8c5ade71456a6641d23d89aa7e220579'
+          with np.load(root/'pilot/reference/cage.npz',allow_pickle=False) as c:
+              rest=c['nodes'];faces=c['sourceFaces'];classes=c['classes'];fixed=np.flatnonzero(classes>=0)
+              scale=float(c['worldUnitsPerMm']);center=c['centerWorld'];n=len(c['sourcePoints'])
+          g=root/'rig'/'targets.json'
+          assert sha(g)=='264776596c2954b30cc36d5d52232feb25e260773a65da53a0124e54e77d912f'
+          angles=[52.,52.5,53.]
+          poses=[v for v in read(g)['poses'] if v['index'] in (44,45,46)]
+          assert [v['elev'] for v in poses]==angles
+          with np.load(base,allow_pickle=False) as a,np.load(raw,allow_pickle=False) as b:
+              assert a['angles'].tolist()==[51,51.5,52] and b['angles'].tolist()==angles
+              assert np.array_equal(a['faces'],faces) and np.array_equal(b['faces'],faces)
+              assert np.array_equal(a['nodes'][2],b['nodes'][0])
+              rounded=b['nodes'].copy()
+              ids=[216,321,433,443,649,650,652,658,1493,1494,1716,1723,1731,1988]
+              assert all(classes[v]<0 and v in faces for v in ids)
+              assert np.array_equal(rounded[1:,ids],[[[46.82115936279297,-38.02912902832031,14.983736038208008],[46.11265563964844,-33.01955032348633,13.917701721191406],[46.43142318725586,-38.32562255859375,14.237347602844238],[45.293243408203125,-33.06514358520508,14.052184104919434],[41.50914764404297,-33.17743682861328,10.87564468383789],[40.5640754699707,-33.78722381591797,12.335518836975098],[40.74550247192383,-33.32655334472656,10.793905258178711],[39.86225128173828,-33.51744079589844,12.284324645996094],[31.15347671508789,-34.37952423095703,0.0038322918117046356],[30.483293533325195,-33.603355407714844,1.0089383125305176],[29.99071502685547,-33.0578498840332,-0.14947736263275146],[29.718229293823242,-32.015357971191406,-1.4312790632247925],[29.639827728271484,-32.270442962646484,0.530778169631958],[28.21251678466797,-31.401996612548828,-1.4520208835601807]],[[46.663448333740234,-38.001243591308594,15.080431938171387],[45.94437789916992,-32.9825325012207,14.021890640258789],[46.272159576416016,-38.29926681518555,14.3326416015625],[45.12837600708008,-33.028465270996094,14.15503215789795],[41.364051818847656,-33.12623977661133,10.959593772888184],[40.41666030883789,-33.736602783203125,12.42634105682373],[40.60414123535156,-33.275909423828125,10.878256797790527],[39.7204475402832,-33.46582794189453,12.373892784118652],[31.006933212280273,-34.35932922363281,0.08168605715036392],[30.344423294067383,-33.57779312133789,1.0792220830917358],[29.856914520263672,-33.02971267700195,-0.0865318700671196],[29.605443954467773,-31.970455169677734,-1.3735319375991821],[29.52501678466797,-32.235225677490234,0.5875731706619263],[28.114734649658203,-31.36031723022461,-1.3948535919189453]]])
+              rounded[1:,ids]=[[[46.81873321533203,-38.030006408691406,14.989068031311035],[46.108421325683594,-33.015525817871094,13.909202575683594],[46.43352508544922,-38.32282257080078,14.231607437133789],[45.29065704345703,-33.066558837890625,14.046709060668945],[41.50770568847656,-33.172889709472656,10.877840995788574],[40.56222152709961,-33.78119659423828,12.333100318908691],[40.73235321044922,-33.32394027709961,10.805726051330566],[39.859046936035156,-33.513214111328125,12.288333892822266],[31.154144287109375,-34.38023376464844,-0.0009498558356426656],[30.51165008544922,-33.60350036621094,1.0093979835510254],[29.98862648010254,-33.032047271728516,-0.16493862867355347],[29.70762062072754,-32.00165557861328,-1.41299307346344],[29.642059326171875,-32.279720306396484,0.5496365427970886],[28.202943801879883,-31.383899688720703,-1.4381173849105835]],[[46.6666259765625,-38.00082015991211,15.078551292419434],[45.948211669921875,-32.98908233642578,14.017959594726562],[46.28261184692383,-38.29511260986328,14.323127746582031],[45.12728500366211,-33.027198791503906,14.156394004821777],[41.36323547363281,-33.12175369262695,10.97299861907959],[40.414737701416016,-33.73088836669922,12.422517776489258],[40.61336898803711,-33.27151107788086,10.883639335632324],[39.72584915161133,-33.460018157958984,12.38048267364502],[31.008094787597656,-34.361289978027344,0.07745344191789627],[30.351322174072266,-33.57630157470703,1.0815496444702148],[29.8558292388916,-33.003231048583984,-0.10352157801389694],[29.599729537963867,-31.962539672851562,-1.3650754690170288],[29.507427215576172,-32.24454879760742,0.5837092399597168],[28.08368682861328,-31.32187271118164,-1.3874719142913818]]]
+              assert np.array_equal(a['nodes'][2],rounded[0]) and np.array_equal(rounded[:,fixed],b['nodes'][:,fixed])
+              assert np.flatnonzero(np.any(rounded[1:]!=b['nodes'][1:],axis=(0,2))).tolist()==ids
+              assert np.max(np.linalg.norm((rounded[1:]-b['nodes'][1:]).astype(float),axis=2))<0.050
+          assert hashlib.sha256(rounded.tobytes()).hexdigest()=='7c5ec5b9db4de89743793d6735dc0dd22aeb240cb116bb2401b444f070c4c023'
+          trial=out/'next-53-pass10-surface-seed.npz'
+          np.savez_compressed(trial,nodes=rounded,faces=faces,angles=angles)
+          assert sha(trial)=='326e23b0ebaec9716c93d90c065e3d4d746928b95f87a79e422fffd6522c2934'
+          nodes=rounded.astype(float)
+          for pose,v in zip(poses,nodes):
+              assert pose['plane']==0 and np.array_equal(v[fixed],boundary_targets(rest,fixed,classes,pose,center,scale).astype('f4'))
+          directions=[(0,1),(1,0),(1,2),(2,1)]
+          geometry=[]
+          for i,j in directions:
+              row=screen_linear_motion(nodes[i],nodes[j],faces)
+              h=audit_shared_motion(nodes[i],nodes[j],faces)
+              geometry.append(dict(angles=[angles[i],angles[j]],distinct=row['unresolvedCount'],shared=sum(q['unresolvedCount'] for q in h['groups'])))
+          (out/'surface.json').write_text(json.dumps(dict(geometry=geometry, candidateSha256=sha(trial),releaseEligible=False),indent=2)+'\n')
+          assert all(x['distinct']==x['shared']==0 for x in geometry),geometry
+          cal=read(Path('experiment/docs/validation/v076/source-bones/browser-numeric/rig-calibration.json'))
+          assert cal['scale']==scale
+          Q=np.array([[-1,0,0],[0,0,1],[0,1,0]],float)
+          offset=np.asarray(cal['landmarks']['SC'])/scale-Q@np.array([-14.91024,-129.66467,1341.37453])
+          synthetic()
+          world=[material_to_world(v[:n],p,center,scale) for v,p in zip(nodes,poses)]
+          results=[]
+          for key,label,file,digest in [('b','clavicle','FMA13322.stl','f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be'),
+                           ('scapula','scapula','FMA13395.stl','c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b')]:
+              path=Path('/tmp/upper-limb-atlas')/file
+              assert sha(path)==digest
+              bone=trimesh.load_mesh(path,process=True)
+              assert bone.is_watertight and bone.is_winding_consistent
+              bone.vertices=np.asarray(bone.vertices)@Q.T+offset-center/scale
+              def signed(q):
+                  lo,hi=bone.bounds
+                  box=np.linalg.norm(np.maximum(np.maximum(lo-q,q-hi),0),axis=1)
+                  value=-box
+                  inside=np.flatnonzero(box==0)
+                  for i in range(0,len(inside),128):
+                      ii=inside[i:i+128]
+                      _,dist,_=trimesh.proximity.closest_point(bone,q[ii])
+                      value[ii]=np.where(bone.contains(q[ii]),dist,-dist)
+                  return value
+              for (i,j) in directions:
+                  fixture=root/'rig'/f'rig-bound-{label}.json'
+                  digests={'clavicle':'451505a86fbe68086398780b4b63ad1f863b21088324a88435f44dbd0fee6eff','scapula':'78bd1fcf9bd51801bbae14cd2f2d7121aab15f296e8112d8b141c6be1715496f'}
+                  assert sha(fixture)==digests[label]
+                  rig=read(fixture)
+                  assert rig['bone']==label and rig['gridSha256']==sha(g)
+                  assert rig['quaternionAndFieldFloatingPointExact'] is False
+                  b0,b1=poses[i][key],poses[j][key]
+                  assert b0['rest']==b1['rest']
+                  x,y=poses[i]['index'],poses[j]['index']
+                  assert rig['poses'][str(x)]==b0 and rig['poses'][str(y)]==b1
+                  [rec]=[v for v in rig['rows'] if (v['fromIndex'],v['toIndex'])==tuple(sorted((x,y)))]
+                  bound=float(rec['pointBoundMm'])
+                  assert 0<=rec['sampleMaxMm']<=bound<.05
+                  reserve=float(np.ceil(bound*1000)/1000)
+                  to_mm=lambda local:(local+np.asarray(b0['rest'])-center)/scale
+                  val=screen_triangle_depth(rest[faces],world[i][faces],world[j][faces],
+                      b0['q'],b1['q'],b0['p'],b1['p'],scale,to_mm,signed,tolerance=.100-reserve,
+                      max_cells=2000000,relative_bound=True)
+                  passing=val['allTriangleDepthIntervalsWithinGuard']
+                  row=dict(bone=label,angles=[poses[i]['elev'],poses[j]['elev']],passed=passing,reserveMm=reserve,
+                     combinedMm=float(val['maxCertifiedUpperIncreaseMm']+reserve) if passing else None,
+                     sampledMm=val['maxObservedIncreaseMm'],unresolved=val['unresolvedCells'])
+                  results.append(row)
+                  print('WIDE_CONTACT '+json.dumps(row,allow_nan=False),flush=True)
+                  (out/'wide-contact.json').write_text(json.dumps(dict(rows=results,candidateSha256=sha(trial),rigSha256=sha(g),releaseEligible=False),indent=2,allow_nan=False)+'\n')
+          summary=dict(rows=results,geometry=geometry,allSurfacePairsCleared=all(v['distinct']==v['shared']==0 for v in geometry),allAssignedBoneIntervalsPassed=len(results)==8 and all(r['passed'] and r['combinedMm']<=.100 for r in results),
+                       candidateSha256=sha(trial),rigSha256=sha(g),releaseEligible=False,volumeCertified=False)
+          (out/'wide-contact.json').write_text(json.dumps(summary,indent=2,allow_nan=False)+'\n')
+          print('WIDE_CONTACT_SUMMARY '+str(summary['allAssignedBoneIntervalsPassed']),flush=True)
+          
+          assert summary['allAssignedBoneIntervalsPassed'] and summary['allSurfacePairsCleared']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-53-pass10-surface-contact
+          path: |
+            test-results/midrange-contact/
+          if-no-files-found: error
+
