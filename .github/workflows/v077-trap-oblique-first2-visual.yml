@@ -393,7 +393,8 @@ jobs:
           with np.load(seed,allow_pickle=False) as z:
            assert z['angles'].tolist()==np.linspace(0,2,33).tolist()
            t=z['sourceFaces'];angles=(0,1,2); shape={str(a):(z['nodes'][16*a]*s+c).tolist() for a in angles}
-          raw=json.dumps(dict(vertices=shape,faces=t.tolist(),candidate=digest(seed)),separators=(',',':'))
+          assert t.shape==(46402,3) and np.issubdtype(t.dtype,np.integer) and int(t.min())>=0 and int(t.max())<23187
+          raw=json.dumps(dict(vertices=shape,faces=t.reshape(-1).tolist(),candidate=digest(seed)),separators=(',',':'))
           cameras={
            'back': dict(zoom=7.615189629796814,target=[.42250482466785355,.766213820445925,.00496879356812166],yaw=0,pitch=.12),
            'oblique': dict(zoom=7.020372303691905,target=[-.02525276088939632,.7073246965076685,-.37325138310752354],yaw=2.4504422698000385,pitch=.1)}
