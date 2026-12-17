@@ -1,0 +1,111 @@
+{
+  "scope": "Development diagnostic: no application change or performance claim",
+  "lossless": [
+    {
+      "label": "opposite-horizontal-e7-59to77-polished.npz",
+      "frames": 73,
+      "points": 23187,
+      "raw": 40623624,
+      "losslessDeflateBytes": 30147296,
+      "losslessTemporalXorDeflateBytes": 18474576
+    },
+    {
+      "label": "opposite-diagonal-e7to10-59to77-polished.npz",
+      "frames": 73,
+      "points": 23187,
+      "raw": 40623624,
+      "losslessDeflateBytes": 30149469,
+      "losslessTemporalXorDeflateBytes": 18875237
+    },
+    {
+      "label": "opposite-plane77-projected-15-to19.npz",
+      "frames": 65,
+      "points": 23187,
+      "raw": 36171720,
+      "losslessDeflateBytes": 26737912,
+      "losslessTemporalXorDeflateBytes": 15895419
+    }
+  ],
+  "lowRank": [
+    {
+      "rank": 2,
+      "maxPointErrorMm": 0.001547427964458672,
+      "rmsPointErrorMm": 2.5732078287655188e-05,
+      "sampleRatioRange": [
+        0.9467720313662609,
+        1.0593488583616775
+      ],
+      "failedCellSamples": 641,
+      "passingKnots": 4,
+      "totalKnots": 65,
+      "theoreticalFreeModeBytesFloat64": 603408
+    },
+    {
+      "rank": 4,
+      "maxPointErrorMm": 0.0009596608195484615,
+      "rmsPointErrorMm": 1.314114349454971e-05,
+      "sampleRatioRange": [
+        0.9483272329540832,
+        1.0526572255155384
+      ],
+      "failedCellSamples": 176,
+      "passingKnots": 22,
+      "totalKnots": 65,
+      "theoreticalFreeModeBytesFloat64": 1206816
+    },
+    {
+      "rank": 8,
+      "maxPointErrorMm": 0.00038803505580150763,
+      "rmsPointErrorMm": 9.349623268832478e-06,
+      "sampleRatioRange": [
+        0.9486717960304591,
+        1.0507537487211196
+      ],
+      "failedCellSamples": 35,
+      "passingKnots": 38,
+      "totalKnots": 65,
+      "theoreticalFreeModeBytesFloat64": 2413632
+    },
+    {
+      "rank": 16,
+      "maxPointErrorMm": 0.00024602616990147797,
+      "rmsPointErrorMm": 6.7536863126233e-06,
+      "sampleRatioRange": [
+        0.945390641406043,
+        1.0518389590007569
+      ],
+      "failedCellSamples": 59,
+      "passingKnots": 29,
+      "totalKnots": 65,
+      "theoreticalFreeModeBytesFloat64": 4827264
+    },
+    {
+      "rank": 32,
+      "maxPointErrorMm": 0.00015436511644081115,
+      "rmsPointErrorMm": 4.0306331530769685e-06,
+      "sampleRatioRange": [
+        0.9485693072532472,
+        1.0522660119101808
+      ],
+      "failedCellSamples": 61,
+      "passingKnots": 28,
+      "totalKnots": 65,
+      "theoreticalFreeModeBytesFloat64": 9654528
+    },
+    {
+      "rank": 48,
+      "maxPointErrorMm": 8.22157077266549e-05,
+      "rmsPointErrorMm": 2.067306137303065e-06,
+      "sampleRatioRange": [
+        0.9468557251008566,
+        1.0510249898583992
+      ],
+      "failedCellSamples": 29,
+      "passingKnots": 47,
+      "totalKnots": 65,
+      "theoreticalFreeModeBytesFloat64": 14481792
+    }
+  ],
+  "decision": "The tried low-rank approximations change validated local volumes even after restoring attachment vertices and endpoints. Keep exact fixtures in current verification. Temporal XOR is reversible and smaller but chunking, decoding and memory on real devices remain to check.",
+  "releaseEligible": false
+}
