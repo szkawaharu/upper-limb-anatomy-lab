@@ -1,0 +1,219 @@
+{
+  "scope": "Matched app renderer test and separately verified encoded geometry for the already checked small 2D candidate. No runtime code deployed, no whole-range physical device or release acceptance.",
+  "shapeSha256": "b2dcd65526c8da9b66ded107dfd2ef394eeac439d3eb854a173cd26c4d7be771",
+  "existingMeshesAndPosesNotChanged": true,
+  "materialStorageCases": [
+    {
+      "case": 0,
+      "pose": [
+        25.0,
+        65.0
+      ],
+      "rawExactToBoundInputMaxMm": 1.8477580250993823e-13,
+      "splitEncodedVolume": {
+        "bounds": [
+          0.9500061456740255,
+          1.049983686241415
+        ],
+        "outside": 0,
+        "inverted": 0
+      },
+      "absoluteStorage": {
+        "bounds": [
+          0.9493811141851256,
+          1.0505081636356606
+        ],
+        "outside": 432,
+        "inverted": 0
+      },
+      "actualWebGL1BoundDraws": 4,
+      "highSha256": "70b0d3e1266b26b506f610cd67358f0387258ab3155632e29efdf32fae25f791",
+      "lowSha256": "5cd3951b7439abc74a728a6456c3014cd8c3901f2ffc4d36f3cf523f32da810b",
+      "absoluteSha256": "41f00df0bc6cf1367479560b3a3503e5086f29ee867349b6b8fc1d9f4d780c60"
+    },
+    {
+      "case": 1,
+      "pose": [
+        24.875,
+        64.875
+      ],
+      "rawExactToBoundInputMaxMm": 1.8477580250993823e-13,
+      "splitEncodedVolume": {
+        "bounds": [
+          0.9500006158905161,
+          1.049999499864725
+        ],
+        "outside": 0,
+        "inverted": 0
+      },
+      "absoluteStorage": {
+        "bounds": [
+          0.9497916958177556,
+          1.0502227925510372
+        ],
+        "outside": 57,
+        "inverted": 0
+      },
+      "actualWebGL1BoundDraws": 4,
+      "highSha256": "7b908f41d203b0b9eda5d1717a027ecefaadd7e132f367b6f947845fa7ef9c02",
+      "lowSha256": "32c9d3f9b915894c713f71b3567ddbb58b8e86a4af965c7a46e8362a7b01eb2c",
+      "absoluteSha256": "be359caff403aa85f95965b875c8ac274c56abfe155e99de542333033a8c591e"
+    },
+    {
+      "case": 2,
+      "pose": [
+        24.64453125,
+        64.87890625
+      ],
+      "rawExactToBoundInputMaxMm": 1.8477580250993823e-13,
+      "splitEncodedVolume": {
+        "bounds": [
+          0.9500070622523555,
+          1.0499981635175697
+        ],
+        "outside": 0,
+        "inverted": 0
+      },
+      "absoluteStorage": {
+        "bounds": [
+          0.9498715812992634,
+          1.0502424342762413
+        ],
+        "outside": 35,
+        "inverted": 0
+      },
+      "actualWebGL1BoundDraws": 4,
+      "highSha256": "1e1ddca1e0d91cc14a24c58157349de1d91d9c725c3033f2d23ecbad85ceefd0",
+      "lowSha256": "623afda8cd13b8b9985d99621dff870af52ef91a133ce2bc4e3ee488e3746e70",
+      "absoluteSha256": "45df2901cd90802d9352bbdba3e13cbb2cf6f109fb667bf18ad7060b8fdb334b"
+    }
+  ],
+  "continuousStorage": {
+    "affineTriangles": 62,
+    "band": [
+      0.95,
+      1.05
+    ],
+    "allowedStorageDeterminantRatioError": 1.7580054692772313e-08,
+    "revalidatedVolumeRange": [
+      0.9500000094803398,
+      1.0499999827461668
+    ]
+  },
+  "renderer": {
+    "visualReview": "WebKit rear and oblique do not show the original shoulder tip at any of three matched test poses. Other muscles and both arms remain displayed. Absolute and split corrected images differ only slightly; split branch repeats pixel-identically.",
+    "renderFrames": 24,
+    "comparisons": [
+      {
+        "view": "back",
+        "sample": 0,
+        "absoluteToSplitPixelsChanged": 40,
+        "absoluteToSplitChannelMax": 1,
+        "repeatSplitIdentical": true,
+        "ordinaryBoneAndOtherMuscleMatch": true
+      },
+      {
+        "view": "back",
+        "sample": 1,
+        "absoluteToSplitPixelsChanged": 52,
+        "absoluteToSplitChannelMax": 1,
+        "repeatSplitIdentical": true,
+        "ordinaryBoneAndOtherMuscleMatch": true
+      },
+      {
+        "view": "back",
+        "sample": 2,
+        "absoluteToSplitPixelsChanged": 39,
+        "absoluteToSplitChannelMax": 1,
+        "repeatSplitIdentical": true,
+        "ordinaryBoneAndOtherMuscleMatch": true
+      },
+      {
+        "view": "oblique",
+        "sample": 0,
+        "absoluteToSplitPixelsChanged": 15,
+        "absoluteToSplitChannelMax": 1,
+        "repeatSplitIdentical": true,
+        "ordinaryBoneAndOtherMuscleMatch": true
+      },
+      {
+        "view": "oblique",
+        "sample": 1,
+        "absoluteToSplitPixelsChanged": 16,
+        "absoluteToSplitChannelMax": 5,
+        "repeatSplitIdentical": true,
+        "ordinaryBoneAndOtherMuscleMatch": true
+      },
+      {
+        "view": "oblique",
+        "sample": 2,
+        "absoluteToSplitPixelsChanged": 11,
+        "absoluteToSplitChannelMax": 1,
+        "repeatSplitIdentical": true,
+        "ordinaryBoneAndOtherMuscleMatch": true
+      }
+    ],
+    "visualDigest": "bfbaef00f92bc2094a72b94e7df80ccdc598a37dea45b11230df7b6f1930d1af"
+  },
+  "independentChromiumWebGL2Projection": [
+    {
+      "case": 0,
+      "vertices": 23187,
+      "executedInputsEqualPackedArrays": true,
+      "split": {
+        "componentAbsoluteMax": 3.0493405689391295e-08,
+        "componentRms": 9.969295013371434e-09,
+        "viewportEquivalentMaxPx": 3.0594701715388824e-05,
+        "viewportEquivalentP95Px": 1.5356493790372466e-05
+      },
+      "absolute": {
+        "componentAbsoluteMax": 9.719790550200003e-08,
+        "componentRms": 1.9924934871391762e-08,
+        "viewportEquivalentMaxPx": 9.691028704721702e-05,
+        "viewportEquivalentP95Px": 5.3268392846519846e-05
+      }
+    },
+    {
+      "case": 1,
+      "vertices": 23187,
+      "executedInputsEqualPackedArrays": true,
+      "split": {
+        "componentAbsoluteMax": 3.0493405689391295e-08,
+        "componentRms": 9.963879706837551e-09,
+        "viewportEquivalentMaxPx": 3.0594701715388824e-05,
+        "viewportEquivalentP95Px": 1.540936998681139e-05
+      },
+      "absolute": {
+        "componentAbsoluteMax": 9.749519314095068e-08,
+        "componentRms": 1.997689248234835e-08,
+        "viewportEquivalentMaxPx": 9.715184178835103e-05,
+        "viewportEquivalentP95Px": 5.348255143387595e-05
+      }
+    },
+    {
+      "case": 2,
+      "vertices": 23187,
+      "executedInputsEqualPackedArrays": true,
+      "split": {
+        "componentAbsoluteMax": 3.0493405689391295e-08,
+        "componentRms": 9.956951612031202e-09,
+        "viewportEquivalentMaxPx": 3.0594701715388824e-05,
+        "viewportEquivalentP95Px": 1.5390691242491713e-05
+      },
+      "absolute": {
+        "componentAbsoluteMax": 9.787266153082896e-08,
+        "componentRms": 1.998367618132549e-08,
+        "viewportEquivalentMaxPx": 9.752507473421247e-05,
+        "viewportEquivalentP95Px": 5.3682010659700524e-05
+      }
+    }
+  ],
+  "supportingFiles": {
+    "render": "9b69f82553d45d5d6474409774dfa7d7842b699d3a4db8742a75ef511e71b1e5",
+    "boundPayloads": "a62bc2edee86ac90250957e7f28a90723e2d07158a95b3e30b6d2d42610e5300",
+    "feedback": "76e79e236e76e74bf55f7232e8a2ce2a40e398b94a54bd553a639239690a8847",
+    "volumeEncoding": "beec8536c149369fb56bb2983fc404ec3fe95ad800003707b6d9b24b0da6c05b"
+  },
+  "releaseEligible": false
+}
+
