@@ -95,6 +95,7 @@ window.__directionPath=(path)=>new Promise((resolve,reject)=>{
 });
 
 window.__route={events:[],at24:false};
+window.__routeRender=()=>new Promise(r=>{request();requestAnimationFrame(()=>requestAnimationFrame(r));});
 for(const type of ['pointerdown','pointermove','pointerup','pointercancel'])canvas.addEventListener(type,e=>
  window.__route.events.push({type:e.type,trusted:e.isTrusted,kind:e.pointerType,x:e.clientX,y:e.clientY}));
 window.__routePick=xy=>({picked:v621Pick(...xy),canvas:document.elementFromPoint(...xy)===canvas,both:$('v56Both').checked,twoAxis:$('v58Drag2D').checked});
@@ -215,7 +216,7 @@ with sync_playwright() as pw:
   page.evaluate('window.__route.events.length=0')
   def send(t,q):
    cdp.send('Input.dispatchTouchEvent',dict(type=t,touchPoints=[] if q is None else [dict(x=q[0],y=q[1],id=1)]))
-   page.evaluate('()=>new Promise(r=>{request();requestAnimationFrame(()=>requestAnimationFrame(r));})')
+   page.evaluate('()=>window.__routeRender()')
   send('touchStart',xy); records=[]
   for j,(d,k) in enumerate(zip(plan,keys)):
    send('touchMove',[xy[i]+d[i] for i in range(2)])
