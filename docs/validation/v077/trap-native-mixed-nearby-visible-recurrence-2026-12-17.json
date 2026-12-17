@@ -1,0 +1,162 @@
+{
+  "scope": "Both-arm touch trajectory variants and separately matched ordinary WebKit stationary rendering. New poses reproduce a visible edge tip in ordinary display, not a repair result.",
+  "touch": {
+    "scope": "Independently matched nearby both-arm Chromium touch; original and both one-coordinate-unit variations, not all nearby routes.",
+    "candidate": "7b9392aba96a63347f0ed25b1f3886d6d5f51dc3e947f442e7f32ef4c0b765ee",
+    "geometryReceiptSha256": "459128569bdcbaaecbae243ceb90cb149c1a3eb25d1e703e31a647438ecd6d0a",
+    "rawSha256": "160be29377260e004cd47807393e5cefa74e27035c4aa184617dd1d446bf3dd1",
+    "variants": [
+      {
+        "variation": 0,
+        "keys": [
+          "23,66",
+          "24,65",
+          "25,65"
+        ],
+        "fallback": [],
+        "returnedBones": true
+      },
+      {
+        "variation": -1,
+        "keys": [
+          "23,66",
+          "25,65",
+          "24,66"
+        ],
+        "fallback": [
+          "24,66",
+          "24,66",
+          "24,66"
+        ],
+        "returnedBones": true
+      },
+      {
+        "variation": 1,
+        "keys": [
+          "23,66",
+          "25,64",
+          "24,65"
+        ],
+        "fallback": [
+          "25,64",
+          "25,64",
+          "25,64"
+        ],
+        "returnedBones": true
+      }
+    ],
+    "releaseEligible": false,
+    "independentControlReadoutsMatched": 14,
+    "trustedEventsPerVariant": 16,
+    "coordinatesVerified": true
+  },
+  "ordinaryStills": {
+    "scope": "Independent WebKit stationary repeat checks of the ordinary form at two recorded Chromium fallback poses. Eye review finds a conspicuous upright shoulder-edge spike in the ordinary display at both poses. Does not test a repair, moving pixels, actual hardware, or broad ROM.",
+    "authorizedChange": false,
+    "bothOrdinaryFallbackPoses": [
+      [
+        24,
+        66
+      ],
+      [
+        25,
+        64
+      ]
+    ],
+    "matchedFrames": 8,
+    "poseMatchTolerance": 1e-08,
+    "gestureReceiptSha256": "c3d4a15a6a2c439644bc733b13b3a6200f76f793d95006c8502b198e2c199343",
+    "rawFramesSha256": "1b79be8f25b8d7c0fd075d30cc722412a6779968c5ab43cfac099d4f788e7423",
+    "reviewSheetSha256": "673d86beec7cf968a1ea1109535323d028379b287e7ed9c72bbc834fefb29cd4",
+    "snapshots": [
+      {
+        "view": "back",
+        "pose": [
+          24,
+          66
+        ],
+        "repeatShoulderPixelsExact": true,
+        "originalPngSha256": "bae31657d477f65c57be6c7dae6474542ced63decc2da44a61e0af6f79362b16"
+      },
+      {
+        "view": "oblique",
+        "pose": [
+          24,
+          66
+        ],
+        "repeatShoulderPixelsExact": true,
+        "originalPngSha256": "74b8fb4a6813e005f15e89a4f7d121b8789050f3509da2627d7209d30e58cba3"
+      },
+      {
+        "view": "back",
+        "pose": [
+          25,
+          64
+        ],
+        "repeatShoulderPixelsExact": true,
+        "originalPngSha256": "af7d5e300fa6d1bd5bdcfe0c565697b2774d1a4ac5483a0ca80234a2f63c1015"
+      },
+      {
+        "view": "oblique",
+        "pose": [
+          25,
+          64
+        ],
+        "repeatShoulderPixelsExact": true,
+        "originalPngSha256": "16700b2a1b5a1544c5268ad1c2e764a4ad4cbb551076376aa29345d85a80d075"
+      }
+    ],
+    "releaseEligible": false
+  },
+  "rigPreparations": [
+    {
+      "shift": "negative",
+      "digest": "b609e58cbaf819711c51b60cbcea4c7596ae26c20835d12d9c6d01f6f3f20c5a",
+      "intervalsPerBone": 96,
+      "maxObservedBoneComponentDifference": 4.440892098500626e-16,
+      "sequence": [
+        [
+          23,
+          66
+        ],
+        [
+          25,
+          65
+        ],
+        [
+          24,
+          66
+        ],
+        [
+          23,
+          66
+        ]
+      ]
+    },
+    {
+      "shift": "positive",
+      "digest": "3fa2bd6437d67d7a4278e6d5b08722baa0a447901b20c2ef892bfcd07511fde0",
+      "intervalsPerBone": 96,
+      "maxObservedBoneComponentDifference": 4.440892098500626e-16,
+      "sequence": [
+        [
+          23,
+          66
+        ],
+        [
+          25,
+          64
+        ],
+        [
+          24,
+          65
+        ],
+        [
+          23,
+          66
+        ]
+      ]
+    }
+  ],
+  "releaseEligible": false
+}
