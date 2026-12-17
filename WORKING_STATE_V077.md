@@ -1,5 +1,10 @@
 # v0.77 筋変形根本改修 — 開発開始
 
+## 12月17日 16:32 JST：細かい再ドラッグも同じ模型上で再現
+
+- [細かいタッチ入力をChrome相当環境で再現](docs/validation/v077/trap-dense-midstart-shape-touch-2026-12-17.json)。挙上13°から22°まで進んで元へ戻る経路で、49回の読み出しすべてで僧帽筋をほかの筋肉と同時に表示。撮影した11姿勢に肩端の目立つめくれなし。手を離した後の肩部分の画像と骨位置も開始時と一致。
+- [WebKitの定点比較](docs/validation/v077/trap-dense-midstart-shape-webkit-2026-12-17.json)でも、背面・斜めとも目立つめくれなし。Linuxでの検証であり、iPhone・iPad実機、記録にない入力や広い角度範囲は未確認。公開版と本人限定の既存プレビューに変更なし。
+
 ## 12月17日 16:28 JST：2経路をつなぐ範囲の検証を開始
 
 - 挙上を保って方向だけを変える[17°の接続](docs/validation/v077/trap-cross-e17-plane61to62-geometry-2026-12-17.json)と[20°の接続](docs/validation/v077/trap-cross-e20-plane62to64-geometry-2026-12-17.json)は、両端を既に合格した模型のまま、接触・交差・体積・付着に合格。20°の[WebKit描画比較](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/50000555812)は実施中。
