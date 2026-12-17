@@ -150,7 +150,9 @@ server=ThreadingHTTPServer(('127.0.0.1',0),partial(Silent,directory=preview))
 Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
 rows=[]
-directions=[65+i/32 for i in range(33)]
+sample=os.getenv('DIRECTION_CI_SAMPLE','0')=='1'
+steps=8 if sample else 32
+directions=[65+i/steps for i in range(steps+1)]
 path=[dict(tag='ordinary-before',plane=p,useCandidate=False) for p in [64.96875,65,65.5,66]]
 path+= [dict(tag='checked-forward',plane=p,useCandidate=True) for p in directions]
 path+= [dict(tag='outside-right',plane=66.03125,useCandidate=True)]
@@ -177,7 +179,7 @@ with sync_playwright() as pw:
   page.wait_for_function("""()=>{const t=document.querySelector('#v58Status')?.textContent??'';return t.includes('取得済み')&&!t.includes('取得中')&&!t.includes('未取得')}""",timeout=180000)
   page.evaluate('c=>window.__pilotCamera(c)',c)
   print('play',view,flush=True)
-  r=page.evaluate('''p=>Promise.race([window.__directionPath(p),new Promise((_,reject)=>setTimeout(()=>reject(Error('render sequence took over 420s')),420000))])''',path)
+  r=page.evaluate('''({path,ms})=>Promise.race([window.__directionPath(path),new Promise((_,reject)=>setTimeout(()=>reject(Error('render sequence timeout '+ms)),ms))])''',dict(path=path,ms=360000 if sample else 840000))
   print('captured',view,len(r),flush=True)
   assert len(r)==len(path) and not errors,errors
   for j,(step,x) in enumerate(zip(path,r)):
@@ -228,5 +230,5 @@ for view in views:
   pen.text((a+4,b+1),str(r['plane']),fill='black')
   sheet.paste(load(r).resize((265,227),Image.Resampling.LANCZOS),(a,b+15))
  sheet.save(out/f'{view}-forward-contact-sheet.jpg',quality=93)
-(out/'summary.json').write_text(json.dumps(dict(scope='Test driver dispatches fractional slider input immediately before native queued pose flush in each animation-frame callback, then captures that normal draw. No touch gesture, timing performance, actual device, broader ROM or release claim.',engine=engine,elevation=23,directions=directions,frames=len(rows),candidate=proof,materialSha256=SOURCE_SHA,views=details,releaseEligible=False),indent=2)+'\n')
+(out/'summary.json').write_text(json.dumps(dict(scope='Test driver dispatches fractional slider input immediately before native queued pose flush in each animation-frame callback, then captures that normal draw. No touch gesture, timing performance, actual device, broader ROM or release claim.',engine=engine,coverage=('CI-nine-position-smoke' if sample else 'full-33-position-strip'),elevation=23,directions=directions,frames=len(rows),candidate=proof,materialSha256=SOURCE_SHA,views=details,releaseEligible=False),indent=2)+'\n')
 print((out/'summary.json').read_text())
