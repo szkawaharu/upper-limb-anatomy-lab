@@ -1,5 +1,10 @@
 # v0.77 筋変形根本改修 — 開発開始
 
+## 12月17日 17:15 JST：通常の表示で僧帽筋が消えないかを確認
+
+- [前に記録した48のタッチイベントをChromiumで再現](docs/validation/v077/trap-refined-corridor-compact-trusted-replay-2026-12-17.json)。記録した49姿勢のうち、検証範囲内の15姿勢は修正候補、範囲外の34姿勢は通常の僧帽筋を表示。候補を切り替える4か所でも非表示にせず、最後に開始時と同じ角度・骨位置へ戻った。これは描画経路の確認で、めくれの見た目や実機の合格ではない。
+- [別の描画試験](docs/validation/v077/trap-refined-corridor-shadow-back-draws-2026-12-17.json)では、読み込みを意図的に遅らせても通常表示を残し、姿勢を変えたあとに古い形を描画しないことを確認。[元の形と候補の肩端を同じ姿勢で比べるWebKit検証](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/50007973726)は進行中。公開版と既存の本人限定版は変更なし。
+
 ## 12月17日 17:05 JST：試験用データを形状を変えずに軽量化
 
 - [同じ35姿勢の可逆圧縮比較](docs/validation/v077/trap-refined-corridor-lossless-bundle-2026-12-17.json)で、僧帽筋の形状と面データを一切変えず、試験用素材を約15.0 MBから約8.2 MBに縮小。24区画の内部座標も再確認。アプリ全体の通信量やiPhone/iPadの速度を測定したものではない。
