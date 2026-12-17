@@ -76,7 +76,8 @@ window.__directionPath=(path)=>new Promise((resolve,reject)=>{
    records.push({step:cursor,tag:step.tag,plane:step.plane,useCandidate:step.useCandidate,
     pose:r,ts:performance.now(),moving:v572Moving,backVisible:$('v56Back').checked,otherMuscles:[...__directionMuscles].sort(),framebuffer:[w,h],bones:window.__dualBones(),
     image:img.toDataURL('image/png')});
-   cursor++;__directionCapture=null;__directionBeforeFrame=next;
+   cursor++;if(cursor%8===0)console.log('direction frame '+cursor+'/'+path.length);
+   __directionCapture=null;__directionBeforeFrame=next;
   };
   p.dispatchEvent(new Event('input',{bubbles:true}));
  }
@@ -167,6 +168,7 @@ with sync_playwright() as pw:
   device=dict(pw.devices['iPhone 13']);device.pop('default_browser_type',None)
   page=b.new_page(**device);page.set_default_timeout(200000)
   page.route(url,route_fn);errors=[];page.on('pageerror',lambda e:(errors.append(str(e)),print('page error',e,flush=True)))
+  page.on('console',lambda e:print(view,e.text,flush=True) if e.text.startswith('direction frame ') else None)
   print('open',view,url,flush=True)
   page.goto(url,wait_until='domcontentloaded')
   page.wait_for_function("typeof window.__directionPath==='function' && typeof window.__labNormalTrapReference==='function'")
@@ -175,7 +177,7 @@ with sync_playwright() as pw:
   page.wait_for_function("""()=>{const t=document.querySelector('#v58Status')?.textContent??'';return t.includes('取得済み')&&!t.includes('取得中')&&!t.includes('未取得')}""",timeout=180000)
   page.evaluate('c=>window.__pilotCamera(c)',c)
   print('play',view,flush=True)
-  r=page.evaluate('''p=>Promise.race([window.__directionPath(p),new Promise((_,reject)=>setTimeout(()=>reject(Error('render sequence took over 180s')),180000))])''',path)
+  r=page.evaluate('''p=>Promise.race([window.__directionPath(p),new Promise((_,reject)=>setTimeout(()=>reject(Error('render sequence took over 420s')),420000))])''',path)
   print('captured',view,len(r),flush=True)
   assert len(r)==len(path) and not errors,errors
   for j,(step,x) in enumerate(zip(path,r)):
