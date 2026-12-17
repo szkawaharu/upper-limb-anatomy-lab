@@ -1,5 +1,11 @@
 # v0.77 筋変形根本改修 — 開発開始
 
+## 12月17日 22:49 JST：一連の操作と、小さな斜め動作の範囲を検証
+
+- [両腕と他の筋肉を表示した指操作](docs/validation/v077/trap-two-recovered-poses-one-short-gesture-2026-12-17.json)で、通常形状に戻っていた2姿勢をひと続きに通り、どちらも修正形状を表示して元の位置に戻った。
+- 挙上25°で向き64°と65°の[両端の形状を変えずに接続](docs/validation/v077/trap-e25-top-two-exact-ends-geometry-2026-12-17.json)。[7姿勢の静止比較](docs/validation/v077/trap-e25-top-edge-seven-stationary-views-2026-12-17.json)で肩端の突起は見えなかった。挙上24.5°にも[両端をそろえた中間の経路](docs/validation/v077/trap-e24p5-cross-plane-midline-geometry-2026-12-17.json)を追加した。
+- 角度を2つ同時に変える範囲は、[単純補間2案とも49姿勢すべてで体積の基準外](docs/validation/v077/trap-e24-to25-2d-interior-predictor-rejection-2026-12-17.json)のため不採用。25°／65°の[ごく小さい範囲を分割して調整](docs/validation/v077/trap-top-right-tiny-2d-complete-geometry-2026-12-17.json)し、点だけでなく範囲内の体積、付着のずれの上限、骨との接触・面交差を検査した。[範囲の内側の比較画像](docs/validation/v077/trap-top-right-tiny-2d-interior-stationary-2026-12-17.json)でも肩端の突起が見えないことを確認。範囲全体の拡張と連続表示、実機は未確認。公開版・本人限定版は変更していない。
+
 ## 12月17日 22:28 JST：向き65°でも挙上25°まで形状と静止画を確認
 
 - [挙上面65°で24°から25°までの32区間](docs/validation/v077/trap-e25-plane65-restored-closed-geometry-2026-12-17.json)が体積、付着、骨との接触、面交差に合格。
