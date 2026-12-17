@@ -1,5 +1,11 @@
 # v0.77 筋変形根本改修 — 開発開始
 
+## 12月17日 15:44 JST：別の再ドラッグを17°まで描画、20°まで連続形状を確認
+
+- [挙上13°から17°までの実入力の再現](docs/validation/v077/trap-mid-start-to17-shape-touch-2026-12-17.json)では、僧帽筋が全8姿勢で同じ模型上に表示され、肩端に目立つめくれなし。指を戻した際の骨の位置も一致。試験はChromiumのスマホ相当環境。
+- [挙上14→17°](docs/validation/v077/trap-mid-start-e14-to17-plane60to62-geometry-2026-12-17.json)と[17→20°](docs/validation/v077/trap-mid-start-e17-to20-plane62to64-geometry-2026-12-17.json)は、方向も変えながら、両骨接触・局所体積・表面交差・付着に合格。合格済みの継ぎ目を保持して、元の操作の到達点23°へ進めている。
+- [細かいタッチ移動で通る姿勢](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/49993573684)も別途採取中。少ない撮影点だけで連続ドラッグ全体が合格とは扱わない。実機未確認。公開版・本人限定版は変更なし。
+
 ## 12月17日 15:35 JST：低い姿勢のWebKit確認を完了、別の再操作を17°まで検証中
 
 - 低い姿勢からの再ドラッグでは、[WebKitの背面・斜めの定点比較](docs/validation/v077/trap-plane59-low-start-shape-webkit-2026-12-17.json)でも肩端に目立つめくれなし。往復の肩周辺画像と骨の位置が一致。Linuxでの描画確認であり、iPhone・iPad実機やWebKitの連続ドラッグは別。
