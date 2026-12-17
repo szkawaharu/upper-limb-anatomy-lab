@@ -217,7 +217,7 @@ jobs:
           plan={'origin': [105, 261], 'offsets': [[-1, -1], [-1, -2], [-2, -3], [-3, -4], [-3, -5], [-4, -6], [-4, -7], [-4, -6], [-3, -5], [-3, -4], [-2, -3], [-1, -2], [-1, -1], [0, 0]], 'keys': ['17,61', '17,61', '17,61', '17,61', '17,61', '19,63', '20,64', '19,63', '19,63', '18,62', '18,62', '18,62', '17,61', '17,61'], 'visited': ['17,61', '19,63', '20,64', '18,62'], 'score': 386, 'anchor': '17,61', 'checks': 'kinematic planning only'}
           
           with sync_playwright() as pw:
-           chrome=pw.chromium.launch(args=['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+           chrome=pw.chromium.launch(args=['--no-sandbox','--enable-unsafe-swiftshader'])
            page=chrome.new_page(**pw.devices['iPhone 13']);cdp=page.context.new_cdp_session(page)
            errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
            page.route(url,route_fn);page.goto(url,wait_until='domcontentloaded')
@@ -241,7 +241,11 @@ jobs:
             cdp.send('Input.dispatchTouchEvent',dict(type=kind,touchPoints=[] if point is None else [dict(x=point[0],y=point[1],id=1)]))
             draw()
            def capture(label):
-            f=label+'.png';page.locator('#viewer').screenshot(path=str(out/f),timeout=30000);return f
+            f=label+'.png'
+            r=page.evaluate("()=>{const x=document.querySelector('#viewer').getBoundingClientRect();return {x:Math.max(0,x.left),y:Math.max(0,x.top),width:Math.min(innerWidth,x.width),height:Math.min(innerHeight,x.height)};}")
+            assert r['width']>=350 and r['height']>=400,r
+            page.screenshot(path=str(out/f),clip=r,timeout=25000)
+            return f
            first=capture('start')
            start=page.evaluate('window.__dualBones()')
            page.evaluate('window.__dualTrace.length=0')
