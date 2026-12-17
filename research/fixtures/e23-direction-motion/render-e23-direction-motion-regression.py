@@ -45,14 +45,15 @@ function __directionPoints(key){
  }
  return __directionDecoded.get(key);
 }
-let __directionCapture=null;
+let __directionCapture=null, __directionBeforeFrame=null;
 const __directionMuscles=new Set();
 window.__directionPath=(path)=>new Promise((resolve,reject)=>{
- if(__directionCapture!==null)throw Error('duplicate capture');
+ if(__directionCapture!==null||__directionBeforeFrame!==null)throw Error('duplicate capture');
  const p=$('plane');p.step='any';$('elev').value='23';window.__pilotActive=true;
  const img=document.createElement('canvas');img.width=530;img.height=455;
  const ctx=img.getContext('2d',{alpha:false});let cursor=0;const records=[];
  function next(){
+  __directionBeforeFrame=null;
   if(cursor===path.length){__directionCapture=null;resolve(records);return;}
   const step=path[cursor];
   window.__pilotActive=step.useCandidate;
@@ -75,11 +76,11 @@ window.__directionPath=(path)=>new Promise((resolve,reject)=>{
    records.push({step:cursor,tag:step.tag,plane:step.plane,useCandidate:step.useCandidate,
     pose:r,ts:performance.now(),moving:v572Moving,backVisible:$('v56Back').checked,otherMuscles:[...__directionMuscles].sort(),framebuffer:[w,h],bones:window.__dualBones(),
     image:img.toDataURL('image/png')});
-   cursor++;__directionCapture=null;requestAnimationFrame(next);
+   cursor++;__directionCapture=null;__directionBeforeFrame=next;
   };
   p.dispatchEvent(new Event('input',{bubbles:true}));
  }
- requestAnimationFrame(next);
+ __directionBeforeFrame=next;
 });
 
 window.__dualBones=()=>Object.fromEntries(['clavicle','scapula','humerus'].map(name=>[name,v58Anchor(name)]));
@@ -121,6 +122,7 @@ def replace(src,old,new):
 def route_fn(route):
  response=route.fetch(); source=response.text()
  source=replace(source,'function v77TrapSuppress(spec,side){',probe+'\nfunction v77TrapSuppress(spec,side){')
+ source=replace(source,'function frame(){v572FlushPose();','function frame(){if(__directionBeforeFrame)__directionBeforeFrame();v572FlushPose();')
  source=replace(source,'v601Record(v601Now()-v601Started,v572Moving)}',
     'v601Record(v601Now()-v601Started,v572Moving);if(__directionCapture)__directionCapture()}')
  old="drawPart(m.g,ID,OR,highlightColor(spec.id,[.67,.26,.30]),1,1,[v58AnchorMatrix(v58Anchor(spec.a)),v58AnchorMatrix(v58Anchor(spec.b))])}continue}"
@@ -224,5 +226,5 @@ for view in views:
   pen.text((a+4,b+1),str(r['plane']),fill='black')
   sheet.paste(load(r).resize((265,227),Image.Resampling.LANCZOS),(a,b+15))
  sheet.save(out/f'{view}-forward-contact-sheet.jpg',quality=93)
-(out/'summary.json').write_text(json.dumps(dict(scope='Controlled fractional range playback through native input listener and frame scheduler; browser frames captured during movement; no touch gesture, actual device, broader ROM or release claim.',engine=engine,elevation=23,directions=directions,frames=len(rows),candidate=proof,materialSha256=SOURCE_SHA,views=details,releaseEligible=False),indent=2)+'\n')
+(out/'summary.json').write_text(json.dumps(dict(scope='Test driver dispatches fractional slider input immediately before native queued pose flush in each animation-frame callback, then captures that normal draw. No touch gesture, timing performance, actual device, broader ROM or release claim.',engine=engine,elevation=23,directions=directions,frames=len(rows),candidate=proof,materialSha256=SOURCE_SHA,views=details,releaseEligible=False),indent=2)+'\n')
 print((out/'summary.json').read_text())
