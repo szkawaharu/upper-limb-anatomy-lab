@@ -1,0 +1,428 @@
+{
+  "scope": "Ordinary right upper-trapezius CPU root-cause diagnostics on a frozen model only. No product code change and no geometry/volume/contact acceptance of alternate regional charts.",
+  "neutralAndPosed": {
+    "scope": "Compare the same ordinary CPU mesh vertices before deformation, at neutral and at the audited posed seam. Neutral reference palette is the pinned zero-angle geometry; sampling and coordinate differences do not determine a definitive anatomical or visual cause.",
+    "ordinaryVertices": 13455,
+    "ordinaryFaceSha256": "bb1e45344ffb38b22737dd9661d9972ebfe58c10a72bc94d86331cf13b6b1594",
+    "lateralBandWidthMm": 36,
+    "vertexSubset": "ordinary vertices >= 8 mm from checked reference at pose 17,61",
+    "subsetVertices": 21,
+    "controls": "same zone within 2 mm at pose 17,61",
+    "controlVertices": 805,
+    "suspect": {
+      "restDistanceToCheckedNeutralMm": {
+        "samples": 21,
+        "median": 1.7200983757881235e-06,
+        "p95": 0.04425256771489192,
+        "max": 0.057337405194604917
+      },
+      "ordinaryNeutralDistanceToCheckedNeutralMm": {
+        "samples": 21,
+        "median": 1.7200983825158072e-06,
+        "p95": 0.04425256771495644,
+        "max": 0.05733740519454618
+      },
+      "ordinaryPosedDistanceToCheckedPosedMm": {
+        "samples": 21,
+        "median": 15.02663248422515,
+        "p95": 24.852895019099133,
+        "max": 25.560810688844807
+      },
+      "verticalComponentOfPosedOffsetMm": {
+        "samples": 21,
+        "median": 9.04245916215666,
+        "p95": 18.820856577002758,
+        "max": 19.003677646615074
+      },
+      "ordinaryNeutralToPoseDisplacementMm": {
+        "samples": 21,
+        "median": 28.564957783298045,
+        "p95": 41.03393803174722,
+        "max": 42.96201511517859
+      },
+      "ordinaryRestToNeutralDisplacementMm": {
+        "samples": 21,
+        "median": 1.0818827141856004e-13,
+        "p95": 7.570536578074556e-13,
+        "max": 8.604053672779705e-13
+      }
+    },
+    "control": {
+      "restDistanceToCheckedNeutralMm": {
+        "samples": 805,
+        "median": 1.235147351687725e-06,
+        "p95": 0.03746037718315259,
+        "max": 0.15366763164459832
+      },
+      "ordinaryNeutralDistanceToCheckedNeutralMm": {
+        "samples": 805,
+        "median": 1.2351473573147147e-06,
+        "p95": 0.03746037718315894,
+        "max": 0.15366763164450153
+      },
+      "ordinaryPosedDistanceToCheckedPosedMm": {
+        "samples": 805,
+        "median": 0.6888773110835812,
+        "p95": 1.8738514727459674,
+        "max": 1.9898639911722034
+      },
+      "ordinaryNeutralToPoseDisplacementMm": {
+        "samples": 805,
+        "median": 10.309639378808631,
+        "p95": 16.878070417339302,
+        "max": 20.80761302779152
+      }
+    },
+    "baselinePosedRangeCandidateSha256": "40f8c11e6fe032867287bef1f86a3eb8bde3ddf444d14cb3a0d7a2b545ed782f",
+    "neutralReferenceManifestSha256": "49098e83e00b3d6a0dc344546f07efc97866168a4e5a5dfe62be34b872abcfab",
+    "ordinaryNeutralSnapshotSha256": "592d5576b7c616b339c74f1669e6ef8bfec688e8dd5f721769ca00a313e47307",
+    "ordinaryPosedSnapshotSha256": "b328faeafa86f19b0ffeeccf62ef97652b486dfd869b78857df23fbdf096729b",
+    "clinicalAccuracyVerified": false,
+    "releaseEligible": false
+  },
+  "fiberChartRelativeToBoneBlend": {
+    "scope": "Offline analysis of ordinary CPU evaluator after rigid anchor mixture in the same 17-degree/plane-61 archived rig, neck zero. Contact and moving-neck origin not active for this muscle/settings. Diagnostic mixture alone is NOT a candidate, clearance-tested geometry, visual proof, or a medical claim.",
+    "inputSnapshotSha256": "b328faeafa86f19b0ffeeccf62ef97652b486dfd869b78857df23fbdf096729b",
+    "checkedReferenceSha256": "40f8c11e6fe032867287bef1f86a3eb8bde3ddf444d14cb3a0d7a2b545ed782f",
+    "suspect": {
+      "vertices": 21,
+      "ordinaryDistanceMm": {
+        "median": 15.02663248422515,
+        "p95": 24.852895019099133,
+        "min": 8.300487123009189,
+        "max": 25.560810688844807
+      },
+      "rigidAnchorBlendDistanceMm": {
+        "median": 0.974944583960019,
+        "p95": 1.2968491220658858,
+        "min": 0.6675015368632734,
+        "max": 1.437300941008085
+      },
+      "ordinaryAfterBlendResidualMagnitudeMm": {
+        "median": 22.71288415935651,
+        "p95": 34.37162507416486,
+        "min": 13.538642430774932,
+        "max": 34.60254453756297
+      },
+      "ordinaryAfterBlendResidualVerticalMm": {
+        "median": 12.306884846241989,
+        "p95": 21.632945698306568,
+        "min": -13.853989954760316,
+        "max": 21.76997918100462
+      },
+      "rigidBlendVerticalMotionMm": {
+        "median": 8.473919330307588,
+        "p95": 8.77458630023469,
+        "min": 8.014906923201135,
+        "max": 8.777794212692001
+      },
+      "clavicularBlendWeight": {
+        "median": 0.8711373209953308,
+        "p95": 0.8864101767539978,
+        "min": 0.8616223931312561,
+        "max": 0.8884533643722534
+      },
+      "fiberMaterialT": {
+        "median": 0.8927475810050964,
+        "p95": 0.9034769535064697,
+        "min": 0.884772777557373,
+        "max": 0.9035016298294067
+      }
+    },
+    "control": {
+      "vertices": 805,
+      "ordinaryDistanceMm": {
+        "median": 0.6888773110835812,
+        "p95": 1.8738514727459674,
+        "min": 0.0006705677680699058,
+        "max": 1.9898639911722034
+      },
+      "rigidAnchorBlendDistanceMm": {
+        "median": 0.7336683555332076,
+        "p95": 1.3287885492901685,
+        "min": 0.017016086509681474,
+        "max": 1.6676693523423116
+      },
+      "ordinaryAfterBlendResidualMagnitudeMm": {
+        "median": 2.246154575096474,
+        "p95": 7.461729232003458,
+        "min": 0.16063379218712748,
+        "max": 11.480280224810382
+      },
+      "ordinaryAfterBlendResidualVerticalMm": {
+        "median": 1.4626417516665051,
+        "p95": 4.105218809006942,
+        "min": -5.093862661006351,
+        "max": 7.334048787646177
+      },
+      "rigidBlendVerticalMotionMm": {
+        "median": 7.146273645127055,
+        "p95": 8.67580913202688,
+        "min": 5.305054197362287,
+        "max": 9.19640447413807
+      },
+      "clavicularBlendWeight": {
+        "median": 0.8626917600631714,
+        "p95": 0.9047418355941772,
+        "min": 0.591093122959137,
+        "max": 0.9174357652664185
+      },
+      "fiberMaterialT": {
+        "median": 0.8511590361595154,
+        "p95": 0.9057207226753234,
+        "min": 0.6274639368057251,
+        "max": 0.9172371029853821
+      }
+    },
+    "exactAnchorEndpointsPreservedByOrdinaryEvaluator": true,
+    "releaseEligible": false
+  },
+  "regionalAxisScreens": {
+    "scope": "Offline ordinary CPU chart comparison, with exact input and posed bone transforms and identical attachment weights. Surface distances and triangle area ratios are diagnostic only, not volume, contact, continuous motion, rendered appearance, or physical-device proof. No evaluated variant promoted.",
+    "rows": [
+      {
+        "pose": [
+          17,
+          61
+        ],
+        "inputSha256": "35f6105fa56d93319bd07a254b980412c907d8b855438b14eca05bb276bbdfe8",
+        "stockMethod": "fan",
+        "ordinary": {
+          "allDistancesMm": {
+            "n": 13455,
+            "p50": 0.05735785536326148,
+            "p95": 1.9455334410824967,
+            "p99": 3.285185135803998,
+            "max": 25.560810688844807
+          },
+          "suspectDistancesMm": {
+            "n": 21,
+            "p50": 15.02663248422515,
+            "p95": 24.852895019099133,
+            "p99": 25.419227554895674,
+            "max": 25.560810688844807
+          },
+          "controlDistancesMm": {
+            "n": 805,
+            "p50": 0.6888773110835812,
+            "p95": 1.8738514727459674,
+            "p99": 1.9631466725414677,
+            "max": 1.9898639911722034
+          },
+          "surfaceAreaRatioP01": 0.6422980470707189,
+          "surfaceAreaRatioP99": 5.226591786012857,
+          "trianglesOutsideAreaRatio0p2To5": 287
+        },
+        "regionalAxisVariants": [
+          {
+            "axis": 0,
+            "exactAnchors": 5258,
+            "allDistancesMm": {
+              "n": 13455,
+              "p50": 0.06569390095312123,
+              "p95": 2.130860798183341,
+              "p99": 3.1276467003554105,
+              "max": 4.9833269398854165
+            },
+            "suspectDistancesMm": {
+              "n": 21,
+              "p50": 0.4447845861936864,
+              "p95": 2.1838940623811847,
+              "p99": 2.904668268015526,
+              "max": 3.0848618194241104
+            },
+            "controlDistancesMm": {
+              "n": 805,
+              "p50": 1.0963859178783748,
+              "p95": 2.9665492951242265,
+              "p99": 4.444450610197095,
+              "max": 4.886821257397373
+            },
+            "surfaceAreaRatioP01": 0.6019623937681944,
+            "surfaceAreaRatioP99": 1.8148176110542438,
+            "trianglesOutsideAreaRatio0p2To5": 29
+          },
+          {
+            "axis": 1,
+            "exactAnchors": 5258,
+            "allDistancesMm": {
+              "n": 13455,
+              "p50": 0.0718543436903003,
+              "p95": 2.495943460332336,
+              "p99": 6.0771725070896,
+              "max": 47.061145389124995
+            },
+            "suspectDistancesMm": {
+              "n": 21,
+              "p50": 4.414123067778121,
+              "p95": 5.836247468201384,
+              "p99": 5.886278902679029,
+              "max": 5.898786761298441
+            },
+            "controlDistancesMm": {
+              "n": 805,
+              "p50": 1.5491912598282118,
+              "p95": 7.653569706676387,
+              "p99": 25.109921839857048,
+              "max": 46.23416922943436
+            },
+            "surfaceAreaRatioP01": 0.5572134509480705,
+            "surfaceAreaRatioP99": 9.055893785014467,
+            "trianglesOutsideAreaRatio0p2To5": 399
+          },
+          {
+            "axis": 2,
+            "exactAnchors": 5258,
+            "allDistancesMm": {
+              "n": 13455,
+              "p50": 0.04820605005917386,
+              "p95": 0.7553790724710555,
+              "p99": 1.8357991865426369,
+              "max": 6.0669461030071465
+            },
+            "suspectDistancesMm": {
+              "n": 21,
+              "p50": 1.5216646116048334,
+              "p95": 1.967869756312631,
+              "p99": 2.008102045541979,
+              "max": 2.018160117849316
+            },
+            "controlDistancesMm": {
+              "n": 805,
+              "p50": 0.43657671844102947,
+              "p95": 1.9787318026732463,
+              "p99": 3.7513816672230846,
+              "max": 4.367046284759719
+            },
+            "surfaceAreaRatioP01": 0.7810814168237644,
+            "surfaceAreaRatioP99": 1.109817899212675,
+            "trianglesOutsideAreaRatio0p2To5": 1
+          }
+        ]
+      },
+      {
+        "pose": [
+          23,
+          66
+        ],
+        "inputSha256": "83694a1d0b8701b24693976c1775f2f74385330d77772569c19db92725d4c665",
+        "stockMethod": "fan",
+        "ordinary": {
+          "allDistancesMm": {
+            "n": 13455,
+            "p50": 0.05720316684052498,
+            "p95": 1.9100206690806065,
+            "p99": 3.1655237423278444,
+            "max": 25.353731249255333
+          },
+          "suspectDistancesMm": {
+            "n": 20,
+            "p50": 13.581664810898806,
+            "p95": 24.68629114530529,
+            "p99": 25.22024322846532,
+            "max": 25.353731249255333
+          },
+          "controlDistancesMm": {
+            "n": 827,
+            "p50": 0.6913085477257253,
+            "p95": 1.870431054471475,
+            "p99": 1.9638570744140298,
+            "max": 1.9977325563861719
+          },
+          "surfaceAreaRatioP01": 0.6330849475457251,
+          "surfaceAreaRatioP99": 5.235290540868252,
+          "trianglesOutsideAreaRatio0p2To5": 287
+        },
+        "regionalAxisVariants": [
+          {
+            "axis": 0,
+            "exactAnchors": 5258,
+            "allDistancesMm": {
+              "n": 13455,
+              "p50": 0.06443821634554352,
+              "p95": 2.133879829924876,
+              "p99": 3.0707220863206333,
+              "max": 5.1785088412126
+            },
+            "suspectDistancesMm": {
+              "n": 20,
+              "p50": 0.3657368695235924,
+              "p95": 2.3160380737946666,
+              "p99": 3.0714931553145495,
+              "max": 3.2603569256945217
+            },
+            "controlDistancesMm": {
+              "n": 827,
+              "p50": 1.0819970032783872,
+              "p95": 2.9364557810375103,
+              "p99": 4.461028963075812,
+              "max": 5.1785088412126
+            },
+            "surfaceAreaRatioP01": 0.5858099436522934,
+            "surfaceAreaRatioP99": 1.83862356135308,
+            "trianglesOutsideAreaRatio0p2To5": 32
+          },
+          {
+            "axis": 1,
+            "exactAnchors": 5258,
+            "allDistancesMm": {
+              "n": 13455,
+              "p50": 0.07206179868061172,
+              "p95": 2.410573224849545,
+              "p99": 5.908872428310837,
+              "max": 46.18471494470174
+            },
+            "suspectDistancesMm": {
+              "n": 20,
+              "p50": 4.204548084694426,
+              "p95": 5.6324073790167954,
+              "p99": 5.6788199722745185,
+              "max": 5.6904231205889495
+            },
+            "controlDistancesMm": {
+              "n": 827,
+              "p50": 1.5018110326743095,
+              "p95": 7.091570204341319,
+              "p99": 20.939824731930873,
+              "max": 46.18471494470174
+            },
+            "surfaceAreaRatioP01": 0.5462611758691736,
+            "surfaceAreaRatioP99": 8.871810697924104,
+            "trianglesOutsideAreaRatio0p2To5": 391
+          },
+          {
+            "axis": 2,
+            "exactAnchors": 5258,
+            "allDistancesMm": {
+              "n": 13455,
+              "p50": 0.04923538783595753,
+              "p95": 0.7541527400627617,
+              "p99": 1.7772215998504282,
+              "max": 5.8364282237438365
+            },
+            "suspectDistancesMm": {
+              "n": 20,
+              "p50": 1.333983831843415,
+              "p95": 1.8565593867016812,
+              "p99": 1.9093741288044768,
+              "max": 1.9225778143301757
+            },
+            "controlDistancesMm": {
+              "n": 827,
+              "p50": 0.4409780191744447,
+              "p95": 2.1447563140124184,
+              "p99": 3.5165166785464805,
+              "max": 4.204422707756925
+            },
+            "surfaceAreaRatioP01": 0.7722970156106239,
+            "surfaceAreaRatioP99": 1.1063400355955768,
+            "trianglesOutsideAreaRatio0p2To5": 1
+          }
+        ]
+      }
+    ],
+    "releaseEligible": false
+  },
+  "selectedForFurtherTestingNotAdopted": 2,
+  "releaseEligible": false
+}
