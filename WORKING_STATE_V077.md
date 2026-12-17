@@ -1,5 +1,10 @@
 # v0.77 筋変形根本改修 — 開発開始
 
+## 12月17日 17:35 JST：23°までの別経路も表示を維持
+
+- [記録済みの別の13タッチイベントを再現](docs/validation/v077/trap-refined-corridor-sparse-union-replay-2026-12-17.json)。確認した12場面すべてで修正した僧帽筋を同じ模型に表示し、最初と同じ姿勢・骨位置へ復帰。近傍の未検証姿勢（挙上23°・挙上面65°）は候補を流用せず、従来表示のままとなることも確認。これは見た目や実機の合格ではない。
+- 通常の軌道と修正候補の静止画の比較は[WebKitで実行中](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/50011120657)。別の触り方や未検証方向、切り替え部分の見た目、iPhone／iPad実機は未確認。公開版・既存の本人限定版は変更なし。
+
 ## 12月17日 17:24 JST：肩端のめくれを再現し、元の形への切り替えを回避
 
 - [同じ骨の位置で前後比較](docs/validation/v077/trap-ordinary-candidate-seam-webkit-visual-2026-12-17.json)。挙上17°と20°の2姿勢で、通常表示には肩端の浮いた薄い形が見え、修正候補の静止画には同じ目立つ突起が見えなかった。背面・斜めとも確認。骨位置が同じでも双方の形が異なるため、[途中で元の形に切り替える方式](docs/validation/v077/trap-ordinary-candidate-switch-distance-2026-12-17.json)を合格扱いしない。
