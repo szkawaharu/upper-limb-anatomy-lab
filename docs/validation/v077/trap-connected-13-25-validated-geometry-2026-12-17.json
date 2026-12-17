@@ -1,0 +1,355 @@
+{
+  "geometry": {
+    "scope": "Independent computed cubic extrema of all material volumes, exact fixed attachments at each knot and explicit interpolation error envelope. No whole-range, device or release acceptance.",
+    "pathSha256": "a99564b8727bde114a5882db78d1749933e6e58470998c2ce6dcc009b1539e9c",
+    "axis": [
+      65,
+      66
+    ],
+    "elev": 24,
+    "axisKind": "plane",
+    "volumeIntervals": 32,
+    "tetrahedra": 80265,
+    "bounds": [
+      0.9500005499090033,
+      1.0499996799993887
+    ],
+    "endpointAttachments": 10616,
+    "continuousAnchorInterpolationEnvelopeMm": 1.2260307940823455e-06,
+    "shellFloat32ReserveMm": 5e-05,
+    "releaseEligible": false,
+    "preservedCertifiedEndpoints": true,
+    "predecessors": [
+      {
+        "plane": 65,
+        "path": "e24-plane64to65-candidate/path.npz",
+        "receipt": "e24-plane64to65-candidate/independent/summary.json",
+        "pathSha256": "7d7726291d4a6f8cf652764c2821a3aec64ea95a31357cbf264de84aa4a7c0c9",
+        "receiptSha256": "654d06e4c63aa19994a2f8c5f661f85285cbab937d4ff14470c1c11620d7fe78",
+        "terminalSha256": "f13dbebc3c60055e39d6da0be7a5f21ba9653e8c55708c6c901a0601792f45c7"
+      },
+      {
+        "plane": 66,
+        "path": "e24-p66-checked-path-recovered/path.npz",
+        "receipt": "e24-p66-checked-path-recovered/summary.json",
+        "pathSha256": "3e52fbb613c20db942006ed8e6451accabe91edf798b640aef4b949820c8df7d",
+        "receiptSha256": "7732fe18542997693aa377d739c2b8d524b5c81015cc6d4380e943fad2e1bcd0",
+        "terminalSha256": "2f1835ce941ff381c405fbb47704d36111e225c747112ec0d5869b1451320d02"
+      }
+    ],
+    "geometryChecks": {
+      "clavicle": {
+        "passes": 32,
+        "total": 32,
+        "failing": [],
+        "maxCheckedDepthIncreaseMm": 0.09999899063160264
+      },
+      "scapula": {
+        "passes": 32,
+        "total": 32,
+        "failing": [],
+        "maxCheckedDepthIncreaseMm": 0.09999715722095018
+      },
+      "surface": {
+        "passes": 32,
+        "total": 32,
+        "failing": []
+      }
+    },
+    "allThreeGeometryChecksPassed": true
+  },
+  "joins": {
+    "scope": "Connected piecewise path only, not a polygonal area or unrestricted shoulder motion. Includes a certified harmonic interior subroute. Each adjacent incident mesh shares all 23,187 coordinates exactly. Renderer and physical tests are independent.",
+    "poses": [
+      [
+        13,
+        59
+      ],
+      [
+        14,
+        60
+      ],
+      [
+        17,
+        62
+      ],
+      [
+        20,
+        64
+      ],
+      [
+        23,
+        66
+      ],
+      [
+        24,
+        66
+      ],
+      [
+        24,
+        65
+      ],
+      [
+        24.5,
+        65
+      ],
+      [
+        25,
+        64.5
+      ],
+      [
+        25,
+        64
+      ]
+    ],
+    "components": [
+      {
+        "path": "mid-start-e13-to14-plane59to60-polished.npz",
+        "receipt": "mid-start-e13-to14-plane59to60-geometry-evidence.json",
+        "first": [
+          13,
+          59
+        ],
+        "last": [
+          14,
+          60
+        ],
+        "reverse": false,
+        "kind": "older-midstart",
+        "retainedIntervals": 16,
+        "pathSHA": "5c1219ab3039c503dda5308b9595e732ab832fe8b31a550a64b5d96928cbec35",
+        "receiptSHA": "5f75446253baf7e47ef66d8598f81b1670e93e878e97839a16c10480691afa99",
+        "boundarySHA": [
+          "aa7e4b13c64583f6a47fd8933e2beda0b2003b3755c21ebf95f8ced21098c005",
+          "d34e0bdc43b0101d44bdfaae37867930076fa73d076b04160317d7bb786a983d"
+        ]
+      },
+      {
+        "path": "mid-start-e14-to17-plane60to62-projected.npz",
+        "receipt": "mid-start-e14-to17-plane60to62-geometry-evidence.json",
+        "first": [
+          14,
+          60
+        ],
+        "last": [
+          17,
+          62
+        ],
+        "reverse": false,
+        "kind": "older-midstart",
+        "retainedIntervals": 48,
+        "pathSHA": "fa3d5689571c9b95a6ef8a15d85741d9f9864730e649636a146c9c7b4b186ccc",
+        "receiptSHA": "3e301758c24b5f44c4b234723f8d2fef561b87489397f44697dfb20308bcfc27",
+        "boundarySHA": [
+          "d34e0bdc43b0101d44bdfaae37867930076fa73d076b04160317d7bb786a983d",
+          "48d3d624007940a4c1badef15b2aba3b1f3b766e1d0d2e3609c935f74e2b425c"
+        ]
+      },
+      {
+        "path": "mid-start-e17-to20-plane62to64-projected.npz",
+        "receipt": "mid-start-e17-to20-plane62to64-geometry-evidence.json",
+        "first": [
+          17,
+          62
+        ],
+        "last": [
+          20,
+          64
+        ],
+        "reverse": false,
+        "kind": "older-midstart",
+        "retainedIntervals": 48,
+        "pathSHA": "637217a0fb75f6d53a1ecebe9deb77941dcc2cc2736904f3afb57c574a44384c",
+        "receiptSHA": "5a2de2ed96659daae42a0572e7c4e3bb2c670a283df4acdf3fdfe52bd0b7de8e",
+        "boundarySHA": [
+          "48d3d624007940a4c1badef15b2aba3b1f3b766e1d0d2e3609c935f74e2b425c",
+          "3c8882fa87ef122a1e86b9e25b417ad1dee14b6d8dce1f052a416bd3e9228c6d"
+        ]
+      },
+      {
+        "path": "mid-start-e20-to23-plane64to66-projected.npz",
+        "receipt": "mid-start-e20-to23-plane64to66-geometry-evidence.json",
+        "first": [
+          20,
+          64
+        ],
+        "last": [
+          23,
+          66
+        ],
+        "reverse": false,
+        "kind": "older-midstart",
+        "retainedIntervals": 48,
+        "pathSHA": "698706e6850ad919f64a4f6ad397323d24c10d9ec0a64ea4be335456e45f8cf9",
+        "receiptSHA": "92bcbf9e23b900ddb356662cd42f0b746b8b7905147c35f02fc9014e158b6862",
+        "boundarySHA": [
+          "3c8882fa87ef122a1e86b9e25b417ad1dee14b6d8dce1f052a416bd3e9228c6d",
+          "ad98ca12843ba5e40a4809f23f862c9024768e2e7b5f3edea788b5fdea3c17bd"
+        ]
+      },
+      {
+        "path": "e24-p66-checked-path-recovered/path.npz",
+        "receipt": "e24-p66-checked-path-recovered/summary.json",
+        "first": [
+          23,
+          66
+        ],
+        "last": [
+          24,
+          66
+        ],
+        "reverse": false,
+        "kind": "old-p66",
+        "axisSubrange": null,
+        "retainedIntervals": 32,
+        "pathSHA": "3e52fbb613c20db942006ed8e6451accabe91edf798b640aef4b949820c8df7d",
+        "receiptSHA": "7732fe18542997693aa377d739c2b8d524b5c81015cc6d4380e943fad2e1bcd0",
+        "boundarySHA": [
+          "ad98ca12843ba5e40a4809f23f862c9024768e2e7b5f3edea788b5fdea3c17bd",
+          "2f1835ce941ff381c405fbb47704d36111e225c747112ec0d5869b1451320d02"
+        ]
+      },
+      {
+        "path": "e24-missing-link-candidate/path.npz",
+        "receipt": "e24-missing-link-candidate/independent/summary.json",
+        "first": [
+          24,
+          66
+        ],
+        "last": [
+          24,
+          65
+        ],
+        "reverse": true,
+        "kind": "missing-bridge",
+        "axisSubrange": null,
+        "retainedIntervals": 32,
+        "pathSHA": "a99564b8727bde114a5882db78d1749933e6e58470998c2ce6dcc009b1539e9c",
+        "receiptSHA": "895a4185132cb28b2496055da69ee7e7dd8b69301528ea9e4a26ae9c704c839e",
+        "boundarySHA": [
+          "2f1835ce941ff381c405fbb47704d36111e225c747112ec0d5869b1451320d02",
+          "f13dbebc3c60055e39d6da0be7a5f21ba9653e8c55708c6c901a0601792f45c7"
+        ]
+      },
+      {
+        "path": "e25-plane65-candidate/path.npz",
+        "receipt": "e25-plane65-candidate/independent/summary.json",
+        "first": [
+          24,
+          65
+        ],
+        "last": [
+          24.5,
+          65
+        ],
+        "reverse": false,
+        "kind": "known-p65",
+        "axisSubrange": [
+          24,
+          24.5
+        ],
+        "retainedIntervals": 16,
+        "pathSHA": "79f9921bcb2de34f6dcbb8dcb6feeba64f0482c58705040f28914c44b944bf69",
+        "receiptSHA": "c369a416f7ae0293416fcc25d3cf0687add9fd37f376ccc070c3c462d9140676",
+        "boundarySHA": [
+          "f13dbebc3c60055e39d6da0be7a5f21ba9653e8c55708c6c901a0601792f45c7",
+          "3856cbed9f22a39db17efbc9b4cb4b0e3b0142994b3bb19e870ea405cfe4633f"
+        ]
+      },
+      {
+        "path": "trap-ring16-harmonic-witness-refined.npz",
+        "receipt": "trap-ring16-harmonic-witness-refined-volume-check.json",
+        "first": [
+          24.5,
+          65
+        ],
+        "last": [
+          25,
+          64.5
+        ],
+        "kind": "harmonic-wedge",
+        "reverse": false,
+        "pathSHA": "c574895c272cfcc939a50e179b9e200f95f9a548c850cb81aca6fca73d8541f0",
+        "receiptSHA": "80bf880cfce0c5b9056fb931eee0b717843fa349a3ce2028e4b1ee0fb0573d3a",
+        "boundarySHA": [
+          "3856cbed9f22a39db17efbc9b4cb4b0e3b0142994b3bb19e870ea405cfe4633f",
+          "f0442282f06b7b6247c266fc1051ee99c671dbb54858b19fd21fea927f59d905"
+        ]
+      },
+      {
+        "path": "e25-top-edge-candidate/path.npz",
+        "receipt": "e25-top-edge-candidate/independent/summary.json",
+        "first": [
+          25,
+          64.5
+        ],
+        "last": [
+          25,
+          64
+        ],
+        "reverse": true,
+        "kind": "known-e25",
+        "axisSubrange": [
+          64,
+          64.5
+        ],
+        "retainedIntervals": 16,
+        "pathSHA": "7022d199ced569f1dc6076aea39d0e4485d6f4efec6fcb82d4fdb8eff13e890e",
+        "receiptSHA": "108b63eace57f23244e7e613f5c8a9d2872681cde49092404e76e61b9b01e043",
+        "boundarySHA": [
+          "f0442282f06b7b6247c266fc1051ee99c671dbb54858b19fd21fea927f59d905",
+          "09b16bdc9f1ea9db472a68b9a73a52f4eb29c2ff43dd92a5ecf6dcd8f8b76320"
+        ]
+      }
+    ],
+    "allEightSharedSeamsByteExact": true,
+    "needsPhysicalDevice": true,
+    "releaseEligible": false
+  },
+  "splitCoordinateStorage": {
+    "scope": "All affine components along the named older-to-new corridor are separately checked after a split storage allowance. Contact and surface reference the pinned independent geometry. The harmonic interior component has a separate proof. Not release or device validation.",
+    "band": [
+      0.95,
+      1.05
+    ],
+    "lanePins": {
+      "00-older-midstart": {
+        "payloadSha256": "5c1219ab3039c503dda5308b9595e732ab832fe8b31a550a64b5d96928cbec35",
+        "priorGeometryReceiptSha256": "5f75446253baf7e47ef66d8598f81b1670e93e878e97839a16c10480691afa99"
+      },
+      "01-older-midstart": {
+        "payloadSha256": "fa3d5689571c9b95a6ef8a15d85741d9f9864730e649636a146c9c7b4b186ccc",
+        "priorGeometryReceiptSha256": "3e301758c24b5f44c4b234723f8d2fef561b87489397f44697dfb20308bcfc27"
+      },
+      "02-older-midstart": {
+        "payloadSha256": "637217a0fb75f6d53a1ecebe9deb77941dcc2cc2736904f3afb57c574a44384c",
+        "priorGeometryReceiptSha256": "5a2de2ed96659daae42a0572e7c4e3bb2c670a283df4acdf3fdfe52bd0b7de8e"
+      },
+      "03-older-midstart": {
+        "payloadSha256": "698706e6850ad919f64a4f6ad397323d24c10d9ec0a64ea4be335456e45f8cf9",
+        "priorGeometryReceiptSha256": "92bcbf9e23b900ddb356662cd42f0b746b8b7905147c35f02fc9014e158b6862"
+      },
+      "04-old-p66": {
+        "payloadSha256": "3e52fbb613c20db942006ed8e6451accabe91edf798b640aef4b949820c8df7d",
+        "priorGeometryReceiptSha256": "7732fe18542997693aa377d739c2b8d524b5c81015cc6d4380e943fad2e1bcd0"
+      },
+      "05-missing-bridge": {
+        "payloadSha256": "a99564b8727bde114a5882db78d1749933e6e58470998c2ce6dcc009b1539e9c",
+        "priorGeometryReceiptSha256": "895a4185132cb28b2496055da69ee7e7dd8b69301528ea9e4a26ae9c704c839e"
+      },
+      "06-known-p65": {
+        "payloadSha256": "79f9921bcb2de34f6dcbb8dcb6feeba64f0482c58705040f28914c44b944bf69",
+        "priorGeometryReceiptSha256": "c369a416f7ae0293416fcc25d3cf0687add9fd37f376ccc070c3c462d9140676"
+      },
+      "08-known-e25": {
+        "payloadSha256": "7022d199ced569f1dc6076aea39d0e4485d6f4efec6fcb82d4fdb8eff13e890e",
+        "priorGeometryReceiptSha256": "108b63eace57f23244e7e613f5c8a9d2872681cde49092404e76e61b9b01e043"
+      }
+    },
+    "allLanesPass": true,
+    "releaseEligible": false
+  },
+  "splitCoordinateStorageEvidenceSHA": "81bb444c7967f0d0f549bd9dcf6f279eab10aae091ec225145e9e55ebf84e6b4",
+  "geometryIndependentSHA": "895a4185132cb28b2496055da69ee7e7dd8b69301528ea9e4a26ae9c704c839e",
+  "branchReleaseEligible": false
+}
