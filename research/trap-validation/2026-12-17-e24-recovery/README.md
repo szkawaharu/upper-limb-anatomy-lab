@@ -10,3 +10,7 @@ Use the existing anatomy-validation workbench. Scripts require its pinned calibr
 4. Repeat the stationary browser comparison and the actual operation after those checks pass. The product also needs broad-range, continuous-display, and physical iPhone/iPad acceptance separately.
 
 The previous computer stopped before its candidate had a complete receipt. Do not infer an earlier pass. These scripts restart from the survived pinned baseline and were placed here so the method is not lost in a later recovery.
+
+## Adjacent plane 64 input recovery
+
+Recover the immutable raw fixture directory `research/fixtures/e23-integer-slider` from commit `57e8cad176c425ea5037680c619b88eba7b3dfc9`. The loader checks every chunk and the reconstructed material state. P64 material array SHA-256: `ac286c60ff569d6a62ad7dcce9ccfc5f1a670f0df4750fb3a583704d01163621`; recovered P65/P66 equal their pinned strip endpoints byte for byte. Stage manifests/parts under `e23-integer-slider-ci-parts`; bundle `directions`, the arrays in direction order (`vertices`), and `sourceFaces` into `e23-integer-slider-pose-arrays.npz`. `node e25-plane64-rig-preparation.mjs` regenerates the 23°–25° bone envelope from pinned inputs. `python e24-plane64-closed-shape.py --source-only` confirms the exact calibrated starting anchors. The candidate and independent audit scripts then cover 23°–24° at plane 64; no new shape is claimed until the continuation and audits actually pass.
