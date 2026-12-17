@@ -17,7 +17,7 @@ p=base/'manifest.json'
 assert digest(p)=='49098e83e00b3d6a0dc344546f07efc97866168a4e5a5dfe62be34b872abcfab'
 m=json.loads(p.read_text()); c=np.asarray(m['worldCenter']); scale=m['worldUnitsPerMm']
 closedfaces=np.fromfile(base/'triangles.u32le',dtype='<u4').reshape(-1,3)
-from load_e23_direction_fixture import SOURCE_SHA,H,load_fixture
+H=lambda a:sha256(a).hexdigest()
 assert digest(preview/'joint-drag-v071.js')=='0c22e57b3d99185c0952cea625472267d32c8504aa0b96ebb9481cb3ff4501ef'
 from pathlib import Path
 from load_e23_integer_slider_fixture import load
