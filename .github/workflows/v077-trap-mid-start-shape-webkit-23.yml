@@ -1,0 +1,262 @@
+name: v0.77 mid-start shoulder contour through 23° in Linux WebKit
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-mid-start-shape-webkit-23.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  webkit-stationary-contour:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: diagnostic-fixture-source
+          sparse-checkout: |
+            /joint-drag-v071.js
+            /research/fixtures/mid-start-shape-touch-23/**
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            for(const [id,run,name,digest] of [
+              [16291676385,48312379015,'trap15-same-model-test-only','f369f9817fdd9acbacd9c8af003a7cd04ada1825f72c96835c784862e91e890a']
+            ]){
+              const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:id});
+              if(a.expired||a.name!==name||a.workflow_run?.id!==run||a.digest!=='sha256:'+digest)throw Error('unexpected immutable input');
+            }
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-same-model-test-only
+          run-id: 48312379015
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: early-joined/preview/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser and pinned mesh fixture libraries
+        run: |
+          python -m pip install numpy==2.3.5 playwright==1.62.0 Pillow==11.3.0
+          python -m playwright install --with-deps webkit
+      - run: mkdir -p early-joined/dual-pilot
+      - name: Load pinned candidate and compare archive and trial on the same model
+        working-directory: early-joined/dual-pilot
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          mkdir -p opposite-mid-start-shape-webkit-23
+          cat ../../diagnostic-fixture-source/research/fixtures/mid-start-shape-touch-23/mid-start-shape-touch-23-fixture-??.part > mid-start-shape-touch-23-fixture.gz
+          echo '45b65508ef428c1fd6bd6c6c1a350b06b5299c768d4966036e998f032ab0d707  mid-start-shape-touch-23-fixture.gz' | sha256sum -c -
+          echo '0c22e57b3d99185c0952cea625472267d32c8504aa0b96ebb9481cb3ff4501ef  ../../diagnostic-fixture-source/joint-drag-v071.js' | sha256sum -c -
+          cp ../../diagnostic-fixture-source/joint-drag-v071.js ../preview/joint-drag-v071.js
+          cat > render.py <<'PLANE77_STATIC'
+          """Diagnostic screenshot regression only; no release or runtime changes."""
+          from pathlib import Path
+          from functools import partial
+          from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+          from threading import Thread
+          from hashlib import sha256
+          import json
+          import numpy as np
+          from PIL import Image,ImageChops,ImageDraw
+          from playwright.sync_api import sync_playwright
+          root=Path.cwd(); out=root/'opposite-mid-start-shape-webkit-23';out.mkdir(exist_ok=True)
+          preview=root.parent/'preview'
+          digest=lambda path:sha256(Path(path).read_bytes()).hexdigest()
+          assert digest(preview/'index.html')=='acfcc678ce2372d6955c82cefd22412ba708b9a873fe22c1ab10b87eb578823a'
+          base=preview/'research/trap-preview/data'
+          p=base/'manifest.json'
+          assert digest(p)=='49098e83e00b3d6a0dc344546f07efc97866168a4e5a5dfe62be34b872abcfab'
+          m=json.loads(p.read_text()); c=np.asarray(m['worldCenter']); scale=m['worldUnitsPerMm']
+          t=np.fromfile(base/'triangles.u32le',dtype='<u4').reshape(-1,3)
+          import gzip
+          f=root/'mid-start-shape-touch-23-fixture.gz'
+          assert digest(f)=='45b65508ef428c1fd6bd6c6c1a350b06b5299c768d4966036e998f032ab0d707'
+          n=23187*3*8
+          items=[('13,59', 'aa7e4b13c64583f6a47fd8933e2beda0b2003b3755c21ebf95f8ced21098c005', 'ec7083fe7b03eecdfebe206d53a79ba7a0cb99f85952564888b67c323a6bf393'), ('14,60', 'd34e0bdc43b0101d44bdfaae37867930076fa73d076b04160317d7bb786a983d', 'a69bb4ee0b4d975f566e84e82aaf6e155f908d4abe1067eeb4ab4a38661bd491'), ('17,62', '48d3d624007940a4c1badef15b2aba3b1f3b766e1d0d2e3609c935f74e2b425c', '27c5c6e42d16c42b5d697f295108b9aaec502a15a305cc5be8d742a207f7139f'), ('23,66', 'ad98ca12843ba5e40a4809f23f862c9024768e2e7b5f3edea788b5fdea3c17bd', '0d450afd3c2aeac17abe5be1eb3a3fdefc38f1b09a871eaa54698410726814d1')]
+          shape={};prev=None
+          with gzip.open(f,'rb') as u:
+           for key,materialSha,worldSha in items:
+            encoded=u.read(n);assert len(encoded)==n
+            cur=np.frombuffer(encoded,dtype='<u8')
+            if prev is not None:cur=np.bitwise_xor(cur,prev)
+            b=cur.tobytes();assert sha256(b).hexdigest()==materialSha
+            prev=cur
+            x=np.asarray(np.frombuffer(b,dtype='<f8').reshape(23187,3)*scale+c,dtype='<f8')
+            assert np.isfinite(x).all() and sha256(x.tobytes()).hexdigest()==worldSha
+            shape[key]=x.tolist()
+           assert u.read(1)==b''
+          proof='a2064c95f67126450dc515bca3963052303363e500884a66f2d58633f033c00b'
+          raw=json.dumps(dict(vertices=shape,faces=t.reshape(-1).tolist(),candidate=proof),separators=(',',':'))
+          cameras={
+           'back': dict(zoom=7.615189629796814,target=[.42250482466785355,.766213820445925,.00496879356812166],yaw=0,pitch=.12),
+           'oblique': dict(zoom=7.020372303691905,target=[-.02525276088939632,.7073246965076685,-.37325138310752354],yaw=2.4504422698000385,pitch=.1)}
+          probe="""
+          const __pilotData=DATA_PAYLOAD;
+          
+          window.__dualRead=()=>({pose:{elev:settings.elev,plane:settings.plane,axial:settings.axial,elbow:settings.elbow}, defaultTwoAxis:$('v58Drag2D').checked,
+           precision:window.__labPerformance(), diag:window.__labNormalTrapReference(), camera:window.__labCamera(),
+           active:directDrag&&{side:directDrag.side,field:directDrag.field,lock:directDrag.directionLock&&{mode:directDrag.directionLock.mode,angleDir:directDrag.directionLock.angleDir.slice(),initialScreenDir:directDrag.directionLock.initialScreenDir.slice(),polePlane:directDrag.directionLock.polePlane}}});
+          window.__dualCamera=c=>{state.zoom=c.zoom;state.target=c.target;state.yaw=c.yaw;state.pitch=c.pitch;autoFit=false;request();};
+          window.__dualHit=()=>{
+           const rect=canvas.getBoundingClientRect();
+           for(const h of v621Handles().filter(h=>h.id==='elev'&&h.side==='right')){
+            for(const t of [.45,.5,.55,.35,.65,.25,.75,.2,.8]){
+             const x=Math.round(rect.left+h.a[0]+t*(h.b[0]-h.a[0])),y=Math.round(rect.top+h.a[1]+t*(h.b[1]-h.a[1]));
+             if(y<30||y>innerHeight-30||document.elementFromPoint(x,y)!==canvas)continue;
+             const hit=v621Pick(x,y);
+             if(hit?.field==='elev'&&hit.side==='right')return {x,y};
+            }
+           }
+           return null;
+          };
+          window.__dualVector=(scenario)=>{
+           const p=v622Pose(), screen=pose=>v622Project(v622Point(pose,'elev'),'right');
+           const a=screen(p),b=screen({...p,elev:p.elev+10});
+           const v=[b[0]-a[0],b[1]-a[1]],u=Math.hypot(...v);
+           if(u<.1)throw Error('degenerate projected shoulder motion');
+           const [x,y]=v.map(n=>n/u);
+           const t=-25*Math.PI/180;return [Math.cos(t)*x-Math.sin(t)*y, Math.sin(t)*x+Math.cos(t)*y];
+          };
+          window.__diagnosticScreenRay=({de,dp})=>{
+           const a=v622Pose(),b={...a,elev:a.elev+de,plane:a.plane+dp};
+           const read=x=>v622Project(v622Point(x,'elev'),'right');
+           const p=read(a),q=read(b),delta=[q[0]-p[0],q[1]-p[1]],length=Math.hypot(...delta);
+           if(!(length>.05))throw Error('degenerate trace direction');
+           return delta.map(v=>v/length);
+          };
+          window.__dualBones=()=>Object.fromEntries(['clavicle','scapula','humerus'].map(name=>[name,v58Anchor(name)]));
+          window.__neutralPrototypeProbe={accepted:false};
+          function __neutralPrototypePlane(side,elev,plane,axial,neck,p){
+           const state=window.__neutralPrototypeProbe;
+           state.accepted=false;
+           // This is a zero-elevation coordinate alias, not a broader tolerance or new mesh.
+           if(side!=='right'||elev!==0||![59,77].includes(plane)||axial!==0||neck!==0||p.diagnostics.backend!=='validated-field')return plane;
+           const canonical=shoulderPoseFor(0,0,0,settings.sync);
+           if(canonical.diagnostics.backend!=='validated-field')return plane;
+           const keys=['p','q','rest'];
+           const identical=['clavicle','scapula','humerus'].every(id=>keys.every(k=>
+             p.bones[id][k].length===canonical.bones[id][k].length&&
+             p.bones[id][k].every((v,i)=>Number.isFinite(v)&&v===canonical.bones[id][k][i])));
+           state.accepted=identical;
+           return identical?0:plane;
+          }
+          window.__dualTrace=[];
+          for(const type of ['pointerdown','pointermove','pointerup','pointercancel'])canvas.addEventListener(type,e=>
+           window.__dualTrace.push({type:e.type,id:e.pointerId,trusted:e.isTrusted,pointerType:e.pointerType,x:e.clientX,y:e.clientY}));
+          
+          const __pilotGPU=new Map();
+          window.__pilotActive=false;
+          window.__pilotObserved=null;
+          window.__pilotCamera=c=>{state.zoom=c.zoom;state.target=c.target;state.yaw=c.yaw;state.pitch=c.pitch;autoFit=false;request();};
+          window.__pilotSet=(arg)=>{
+           window.__pilotActive=arg.candidate;
+           window.__pilotObserved=null;
+           const enabled=$('normalTrapEnable');
+           if(enabled.checked!==arg.preview){enabled.checked=arg.preview;enabled.dispatchEvent(new Event('change',{bubbles:true}));}
+           for(const [k,v] of [['elev',arg.elev],['plane',arg.plane]])$(k).value=String(v);
+           update();
+           request();
+          };
+          window.__pilotRead=()=>({elev:settings.elev,plane:settings.plane,axial:settings.axial,diag:window.__labNormalTrapReference(),observed:window.__pilotObserved});
+          function __pilotAt(side){
+           if(!window.__pilotActive||side!=='right'||!$('normalTrapEnable').checked||!realReady||SOFTWARE||!v77TrapRef||!settings.sync||
+              settings.elev===0||settings.axial!==0||v73NeckAngleValue()!==0||!Object.hasOwn(__pilotData.vertices,settings.elev+','+settings.plane))return null;
+           const p=shoulderPoseFor(settings.elev,settings.plane,0,settings.sync);
+           const same=v77TrapGate({side,elev:settings.elev,plane:0,axial:0,neck:0,scale:atlasScale,
+              backend:p.diagnostics.backend,signature:v76ShoulderModel().field?.signature,calibrated:p.bones.clavicle,
+              actual:v58Anchor('clavicle'),calibratedScapula:p.bones.scapula,actualScapula:v58Anchor('scapula')},23);
+           if(!same)return null;
+           return settings.elev+','+settings.plane;
+          }
+          function __pilotBounds(i){
+           const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+           for(const p of __pilotData.vertices[i])for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],p[j]);hi[j]=Math.max(hi[j],p[j]);}
+           return [lo,hi];
+          }
+          """.replace('DATA_PAYLOAD',raw)
+          def replace(src,old,new):
+           assert src.count(old)==1,old
+           return src.replace(old,new,1)
+          def route_fn(route):
+           response=route.fetch(); source=response.text()
+           source=replace(source,'return v77TrapGate({side,elev,plane,axial,neck,scale:atlasScale,','return v77TrapGate({side,elev,plane:__neutralPrototypePlane(side,elev,plane,axial,neck,p),axial,neck,scale:atlasScale,')
+           source=replace(source,'function v77TrapSuppress(spec,side){',probe+'\nfunction v77TrapSuppress(spec,side){\n if(spec.id===\'v59TrapUpper\'&&__pilotAt(side)!==null)return false;')
+           mark=" if(spec.id!=='v59TrapUpper'||v56DrawMirror||!v73Enabled())return false;"
+           source=replace(source,mark,mark+"""
+           const pilot=__pilotAt('right');
+           if(pilot!==null){
+            if(!__pilotGPU.has(pilot))__pilotGPU.set(pilot,gpu(mesh(__pilotData.vertices[pilot],__pilotData.faces)));
+            gl.useProgram(program);
+            drawPart(__pilotGPU.get(pilot),ID,OR,highlightColor(spec.id,[.67,.26,.30]),1,1);
+            window.__pilotObserved={angle:settings.elev,plane:settings.plane,key:pilot,candidate:__pilotData.candidate};
+            v77TrapRendered=true;return true;
+           }""")
+           source=replace(source,'function v77TrapBounds(spec,side){',"""function v77TrapBounds(spec,side){
+           if(spec.id==='v59TrapUpper'){
+            const pilot=__pilotAt(side);
+            if(pilot!==null)return __pilotBounds(pilot);
+           }""")
+           route.fulfill(response=response,body=source)
+          class Silent(SimpleHTTPRequestHandler):
+           def log_message(self,*a):pass
+          server=ThreadingHTTPServer(('127.0.0.1',0),partial(Silent,directory=preview))
+          Thread(target=server.serve_forever,daemon=True).start()
+          url=f'http://127.0.0.1:{server.server_port}/'
+          rows=[]
+          regression=[(13,59),(14,60),(17,62),(23,66),(17,62),(14,60),(13,59)]
+          with sync_playwright() as p:
+           b=p.webkit.launch()
+           for view,camera in cameras.items():
+            page=b.new_page(**p.devices['iPhone 13']); page.route(url,route_fn)
+            errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
+            page.goto(url,wait_until='domcontentloaded')
+            page.wait_for_function("typeof window.__pilotSet==='function' && typeof window.__labNormalTrapReference==='function'")
+            page.locator('#normalTrapEnable').evaluate("""e=>{if(e.checked)throw Error('initial default changed');e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}));}""")
+            page.wait_for_function('window.__labNormalTrapReference()?.rendered',timeout=90000)
+            page.wait_for_function("""()=>{const t=document.querySelector('#v58Status')?.textContent??'';return t.includes('取得済み')&&!t.includes('取得中')}""",timeout=180000)
+            page.evaluate('c=>window.__pilotCamera(c)',camera)
+            for mode,order in [('archived',[(0,59),(13,59),(23,66)]),('candidate',regression),('negative',[(24,66)])]:
+             for i,(e,plane) in enumerate(order):
+              page.evaluate('arg=>window.__pilotSet(arg)',dict(candidate=mode!='archived',preview=True,elev=e,plane=plane))
+              visible=e==0 or mode=='candidate'
+              candidate=mode=='candidate'
+              page.wait_for_function("""({e,plane,visible,candidate})=>{
+               const r=window.__pilotRead(),key=e+','+plane;
+               return r.elev===e&&r.plane===plane&&r.axial===0&&r.diag.loaded&&r.diag.rendered===visible&&r.diag.suppressed===!visible&&
+                (candidate?r.observed?.key===key:r.observed===null);
+              }""",arg=dict(e=e,plane=plane,visible=visible,candidate=candidate),timeout=30000)
+              page.wait_for_function('()=>!window.__labPerformance().moving')
+              page.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
+              file=f'{view}-{mode}-{i:02}-{e:02}-{plane:02}.png'
+              page.locator('#viewer').screenshot(path=str(out/file),timeout=25000)
+              rows.append(dict(view=view,mode=mode,step=i,file=file,bones=page.evaluate('window.__dualBones()'),**page.evaluate('window.__pilotRead()')))
+              (out/'frames.json').write_text(json.dumps(rows,indent=2)+'\n')
+            assert not errors,errors
+            page.close()
+           b.close()
+          assert len(rows)==22
+          box=(320,360,850,815)
+          def crop(x):return Image.open(out/x['file']).convert('RGB').crop(box).tobytes()
+          for v in cameras:
+           a=[r for r in rows if r['view']==v and r['mode']=='candidate']
+           ctrl=[r for r in rows if r['view']==v and r['mode']!='candidate']
+           assert [(r['elev'],r['plane']) for r in a]==regression
+           assert [r['diag']['rendered'] for r in ctrl]==[True,False,False,False]
+           assert all(x['observed']['candidate']==proof for x in a)
+           assert all(a[j]['bones']==a[-1-j]['bones'] and crop(a[j])==crop(a[-1-j]) for j in range(3))
+           assert crop(a[0])!=crop(ctrl[1]) and crop(a[3])!=crop(ctrl[2])
+          (out/'summary.json').write_text(json.dumps(dict(scope='controlled regular-renderer poses of the actual observed full mid-start path, Linux WebKit; no actual-device or touch-gesture claim',matchingViews=list(cameras),candidate=proof,frames=len(rows),releaseEligible=False),indent=2)+'\n')
+          PLANE77_STATIC
+          python -u render.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-mid-start-shape-webkit-23
+          path: early-joined/dual-pilot/opposite-mid-start-shape-webkit-23/
+          if-no-files-found: warn
