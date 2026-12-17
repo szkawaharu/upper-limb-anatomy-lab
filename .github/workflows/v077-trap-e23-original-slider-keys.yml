@@ -47,7 +47,7 @@ jobs:
           mkdir -p early-joined/dual-pilot
           cp joint-drag-v071.js early-joined/preview-direction-motion/
           cp research/fixtures/e23-integer-slider/*.py early-joined/dual-pilot/
-      - name: Reproduce the original slider transition with trusted keys
+      - name: Verify trusted keys on the original one-degree control
         working-directory: early-joined/dual-pilot
         env:
           OPENBLAS_NUM_THREADS: '1'
