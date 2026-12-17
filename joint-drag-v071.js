@@ -81,9 +81,10 @@ function lockDirection(opts){
  const mag=Math.hypot(dx,dy);if(!Number.isFinite(mag)||mag<minPixels)return null;
  const dir=norm2([dx,dy]),base=projectPose(anchor,field,side,point,project);
  let lockedAnchor=copy(anchor),angleDir,mode='ray',pole=null;
- // Plane is poorly defined close to the arm-down / arm-up pole. Resolve it
- // ONCE from the first swipe direction, then freeze that plane for this drag.
- if(anchor.elev<=10||anchor.elev>=170){
+ // At neutral arm-down the plane is ambiguous. At a nonzero low angle it
+ // already describes the displayed pose; relabeling it at drag start jumps
+ // the shoulder and prevents an exact return. Keep the upper-pole policy.
+ if(anchor.elev===0||anchor.elev>=170){
   pole=poleLock(anchor,side,dir,point,project,ranges);
   if(pole){
    lockedAnchor.plane=pole.plane;
