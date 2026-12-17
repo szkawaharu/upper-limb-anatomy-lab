@@ -1,0 +1,366 @@
+{
+  "scope": "Completed local WebKit, Chromium and geometry proofs only. A sample angle interval denotes the named path, not every angle/plane pair. Desktop browsers and scripted WebKit slider inputs are not physical device acceptance or release.",
+  "geometryRoute": "d3cf79b38160a52a13c70481e92714a78fba84c6",
+  "reports": {
+    "narrowJoinedSeam": {
+      "jsonSHA": "a7c3720585618daa3866885be9047ac3aae35ad3e16c8d20b0b856665f4f7428",
+      "evidence": {
+        "scope": "Completed browser frame groups only. Diagnostic slider input is scripted but captured while the app actually renders motion. No physical hardware, unrestricted outside-path routing or release.",
+        "browser": "webkit",
+        "views": [
+          "back",
+          "oblique"
+        ],
+        "allRequestedViewsComplete": true,
+        "allBonesAndOtherMusclesIdentical": true,
+        "roundTripInEachViewPixelEqualAtMatchedPoses": true,
+        "shapeSHA": "c574895c272cfcc939a50e179b9e200f95f9a548c850cb81aca6fca73d8541f0",
+        "routeEvidenceSHA": "5054d313ba990816b9490b65796f252f35d07166bba2b41fd15f9501ce66d8fa",
+        "verifiedFrameGroups": [
+          {
+            "view": "back",
+            "capturedFramesPerMode": 41,
+            "identicalBoneAndOtherMuscleStateAtEveryMatchedFrame": true,
+            "identicalFramesAtBothReturns": true,
+            "bothModesMatchedWhileInsideExactWedge": true,
+            "stitchedIndexSHA": "83f4db66b56bfbfeb9bd1c4c1b44814e340fcc8aa6fdd0d3e7a86586f8d55582",
+            "negativeIndexSHA": "0496d73e8badd09c246220525eb048bea32d6c35ba67dde417da0646b862a0d7"
+          },
+          {
+            "view": "oblique",
+            "capturedFramesPerMode": 41,
+            "identicalBoneAndOtherMuscleStateAtEveryMatchedFrame": true,
+            "identicalFramesAtBothReturns": true,
+            "bothModesMatchedWhileInsideExactWedge": true,
+            "stitchedIndexSHA": "06d8bbe7ef50ff416901c7c41f727b0b6acae4ce0057ad85c6a9cf51251becb6",
+            "negativeIndexSHA": "8556d45e4fbcce68e33dd0c79422cc2e6433e5d02193fa78b7abfc3080d83e7c"
+          }
+        ],
+        "releaseEligible": false
+      }
+    },
+    "narrowContourDifference": {
+      "jsonSHA": "614023c3c4ce8b08d5144a419ef40e1ff38034c75b1e6ffdcee5cbe01939d9cc",
+      "evidence": {
+        "scope": "Fixed-context visual seam comparison and tissue-red mask diagnostic. Frame-level pixel changes are not anatomical or release certification. Round trip matches previous output and preserves other model parts.",
+        "shapeSHA": "c574895c272cfcc939a50e179b9e200f95f9a548c850cb81aca6fca73d8541f0",
+        "motionSHA": "a7c3720585618daa3866885be9047ac3aae35ad3e16c8d20b0b856665f4f7428",
+        "reviewSHA": "19591ab9d9d00c4e9ff3197d9a5b193873974de39f037e378500e682aafabcc5",
+        "diagnosticReports": {
+          "back": {
+            "roiXYXY": [
+              215,
+              300,
+              345,
+              390
+            ],
+            "joinTransitions": [
+              {
+                "joinFrame": 4,
+                "neighbor": 3,
+                "stitchedChangedMaskPixels": 0,
+                "fallbackChangedMaskPixels": 386,
+                "samePoseDifferencePixels": 386,
+                "fallbackOnlyMaskPixels": 355,
+                "topFallbackOnly": 317
+              },
+              {
+                "joinFrame": 16,
+                "neighbor": 17,
+                "stitchedChangedMaskPixels": 2,
+                "fallbackChangedMaskPixels": 376,
+                "samePoseDifferencePixels": 374,
+                "fallbackOnlyMaskPixels": 347,
+                "topFallbackOnly": 319
+              },
+              {
+                "joinFrame": 24,
+                "neighbor": 23,
+                "stitchedChangedMaskPixels": 2,
+                "fallbackChangedMaskPixels": 376,
+                "samePoseDifferencePixels": 374,
+                "fallbackOnlyMaskPixels": 347,
+                "topFallbackOnly": 319
+              },
+              {
+                "joinFrame": 36,
+                "neighbor": 37,
+                "stitchedChangedMaskPixels": 0,
+                "fallbackChangedMaskPixels": 386,
+                "samePoseDifferencePixels": 386,
+                "fallbackOnlyMaskPixels": 355,
+                "topFallbackOnly": 317
+              }
+            ],
+            "largeFallbackTransitionNeighbors": [
+              3,
+              17,
+              23,
+              37
+            ],
+            "additionalFallbackRedPixelsWitness": [
+              3,
+              17,
+              23,
+              37
+            ],
+            "matchedCamerasState": true
+          },
+          "oblique": {
+            "roiXYXY": [
+              0,
+              245,
+              98,
+              325
+            ],
+            "joinTransitions": [
+              {
+                "joinFrame": 4,
+                "neighbor": 3,
+                "stitchedChangedMaskPixels": 0,
+                "fallbackChangedMaskPixels": 1316,
+                "samePoseDifferencePixels": 1316,
+                "fallbackOnlyMaskPixels": 1315,
+                "topFallbackOnly": 251
+              },
+              {
+                "joinFrame": 16,
+                "neighbor": 17,
+                "stitchedChangedMaskPixels": 0,
+                "fallbackChangedMaskPixels": 1298,
+                "samePoseDifferencePixels": 1298,
+                "fallbackOnlyMaskPixels": 1297,
+                "topFallbackOnly": 251
+              },
+              {
+                "joinFrame": 24,
+                "neighbor": 23,
+                "stitchedChangedMaskPixels": 0,
+                "fallbackChangedMaskPixels": 1298,
+                "samePoseDifferencePixels": 1298,
+                "fallbackOnlyMaskPixels": 1297,
+                "topFallbackOnly": 251
+              },
+              {
+                "joinFrame": 36,
+                "neighbor": 37,
+                "stitchedChangedMaskPixels": 0,
+                "fallbackChangedMaskPixels": 1316,
+                "samePoseDifferencePixels": 1316,
+                "fallbackOnlyMaskPixels": 1315,
+                "topFallbackOnly": 251
+              }
+            ],
+            "largeFallbackTransitionNeighbors": [
+              3,
+              17,
+              23,
+              37
+            ],
+            "additionalFallbackRedPixelsWitness": [
+              3,
+              17,
+              23,
+              37
+            ],
+            "matchedCamerasState": true
+          }
+        },
+        "releaseEligible": false
+      }
+    },
+    "nativeShort": {
+      "jsonSHA": "02b8296e90e4d9c6efc8ee978be1249f3bc3ef3b9545514f3df154453de0f6cb",
+      "evidence": {
+        "scope": "Trusted browser pointer events in a desktop-emulated touch viewport, not real iPhone/iPad and not continuous positions between captured integer poses.",
+        "frameIndexSHA": "8c7de06457597506a08449c20d7bf3b85f32ce416cf71e947dae939f0315da76",
+        "reviewSHA": "ffd40f6e49a45be0ec773dea8ab4c88468a5f4818bb927eb59ad51e279ab60c5",
+        "matchedBonesAndOtherMuscles": true,
+        "noUncorrectedFallbackInCompletedCandidateTraces": true,
+        "completedPairs": [
+          {
+            "shift": -1,
+            "trustedInputEvents": 5,
+            "matchedPoseAndReturn": true,
+            "images": [
+              {
+                "pose": "25,65",
+                "differentPixels": 19468,
+                "maxChannelDelta": 129
+              },
+              {
+                "pose": "24,66",
+                "differentPixels": 19511,
+                "maxChannelDelta": 128
+              },
+              {
+                "pose": "23,66",
+                "differentPixels": 19590,
+                "maxChannelDelta": 107
+              }
+            ]
+          },
+          {
+            "shift": 2,
+            "trustedInputEvents": 5,
+            "matchedPoseAndReturn": true,
+            "images": [
+              {
+                "pose": "24,64",
+                "differentPixels": 19466,
+                "maxChannelDelta": 131
+              },
+              {
+                "pose": "24,64",
+                "differentPixels": 19466,
+                "maxChannelDelta": 131
+              },
+              {
+                "pose": "23,66",
+                "differentPixels": 19590,
+                "maxChannelDelta": 107
+              }
+            ]
+          }
+        ],
+        "releaseEligible": false
+      }
+    },
+    "nativeCommandCompletion": {
+      "jsonSHA": "0ee0d77b58e339556b9a0f021d58a84c97ce4c6318ad0056c4bce6cfb3c9c48d",
+      "evidence": {
+        "scope": "Short browser-trusted touch replays through the unchanged integer-quantizing controller, exact frame pose routing only. No claim about between-frame pose interpolation, full interval, physical device or publishing.",
+        "precisionBranch": "local-split-webgl1-separate-projection",
+        "matchedStartsReturnsAndCamera": true,
+        "matchedBonesAndOtherMuscles": true,
+        "instructionsProgrammaticallyDispatchedAsTrustedBrowserTouch": true,
+        "testedShifts": [
+          -1,
+          2
+        ],
+        "testedIntegerPoses": [
+          "23,66",
+          "24,64",
+          "24,66",
+          "25,65"
+        ],
+        "signedGeometryPins": [
+          {
+            "pose": "24,64",
+            "pathSHA": "f5b8bdeebf504c80c914dea7f2d04f4df661ceb914e56c10681dcc1b155c70ed",
+            "receiptSHA": "a8c9e679b471ab77e0d679541d4116eabcafa422cf980b6fba2caf096ad705c4"
+          },
+          {
+            "pose": "24,66",
+            "pathSHA": "3e52fbb613c20db942006ed8e6451accabe91edf798b640aef4b949820c8df7d",
+            "receiptSHA": "7732fe18542997693aa377d739c2b8d524b5c81015cc6d4380e943fad2e1bcd0"
+          },
+          {
+            "pose": "25,65",
+            "pathSHA": "79f9921bcb2de34f6dcbb8dcb6feeba64f0482c58705040f28914c44b944bf69",
+            "receiptSHA": "c369a416f7ae0293416fcc25d3cf0687add9fd37f376ccc070c3c462d9140676"
+          }
+        ],
+        "exactWedgeOnlyIntegerCornerByteIdentical": true,
+        "proof": "b69c584fa155f26e9b4f94b5b74539ec2f5519d125abe01eec87bf7b94d540c0",
+        "frameIndexSHA": "8c7de06457597506a08449c20d7bf3b85f32ce416cf71e947dae939f0315da76",
+        "details": [
+          {
+            "shift": -1,
+            "trustedEvents": 5,
+            "poseCheck": [
+              {
+                "pose": "23,66",
+                "renderedFramesAtExactPose": 1,
+                "differentRgbPixels": 19590,
+                "maxChannelDelta": 107
+              },
+              {
+                "pose": "24,66",
+                "renderedFramesAtExactPose": 1,
+                "differentRgbPixels": 19511,
+                "maxChannelDelta": 128
+              },
+              {
+                "pose": "25,65",
+                "renderedFramesAtExactPose": 1,
+                "differentRgbPixels": 19468,
+                "maxChannelDelta": 129
+              }
+            ]
+          },
+          {
+            "shift": 2,
+            "trustedEvents": 5,
+            "poseCheck": [
+              {
+                "pose": "23,66",
+                "renderedFramesAtExactPose": 1,
+                "differentRgbPixels": 19590,
+                "maxChannelDelta": 107
+              },
+              {
+                "pose": "24,64",
+                "renderedFramesAtExactPose": 2,
+                "differentRgbPixels": 19466,
+                "maxChannelDelta": 131
+              }
+            ]
+          }
+        ],
+        "releaseEligible": false
+      }
+    },
+    "longJoinedOnly": {
+      "jsonSHA": "916782a3206bd378cfc670e4cdc50051d921864a428a300c41d585488f538f0d",
+      "evidence": {
+        "scope": "WebKit moving scripted slider samples of the independently verified nine-component connected geometry. This report only checks the joined branch itself (no equal-pose ordinary baseline here), real-device behavior and other motions are not checked.",
+        "sourcePlanSHA": "a5a4d9f5e264e716f4eea1fc8e6571f443af8ad3aa4595f9b77eb01e20bfeb27",
+        "captureSHA": "8f27a7ec9ffa831b25bbe9d7cb618a5bc559ebe5355c40bba66b63a2bdb3b137",
+        "routeSHA": "94356026f299f2ed16cdcc0e079d6afd94c021e24cdef1bc0d5390c33e5400e3",
+        "reviewSHA": "bac2bfefba0d7916873edb39ca4598d9fa3113dec7dcaf77862917e7857c2c3e",
+        "activeFrames": 53,
+        "uniqueMotionPoses": 27,
+        "testedAngles": [
+          13.0,
+          25.0
+        ],
+        "allNineComponentsReached": true,
+        "ordinaryFallbackNeverUsedOnTestedFrames": true,
+        "exactBackTrackPixelsAndBones": true,
+        "releaseEligible": false
+      }
+    },
+    "longPaired": {
+      "jsonSHA": "ccef5f9ef91e95cfc9c1f4af51c367b73d5af957478ecaf14780ca55730a9266",
+      "evidence": {
+        "scope": "Actual WebKit viewer, replayed matched diagnostic slider inputs in back view. Samples one fixed nine-component route across 13\u201325 degrees elevation, compares with uncorrected ordinary draw; not all inter-frame motion, horizontal area, input styles or physical device.",
+        "tested": true,
+        "framesPerMode": 53,
+        "totalComparedFrames": 106,
+        "uniqueMatchedPoses": 27,
+        "firstAndLastPoses": [
+          [
+            13.0,
+            59.0
+          ],
+          [
+            25.0,
+            64.0
+          ]
+        ],
+        "matchedBonesAndOtherMuscles": true,
+        "exactReturnAtAllSampledPoses": true,
+        "sourcePlanSHA": "a5a4d9f5e264e716f4eea1fc8e6571f443af8ad3aa4595f9b77eb01e20bfeb27",
+        "routeReplaySHA": "94356026f299f2ed16cdcc0e079d6afd94c021e24cdef1bc0d5390c33e5400e3",
+        "reviewSHA": "23f1d6273dcc0262dcf466be70fff6f314e25be9e43598abec81d7a05656e12a",
+        "frameIndexSHA": {
+          "back-stitched": "8f27a7ec9ffa831b25bbe9d7cb618a5bc559ebe5355c40bba66b63a2bdb3b137",
+          "back-fallback": "b06042fbe7234b8f84088e556f7f24b933c91ab1cb88dd702ac62fc114338a11"
+        },
+        "releaseEligible": false
+      }
+    }
+  },
+  "releaseEligible": false
+}
