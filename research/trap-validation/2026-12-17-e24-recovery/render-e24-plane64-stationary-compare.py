@@ -35,7 +35,7 @@ if not baseline:
  qp=folder/'path.npz';assert digest(qp)==rec['pathSha256']
  with np.load(qp,allow_pickle=False) as q:
   np.testing.assert_array_equal(q['sourceFaces'],closedfaces)
-  for i in [0,32]:
+  for i in [0,len(q['axes'])-1]:
    vertices[f'closed:{q["axes"][i]:.8g},64']=pack(q['nodes'][i]*scale+c)
  proof=H(('e24-plane64 stationary|'+digest(cert)).encode())
 raw=json.dumps(dict(vertices=vertices,faces=shapeFaces,candidate=proof),separators=(',',':'))
