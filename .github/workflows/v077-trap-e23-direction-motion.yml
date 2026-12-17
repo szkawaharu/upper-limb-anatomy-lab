@@ -10,7 +10,11 @@ permissions:
 jobs:
   webkit-controlled-motion:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        camera: [back, oblique]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,6 +53,7 @@ jobs:
         env:
           OPENBLAS_NUM_THREADS: '1'
           OMP_NUM_THREADS: '1'
+          DIRECTION_VIEW: ${{ matrix.camera }}
           DIRECTION_FIXTURES: ../../research/fixtures/e23-direction-motion
         run: |
           cp "$DIRECTION_FIXTURES/"*.py ./
@@ -56,6 +61,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v077-trap-e23-direction-motion-webkit
+          name: v077-trap-e23-direction-motion-webkit-${{ matrix.camera }}
           path: early-joined/dual-pilot/corridor-e23-direction-motion/
           if-no-files-found: ignore
