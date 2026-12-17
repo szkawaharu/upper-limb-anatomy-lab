@@ -1,5 +1,11 @@
 # v0.77 筋変形根本改修 — 開発開始
 
+## 12月17日 17:24 JST：肩端のめくれを再現し、元の形への切り替えを回避
+
+- [同じ骨の位置で前後比較](docs/validation/v077/trap-ordinary-candidate-seam-webkit-visual-2026-12-17.json)。挙上17°と20°の2姿勢で、通常表示には肩端の浮いた薄い形が見え、修正候補の静止画には同じ目立つ突起が見えなかった。背面・斜めとも確認。骨位置が同じでも双方の形が異なるため、[途中で元の形に切り替える方式](docs/validation/v077/trap-ordinary-candidate-switch-distance-2026-12-17.json)を合格扱いしない。
+- [記録済みの1経路を再試験](docs/validation/v077/trap-refined-corridor-seamless-exact-replay-2026-12-17.json)。すでに検査した7姿勢の形を使い、2つの表示方式が重なる姿勢では形が完全一致。48のタッチ操作を再現した際、確認した49場面すべてで修正した形を表示し、元の形への切り替えは0回。開始時と同じ姿勢に復帰。連続映像やiPhone・iPad実機では未確認。
+- 別の[操作経路で共有する姿勢の形は一致](docs/validation/v077/trap-dense-sparse-corridor-exact-compatibility-2026-12-17.json)。次は別経路の操作を再現して、同じ模型で元の形に戻らず表示が続くかを確認する。公開版と既存の本人限定プレビューは変更なし。
+
 ## 12月17日 17:15 JST：通常の表示で僧帽筋が消えないかを確認
 
 - [前に記録した48のタッチイベントをChromiumで再現](docs/validation/v077/trap-refined-corridor-compact-trusted-replay-2026-12-17.json)。記録した49姿勢のうち、検証範囲内の15姿勢は修正候補、範囲外の34姿勢は通常の僧帽筋を表示。候補を切り替える4か所でも非表示にせず、最後に開始時と同じ角度・骨位置へ戻った。これは描画経路の確認で、めくれの見た目や実機の合格ではない。
