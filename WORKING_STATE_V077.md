@@ -1,5 +1,10 @@
 # v0.77 筋変形根本改修 — 開発開始
 
+## 12月17日 16:23 JST：細かい再ドラッグの往復を同じ形で接続
+
+- [細かい入力で記録した往復](docs/validation/v077/trap-dense-midstart-closed-geometry-chain-2026-12-17.json)を、方向61→63°を変えながら挙上22°までつないだ。往路の17→22°と、復路の22→20→17°は別の形状経路として検査。接触・体積・交差・付着に合格し、同じ姿勢の継ぎ目と出発・帰着の模型も一致。17→15°と15→14°の戻り、14→13°の既存区間も確認済み。
+- [Chromiumでの細かいタッチ入力再現](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/50000081435)と、[WebKitで背面・斜めからの定点比較](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/50000081378)を開始。まだ試験中で、任意の入力やiPhone・iPad実機とは別。公開版・本人限定版は変更なし。
+
 ## 12月17日 16:08 JST：23°のWebKit比較と、細かい操作の復路を追加
 
 - 元の再ドラッグで記録した[23°までのWebKit定点比較](docs/validation/v077/trap-mid-start-to23-shape-webkit-2026-12-17.json)も、背面・斜めで肩端に目立つめくれなし。往復の撮影姿勢で肩部分と骨の位置が一致。Linuxの描画試験で、実機やWebKitのタッチ操作とは別。
