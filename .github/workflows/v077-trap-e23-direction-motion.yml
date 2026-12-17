@@ -44,7 +44,7 @@ jobs:
           mkdir -p early-joined/dual-pilot
           cat research/fixtures/mid-start-shape-touch-23/mid-start-shape-touch-23-fixture-??.part > early-joined/dual-pilot/mid-start-shape-touch-23-fixture.gz
           cp joint-drag-v071.js early-joined/preview-direction-motion/joint-drag-v071.js
-      - name: Replay controlled motion through the normal rendering pipeline
+      - name: Replay fractional input and inspect reciprocal normal-renderer frames
         working-directory: early-joined/dual-pilot
         env:
           OPENBLAS_NUM_THREADS: '1'
