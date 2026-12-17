@@ -64,7 +64,7 @@
       ]
     ],
     "matchedFrames": 8,
-    "poseMatchTolerance": 1e-08,
+    "poseMatchTolerance": 1e-8,
     "gestureReceiptSha256": "c3d4a15a6a2c439644bc733b13b3a6200f76f793d95006c8502b198e2c199343",
     "rawFramesSha256": "1b79be8f25b8d7c0fd075d30cc722412a6779968c5ab43cfac099d4f788e7423",
     "reviewSheetSha256": "673d86beec7cf968a1ea1109535323d028379b287e7ed9c72bbc834fefb29cd4",
@@ -158,5 +158,90 @@
       ]
     }
   ],
-  "releaseEligible": false
+  "releaseEligible": false,
+  "fiveTraceSweep": {
+    "scope": "Independent check of all five completed trusted touch traces and stored branch readouts, without relying on the browser shutdown summary.",
+    "candidate": "7b9392aba96a63347f0ed25b1f3886d6d5f51dc3e947f442e7f32ef4c0b765ee",
+    "geometryReceiptSha256": "459128569bdcbaaecbae243ceb90cb149c1a3eb25d1e703e31a647438ecd6d0a",
+    "rawSha256": "54cd2da8ec1d1e7dc7f3ab6b48700008c3ada08e1947439fabfa60fd612e2086",
+    "variants": [
+      {
+        "variation": 0,
+        "keys": [
+          "23,66",
+          "24,65",
+          "25,65"
+        ],
+        "fallback": [],
+        "returnedBones": true
+      },
+      {
+        "variation": -1,
+        "keys": [
+          "23,66",
+          "25,65",
+          "24,66"
+        ],
+        "fallback": [
+          "24,66",
+          "24,66",
+          "24,66"
+        ],
+        "returnedBones": true
+      },
+      {
+        "variation": 1,
+        "keys": [
+          "23,66",
+          "25,64",
+          "24,65"
+        ],
+        "fallback": [
+          "25,64",
+          "25,64",
+          "25,64"
+        ],
+        "returnedBones": true
+      },
+      {
+        "variation": -2,
+        "keys": [
+          "23,66",
+          "25,65",
+          "24,66"
+        ],
+        "fallback": [
+          "24,66",
+          "24,66"
+        ],
+        "returnedBones": true
+      },
+      {
+        "variation": 2,
+        "keys": [
+          "23,66",
+          "24,64"
+        ],
+        "fallback": [
+          "24,64",
+          "24,64",
+          "24,64",
+          "24,64",
+          "24,64",
+          "24,64",
+          "24,64"
+        ],
+        "returnedBones": true
+      }
+    ],
+    "releaseEligible": false,
+    "independentControlReadoutsMatched": 14,
+    "trustedEventsPerVariant": 16,
+    "coordinatesVerified": true
+  },
+  "additionalThirdFallbackPose": [
+    24,
+    64
+  ],
+  "additionalThirdFallbackPoseVisualsChecked": false
 }
