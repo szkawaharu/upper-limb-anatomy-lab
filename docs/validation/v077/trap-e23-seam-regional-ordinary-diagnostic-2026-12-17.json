@@ -1,0 +1,136 @@
+{
+  "scope": "Open ordinary-renderer alternative, not selected for the released model. Four matched pose comparisons and two 1/32-degree surface interpolation pairs; no volume, internal self-intersection, continuity of fixed anchors between knots, device, range-wide or release claim.",
+  "assistantReviewed": true,
+  "appearance": "Regional correction reduces the standing shoulder spike at all four checked poses, including both sides just outside the checked closed range. Small contour and texture differences versus the closed candidate remain on hard switch; open chart is not an acceptable release replacement.",
+  "uncontrolledOrdinaryToRegionalSwitchPartOfPolicy": false,
+  "framesSha256": "512045f155bae826b4453ad222109b2f70814229bf537210e8bf68232fe82b43",
+  "summarySha256": "e31a21bace06f59fa266c7fccda25702aaf9c02e5b5e14e08bfb90e7757a5c76",
+  "frameCount": 20,
+  "records": [
+    {
+      "plane": 64.96875,
+      "boundaryEdges": 374,
+      "nonManifoldEdges": 591,
+      "stationaryContactsPassed": 2,
+      "exactFixedAnchorVertices": 5258,
+      "correctedMeshSha256": "a9a19b3498e07136a97c8063e1474e14a6ca1f633031e69ef32836711152e7f1",
+      "localCorrectionMm": 0.19458739998974547
+    },
+    {
+      "plane": 65,
+      "boundaryEdges": 374,
+      "nonManifoldEdges": 591,
+      "stationaryContactsPassed": 2,
+      "exactFixedAnchorVertices": 5258,
+      "correctedMeshSha256": "de40acbe6ca8a6dd68cdfbe770351d3accdd5891a310cfd4f319f7cbdfaf61ca",
+      "localCorrectionMm": 0.1944257926803759
+    },
+    {
+      "plane": 66,
+      "boundaryEdges": 374,
+      "nonManifoldEdges": 591,
+      "stationaryContactsPassed": 2,
+      "exactFixedAnchorVertices": 5258,
+      "correctedMeshSha256": "01cd5278e8c2b80d125b5b50e6bbf4f575d506fa48d6ef2ef612847813cad445",
+      "localCorrectionMm": 0.18925625517137248
+    },
+    {
+      "plane": 66.03125,
+      "boundaryEdges": 374,
+      "nonManifoldEdges": 591,
+      "stationaryContactsPassed": 2,
+      "exactFixedAnchorVertices": 5258,
+      "correctedMeshSha256": "0e266625064597c73d5b5840d024e0a72baa3ed2dcf477a4814a7e6b65b4dcbc",
+      "localCorrectionMm": 0.18909478356232107
+    }
+  ],
+  "edgeChangedPixelsAbove20": {
+    "back": [
+      {
+        "outside": 64.96875,
+        "inside": 65,
+        "oldToClosed": 875,
+        "regionalToClosed": 432,
+        "sameRegionalRoute": 1
+      },
+      {
+        "outside": 66.03125,
+        "inside": 66,
+        "oldToClosed": 919,
+        "regionalToClosed": 394,
+        "sameRegionalRoute": 0
+      }
+    ],
+    "oblique": [
+      {
+        "outside": 64.96875,
+        "inside": 65,
+        "oldToClosed": 1823,
+        "regionalToClosed": 231,
+        "sameRegionalRoute": 0
+      },
+      {
+        "outside": 66.03125,
+        "inside": 66,
+        "oldToClosed": 1796,
+        "regionalToClosed": 232,
+        "sameRegionalRoute": 0
+      }
+    ]
+  },
+  "linearBoundaryContactDiagnostics": {
+    "guardMm": 0.1,
+    "proofSha256": "01e70f56418eb150ed173e9645786dc27adb54cb6375a002b9ed91d7e62f9ab3",
+    "rows": [
+      {
+        "bone": "clavicle",
+        "lo": 64.96875,
+        "hi": 65,
+        "combinedDepthUpperMm": 0.09999918569959938,
+        "certified": true,
+        "boneRigReserveMm": 0.001000001,
+        "endpointBrowserRigDifferenceBoundMm": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "bone": "clavicle",
+        "lo": 66,
+        "hi": 66.03125,
+        "combinedDepthUpperMm": 0.0999996948395881,
+        "certified": true,
+        "boneRigReserveMm": 0.001000001,
+        "endpointBrowserRigDifferenceBoundMm": [
+          0.0,
+          1.7546106850073727e-14
+        ]
+      },
+      {
+        "bone": "scapula",
+        "lo": 64.96875,
+        "hi": 65,
+        "combinedDepthUpperMm": 0.09983677041589915,
+        "certified": true,
+        "boneRigReserveMm": 0.001000001,
+        "endpointBrowserRigDifferenceBoundMm": [
+          4.001650103950843e-14,
+          3.4813413779109895e-15
+        ]
+      },
+      {
+        "bone": "scapula",
+        "lo": 66,
+        "hi": 66.03125,
+        "combinedDepthUpperMm": 0.09995157683417573,
+        "certified": true,
+        "boneRigReserveMm": 0.001000001,
+        "endpointBrowserRigDifferenceBoundMm": [
+          3.9769659057338565e-14,
+          7.949320600491531e-14
+        ]
+      }
+    ]
+  },
+  "releaseEligible": false
+}
