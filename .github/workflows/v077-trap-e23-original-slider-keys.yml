@@ -1,0 +1,63 @@
+name: v0.77 original slider keys preserve a checked trapezius contour
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-e23-original-slider-keys.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  webkit-original-slider:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [back, oblique]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /joint-drag-v071.js
+            /research/fixtures/e23-integer-slider/**
+          sparse-checkout-cone-mode: false
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:16291676385});
+            if(a.expired||a.name!=='trap15-same-model-test-only'||a.workflow_run?.id!==48312379015||
+               a.digest!=='sha256:f369f9817fdd9acbacd9c8af003a7cd04ada1825f72c96835c784862e91e890a')throw Error('unexpected immutable input');
+      - uses: actions/download-artifact@v4
+        with:
+          name: trap15-same-model-test-only
+          run-id: 48312379015
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: early-joined/preview-direction-motion/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install WebKit and fixture dependencies
+        run: |
+          python -m pip install numpy==2.3.5 playwright==1.62.0 Pillow==11.3.0
+          python -m playwright install --with-deps webkit
+      - name: Stage pinned application files
+        run: |
+          mkdir -p early-joined/dual-pilot
+          cp joint-drag-v071.js early-joined/preview-direction-motion/
+          cp research/fixtures/e23-integer-slider/*.py early-joined/dual-pilot/
+      - name: Reproduce the original slider transition with trusted keys
+        working-directory: early-joined/dual-pilot
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          DIRECTION_CONTROL_FIXTURE: ../../research/fixtures/e23-integer-slider
+          DIRECTION_VIEW: ${{ matrix.view }}
+        run: python -u render-e23-real-slider-hosted.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-original-slider-e23-${{ matrix.view }}
+          path: early-joined/dual-pilot/e23-real-slider-replay/
+          if-no-files-found: ignore
