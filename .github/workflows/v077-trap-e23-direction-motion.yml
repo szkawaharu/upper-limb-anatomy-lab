@@ -4,13 +4,19 @@ on:
     branches: [redesign/v077-muscle]
     paths: ['.github/workflows/v077-trap-e23-direction-motion.yml']
   workflow_dispatch:
+    inputs:
+      full_sweep:
+        description: Run all 33 positions for each camera (slow headless capture)
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
 jobs:
   webkit-controlled-motion:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -53,6 +59,7 @@ jobs:
         env:
           OPENBLAS_NUM_THREADS: '1'
           OMP_NUM_THREADS: '1'
+          DIRECTION_CI_SAMPLE: ${{ inputs.full_sweep && '0' || '1' }}
           DIRECTION_VIEW: ${{ matrix.camera }}
           DIRECTION_FIXTURES: ../../research/fixtures/e23-direction-motion
         run: |
