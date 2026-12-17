@@ -1,5 +1,11 @@
 # v0.77 筋変形根本改修 — 開発開始
 
+## 12月17日 17:54 JST：めくれの原因候補と、別方式の未合格箇所
+
+- [14°・23°の前後比較](docs/validation/v077/trap-sparse-boundary-webkit-visual-2026-12-17.json)では、同じ骨位置で従来表示に肩端の浮きが見え、修正候補の静止画では目立たなかった。17〜20°内の[別のタッチ操作](docs/validation/v077/trap-refined-corridor-novel-in-band-trusted-replay-2026-12-17.json)も確認した14場面で候補の表示を維持。[姿勢を動かさず先読みする試験](docs/validation/v077/trap-refined-corridor-background-preparation-2026-12-17.json)では、骨と表示を変えず8姿勢を準備できた。真のタッチ操作の記録であり、連続画像と実機の合格ではない。
+- [通常描画の変形計算を切り分け](docs/validation/v077/trap-ordinary-neutral-and-fiber-chart-diagnostic-2026-12-17.json)。肩端の21頂点は腕を下ろした位置では参照に近く、腕を上げた試験姿勢で筋束に沿う追加の変形が突出に寄与していた。筋束の計算方法を変えた比較では、付着の固定点を変えずに参照との形状差が縮小した。
+- ただし[同じ骨接触基準による頂点検査](docs/validation/v077/trap-regional-axis2-vertex-contact-rejection-2026-12-17.json)で、17°と23°の両方に鎖骨への食い込みが基準を超える頂点が9点残った。基準0.100 mmは変更せず、別方式をそのまま採用しない。公開版・既存の本人限定プレビューは変更なし。
+
 ## 12月17日 17:35 JST：23°までの別経路も表示を維持
 
 - [記録済みの別の13タッチイベントを再現](docs/validation/v077/trap-refined-corridor-sparse-union-replay-2026-12-17.json)。確認した12場面すべてで修正した僧帽筋を同じ模型に表示し、最初と同じ姿勢・骨位置へ復帰。近傍の未検証姿勢（挙上23°・挙上面65°）は候補を流用せず、従来表示のままとなることも確認。これは見た目や実機の合格ではない。
