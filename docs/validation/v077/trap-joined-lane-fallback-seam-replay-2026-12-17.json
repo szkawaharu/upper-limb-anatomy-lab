@@ -3,9 +3,10 @@
     "scope": "Completed browser frame groups only. Diagnostic slider input is scripted but captured while the app actually renders motion. No physical hardware, unrestricted outside-path routing or release.",
     "browser": "webkit",
     "views": [
-      "back"
+      "back",
+      "oblique"
     ],
-    "allRequestedViewsComplete": false,
+    "allRequestedViewsComplete": true,
     "allBonesAndOtherMusclesIdentical": true,
     "roundTripInEachViewPixelEqualAtMatchedPoses": true,
     "shapeSHA": "c574895c272cfcc939a50e179b9e200f95f9a548c850cb81aca6fca73d8541f0",
@@ -19,6 +20,15 @@
         "bothModesMatchedWhileInsideExactWedge": true,
         "stitchedIndexSHA": "83f4db66b56bfbfeb9bd1c4c1b44814e340fcc8aa6fdd0d3e7a86586f8d55582",
         "negativeIndexSHA": "0496d73e8badd09c246220525eb048bea32d6c35ba67dde417da0646b862a0d7"
+      },
+      {
+        "view": "oblique",
+        "capturedFramesPerMode": 41,
+        "identicalBoneAndOtherMuscleStateAtEveryMatchedFrame": true,
+        "identicalFramesAtBothReturns": true,
+        "bothModesMatchedWhileInsideExactWedge": true,
+        "stitchedIndexSHA": "06d8bbe7ef50ff416901c7c41f727b0b6acae4ce0057ad85c6a9cf51251becb6",
+        "negativeIndexSHA": "8556d45e4fbcce68e33dd0c79422cc2e6433e5d02193fa78b7abfc3080d83e7c"
       }
     ],
     "releaseEligible": false
@@ -26,8 +36,8 @@
   "fixedRegionSeam": {
     "scope": "Fixed-context visual seam comparison and tissue-red mask diagnostic. Frame-level pixel changes are not anatomical or release certification. Round trip matches previous output and preserves other model parts.",
     "shapeSHA": "c574895c272cfcc939a50e179b9e200f95f9a548c850cb81aca6fca73d8541f0",
-    "motionSHA": "6f55aa4c5bb860b4eafa4657516a130835b87de80d1db3813d4a16d14d6455d2",
-    "reviewSHA": "dd2383ad2f78ab8bc0c2412d3013d6fe13132ad486900c7003218e4971927e62",
+    "motionSHA": "a7c3720585618daa3866885be9047ac3aae35ad3e16c8d20b0b856665f4f7428",
+    "reviewSHA": "19591ab9d9d00c4e9ff3197d9a5b193873974de39f037e378500e682aafabcc5",
     "diagnosticReports": {
       "back": {
         "roiXYXY": [
@@ -72,6 +82,65 @@
             "samePoseDifferencePixels": 386,
             "fallbackOnlyMaskPixels": 355,
             "topFallbackOnly": 317
+          }
+        ],
+        "largeFallbackTransitionNeighbors": [
+          3,
+          17,
+          23,
+          37
+        ],
+        "additionalFallbackRedPixelsWitness": [
+          3,
+          17,
+          23,
+          37
+        ],
+        "matchedCamerasState": true
+      },
+      "oblique": {
+        "roiXYXY": [
+          0,
+          245,
+          98,
+          325
+        ],
+        "joinTransitions": [
+          {
+            "joinFrame": 4,
+            "neighbor": 3,
+            "stitchedChangedMaskPixels": 0,
+            "fallbackChangedMaskPixels": 1316,
+            "samePoseDifferencePixels": 1316,
+            "fallbackOnlyMaskPixels": 1315,
+            "topFallbackOnly": 251
+          },
+          {
+            "joinFrame": 16,
+            "neighbor": 17,
+            "stitchedChangedMaskPixels": 0,
+            "fallbackChangedMaskPixels": 1298,
+            "samePoseDifferencePixels": 1298,
+            "fallbackOnlyMaskPixels": 1297,
+            "topFallbackOnly": 251
+          },
+          {
+            "joinFrame": 24,
+            "neighbor": 23,
+            "stitchedChangedMaskPixels": 0,
+            "fallbackChangedMaskPixels": 1298,
+            "samePoseDifferencePixels": 1298,
+            "fallbackOnlyMaskPixels": 1297,
+            "topFallbackOnly": 251
+          },
+          {
+            "joinFrame": 36,
+            "neighbor": 37,
+            "stitchedChangedMaskPixels": 0,
+            "fallbackChangedMaskPixels": 1316,
+            "samePoseDifferencePixels": 1316,
+            "fallbackOnlyMaskPixels": 1315,
+            "topFallbackOnly": 251
           }
         ],
         "largeFallbackTransitionNeighbors": [
