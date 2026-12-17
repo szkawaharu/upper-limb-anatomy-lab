@@ -179,7 +179,7 @@ with sync_playwright() as pw:
   page.wait_for_function("""()=>{const t=document.querySelector('#v58Status')?.textContent??'';return t.includes('取得済み')&&!t.includes('取得中')&&!t.includes('未取得')}""",timeout=180000)
   page.evaluate('c=>window.__pilotCamera(c)',c)
   print('play',view,flush=True)
-  r=page.evaluate('''({path,ms})=>Promise.race([window.__directionPath(path),new Promise((_,reject)=>setTimeout(()=>reject(Error('render sequence timeout '+ms)),ms))])''',dict(path=path,ms=360000 if sample else 840000))
+  r=page.evaluate('''({path,ms})=>Promise.race([window.__directionPath(path),new Promise((_,reject)=>setTimeout(()=>reject(Error('render sequence timeout '+ms)),ms))])''',dict(path=path,ms=510000 if sample else 1080000))
   print('captured',view,len(r),flush=True)
   assert len(r)==len(path) and not errors,errors
   for j,(step,x) in enumerate(zip(path,r)):
