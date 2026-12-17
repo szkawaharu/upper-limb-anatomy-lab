@@ -1,5 +1,11 @@
 # v0.77 筋変形根本改修 — 開発開始
 
+## 12月17日 16:08 JST：23°のWebKit比較と、細かい操作の復路を追加
+
+- 元の再ドラッグで記録した[23°までのWebKit定点比較](docs/validation/v077/trap-mid-start-to23-shape-webkit-2026-12-17.json)も、背面・斜めで肩端に目立つめくれなし。往復の撮影姿勢で肩部分と骨の位置が一致。Linuxの描画試験で、実機やWebKitのタッチ操作とは別。
+- 細かい指操作で戻る[15°・方向60°から14°・方向59°への区間](docs/validation/v077/trap-dense-midstart-return-e14-to15-plane59to60-geometry-2026-12-17.json)は、両端を既存の形と一致させて、付着・骨接触・体積・表面交差に合格。17→15°の復路も、16°経由の往路とは別の経路として検査。
+- 細かい指操作の17→20°は連続体積の基準内。接触・表面と次のピーク22°を検証中。17→22°の往路と、20°を経由する復路を分けて扱う。公開版と本人限定版は変更していない。
+
 ## 12月17日 15:58 JST：細かい再ドラッグの形状を17°までつなぎ直し
 
 - 形を一度に合わせる案は不採用とし、[13→15°](docs/validation/v077/trap-dense-midstart-e13-to15-plane59to60-geometry-2026-12-17.json)、[15→16°](docs/validation/v077/trap-dense-midstart-e15-to16-plane60-geometry-2026-12-17.json)、[16→17°](docs/validation/v077/trap-dense-midstart-e16-to17-plane60to61-geometry-2026-12-17.json)の短い区間を、同じ形で接続できるよう作り直した。接触・交差・体積・付着に合格。細かい再ドラッグの描画試験はまだ。方向62°での挙上20°、方向63°での挙上22°と復路のつなぎを残す。
