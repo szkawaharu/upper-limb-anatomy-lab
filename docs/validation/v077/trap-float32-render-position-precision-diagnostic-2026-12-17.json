@@ -1,0 +1,104 @@
+{
+  "scope": "Storage diagnostic only. High-precision origin reconstruction used as analysis, not exercised in GPU shader. Local-origin reduction is not a passed fix if elements remain outside. Unchanged material volume threshold.",
+  "sourceSha256": "8f6800565208e89457f2d3a202a98003660543c8b7b04936dfd39f3945dd78a8",
+  "modes": {
+    "world_absolute": {
+      "exactOriginWorld": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "positions": 69,
+      "positionsOutside": 69,
+      "aggregateElementViolations": 5675,
+      "worstPose": {
+        "mode": "world_absolute",
+        "tag": "knot-0",
+        "e": 25.0,
+        "plane": 65.0,
+        "outside": 432,
+        "inverted": 0,
+        "bounds": [
+          0.9493811141851256,
+          1.0505081636356606
+        ],
+        "maxErrorMm": 2.1511172199272675e-05
+      },
+      "maxErrorMm": 2.1656608192112965e-05
+    },
+    "cage_origin": {
+      "exactOriginWorld": [
+        0.11323282780402956,
+        2.1217030755785755,
+        0.24135899973404323
+      ],
+      "positions": 69,
+      "positionsOutside": 59,
+      "aggregateElementViolations": 391,
+      "worstPose": {
+        "mode": "cage_origin",
+        "tag": "knot-9",
+        "e": 24.953125,
+        "plane": 64.953125,
+        "outside": 16,
+        "inverted": 0,
+        "bounds": [
+          0.9499544832067469,
+          1.0500440456173143
+        ],
+        "maxErrorMm": 5.390502843273424e-06
+      },
+      "maxErrorMm": 5.390502843273424e-06
+    },
+    "bbox_center": {
+      "exactOriginWorld": [
+        0.26897772774100304,
+        2.220479190349579,
+        0.18200735256671907
+      ],
+      "positions": 69,
+      "positionsOutside": 68,
+      "aggregateElementViolations": 656,
+      "worstPose": {
+        "mode": "bbox_center",
+        "tag": "knot-1",
+        "e": 24.96875,
+        "plane": 65.0,
+        "outside": 39,
+        "inverted": 0,
+        "bounds": [
+          0.9499484087481869,
+          1.0501131214160484
+        ],
+        "maxErrorMm": 3.834962264936042e-06
+      },
+      "maxErrorMm": 3.986031451096591e-06
+    },
+    "centered_hi_lo_storage_only": {
+      "exactOriginWorld": [
+        0.11323282780402956,
+        2.1217030755785755,
+        0.24135899973404323
+      ],
+      "positions": 69,
+      "positionsOutside": 0,
+      "aggregateElementViolations": 0,
+      "worstPose": {
+        "mode": "centered_hi_lo_storage_only",
+        "tag": "knot-0",
+        "e": 25.0,
+        "plane": 65.0,
+        "outside": 0,
+        "inverted": 0,
+        "bounds": [
+          0.9500061456740255,
+          1.049983686241415
+        ],
+        "maxErrorMm": 1.6222460395338733e-13
+      },
+      "maxErrorMm": 1.6222460395338733e-13
+    }
+  },
+  "releaseEligible": false,
+  "conclusion": "Previous proof is for the closed double-precision material arrays. Absolute Float32 position storage is outside the unchanged determinant band in this sample; local origin helps but is not sufficient. Two local float parts reconstruct correctly in the separate CPU storage test, not a tested shader fix. Must not claim a release or renderer-volume pass."
+}
