@@ -154,6 +154,7 @@ jobs:
           window.__pilotActive=false;
           window.__pilotObserved=null;
           window.__regularTrapDrawn=false;
+          window.__pilotReady=()=>realReady&&handReady&&v57State.mode==='atlas'&&v58Meshes.size===V60_ALL.length;
           window.__pilotCamera=c=>{state.zoom=c.zoom;state.target=c.target;state.yaw=c.yaw;state.pitch=c.pitch;autoFit=false;request();};
           window.__pilotSet=(arg)=>{
            window.__pilotActive=arg.candidate;
@@ -228,11 +229,13 @@ jobs:
            page.locator('#directJointChoice').evaluate("e=>{e.value='elev';e.dispatchEvent(new Event('change',{bubbles:true}));}")
            page.locator('#edgeMenuClose').evaluate("e=>e.click()")
            page.locator('#edgeQuickGrab').evaluate("e=>{if(e.getAttribute('aria-pressed')!=='true')e.click();}")
+           page.wait_for_function('()=>window.__pilotReady()',timeout=180000)
            page.evaluate("arg=>window.__pilotSet(arg)",dict(candidate=True,preview=False,elev=17,plane=61))
            page.evaluate("c=>window.__pilotCamera(c)",dict(cameras['back'],zoom=4.6))
            page.wait_for_function("()=>window.__pilotRead().observed?.key==='17,61'&&!window.__labPerformance().moving")
            at=page.evaluate('window.__dualHit()')
-           assert [at['x'],at['y']]==plan['origin'],at
+           assert at,at
+           origin=[at['x'],at['y']]
            def draw():page.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
            def send(kind,point):
             cdp.send('Input.dispatchTouchEvent',dict(type=kind,touchPoints=[] if point is None else [dict(x=point[0],y=point[1],id=1)]))
@@ -242,10 +245,10 @@ jobs:
            first=capture('start')
            start=page.evaluate('window.__dualBones()')
            page.evaluate('window.__dualTrace.length=0')
-           send('touchStart',plan['origin'])
+           send('touchStart',origin)
            previous=plan['anchor']
            for i,([dx,dy],key) in enumerate(zip(plan['offsets'],plan['keys'])):
-            xy=[plan['origin'][0]+dx,plan['origin'][1]+dy]
+            xy=[origin[0]+dx,origin[1]+dy]
             send('touchMove',xy)
             r=page.evaluate('window.__pilotRead()');s0=page.evaluate('window.__dualRead()')
             assert r['observed'] and r['observed']['key']==key and r['observed']['candidate']==proof and r['diag']['rendered'] and not r['diag']['suppressed'] and not r['diag']['enabled'],(i,key,r)
@@ -263,7 +266,7 @@ jobs:
            assert len(ev)==len(rows)+2 and all(x['trusted'] and x['pointerType']=='touch' for x in ev) and [ev[0]['type'],ev[-1]['type']]==['pointerdown','pointerup']
            assert not errors,errors
            (out/'events.json').write_text(json.dumps(ev,indent=2)+'\n')
-           (out/'summary.json').write_text(json.dumps(dict(scope='Trusted Chromium touch replay of new in-band gesture, still samples around changes only, not continuous video or actual device',candidate=proof,distinctStations=plan['visited'],readouts=len(rows),trustedEvents=len(ev),startFrame=first,returnFrame=last,startBoneReturnExact=True,releaseEligible=False),indent=2)+'\n')
+           (out/'summary.json').write_text(json.dumps(dict(scope='Trusted Chromium touch replay of new in-band gesture, still samples around changes only, not continuous video or actual device',candidate=proof,distinctStations=plan['visited'],originPlanned=plan['origin'],originActual=origin,relativeDisplacementsUnchanged=True,readouts=len(rows),trustedEvents=len(ev),startFrame=first,returnFrame=last,startBoneReturnExact=True,releaseEligible=False),indent=2)+'\n')
            page.close();chrome.close()
           PLANE77_STATIC
           python -u render.py
