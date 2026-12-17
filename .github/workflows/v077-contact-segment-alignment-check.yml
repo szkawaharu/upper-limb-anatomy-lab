@@ -1,0 +1,26 @@
+name: v0.77 check pose and shape interval alignment
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-contact-segment-alignment-check.yml'
+      - 'research/probes/contact-audit-segment-alignment/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  segment-alignment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: research/probes/contact-audit-segment-alignment
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - name: Reject mixed geometry and bone intervals before distance queries
+        working-directory: research/probes/contact-audit-segment-alignment
+        run: python -m unittest -v test_contact_segment_alignment
