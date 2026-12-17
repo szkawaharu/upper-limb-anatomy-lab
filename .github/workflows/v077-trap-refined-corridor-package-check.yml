@@ -1,0 +1,25 @@
+name: v0.77 test the compact research loader
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-trap-refined-corridor-package-check.yml'
+      - 'research/probes/refined-trapezius-corridor/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compact-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: research/probes/refined-trapezius-corridor
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check isolated fixture decoding and unsupported-pose fallback
+        working-directory: research/probes/refined-trapezius-corridor
+        run: node --test refined-shoulder-corridor-compact-provider.test.mjs
