@@ -146,7 +146,7 @@ def route_fn(route):
  ):
   source=replace(source,a,"'/__trusted_atlas/'")
  source=replace(source,'function v77TrapSuppress(spec,side){',probe+'\nfunction v77TrapSuppress(spec,side){')
- source=replace(source,'function frame(){v572FlushPose();','function frame(){if(__directionBeforeFrame)__directionBeforeFrame();v572FlushPose();')
+ source=replace(source,'function frame(){v572FlushPose();','function frame(){if(__directionBeforeFrame)__directionBeforeFrame();window.__pilotObserved=null;window.__regularTrapDrawn=false;v572FlushPose();')
  source=replace(source,'v601Record(v601Now()-v601Started,v572Moving)}',
     'v601Record(v601Now()-v601Started,v572Moving);if(__directionCapture)__directionCapture()}')
  old="drawPart(m.g,ID,OR,highlightColor(spec.id,[.67,.26,.30]),1,1,[v58AnchorMatrix(v58Anchor(spec.a)),v58AnchorMatrix(v58Anchor(spec.b))])}continue}"
@@ -215,7 +215,7 @@ with sync_playwright() as pw:
   page.evaluate('window.__route.events.length=0')
   def send(t,q):
    cdp.send('Input.dispatchTouchEvent',dict(type=t,touchPoints=[] if q is None else [dict(x=q[0],y=q[1],id=1)]))
-   page.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
+   page.evaluate('()=>new Promise(r=>{request();requestAnimationFrame(()=>requestAnimationFrame(r));})')
   send('touchStart',xy); records=[]
   for j,(d,k) in enumerate(zip(plan,keys)):
    send('touchMove',[xy[i]+d[i] for i in range(2)])
@@ -224,7 +224,7 @@ with sync_playwright() as pw:
    assert not a['diag']['enabled'] and not a['diag']['suppressed']
    if k=='23,66' or mode and k=='24,66':
     assert a['observed']['key']=='closed:'+k and a['observed']['candidate']==proof and a['diag']['rendered']
-   else:assert a['observed'] is None and a['ordinaryTrapDrawn']
+   else:assert a['observed'] is None and a['ordinaryTrapDrawn'],(mode,j,k,a)
    records.append(dict(key=k,readout=r))
   send('touchEnd',None);page.wait_for_function('()=>!window.__labPerformance().moving')
   last=page.evaluate('window.__routeRead()')
