@@ -1,0 +1,28 @@
+{
+  "scope": "Local optional lossless bundle comparison and Node verification only; not browser, iPhone/iPad, rendering, or a release gate.",
+  "candidateSha256": "40f8c11e6fe032867287bef1f86a3eb8bde3ddf444d14cb3a0d7a2b545ed782f",
+  "geometryEvidenceSha256": "f11de4ef5bda94d29afb79b9304be14bf1ef36b8b4ea887dde2af3d1f80b1027",
+  "baselineManifestSha256": "e0af10ad184c761b53ec2cb419fb7df311ed22b73402191d60f25dfe9c84232e",
+  "compactManifestSha256": "cf0e95151be24640b5ae2010e01fbc1f985fe2d4e0762c75b7fa2754d86096f2",
+  "stationGeometryBitExactRoundTrips": 35,
+  "exactTopologyPreserved": true,
+  "decodedNodeTileInteriorComparisons": 24,
+  "comparedWorldValues": 168,
+  "maxWorldValueDeviation": 4.440892098500626e-16,
+  "baseline": {
+    "stationBytes": 14466396,
+    "topologyPayloadBytes": 556824,
+    "medianColdTilePayloadBytes": 2210117,
+    "maxColdTilePayloadBytes": 2210261,
+    "firstTileWithManifestBytes": 2221029
+  },
+  "compact": {
+    "stationBytes": 8031796,
+    "topologyPayloadBytes": 182750,
+    "medianColdTilePayloadBytes": 1516565,
+    "maxColdTilePayloadBytes": 1554623,
+    "firstTileWithManifestBytes": 1251181
+  },
+  "notes": "Payload sizes only, excluding HTTP/caching/decode/render time and all non-corridor assets. The old and new candidate decode the same f64 station poses, not an approximation.",
+  "releaseEligible": false
+}
