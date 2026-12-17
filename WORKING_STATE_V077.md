@@ -1,5 +1,10 @@
 # v0.77 筋変形根本改修 — 開発開始
 
+## 12月17日 15:58 JST：細かい再ドラッグの形状を17°までつなぎ直し
+
+- 形を一度に合わせる案は不採用とし、[13→15°](docs/validation/v077/trap-dense-midstart-e13-to15-plane59to60-geometry-2026-12-17.json)、[15→16°](docs/validation/v077/trap-dense-midstart-e15-to16-plane60-geometry-2026-12-17.json)、[16→17°](docs/validation/v077/trap-dense-midstart-e16-to17-plane60to61-geometry-2026-12-17.json)の短い区間を、同じ形で接続できるよう作り直した。接触・交差・体積・付着に合格。細かい再ドラッグの描画試験はまだ。方向62°での挙上20°、方向63°での挙上22°と復路のつなぎを残す。
+- 記録済みの別経路の23°はブラウザで描画確認済み。WebKit定点試験、iPhone・iPad実機、任意の操作を区別して確認する。公開版・本人限定版は未変更。
+
 ## 12月17日 15:54 JST：元の13→23→13°の再操作を最後まで再現
 
 - [挙上20→23°](docs/validation/v077/trap-mid-start-e20-to23-plane64to66-geometry-2026-12-17.json)まで、実際に記録した再ドラッグの経路上で、骨との接触・体積・表面交差・付着が基準内。[元の操作を最後まで再現](docs/validation/v077/trap-mid-start-to23-shape-touch-2026-12-17.json)したChromiumでは、僧帽筋をほかの筋肉と同時に表示したまま、採取した12姿勢に肩端の目立つめくれなし。元の姿勢の骨位置に復帰。背面・斜めのWebKit定点試験は別途実施中（Actions 49995746495）。
