@@ -9,6 +9,8 @@ dest=stage/'upper-limb-anatomy-lab-v077-e24-plane64-checkpoint.zip'
 rows=sorted(p for p in work.glob('knot-*.npz') if re.fullmatch(r'knot-\d{2}\.npz',p.name))
 assert [p.name for p in rows]==[f'knot-{i:02}.npz' for i in range(1,len(rows)+1)]
 include=list(map(Path,['e25-plane64-rig-preparation.mjs','e25-plane64-rig-preparation.json','e24-plane64-closed-shape.py','audit-e24-plane64-closed-shape.py','render-e24-plane64-stationary-compare.py','render-e24-plane64-trusted-nearby-touch.py','recover-e24-cervical-fixtures.py']))
+include+=sorted(p for p in root.glob('*plane64-adaptive*') if p.is_file())
+include=[p.relative_to(root) if p.is_absolute() else p for p in include]
 include+=sorted(parts.glob('*.part'))+sorted(parts.glob('*.json'))+sorted(parts.glob('*.py'))
 include+= [parts/'e23-integer-slider-pose-arrays.npz']
 if (work/'path.npz').exists() and (work/'volume.json').exists():
