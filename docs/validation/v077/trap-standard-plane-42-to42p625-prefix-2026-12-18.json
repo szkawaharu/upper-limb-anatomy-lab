@@ -26,5 +26,27 @@
   "firstFailedContinuation": 42.640625,
   "diagnosis": "The last approved independent geometry is very close to the unchanged volume limits. At 42.59375, 15,708 cells were below 0.9502 and 4,614 above 1.0498; endpoint-only recentering improved endpoint reserves but did not establish swept volume. Progress now requires a more robust jointly constrained recentering method, not simply smaller intervals.",
   "scopeLimit": "No new 43-degree rendering. Previously matched visual correction only through 42 degrees. No hardware or release proof.",
-  "releaseEligible": false
+  "releaseEligible": false,
+  "alternateRecenter": {
+    "scope": "Separate replacement of interval 24, exact prior first24 nodes and rig; no forward continuation. This alternate endpoint is not the original accepted 42.625 path.",
+    "ends": [
+      42.59375,
+      42.609375
+    ],
+    "shapeSHA": "67441b5d1f5ecefff5689309a4c696797e0e37ba143509a6ed83a45508272000",
+    "geometrySHA": "a7beb659ccb5fed9ea23e227361b516c4059060941a41bd9df805289f3ddbdb1",
+    "splitStorageSHA": "0930387f4810ad40b17f50b1faf0bf99e35863c2298911f9199212289462f7fc",
+    "terminalSHA": "ca0b12fae961df0c9cc8b0d01ba65cb6ca5f6520eacc823f4f635dc72ae23c2a",
+    "endpointVolumeRange": [
+      0.9500723385485463,
+      1.0499301219693458
+    ],
+    "nearWallBelow0p950045OrAbove1p049955": {
+      "original": 13595,
+      "alternate": 0
+    },
+    "maximumEndpointDisplacementMm": 0.023685264233526127,
+    "independentReplacementIntervalPassed": true,
+    "releaseEligible": false
+  }
 }
