@@ -147,6 +147,23 @@ export async function createRefinedCorridorProvider({baseUrl,manifestSha256,load
   return Object.freeze({poseKey:`${p.elevation},${p.plane}`,tile:shape.tile,positions,faces,diagnosticOnly:true});
  }
  return Object.freeze({
+  // Optional bounded data-only warmup for known integer support stations.
+  // This neither receives a rig nor exposes geometry; render still requires
+  // the unchanged actual/calibrated bone guard in loadPose and peekPose.
+  async prepareExactStations(keys){
+   if(!Array.isArray(keys)||!keys.length||keys.length>cacheFrames)return false;
+   const unique=new Map();
+   for(const key of keys){
+    if(!Array.isArray(key)||key.length!==2||!key.every(Number.isSafeInteger))return false;
+    const shape=locate(m,key[0],key[1]);if(!shape)return false;
+    const active=activeNodes(shape);if(active.length!==1||active[0].w!==1)return false;
+    unique.set(active[0].p.file,active[0].p);
+   }
+   try{
+    await Promise.all([topo(),Promise.all([...unique.values()].map(node))]);
+    return validatedFaces!==null&&[...unique.keys()].every(k=>cache.has(k));
+   }catch(_){return false;}
+  },
   // Read-only topology; caller must not mutate the shared faces array.
   // A cached frame avoids an asynchronous redraw gap. For a cold tile the
   // caller keeps ordinary visible anatomy and drops stale async results.

@@ -90,3 +90,18 @@ test('compact mode: malformed base checksum or wrong per-pose encoding is reject
  const w=fixture((m,b)=>{compactify(m,b);m.rows[1][1].codec='plain';});
  await assert.rejects(createRefinedCorridorProvider(w.opts),/encoding/);
 });
+test('bounded preparation accepts only exact supported integer stations, with no display permission',async()=>{
+ const {opts,calls}=fixture(compactify),p=await createRefinedCorridorProvider(opts);
+ const n=calls.size;
+ for(const keys of [[],[[17.5,62]],[[17,65]],[[17,61],[18,61]],Array(5).fill([17,61])]){
+  assert.equal(await p.prepareExactStations(keys),false);
+  assert.equal(calls.size,n);
+ }
+ assert.equal(await p.prepareExactStations([[17,61],[17,62],[18,62],[18,64]]),true);
+ assert.equal(p.peekPose({...req,side:'left'}),null);
+ assert.equal(p.peekPose({...req,actualScapula:{...f,p:[0,2,3]}}),null);
+ const got=p.peekPose({...req,elevation:17.5,plane:62.25});
+ assert(got);assert.equal(got.positions[0],1+55*.00555);
+ assert.equal(calls.get('pose-0-0.f64le.gz'),1);
+ assert.equal(calls.get('faces.u32le.gz'),1);
+});
