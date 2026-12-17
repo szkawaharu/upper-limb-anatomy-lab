@@ -3,7 +3,7 @@
 ## 12月17日 16:28 JST：2経路をつなぐ範囲の検証を開始
 
 - 挙上を保って方向だけを変える[17°の接続](docs/validation/v077/trap-cross-e17-plane61to62-geometry-2026-12-17.json)と[20°の接続](docs/validation/v077/trap-cross-e20-plane62to64-geometry-2026-12-17.json)は、両端を既に合格した模型のまま、接触・交差・体積・付着に合格。20°の[WebKit描画比較](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/50000555812)は実施中。
-- 2つの入力経路の間を[20の定点で試算](docs/validation/v077/trap-closed-corridor-static-grid-2026-12-17.json)。内側6点のうち4点で局所体積が基準を外れたため、その点だけを修正。境界の14姿勢を変えずに、定点の体積は基準内となった。面内の連続移動や描画が合格したわけではない。細かい入力の描画比較、実機ともに未確認。公開版・本人限定版を変更していない。
+- 2つの入力経路の間を[20の定点で試算](docs/validation/v077/trap-closed-corridor-static-grid-2026-12-17.json)。内側6点のうち4点で局所体積が基準を外れたため、その点だけを修正。境界の14姿勢を変えずに、定点の体積は基準内となった。[内側6姿勢の定点検査](docs/validation/v077/trap-corridor-stationary-interior-2026-12-17.json)では両骨との接触と表面交差も基準内。面内の連続移動や描画が合格したわけではない。細かい入力の描画比較、実機ともに未確認。公開版・本人限定版を変更していない。
 
 ## 12月17日 16:23 JST：細かい再ドラッグの往復を同じ形で接続
 
