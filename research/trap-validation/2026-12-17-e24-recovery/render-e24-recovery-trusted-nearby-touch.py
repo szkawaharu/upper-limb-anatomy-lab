@@ -147,7 +147,8 @@ def route_fn(route):
  ):
   source=replace(source,a,"'/__trusted_atlas/'")
  source=replace(source,'function v77TrapSuppress(spec,side){',probe+'\nfunction v77TrapSuppress(spec,side){')
- source=replace(source,'function frame(){v572FlushPose();','function frame(){if(__directionBeforeFrame)__directionBeforeFrame();window.__pilotObserved=null;window.__regularTrapDrawn=false;v572FlushPose();')
+ source=replace(source,'function frame(){v572FlushPose();','function frame(){if(__directionBeforeFrame)__directionBeforeFrame();v572FlushPose();')
+ source=replace(source,'if(dirty){dirty=false;render()}','if(dirty){dirty=false;window.__pilotObserved=null;window.__regularTrapDrawn=false;render()}')
  source=replace(source,'v601Record(v601Now()-v601Started,v572Moving)}',
     'v601Record(v601Now()-v601Started,v572Moving);if(__directionCapture)__directionCapture()}')
  old="drawPart(m.g,ID,OR,highlightColor(spec.id,[.67,.26,.30]),1,1,[v58AnchorMatrix(v58Anchor(spec.a)),v58AnchorMatrix(v58Anchor(spec.b))])}continue}"
@@ -224,7 +225,7 @@ with sync_playwright() as pw:
    assert r['drag']=={'side':'right','field':'elev'} and [a['elev'],a['plane']]==list(map(int,k.split(','))),(j,k,r)
    assert not a['diag']['enabled'] and not a['diag']['suppressed']
    if k=='23,66' or mode and k=='24,66':
-    assert a['observed']['key']=='closed:'+k and a['observed']['candidate']==proof and a['diag']['rendered']
+    assert a['observed'] and a['observed']['key']=='closed:'+k and a['observed']['candidate']==proof and a['diag']['rendered'],(mode,j,k,a)
    else:assert a['observed'] is None and a['ordinaryTrapDrawn'],(mode,j,k,a)
    records.append(dict(key=k,readout=r))
   send('touchEnd',None);page.wait_for_function('()=>!window.__labPerformance().moving')
