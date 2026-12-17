@@ -29,7 +29,7 @@ trunk=dict(q=[0,0,0,1],p=[0]*3,rest=[0]*3)
 det=lambda a,b,c:np.einsum('ij,ij->i',a,np.cross(b,c))
 ed=lambda x:tuple(x[T[:,k]]-x[T[:,0]] for k in (1,2,3))
 D=det(*ed(R));assert D.min()>0
-volume=[]
+volume=[]; interpolatedAnchorErrorMm=[]
 for i,(x,y) in enumerate(zip(X,X[1:])):
  u,v,w=ed(x);a,b,c=ed(y-x)
  # Exact determinant cubic: independent numerical extrema (not solver's Bernstein subdivision).
@@ -52,12 +52,18 @@ for i,(x,y) in enumerate(zip(X,X[1:])):
  r=bs['clavicle'][i]
  for z,k in [(x,'first'),(y,'last')]:
   np.testing.assert_array_equal(z[fixed],boundary_targets(R,fixed,C,dict(a=trunk,b=r[k]),world,scale))
+ # Trunk anchors do not move. For clavicular anchors the same analytic derivative
+ # envelope scales by the largest rest-distance to the joint, rather than assuming a surface radius.
+ ixs=fixed[C[fixed]==1]
+ radius=float(np.linalg.norm((world+scale*x[ixs])-np.asarray(r['first']['p']),axis=1).max()/scale)
+ # The rigid rotation and chord interpolation contribute a quadratic remainder; max(1,ratio) safely bounds both.
+ interpolatedAnchorErrorMm.append(r['pointBoundMm']*max(1.,radius/r['radiusMm'])+1e-8)
  volume.append([lo,hi])
 def rounding(x):
  w=np.abs(x*scale+world).reshape(-1,3).max(0)
  return float(np.linalg.norm(np.spacing(np.nextafter(w.astype('<f4'),np.float32(np.inf))).astype('f8')/2)/scale)
 assert rounding(R)+rounding(X)<=.00005
-proof=dict(scope='Independent computed cubic extrema of all material volumes, exact fixed attachments at each knot. No whole-range, device or release acceptance.',pathSha256=H(path),axis=[23,24],plane=66,volumeIntervals=32,tetrahedra=80265,bounds=[min(x[0] for x in volume),max(x[1] for x in volume)],endpointAttachments=len(fixed),shellFloat32ReserveMm=.00005,releaseEligible=False)
+proof=dict(scope='Independent computed cubic extrema of all material volumes, exact fixed attachments at each knot and explicit interpolation error envelope. No whole-range, device or release acceptance.',pathSha256=H(path),axis=[23,24],plane=66,volumeIntervals=32,tetrahedra=80265,bounds=[min(x[0] for x in volume),max(x[1] for x in volume)],endpointAttachments=len(fixed),continuousAnchorInterpolationEnvelopeMm=max(interpolatedAnchorErrorMm),shellFloat32ReserveMm=.00005,releaseEligible=False)
 (audit/'volume.json').write_text(json.dumps(proof,indent=2)+'\n')
 if '--volume-only' in sys.argv:print(json.dumps(proof));sys.exit(0)
 local=runpy.run_path('screen-e23-seam-axis2-stationary-clearance.py')
