@@ -1,5 +1,11 @@
 # v0.77 筋変形根本改修 — 開発開始
 
+## 12月17日 17:57 JST：新しい操作の静止画比較と、別の筋束計算の静止試験
+
+- 検証済みの狭い範囲内で[新しい指の動きをブラウザーで再現](docs/validation/v077/trap-refined-corridor-novel-trusted-stills-2026-12-17.json)。16イベント、14場面のうち、角度が変わった箇所の静止画には目立つめくれがなく、開始と復帰の画像は一致。連続映像、全可動域やiPhone・iPadの実機確認ではない。
+- [筋束の別の計算方式の比較画像](docs/validation/v077/trap-regional-axis2-webkit-visual-diagnostic-2026-12-17.json)で元の尖った突起が小さくなることを確認。未補正版は接触基準を満たさなかったため採用しない。[別に少数の頂点を局所補正した試験](docs/validation/v077/trap-regional-axis2-stationary-clavicle-clearance-diagnostic-2026-12-17.json)では固定点をずらさず、17°と23°の静止姿勢で鎖骨・肩甲骨との接触を同じ0.100 mm基準で検査した。補正形の描画、自己交差、体積、連続動作は未確認。
+- 通常描画の筋肉メッシュは閉じておらず、この方式は体積の合格証拠にできない。次は既に検査に使っている閉じたメッシュを使い、姿勢が変わる間の形と接触を合わせて検証する。公開版と既存の本人限定版は変更なし。
+
 ## 12月17日 17:54 JST：めくれの原因候補と、別方式の未合格箇所
 
 - [14°・23°の前後比較](docs/validation/v077/trap-sparse-boundary-webkit-visual-2026-12-17.json)では、同じ骨位置で従来表示に肩端の浮きが見え、修正候補の静止画では目立たなかった。17〜20°内の[別のタッチ操作](docs/validation/v077/trap-refined-corridor-novel-in-band-trusted-replay-2026-12-17.json)も確認した14場面で候補の表示を維持。[姿勢を動かさず先読みする試験](docs/validation/v077/trap-refined-corridor-background-preparation-2026-12-17.json)では、骨と表示を変えず8姿勢を準備できた。真のタッチ操作の記録であり、連続画像と実機の合格ではない。
