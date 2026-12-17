@@ -1,0 +1,114 @@
+{
+  "scope": "Comparison of two unshipped test paths on the right upper trapezius; no clinical, physical-device, all-range or release approval.",
+  "affine": {
+    "shapeSHA": "81a1771a1a1912dcee097136246d93aefbf23fc1d2718406eb31f50d6d2d5edf",
+    "bounds": {
+      "elevationMaximum": 25,
+      "planeMaximum": 65,
+      "allowedSumOfDecreases": 0.8125
+    },
+    "areaDegreeSquared": 0.330078125,
+    "continuousMaterialTriangles": 102,
+    "splitStorageBand": [
+      0.95,
+      1.05
+    ],
+    "splitStorageBounds": [
+      0.9500000094803398,
+      1.0499999843869485
+    ],
+    "maximumLatestRingAnchorEnvelopeMm": 0.03799277808678553,
+    "verifiedPriorBoundaryGeometryRetained": true,
+    "evidence": [
+      {
+        "file": "trap-2d-ring-26-certified-volume.json",
+        "sha256": "92041e3c55ee2217444f6506f7978250f3a601229556dd58038703dcfdab273d"
+      },
+      {
+        "file": "trap-2d-ring-26-continuous-bones.json",
+        "sha256": "756dee37bbd1c221000c3c64e53316ce1bee26b1a5f310a15b8cdc66b49f0bb8"
+      },
+      {
+        "file": "trap-2d-ring-26-continuous-surface.json",
+        "sha256": "2b80ada7c4971e0716bb719b507d6eeacfd7366f8c0f638cb2f29bebf6fb712b"
+      },
+      {
+        "file": "trap-2d-ring-26-rig.json",
+        "sha256": "7cda55b69d0d39c90eebf1b42aef22cafc5a39b254072eb64c92e62cef0e5ef6"
+      },
+      {
+        "file": "trap-ring26-continuous-split-storage-volume.json",
+        "sha256": "b2f96b04d20e003dff2cd5dee746a3f8d6db3f920b385c6c6893e810eadd4f0c"
+      }
+    ]
+  },
+  "harmonicMeasured": {
+    "shapeSHA": "4877809457fbb9c8ba9d985bf8065e892855d6b4cbcb3dcedb8ee42201d2f201",
+    "sevenGeometryCertifiedTriangles": [
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63
+    ],
+    "actualWebKitMeasuredCases": 3,
+    "actualMatchedFrames": 24,
+    "attachments": 10616,
+    "maximumObservedAnchorDifferenceMm": 3.5576840011572263e-13,
+    "maximumObservedAffineControlAnchorDifferenceMm": 9.652392653261647e-05,
+    "correctedPixelDifferenceFromAffineAtMostOneChannelCodeAllCameras": true,
+    "evidence": [
+      {
+        "file": "trap-ring16-harmonic-seven-geometry-volume-check.json",
+        "sha256": "190772de9ab102c10d49e0b6de8bb8c7eefaeb99ec291a788233f864131d2d50"
+      },
+      {
+        "file": "trap-ring16-harmonic-refined-bone-contact.json",
+        "sha256": "f6bb2a3e89888e1dd070c4664ad562e600d73e8fc76e769b254f25a54d2b5cdc"
+      },
+      {
+        "file": "trap-ring16-harmonic-refined-surface.json",
+        "sha256": "bf3499392c4afd9137cf9fd359c92e491fdb2c5a4c5b0f49497053ada66fb789"
+      },
+      {
+        "file": "trap-exact-anchor-split-render-check/webkit/exact-anchor-verified-payloads.json",
+        "sha256": "a1a31e5080b44b4e06935e82889977f0d283171315b88373a7cc54af6e6ee291"
+      },
+      {
+        "file": "trap-exact-anchor-split-render-check/webkit/summary.json",
+        "sha256": "f1e566fab13070171cc13831f2496fe9a5cfe5014ad21ae4b4abe497f7c40793"
+      }
+    ]
+  },
+  "refinedExactAnchorCandidate": {
+    "shapeSHA": "c574895c272cfcc939a50e179b9e200f95f9a548c850cb81aca6fca73d8541f0",
+    "areaDeg2": 0.125,
+    "all74ContinuousVolumePass": true,
+    "matchingBrowserRun": false,
+    "boneContact": {
+      "status": "pass",
+      "receipt": {
+        "file": "trap-ring16-harmonic-witness-refined-bone-contact.json",
+        "sha256": "ba3289a6c18a2a988e222277a08b493abdfd97eb7b314fee0a45c6cd5091df85"
+      },
+      "notPassedCount": 0
+    },
+    "fullSelfCrossing": {
+      "status": "pass",
+      "receipt": {
+        "file": "trap-ring16-harmonic-witness-refined-surface.json",
+        "sha256": "ef818fb0ad986c6204ca6f02dcd53019f86146ab5eefb1f3d4092c6246b8ac01"
+      },
+      "notPassedCount": 0
+    },
+    "evidence": [
+      {
+        "file": "trap-ring16-harmonic-witness-refined-volume-check.json",
+        "sha256": "80bf880cfce0c5b9056fb931eee0b717843fa349a3ce2028e4b1ee0fb0573d3a"
+      }
+    ]
+  },
+  "releaseEligible": false
+}
