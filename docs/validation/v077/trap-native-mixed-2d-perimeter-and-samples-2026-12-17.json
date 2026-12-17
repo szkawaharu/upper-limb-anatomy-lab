@@ -1,0 +1,158 @@
+{
+  "scope": "Independent geometry diagnostics for one constrained 2-D joint triangle at the sampled mixed gesture. Volume is enclosed throughout 48 wedges. Continuous contact and crossings were checked only on the enclosing lines. Four other interior contact poses and the center were sampled, not a full interior contact/attachment proof. No visual, device, complete range or release claim.",
+  "shapeSha256": "97e4b8b72708599a11acff656c80e7f7a5b93227be2382ef48dd9c14259617ea",
+  "volumeEvidenceSha256": "d319337319d29d72bfd8a0aa568fae385604337a42c779d3f4982c0a17fa1a38",
+  "auxiliaryVerifiedEdge": {
+    "scope": "One continuous auxiliary line in the joint-space triangle, no claim about interior bone-contact or release.",
+    "jointEndpoints": [
+      [
+        23.0,
+        65.0
+      ],
+      [
+        24.0,
+        65.0
+      ]
+    ],
+    "exactAnchorsPerKnot": 10616,
+    "closedShapeSha256": "7c89bbfd927ce280de2da7c46b062dd076ea07768e45f7d8896f5d467b944542",
+    "rigBoundsSha256": "87155aae457e0be6129ebd19674d6cdf23f23016242375342ece7fda84c988d1",
+    "volumeEnclosure": [
+      0.9500065747115892,
+      1.0499943888360188
+    ],
+    "wedgeInteriorApproved": false,
+    "surfaceSummarySha256": "4b17f60cf6bcd74614063f80e8e05204cdde42509d4c3306bfbe9b8854049291",
+    "bone": {
+      "clavicle": {
+        "reportSha256": "31616aad5a44601fb47075e55625d2f156598bcd3799ad84edb704a2a07133cf",
+        "largestBoundMm": 0.09999934695652697
+      },
+      "scapula": {
+        "reportSha256": "d80ef6221529b5245eb868630a50fe2ae881493ad695d24434bb68c3448fdf78",
+        "largestBoundMm": 0.0999845453426702
+      }
+    },
+    "releaseEligible": false
+  },
+  "stationaryCenter": {
+    "pose": [
+      23.3125,
+      65.3125
+    ],
+    "receiptSha256": "bb0400dae3e6c220a866e27070663f4aa37404507351874fc833b129cfd707db",
+    "checks": [
+      {
+        "check": "clavicle",
+        "passed": true,
+        "combinedDepthUpperMm": 0.09999696113453795
+      },
+      {
+        "check": "scapula",
+        "passed": true,
+        "combinedDepthUpperMm": 0.09988407163543922
+      },
+      {
+        "check": "surface",
+        "passed": true
+      }
+    ]
+  },
+  "otherStationaryInteriorContacts": {
+    "receiptSha256": "530bfc38d9c21c7db1edadeefff5561be44e319c14379565fb3b655bc94a896b",
+    "samples": [
+      {
+        "wedge": 8,
+        "bone": "clavicle",
+        "pose": [
+          23.104166666666668,
+          65.45833333333333
+        ],
+        "combinedDepthBoundMm": 0.09999544016624753
+      },
+      {
+        "wedge": 8,
+        "bone": "scapula",
+        "pose": [
+          23.104166666666668,
+          65.45833333333333
+        ],
+        "combinedDepthBoundMm": 0.09995139265576519
+      },
+      {
+        "wedge": 20,
+        "bone": "clavicle",
+        "pose": [
+          23.291666666666664,
+          65.58333333333333
+        ],
+        "combinedDepthBoundMm": 0.09997757196292877
+      },
+      {
+        "wedge": 20,
+        "bone": "scapula",
+        "pose": [
+          23.291666666666664,
+          65.58333333333333
+        ],
+        "combinedDepthBoundMm": 0.09972869737622686
+      },
+      {
+        "wedge": 31,
+        "bone": "clavicle",
+        "pose": [
+          23.75,
+          65.125
+        ],
+        "combinedDepthBoundMm": 0.09999497471657315
+      },
+      {
+        "wedge": 31,
+        "bone": "scapula",
+        "pose": [
+          23.75,
+          65.125
+        ],
+        "combinedDepthBoundMm": 0.09995860605063783
+      },
+      {
+        "wedge": 40,
+        "bone": "clavicle",
+        "pose": [
+          23.416666666666664,
+          65.10416666666667
+        ],
+        "combinedDepthBoundMm": 0.09998774754906531
+      },
+      {
+        "wedge": 40,
+        "bone": "scapula",
+        "pose": [
+          23.416666666666664,
+          65.10416666666667
+        ],
+        "combinedDepthBoundMm": 0.09998999495706827
+      }
+    ]
+  },
+  "sampledAttachments": {
+    "receiptSha256": "72ba6a439d84f43de281a7d6d191227ed65c3a2abdfc5978c28b438e649bc907",
+    "samples": 1344,
+    "maximumObservedDifferenceMm": 0.0017915200484924555,
+    "witness": {
+      "wedge": 31,
+      "weights": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "pose": [
+        23.65625,
+        65.15625
+      ],
+      "vertex": 13
+    }
+  },
+  "full2dBoneContactVerified": false,
+  "releaseEligible": false
+}
