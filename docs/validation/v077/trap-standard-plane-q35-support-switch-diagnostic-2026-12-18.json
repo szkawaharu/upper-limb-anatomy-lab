@@ -1,0 +1,32 @@
+{
+  "scope": "Unaccepted q35 solver diagnostic. Never a shape, physical accuracy, or release acceptance.",
+  "angle": 46.9296875,
+  "acceptedParentRawSHA": "12a429ce53542b6e10698ded715cec7155adbbeec69774d7fa96df936252726f",
+  "observedFullTrial": {
+    "rawVolumeProposalMaxBeforeShellProjection": 0.0000025014612373697176,
+    "localShellProposalDeficitMm": 0.000013832322040208817,
+    "rawVolumeProposalMaxAfterShellProjection": 0.00007243186304428662,
+    "shellProjectionMaxDisplacementMm": 0.00000914127033270365,
+    "worstTet": 59025
+  },
+  "explanation": "A one-active-support-pair derivative can omit support changes when the extremizing vertex switches. Separate shell projection also redistributes local volume error; all support-pair proposal rows and coupled correction prevent this specific omission without changing independent proof.",
+  "researchModule": "research/trap-validation/2026-12-18-support-switch/sat_support_pair_rows.py",
+  "moduleSHA": "9c701b46597789d3beba3e64c1f76d1c0af6160f770844a92ce2646cfafa1722",
+  "syntheticRegression": {
+    "directionalDerivatives": 3000,
+    "maxScaledError": 7.72e-10,
+    "supportSwitchCasePassed": true
+  },
+  "pinnedTrialDerivativeCheck": {
+    "rows": 928,
+    "maxAbsoluteError": 4.465115854834778e-8,
+    "maxScaledError": 2.889352803442706e-8
+  },
+  "allPairProposalObserved": {
+    "maxVolumeResidual": 0.0000019761645689841956,
+    "localShellDeficit": 0,
+    "independentGeometryPass": false
+  },
+  "thresholdsUnchanged": true,
+  "releaseEligible": false
+}
