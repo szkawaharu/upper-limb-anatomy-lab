@@ -87,5 +87,5 @@ export async function createLinearChunkProvider({manifestSHA,sourcePathSHA,indep
   const k=bracket(q);if(!k)return null;const i=indexToChunk[k.lo],j=indexToChunk[k.hi];if(!cache.has(i)||!cache.has(j))return null;
   const x=touch(i,cache.get(i)),y=touch(j,cache.get(j));return pose(k,x,y);
  }
- return Object.freeze({loadPose,peekPose,stats:()=>({cachedChunks:cache.size,pendingChunks:pending.size,supportedRange:[a[0],a.at(-1)],coordinateCount:n,faces:f.length,researchOnly:true})});
+ return Object.freeze({loadPose,peekPose,supportsPose:q=>bracket(q)!==null,stats:()=>({cachedChunks:cache.size,pendingChunks:pending.size,supportedRange:[a[0],a.at(-1)],coordinateCount:n,faces:f.length,researchOnly:true})});
 }
