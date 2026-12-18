@@ -1,0 +1,234 @@
+{
+  "scope": "Rejected unshipped half-step trial; original preliminary and frozen storage bounds passed but independent surface screen did not.",
+  "releaseEligible": false,
+  "candidateSHA": "0d1c4ea46085a26f98cc708a5918fe5a38e3bb25fa8e92f122ca7c48ba2f9765",
+  "preliminary": {
+    "candidateSHA": "1ca98a796f8c03941ae3ebd1b4e7646975b6ad203e4be50dfabe6f80cb06b036",
+    "rigSHA": "3aafb51f60cc63091f459258968a0d9c74251316fd2e4d15fd192fe9cd3c3655",
+    "earlierPathSHA": "20e740dfcb285c6b14ca9d9821180209723dce03f8964e061d7ed6d88d085494",
+    "scope": "Separate next-angle research path with unchanged prior knots. Both original prelims passed; independent checks pending.",
+    "releaseEligible": false,
+    "jointCandidateSHA": "0d1c4ea46085a26f98cc708a5918fe5a38e3bb25fa8e92f122ca7c48ba2f9765",
+    "sourceQ35SHA": "c1843ce5b471030f941df993f217ec633f651fc8304a68e27bd4151890c7eae1",
+    "preliminaryBounds": [
+      [
+        0.9500000000000015,
+        1.049999999999999
+      ],
+      [
+        0.9500000000000001,
+        1.0499999999999992
+      ]
+    ],
+    "maxMidChangeMm": 1.5711163225672956e-09,
+    "originalQ36PathSHA": "5f5541bbd6e9acfa3951bc038d27714594001248d236bef90cd2a51614c04f0c",
+    "maxFreeMovementMm": 3.800478921047495e-09,
+    "previousIntervalPreliminary": [
+      0.9500000000000779,
+      1.0499999999998235
+    ],
+    "q37Bounds": [
+      0.9500000000000024,
+      1.049999999999952
+    ],
+    "originalQ37PathSHA": "7e934e01d99e93b7993f68f1c55b94fd14ea23fc916380aba038d426d85a3964",
+    "halfBounds": [
+      0.9500000000000115,
+      1.049999999999995
+    ],
+    "originalHalfPathSHA": "42fc2f9856f6d733073a54b574293a08b7fef9804cfa2a9dbf97721feaa480c2",
+    "nextBounds": [
+      0.9500000000000057,
+      1.0499999999999998
+    ],
+    "originalDirectPathSHA": "facb9f0d99d76fc7151504035d689f3debb80165db52838beb614ea71d666aa6"
+  },
+  "independentSummarySHA": "63f9270d99e4481e460c1c2a2baa86566ef080093618dcafd97f0d5fd1e3a698",
+  "independent": {
+    "inheritedExactIntervals": 41,
+    "newlyAuditedIntervals": 2,
+    "scope": "Sampled renderer not implied by independent shape proof. Right default plane 0, 46\u219247 only. Frozen calibrated start and unchanged thresholds.",
+    "shapeSHA": "1ca98a796f8c03941ae3ebd1b4e7646975b6ad203e4be50dfabe6f80cb06b036",
+    "rigSHA": "3aafb51f60cc63091f459258968a0d9c74251316fd2e4d15fd192fe9cd3c3655",
+    "splitVolumeProofSHa": "b97d72bfca3d80c70bf389843839f92472288083b15056e6233f9a92144bd73a",
+    "exactOriginalEndpoint": false,
+    "originalQ39ParentAdjusted": true,
+    "fixedAttachVerticesAtKnots": 10616,
+    "counts": {
+      "clavicle": 43,
+      "scapula": 43,
+      "surface": 42
+    },
+    "failed": [
+      [
+        "surface",
+        42
+      ]
+    ],
+    "allIndependentGeometryChecksPassed": false,
+    "releaseEligible": false
+  },
+  "surfaceFailed": {
+    "passed": false,
+    "nonadjacent": {
+      "nonadjacentSweptAabbCandidates": 100001,
+      "sharedFeaturePairsExcluded": 308665,
+      "intervalTests": 100013,
+      "maxDepth": 3,
+      "minCertifiedProjectionGapMm": 3.931961323172528e-05,
+      "unresolvedCount": 2,
+      "unresolved": [
+        {
+          "pair": [
+            36101,
+            36106
+          ],
+          "interval": [
+            0.875,
+            1.0
+          ],
+          "depth": 3,
+          "midpointGapMm": -1.4852676760754302e-05,
+          "reason": "midpoint-not-separated"
+        },
+        {
+          "pair": [
+            36102,
+            36106
+          ],
+          "interval": [
+            0.875,
+            1.0
+          ],
+          "depth": 3,
+          "midpointGapMm": -1.4852676760712669e-05,
+          "reason": "midpoint-not-separated"
+        }
+      ],
+      "allNonadjacentPairsSeparatedByScreen": false,
+      "numericalMarginMm": 1e-08,
+      "motion": "linear vertex interpolation only",
+      "exactArithmeticCertified": false,
+      "sharedFeatureMotionCertified": false
+    },
+    "shared": {
+      "groups": [
+        {
+          "sharedVertexCount": 1,
+          "pairs": 239062,
+          "unresolvedCount": 2,
+          "unresolved": [
+            {
+              "pair": [
+                36104,
+                36106
+              ],
+              "interval": [
+                0.924072265625,
+                0.92431640625
+              ],
+              "depth": 12
+            },
+            {
+              "pair": [
+                36106,
+                36107
+              ],
+              "interval": [
+                0.924072265625,
+                0.92431640625
+              ],
+              "depth": 12
+            }
+          ],
+          "intervalTests": 239116,
+          "maxDepth": 12,
+          "minCertifiedMarginMm": 3.137097131372668e-08
+        },
+        {
+          "sharedVertexCount": 2,
+          "pairs": 69603,
+          "unresolvedCount": 0,
+          "unresolved": [],
+          "intervalTests": 69603,
+          "maxDepth": 0,
+          "minCertifiedMarginMm": 0.00036216678831522476
+        }
+      ],
+      "allSharedPairsSeparatedBeyondSharedFeature": false,
+      "numericalMarginMm": 1e-08,
+      "exactArithmeticCertified": false,
+      "motion": "linear vertex interpolation only"
+    },
+    "shapeSHA": "1ca98a796f8c03941ae3ebd1b4e7646975b6ad203e4be50dfabe6f80cb06b036",
+    "rigSHA": "3aafb51f60cc63091f459258968a0d9c74251316fd2e4d15fd192fe9cd3c3655",
+    "kind": "surface",
+    "interval": 42,
+    "angles": [
+      46.984375,
+      46.9921875
+    ]
+  },
+  "newWedgeProposal": {
+    "failedPairs": [
+      [
+        36101,
+        36106
+      ],
+      [
+        36102,
+        36106
+      ],
+      [
+        36104,
+        36106
+      ],
+      [
+        36106,
+        36107
+      ]
+    ],
+    "wedgeIds": [
+      4943,
+      5270,
+      4640,
+      5272
+    ],
+    "parentGapMm": 0.0010380346554684872,
+    "rejectedEndGapMm": -8.510809635405184e-05,
+    "proposalGoalMm": 0.000196,
+    "scope": "Unshipped model proposal; not an independent pass.",
+    "variants": {
+      "all": {
+        "gap": 0.000195999999164878,
+        "metric": [
+          0.0016684811506173514,
+          81,
+          0.00030129882056570694
+        ],
+        "maxShiftMm": 0.00019880714585263976,
+        "sha": "5d98d0bc5be85d7cd8ec8002000f79a5b3146116eab06c8212d8c4aa2423be2c"
+      },
+      "point": {
+        "gap": 0.00019600000000035396,
+        "metric": [
+          0.0014064348184776865,
+          67,
+          9.154846061708778e-05
+        ],
+        "maxShiftMm": 0.00028110809635440673,
+        "sha": "779424ae62131aef93f3e08f490b136893a6a1025d5e11cf32ebf6ec64076387"
+      },
+      "plane": {
+        "gap": 0.00019600000000030064,
+        "metric": [
+          0.002301483438281293,
+          81,
+          0.000809534497130252
+        ],
+        "maxShiftMm": 0.0003063089834865439,
+        "sha": "20302b6640dc55447660bd5fe9ff157caf882f5d33bd8194a31802e99a84ef90"
+      }
+    }
+  }
+}
