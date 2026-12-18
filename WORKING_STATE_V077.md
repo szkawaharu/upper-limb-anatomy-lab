@@ -1,5 +1,12 @@
 # v0.77 筋変形根本改修 — 開発開始
 
+## 12月18日 20:43 JST：現在の合格経路を無損失圧縮し、試験描画に接続
+
+- [24通りの圧縮比較](docs/validation/v077/trap-standard-plane-q37-path-package-comparison-2026-12-18.json)：46–46.953125°の41節点、約22.8 MBのFloat64座標をXOR・バイト並び替え・gzipで約11.0 MB（11分割）に可逆圧縮。1分割の最大圧縮サイズ約1.09 MB、最大展開サイズ約2.23 MB。三角形索引は別の固定データ。実機の速度・アプリ全体容量の測定値ではない。
+- [検証付き分割ローダー](scripts/trap_linear_path_chunk_provider.mjs)を研究用として実装。マニフェスト・圧縮・展開・復号のハッシュ確認、2分割キャッシュ、合格範囲外や異なる肩条件の拒否を[Nodeで81姿勢の全座標一致と異常系](docs/validation/v077/trap-standard-plane-q37-path-package-node-proof-2026-12-18.json)で確認。[WebKit iPhoneエミュレーション](docs/validation/v077/trap-standard-plane-q37-path-package-webkit-proof-2026-12-18.json)も81姿勢の全座標一致を6回の新規ページに分けて確認。単一ページの長い検査は途中で待機したため、長時間のロード安定性は未確定。
+- [実際の試験画面へ分割データを接続](docs/validation/v077/trap-standard-plane-q37-lazy-package-render-crosscheck-2026-12-18.json)。認証済みの研究形状を対象に2分割を読み込み、骨格の実際の状態が一致する場合だけ補間を表示。背面・斜めの36枚が従来の検査画像と全画素一致。製品への組み込み、公開・実機・全方向の検査はまだ行っていない。
+- 次の46.96875°は固定基準のまま補正中。公開版・本人限定版は変更なし。
+
 ## 12月18日 20:26 JST：46.953125°まで試験描画でもめくれ抑制を確認
 
 - [中間点を含む校正付着の検査](docs/validation/v077/trap-standard-plane-q37-direct-chord-attachment-2026-12-18.json)29姿勢でモデル内の最大ずれ約4.28×10⁻⁸ mm、弦の保守的上界1.89×10⁻⁷ mm。節点は固定付着完全一致。
