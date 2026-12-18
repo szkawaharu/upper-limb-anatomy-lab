@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {createHash,webcrypto} from 'node:crypto';
+import {createLinearChunkProvider} from './trap_linear_path_chunk_provider.mjs';
+import {createVerifiedPoseFrameCoordinator} from './trap_pose_frame_coordinator.mjs';
+const dir=process.argv[2]??'q58-linear-path-package-0400',checks=JSON.parse(await fs.readFile(dir+'/checks.json','utf8'));
+const H=x=>createHash('sha256').update(x).digest('hex'),shaV=v=>H(Buffer.from(v.buffer,v.byteOffset,v.byteLength));
+let reads=0,active=0,peak=0;
+const provider=await createLinearChunkProvider({manifestSHA:checks.manifestSHA,sourcePathSHA:checks.sourcePathSHA,independentSHA:checks.independentSHA,cryptoImpl:webcrypto,load:async(name,max)=>{active++;peak=Math.max(peak,active);try{await new Promise(r=>setTimeout(r,15));const b=await fs.readFile(dir+'/'+name);assert(b.length<=max);reads++;return b}finally{active--}}});
+const samples=checks.samples;
+const manifest=JSON.parse(await fs.readFile(dir+'/manifest.json','utf8')),j=manifest.chunks[0].first+manifest.chunks[0].count-1;
+const cross=samples.find(r=>r.angle===(manifest.angles[j]+manifest.angles[j+1])/2);assert(cross&&!cross.exact);
+const mate={q:[0,0,0,1],p:[0,0,0],rest:[0,0,0]},base={side:'right',fieldSignature:'fnv1a32-6fa804f7',scale:.00555,backend:'validated-field',regularRenderer:true,sync:true,plane:0,axial:0,neck:0,actualClavicle:mate,calibratedClavicle:mate,actualScapula:mate,calibratedScapula:mate};
+function q(r){return {...base,elevation:r.angle}}
+const commits=[],busy=[],errors=[],c=createVerifiedPoseFrameCoordinator({provider,commit:f=>commits.push(f),onBusy:v=>busy.push(v),onError:e=>errors.push(e)});
+const req=r=>c.request({query:q(r),skeletonState:{elevation:r.angle,frameTag:String(r.angle)}});
+const idle=async()=>{const t=Date.now()+15000;while(c.state().busy||c.state().pumpRunning){assert(Date.now()<t);await new Promise(r=>setTimeout(r,10));}};
+const check=(f,r)=>{assert.equal(f.mode,'verified');assert.equal(f.skeletonState.elevation,r.angle);assert.equal(f.query.elevation,r.angle);assert.equal(shaV(f.geometry.vertices),r.sha);assert.equal(shaV(f.geometry.faces),checks.facesSHA);assert.equal(f.geometry.exactKnot,r.exact)};
+const first=samples[0],last=samples.at(-1),mid=samples[Math.floor(samples.length/2)],adj=samples.at(-2);
+req(first);await idle();check(commits.at(-1),first);
+const n=commits.length;req(last);req(mid);assert.equal(commits.length,n);await idle();assert.equal(commits.length,n+1);check(commits.at(-1),mid);
+req(last);req(adj);await idle();check(commits.at(-1),adj);
+req(cross);await idle();check(commits.at(-1),cross);
+const before=reads;assert.equal(c.request({query:{...base,elevation:59},skeletonState:{elevation:59}}).status,'ordinary-unsupported');assert.equal(commits.at(-1).geometry,null);await idle();assert.equal(reads,before);
+assert.equal(errors.length,0);assert(provider.stats().cachedChunks<=2);assert(peak<=2);c.dispose();
+console.log(JSON.stringify({scope:'Real lossless q58 research asset through atomic pose coordinator, Node not phone; no product activation.',sourcePathSHA:checks.sourcePathSHA,commits:commits.map(f=>({angle:f.query.elevation,mode:f.mode})),allVerifiedCommitsBitExact:true,latestWins:true,crossChunkInterpolationBitExact:true,noUnsupportedRead:true,peakConcurrentAssetReads:peak,cacheChunks:provider.stats().cachedChunks,releaseEligible:false}));
