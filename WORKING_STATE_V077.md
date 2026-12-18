@@ -1,5 +1,11 @@
 # v0.77 筋変形根本改修 — 開発開始
 
+## 12月18日 20:26 JST：46.953125°まで試験描画でもめくれ抑制を確認
+
+- [中間点を含む校正付着の検査](docs/validation/v077/trap-standard-plane-q37-direct-chord-attachment-2026-12-18.json)29姿勢でモデル内の最大ずれ約4.28×10⁻⁸ mm、弦の保守的上界1.89×10⁻⁷ mm。節点は固定付着完全一致。
+- [試験表示の比較](docs/validation/v077/trap-standard-plane-q37-direct-visual-interpolation-2026-12-18.json)：46.94921875°の補間中間角と46.953125°を含む7点で肩端の隆起を抑制。背面856→261画素、斜め788→556画素、新しい中間角でも背面261・斜め555画素。旧5角度の20枚が前回と完全一致。往復15場面×2視点×2モードと外側の未対応46.95703125°を比較し、外側は旧表示に一致。固定視点・試験用刻みの確認であり、通常整数47°や実機・全範囲の外観連続性はまだ未達。
+- 次の46.96875°候補は、整数47°の未合格研究形状を初期値に活用。別の最大残差優先案で5.34×10⁻⁵→約2.10×10⁻⁵まで減らしたが、未合格。先の直接47°候補も元の基準では未合格のため採用しない。公開版・本人限定版は変更なし。
+
 ## 12月18日 20:23 JST：46.953125°も形状検査に合格、補間描画を実装検証
 
 - [試験用の補間処理](scripts/trap_linear_material_path.mjs)を分離実装。[単体検査](scripts/test_trap_linear_material_path.mjs)で範囲外・異なる平面や軸回旋などを拒否し、元配列を不変に保持。21姿勢×69,561座標で[独立形状の事前計算と完全一致](docs/validation/v077/trap-standard-plane-half-runtime-interpolation-crosscheck-2026-12-18.json)。3つの節点から描画時に中間形状を計算する試験実装は、WebKitの[既存補間試験76枚と全画素一致](docs/validation/v077/trap-standard-plane-half-dynamic-runtime-render-crosscheck-2026-12-18.json)。製品への組み込みや公開は未実施。
