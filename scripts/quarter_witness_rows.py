@@ -29,7 +29,9 @@ if __name__=='__main__':
     x=rng.normal(size=(N*4,3));z=x+.1*rng.normal(size=x.shape)
     den=np.ones(N);a=rng.uniform(0,.8,N);b=a+rng.uniform(0,.2,N);c=rng.integers(0,4,N)
     L,R=controls_grad(x,z,T,den,a,b,c)
-    from swept_bernstein_witness_1743 import cubic_controls_from_samples
+    def cubic_controls_from_samples(p0,p1,p2,p3):
+        return np.stack([p0,(18*p1-9*p2-5*p0+2*p3)/6,
+                         (18*p2-9*p1+2*p0-5*p3)/6,p3])
     def val(x,z,t):
         p=x[T]+t[:,None,None]*(z[T]-x[T])
         return np.linalg.det(p[:,1:]-p[:,:1])
