@@ -1,0 +1,204 @@
+{
+  "scope": "Research-only anatomy verification, not actual device or release acceptance.",
+  "accepted": {
+    "inheritedExactIntervals": 73,
+    "newlyAuditedIntervals": 1,
+    "scope": "Sampled renderer not implied by independent shape proof. Right default plane 0, 46→53.25 only. Frozen calibrated start and unchanged thresholds.",
+    "shapeSHA": "4237de55eff934ec3276a88acc4b57001be6fb733462f137ec82f4861f112d4b",
+    "rigSHA": "d2e9720ae8cbbe42764e9f559c4c87c46ab48ae05b5bfe31d996fd1d87534fe8",
+    "splitVolumeProofSHa": "12c5bede468675f5eb242c1d7a6e599f0257e06d3751171392eda416faf8e5fe",
+    "exactOriginalEndpoint": false,
+    "originalParentAdjusted": false,
+    "fixedAttachVerticesAtKnots": 10616,
+    "counts": {
+      "clavicle": 74,
+      "scapula": 74,
+      "surface": 74
+    },
+    "failed": [],
+    "allIndependentGeometryChecksPassed": true,
+    "releaseEligible": false
+  },
+  "proofSHA": "5770227d779db461ebd606a17c928ecd1d62e2845fa3b21277c184273124865a",
+  "rejected": {
+    "inheritedExactIntervals": 73,
+    "newlyAuditedIntervals": 1,
+    "scope": "Sampled renderer not implied by independent shape proof. Right default plane 0, 46→53.25 only. Frozen calibrated start and unchanged thresholds.",
+    "shapeSHA": "51dd733599f65ccec59becfad07040fc1178048fe3bd804e9a6bea3c93d40286",
+    "rigSHA": "d2e9720ae8cbbe42764e9f559c4c87c46ab48ae05b5bfe31d996fd1d87534fe8",
+    "splitVolumeProofSHa": "f1e6d3945895b0b1e51dd43948982933ea96d3ead796e930e894ef3c3ba60c6e",
+    "exactOriginalEndpoint": false,
+    "originalParentAdjusted": false,
+    "fixedAttachVerticesAtKnots": 10616,
+    "counts": {
+      "clavicle": 74,
+      "scapula": 74,
+      "surface": 73
+    },
+    "failed": [
+      [
+        "surface",
+        73
+      ]
+    ],
+    "allIndependentGeometryChecksPassed": false,
+    "releaseEligible": false
+  },
+  "rejectedSurface": {
+    "passed": false,
+    "nonadjacent": {
+      "nonadjacentSweptAabbCandidates": 106421,
+      "sharedFeaturePairsExcluded": 308665,
+      "intervalTests": 107517,
+      "maxDepth": 6,
+      "minCertifiedProjectionGapMm": 4.287974486594237e-8,
+      "unresolvedCount": 4,
+      "unresolved": [
+        {
+          "pair": [
+            37803,
+            38180
+          ],
+          "interval": [
+            0,
+            1
+          ],
+          "depth": 0,
+          "midpointGapMm": -0.0018953295368469014,
+          "reason": "midpoint-not-separated"
+        },
+        {
+          "pair": [
+            37803,
+            38184
+          ],
+          "interval": [
+            0,
+            1
+          ],
+          "depth": 0,
+          "midpointGapMm": -0.0018953295368469014,
+          "reason": "midpoint-not-separated"
+        },
+        {
+          "pair": [
+            38179,
+            38180
+          ],
+          "interval": [
+            0,
+            1
+          ],
+          "depth": 0,
+          "midpointGapMm": -0.001895329536846846,
+          "reason": "midpoint-not-separated"
+        },
+        {
+          "pair": [
+            38179,
+            38184
+          ],
+          "interval": [
+            0,
+            1
+          ],
+          "depth": 0,
+          "midpointGapMm": -0.001895329536846846,
+          "reason": "midpoint-not-separated"
+        }
+      ],
+      "allNonadjacentPairsSeparatedByScreen": false,
+      "numericalMarginMm": 1e-8,
+      "motion": "linear vertex interpolation only",
+      "exactArithmeticCertified": false,
+      "sharedFeatureMotionCertified": false
+    },
+    "shared": {
+      "groups": [
+        {
+          "sharedVertexCount": 1,
+          "pairs": 239062,
+          "unresolvedCount": 0,
+          "unresolved": [],
+          "intervalTests": 241184,
+          "maxDepth": 8,
+          "minCertifiedMarginMm": 3.0088017197518746e-7
+        },
+        {
+          "sharedVertexCount": 2,
+          "pairs": 69603,
+          "unresolvedCount": 0,
+          "unresolved": [],
+          "intervalTests": 69723,
+          "maxDepth": 4,
+          "minCertifiedMarginMm": 0.000008871984314416753
+        }
+      ],
+      "allSharedPairsSeparatedBeyondSharedFeature": true,
+      "numericalMarginMm": 1e-8,
+      "exactArithmeticCertified": false,
+      "motion": "linear vertex interpolation only"
+    },
+    "shapeSHA": "51dd733599f65ccec59becfad07040fc1178048fe3bd804e9a6bea3c93d40286",
+    "rigSHA": "d2e9720ae8cbbe42764e9f559c4c87c46ab48ae05b5bfe31d996fd1d87534fe8",
+    "kind": "surface",
+    "interval": 73,
+    "angles": [
+      53,
+      53.25
+    ]
+  },
+  "acceptedSurface": {
+    "passed": true,
+    "nonadjacent": {
+      "nonadjacentSweptAabbCandidates": 106421,
+      "sharedFeaturePairsExcluded": 308665,
+      "intervalTests": 107463,
+      "maxDepth": 7,
+      "minCertifiedProjectionGapMm": 3.166235884588531e-8,
+      "unresolvedCount": 0,
+      "unresolved": [],
+      "allNonadjacentPairsSeparatedByScreen": true,
+      "numericalMarginMm": 1e-8,
+      "motion": "linear vertex interpolation only",
+      "exactArithmeticCertified": false,
+      "sharedFeatureMotionCertified": false
+    },
+    "shared": {
+      "groups": [
+        {
+          "sharedVertexCount": 1,
+          "pairs": 239062,
+          "unresolvedCount": 0,
+          "unresolved": [],
+          "intervalTests": 240780,
+          "maxDepth": 8,
+          "minCertifiedMarginMm": 1.7690144181112255e-8
+        },
+        {
+          "sharedVertexCount": 2,
+          "pairs": 69603,
+          "unresolvedCount": 0,
+          "unresolved": [],
+          "intervalTests": 69709,
+          "maxDepth": 4,
+          "minCertifiedMarginMm": 0.000001702830103855364
+        }
+      ],
+      "allSharedPairsSeparatedBeyondSharedFeature": true,
+      "numericalMarginMm": 1e-8,
+      "exactArithmeticCertified": false,
+      "motion": "linear vertex interpolation only"
+    },
+    "shapeSHA": "4237de55eff934ec3276a88acc4b57001be6fb733462f137ec82f4861f112d4b",
+    "rigSHA": "d2e9720ae8cbbe42764e9f559c4c87c46ab48ae05b5bfe31d996fd1d87534fe8",
+    "kind": "surface",
+    "interval": 73,
+    "angles": [
+      53,
+      53.25
+    ]
+  },
+  "canonicalProposalSHA": "d2abc8ed040d627057cbb10faf45d6778fd368d09630b669909fa171865562ef",
+  "releaseEligible": false
+}
