@@ -1,5 +1,11 @@
 # v0.77 筋変形根本改修 — 開発開始
 
+## 12月18日 20:23 JST：46.953125°も形状検査に合格、補間描画を実装検証
+
+- [試験用の補間処理](scripts/trap_linear_material_path.mjs)を分離実装。[単体検査](scripts/test_trap_linear_material_path.mjs)で範囲外・異なる平面や軸回旋などを拒否し、元配列を不変に保持。21姿勢×69,561座標で[独立形状の事前計算と完全一致](docs/validation/v077/trap-standard-plane-half-runtime-interpolation-crosscheck-2026-12-18.json)。3つの節点から描画時に中間形状を計算する試験実装は、WebKitの[既存補間試験76枚と全画素一致](docs/validation/v077/trap-standard-plane-half-dynamic-runtime-render-crosscheck-2026-12-18.json)。製品への組み込みや公開は未実施。
+- [46.953125°の独立検査](docs/validation/v077/trap-standard-plane-q37-direct-joint-independent-2026-12-18.json)：体積補正をほぼ終えた単一要素で、局所分離の提案用上乗せが再び形を動かしていた。上乗せだけを5×10⁻⁹→1×10⁻¹² mmとし、元の分離基準・厳密予備検査・独立合格基準を変えずに前後2区間を合格。先行39節点と10,616固定付着点を維持。体積・鎖骨肩甲骨接触・表面分離40区間に合格。旧合格経路は保存。
+- 実際の試験表示を追加確認中。通常整数47°・実機・全可動域の合格は未達。公開版と本人限定版は未変更。
+
 ## 12月18日 20:08 JST：節点だけでなく間の線形補間も画面で確認
 
 - [固定付着の補間検査](docs/validation/v077/trap-standard-plane-half-chord-attachment-samples-2026-12-18.json)：独立39区間の合格形状を保持。46.92578125〜46.9453125°の1/1024°刻み21姿勢で正確な校正骨格と比較し、節点では固定付着完全一致、中間点の最大ずれ約1.07×10⁻⁸ mm、保守的な弦近似上界5.56×10⁻⁸ mm。これはモデル内の数値で医学的な実測精度ではない。
