@@ -1,0 +1,48 @@
+{
+  "scope": "Numerical seed comparison only on frozen accepted 59.0625, target59.125; no shape accepted and no claim that projected velocity converges faster.",
+  "sourceSHA": "42241074857ed1ec3ee82629dfd07eb94e9d973d969ab88070f98360f1c644c7",
+  "sameRigSHA": "fc9c6fd75f3e31116aa5d72fe58a625b3277dd0bb1e904e22c8192d209f03932",
+  "sameWedgesSHA": "952bb5cb8bb14f602920248a8df48f9c43fc0259e031ed4a3e79e6a7037ba43e",
+  "seedEvidenceSHA": "6dc175319b2a5b54cb11262a2505282e6981bca742200c4cfef78f0e5d9fa833",
+  "seedEvidence": {
+    "scope": "Separate numerical proposals; not independent acceptance.",
+    "acceptedParentSHA": "3658b29f3309f2cd3071e99e2b8d7b203bef31ad0971b88aaa0000f2b7cbea42",
+    "target": 59.125,
+    "results": {
+      "harmonic": {
+        "file": "adapt0630-research-lp-59p125-0700-seed-harmonic.npz",
+        "sha": "cff404bbc75d0e3c18cf4e83f01671b64a621b8dae55127506ca1402207e4d22",
+        "metric": {
+          "peak": 0.03525843612452095,
+          "count": 12368,
+          "weighted": 1.0229895667527091,
+          "cert": null
+        }
+      },
+      "lp-velocity": {
+        "file": "adapt0630-research-lp-59p125-0700-guard-lp-velocity.npz",
+        "sha": "053393e5c4d2f77bc5c4b69b6a000ab3eb6b21581de302dcb8ace97805856724",
+        "metric": {
+          "peak": 0.07164059952874169,
+          "count": 6132,
+          "weighted": 0.20540032225882576,
+          "cert": null
+        }
+      },
+      "lp-velocity-half": {
+        "file": "adapt0630-research-lp-59p125-0700-guard-lp-velocity-half.npz",
+        "sha": "09aa39b37f48c8ea6c889683b0ab3dbb2eec877d674ff5baf94119b188a6931b",
+        "metric": {
+          "peak": 0.23703173050673787,
+          "count": 4604,
+          "weighted": 0.7889368553107806,
+          "cert": null
+        }
+      }
+    },
+    "chosenForSearch": "lp-velocity",
+    "releaseEligible": false
+  },
+  "decision": "Lower composite score but higher local peak. No canonical adoption; do not infer independent acceptance."
+}
+
