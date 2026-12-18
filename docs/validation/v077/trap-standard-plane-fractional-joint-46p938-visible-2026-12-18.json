@@ -1,0 +1,48 @@
+{
+  "freshControlSummarySHA": "deecad8913396f85ce8f8c35f2a5fee2aff21da85b01b278e7aeeee48c5a6d53",
+  "scope": "Same-coordinate trusted controls and trial captured on a fresh browser. Test-only fractional slider resolution 1/256 degree (not a product slider change). Trusted key events at the two independently checked knots 46.9296875\u00b0 and 46.9375\u00b0, and ordinary fallback at the unbound 46.93359375\u00b0 and 46.94140625\u00b0, outbound and returning. Sampled right shoulder ordinary renderer with same bones, other muscles and camera. No ordinary integer 47\u00b0, physical touch, continuous-appearance, anatomic precision or deployed change.",
+  "fixedCamera": true,
+  "matchedBonesAndOtherMuscleState": true,
+  "allNewGeometryPins": {
+    "fractional": {
+      "pathSHA": "3fee5687bb7508e75256eaaa30024f8e5c8eea9cb0053ebf9767db82eeecd2c2",
+      "auditSHA": "78257fabcb6589df854f73c9f3f17f03a2d54a8538476d1ef7065947a0e44bd3"
+    }
+  },
+  "cases": [
+    {
+      "view": "back",
+      "previousLimit": 46,
+      "newLimit": 46.9375,
+      "outsideCompared": true,
+      "trustedPairsPerMode": 7,
+      "reciprocalSameAnglePixelExact": true,
+      "indexShaByMode": {
+        "prior": "7884a4e688a84acee90257697c62f82459c148d8eaaec2443ad054e36e9e9ac9",
+        "bridge": "3c24ef1ee74371f4f9415e63d83facfa49bc4e748aca71e085eccf5ffcd2078a"
+      }
+    },
+    {
+      "view": "oblique",
+      "previousLimit": 46,
+      "newLimit": 46.9375,
+      "outsideCompared": true,
+      "trustedPairsPerMode": 7,
+      "reciprocalSameAnglePixelExact": true,
+      "indexShaByMode": {
+        "prior": "e866ecdc11aafeef093d5ea5c920c241c1d20fa54ed985931a020bb6d8db6cb4",
+        "bridge": "6167b49b9e1df2239519a6a646e646c26264deaf6ecbd0d41d2a81487423a840"
+      }
+    }
+  ],
+  "releaseEligible": false,
+  "visualReview": {
+    "back": "Compared both new knots: raised shoulder edge in ordinary control is suppressed in both trial frames.",
+    "oblique": "Same local raised shoulder edge is suppressed at both new knots; skeletal and other muscle state matched.",
+    "comparisonSHA": {
+      "back": "f631cf355dbada988c56d317f1284f170312f67a204b0b3f0221bf855cf2fab2",
+      "oblique": "8161c4ddda4652cc3766adfd3b5091ad5074ad735a5971910e9d59717b58d6ab"
+    },
+    "limitations": "Only sampled still frames. Unbound intermediate 46.93359375 and outside 46.94140625 intentionally remain ordinary fallback in this research harness; do not infer smooth full movement or publish."
+  }
+}
