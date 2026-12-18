@@ -1,5 +1,12 @@
 # v0.77 筋変形根本改修 — 開発開始
 
+## 12月18日 20:50 JST：46.96875°と中間角のめくれ抑制を確認
+
+- [独立形状検査](docs/validation/v077/trap-standard-plane-q38-direct-independent-2026-12-18.json)：前40節点と固定付着10,616点を保ち、前の終点の自由点のみ約4.40×10⁻⁸ mm以下を調整。元の厳密予備検査を前後両区間で合格し、独立体積・鎖骨肩甲骨接触・表面分離は全41区間（39継承、2再検査）合格。旧合格経路は保存。
+- [補間の付着検査](docs/validation/v077/trap-standard-plane-q38-chord-attachment-2026-12-18.json)45姿勢のモデル内最大ずれ約1.72×10⁻⁷ mm、保守的な弦近似上界7.25×10⁻⁷ mm。節点の付着は完全一致。[実際の試験表示](docs/validation/v077/trap-standard-plane-q38-visual-interpolation-2026-12-18.json)では補間点を含む7点で隆起抑制を確認。46.96875°の背面854→262画素、斜め788→556画素。隣接修正画像の指標差1画素以内、旧3角度12枚と全画素一致、外側46.97265625°は旧表示と一致。有限サンプルの固定視点結果で、通常47°・実機・全域の外観連続性は未確認。
+- [無損失分割パッケージの追加検査](docs/validation/v077/trap-standard-plane-q38-package-incremental-2026-12-18.json)：新しい経路の座標を約11.17 MBに圧縮、前10分割約10.52 MBと三角形索引は完全一致。変更は最後の分割約0.65 MBと目次のみ。先のデータを再利用できる可能性を示すが、実際の端末キャッシュや通信量の保証ではない。[83姿勢のNode復号検査](docs/validation/v077/trap-standard-plane-q38-package-node-proof-2026-12-18.json)で座標完全一致。[同一オリジン・サイズ上限・タイムアウトのローダー](scripts/trap_bounded_asset_loader.mjs)は[単体検査](scripts/test_trap_bounded_asset_loader.mjs)を追加した研究用処理。実際の公開版への接続は未実施。
+- 次の46.984375°を新しい合格経路から調整。通常の整数47°では元の予備検査未合格。公開版・本人限定版は未変更。
+
 ## 12月18日 20:43 JST：現在の合格経路を無損失圧縮し、試験描画に接続
 
 - [24通りの圧縮比較](docs/validation/v077/trap-standard-plane-q37-path-package-comparison-2026-12-18.json)：46–46.953125°の41節点、約22.8 MBのFloat64座標をXOR・バイト並び替え・gzipで約11.0 MB（11分割）に可逆圧縮。1分割の最大圧縮サイズ約1.09 MB、最大展開サイズ約2.23 MB。三角形索引は別の固定データ。実機の速度・アプリ全体容量の測定値ではない。
