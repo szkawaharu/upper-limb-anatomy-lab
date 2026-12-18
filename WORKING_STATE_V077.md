@@ -1,5 +1,14 @@
 # v0.77 筋変形根本改修 — 開発開始
 
+## 12月18日 23:48 JST：通常50°の独立形状・元のスライダー・直接ドラッグに合格
+
+- [50°の独立形状検査](docs/validation/v077/trap-standard-plane-integer50-independent-2026-12-18.json)：61区間すべての体積・鎖骨肩甲骨接触・表面分離に合格（先行60区間の座標完全一致）、固定付着10,616点を維持。元の閾値変更なし。
+- [整数スライダー](docs/validation/v077/trap-standard-plane-integer50-fold-pixels-2026-12-18.json)の49→50→51→50→49°で背面916→259画素、斜め795→559画素。同角往復と49°・未対応51°は画素一致。[直接ドラッグ](docs/validation/v077/trap-standard-plane-integer50-pointer-fold-2026-12-18.json)も15姿勢・同じポインターイベントと骨格を比較、50°の背面960→310画素、51°の未対応表示は全画素一致。実機の物理的タッチや全可動域は未確認。
+- [49.25°](docs/validation/v077/trap-49p25-coarse-visual-49p5-rejection-20261218.json)、[49.5°](docs/validation/v077/trap-49p5-coarse-visual-49p75-rejection-20261218.json)、[49.75°](docs/validation/v077/trap-49p75-coarse-visual-20261218.json)、[49.75→50°](docs/validation/v077/trap-integer50-fractional-visual-20261218.json)の補間描画も1/32°刻みで比較し、めくれ抑制・往復同角と範囲外の通常表示の画素一致を確認。節点の付着は完全一致、中間の校正ずれ上界も検査。結果を比較画像で共有した。
+- [無損失パッケージ](docs/validation/v077/trap-standard-plane-integer50-package-proof-2026-12-18.json)は123姿勢の全座標・索引をNodeで完全一致、16分割約16.70 MB。前14分割約14.90 MBと索引を完全保持、変更・新規2分割約1.80 MB。端末の通信・性能は実測していない。
+- [49.5°](docs/validation/v077/trap-49p5-coarse-auto-repaired-20261218.json)と[49.75°](docs/validation/v077/trap-49p75-coarse-auto-repaired-20261218.json)の初回表面分離不合格を、局所条件の自動提案と元の独立再検査で修正。50°以降も校正済みの実際の骨格に対して保守的な動きの上界を計算し、元の検査閾値を維持する。
+- [50.25°の修正候補](docs/validation/v077/trap-50p25-coarse-auto-repaired-20261218.json)は初回の表面分離不合格を修正し62区間の独立形状検査に合格。50.25°以降の描画は順に確認する。公開版・本人限定版は変更なし。
+
 ## 12月18日 23:27 JST：49.25°の表面交差を修正して独立形状検査に合格
 
 - [修正後49.25°](docs/validation/v077/trap-49p25-coarse-repaired-20261218.json)：先行57区間の形状を完全一致で保持し、58区間すべての体積・鎖骨肩甲骨接触・表面分離に合格。固定付着10,616点、元閾値変更なし。全点支持による補正案を採用。49.25°描画と49.5°以降は次回、公開版・本人限定版は未変更。
