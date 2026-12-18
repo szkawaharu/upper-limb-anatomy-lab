@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {createLinearMaterialPath} from './trap_linear_material_path.mjs';
+const opts={plane:0,axial:0,neck:0,sync:true};
+const a=new Float64Array([1,2,3]), b=new Float64Array([5,6,7]), c=new Float64Array([7,9,11]);
+const path=createLinearMaterialPath([46,46.5,47],[a,b,c],3);
+assert.deepEqual([...path.sample(46,opts).vertices],[1,2,3]);
+assert.deepEqual([...path.sample(46.25,opts).vertices],[3,4,5]);
+assert.deepEqual([...path.sample(47,opts).vertices],[7,9,11]);
+assert.equal(path.sample(46.5,opts).exactKnot,true);
+assert.equal(path.sample(46.75,opts).exactKnot,false);
+assert.equal(path.sample(45.99,opts),null);
+assert.equal(path.sample(47.01,opts),null);
+assert.equal(path.sample(NaN,opts),null);
+for (const patch of [{plane:1},{axial:1},{neck:1},{sync:false}]) assert.equal(path.sample(46.5,{...opts,...patch}),null);
+assert.throws(()=>createLinearMaterialPath([46,46],[a,b],3),RangeError);
+assert.throws(()=>createLinearMaterialPath([46,47],[a,new Float64Array([1,NaN,2])],3),TypeError);
+// Neither caller buffers nor returned buffers should mutate the frozen baseline.
+a[0]=100;const x=path.sample(46,opts);x.vertices[0]=200;
+assert.equal(path.sample(46,opts).vertices[0],1);
+console.log('Linear path interpolation/immutable source/unsupported pose/fallback tests passed');
