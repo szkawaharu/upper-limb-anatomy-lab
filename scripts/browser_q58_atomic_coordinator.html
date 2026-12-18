@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>Research-only frame coalescing test</title>
+<pre id="status">Running verified package test</pre>
+<script type="module">
+import {createLinearChunkProvider} from './trap_linear_path_chunk_provider.mjs';
+import {createVerifiedPoseFrameCoordinator} from './trap_pose_frame_coordinator.mjs';
+const assert=(x,msg)=>{if(!x)throw Error(msg??'assertion failed')};
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+try{
+ const root='../q58-linear-path-package-0400/';
+ const checks=await (await fetch(root+'checks.json')).json(),manifest=await (await fetch(root+'manifest.json')).json();
+ const sha=async v=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',v)),x=>x.toString(16).padStart(2,'0')).join('');
+ let reads=0,active=0,peak=0;
+ const provider=await createLinearChunkProvider({manifestSHA:checks.manifestSHA,sourcePathSHA:checks.sourcePathSHA,independentSHA:checks.independentSHA,load:async(name,max)=>{active++;peak=Math.max(peak,active);try{await delay(25);const r=await fetch(root+name);assert(r.ok);const b=await r.arrayBuffer();assert(b.byteLength<=max);reads++;return b}finally{active--}}});
+ const samples=checks.samples,mate={q:[0,0,0,1],p:[0,0,0],rest:[0,0,0]},base={side:'right',fieldSignature:'fnv1a32-6fa804f7',scale:.00555,backend:'validated-field',regularRenderer:true,sync:true,plane:0,axial:0,neck:0,actualClavicle:mate,calibratedClavicle:mate,actualScapula:mate,calibratedScapula:mate};
+ const commits=[],busy=[],errors=[],c=createVerifiedPoseFrameCoordinator({provider,commit:f=>commits.push(f),onBusy:v=>busy.push(v),onError:e=>errors.push(String(e))});
+ const req=r=>c.request({query:{...base,elevation:r.angle},skeletonState:{elevation:r.angle}});
+ const idle=async()=>{const deadline=performance.now()+15000;while(c.state().busy||c.state().pumpRunning){assert(performance.now()<deadline,'timeout');await delay(10)}};
+ const check=async(f,r)=>{assert(f.mode==='verified'&&f.skeletonState.elevation===r.angle&&f.query.elevation===r.angle);assert(await sha(f.geometry.vertices)===r.sha,'asset vertex mismatch');assert(await sha(f.geometry.faces)===checks.facesSHA);assert(f.geometry.exactKnot===r.exact)};
+ const first=samples[0],last=samples.at(-1),mid=samples[Math.floor(samples.length/2)],j=manifest.chunks[0].first+manifest.chunks[0].count-1,cross=samples.find(r=>r.angle===(manifest.angles[j]+manifest.angles[j+1])/2);assert(cross&&!cross.exact);
+ req(first);await idle();await check(commits.at(-1),first);
+ const n=commits.length;req(last);req(mid);assert(commits.length===n,'partial pose committed');await idle();assert(commits.length===n+1,'stale pose committed');await check(commits.at(-1),mid);
+ req(cross);await idle();await check(commits.at(-1),cross);
+ const before=reads;c.request({query:{...base,elevation:59},skeletonState:{elevation:59}});await idle();assert(reads===before);assert(commits.at(-1).geometry===null);assert(errors.length===0);assert(peak<=2&&provider.stats().cachedChunks<=2);
+ window.__result={scope:'WebKit iPhone viewport browser runtime test using actual q58 lossless package. No actual 3D model rendering or device acceptance in this separate test.',allVerifiedFramesBitExact:true,wholeFrameHoldOnCacheMiss:true,latestWins:true,crossChunkInterpolationBitExact:true,noUnsupportedRead:true,peakConcurrentAssetReads:peak,cachedChunks:provider.stats().cachedChunks,commits:commits.map(f=>({angle:f.query.elevation,mode:f.mode})),releaseEligible:false};
+ c.dispose();document.querySelector('#status').textContent=JSON.stringify(window.__result,null,2);
+}catch(e){window.__result={error:String(e),releaseEligible:false};document.querySelector('#status').textContent=String(e)}
+</script>
