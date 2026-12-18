@@ -1,0 +1,283 @@
+{
+  "scope": "Research-only anatomy geometry and exact binary roundtrip, not shipment or hardware validation.",
+  "accepted": {
+    "inheritedExactIntervals": 68,
+    "newlyAuditedIntervals": 1,
+    "scope": "Sampled renderer not implied by independent shape proof. Right default plane 0, 46→52.0 only. Frozen calibrated start and unchanged thresholds.",
+    "shapeSHA": "c0063c75605a22ff49ed35bd15f452e3e36f8ded3767fca70dee55e3b2796092",
+    "rigSHA": "d6a71d825f74399a50a5abe7c321aacf8c3f5961fabd583fb0172d31c479a9ee",
+    "splitVolumeProofSHa": "6fc6f517728baca4ec8de3cf7c28c056e174c9dab88c41e04c44cdd7150a1090",
+    "exactOriginalEndpoint": false,
+    "originalParentAdjusted": false,
+    "fixedAttachVerticesAtKnots": 10616,
+    "counts": {
+      "clavicle": 69,
+      "scapula": 69,
+      "surface": 69
+    },
+    "failed": [],
+    "allIndependentGeometryChecksPassed": true,
+    "releaseEligible": false
+  },
+  "acceptedProofSHA": "c530474a1d77cb3c8bf8d2f0ec3720ee31ff3f344edcfdb542045c913448dc30",
+  "rejected": {
+    "inheritedExactIntervals": 68,
+    "newlyAuditedIntervals": 1,
+    "scope": "Sampled renderer not implied by independent shape proof. Right default plane 0, 46→52.0 only. Frozen calibrated start and unchanged thresholds.",
+    "shapeSHA": "9cad6b17d38d55d9c25cd61c513ff49871b0d9914c5db054dfc012f0a8380f2e",
+    "rigSHA": "d6a71d825f74399a50a5abe7c321aacf8c3f5961fabd583fb0172d31c479a9ee",
+    "splitVolumeProofSHa": "e3d98e1fc8ca4f8becd03b074490994fd10f96f058f3bb35c583b0b9be8306be",
+    "exactOriginalEndpoint": false,
+    "originalParentAdjusted": false,
+    "fixedAttachVerticesAtKnots": 10616,
+    "counts": {
+      "clavicle": 69,
+      "scapula": 69,
+      "surface": 68
+    },
+    "failed": [
+      [
+        "surface",
+        68
+      ]
+    ],
+    "allIndependentGeometryChecksPassed": false,
+    "releaseEligible": false
+  },
+  "rejectedSurface": {
+    "passed": false,
+    "nonadjacent": {
+      "nonadjacentSweptAabbCandidates": 105748,
+      "sharedFeaturePairsExcluded": 308665,
+      "intervalTests": 107226,
+      "maxDepth": 8,
+      "minCertifiedProjectionGapMm": 8.44593685302153e-8,
+      "unresolvedCount": 3,
+      "unresolved": [
+        {
+          "pair": [
+            36829,
+            37384
+          ],
+          "interval": [
+            0,
+            1
+          ],
+          "depth": 0,
+          "midpointGapMm": -0.00107431407609615,
+          "reason": "midpoint-not-separated"
+        },
+        {
+          "pair": [
+            36829,
+            37391
+          ],
+          "interval": [
+            0,
+            1
+          ],
+          "depth": 0,
+          "midpointGapMm": -0.00107431407609615,
+          "reason": "midpoint-not-separated"
+        },
+        {
+          "pair": [
+            44888,
+            45118
+          ],
+          "interval": [
+            0,
+            1
+          ],
+          "depth": 0,
+          "midpointGapMm": -0.0005367296231671981,
+          "reason": "midpoint-not-separated"
+        }
+      ],
+      "allNonadjacentPairsSeparatedByScreen": false,
+      "numericalMarginMm": 1e-8,
+      "motion": "linear vertex interpolation only",
+      "exactArithmeticCertified": false,
+      "sharedFeatureMotionCertified": false
+    },
+    "shared": {
+      "groups": [
+        {
+          "sharedVertexCount": 1,
+          "pairs": 239062,
+          "unresolvedCount": 4,
+          "unresolved": [
+            {
+              "pair": [
+                36829,
+                37383
+              ],
+              "interval": [
+                0.44482421875,
+                0.445068359375
+              ],
+              "depth": 12
+            },
+            {
+              "pair": [
+                36829,
+                37388
+              ],
+              "interval": [
+                0.44482421875,
+                0.445068359375
+              ],
+              "depth": 12
+            },
+            {
+              "pair": [
+                44888,
+                44890
+              ],
+              "interval": [
+                0.3515625,
+                0.351806640625
+              ],
+              "depth": 12
+            },
+            {
+              "pair": [
+                44887,
+                45118
+              ],
+              "interval": [
+                0.35302734375,
+                0.353271484375
+              ],
+              "depth": 12
+            }
+          ],
+          "intervalTests": 242830,
+          "maxDepth": 12,
+          "minCertifiedMarginMm": 1.4856471886037781e-8
+        },
+        {
+          "sharedVertexCount": 2,
+          "pairs": 69603,
+          "unresolvedCount": 1,
+          "unresolved": [
+            {
+              "pair": [
+                44887,
+                44890
+              ],
+              "interval": [
+                0.352783203125,
+                0.35302734375
+              ],
+              "depth": 12
+            }
+          ],
+          "intervalTests": 69993,
+          "maxDepth": 12,
+          "minCertifiedMarginMm": 1.240105368654363e-7
+        }
+      ],
+      "allSharedPairsSeparatedBeyondSharedFeature": false,
+      "numericalMarginMm": 1e-8,
+      "exactArithmeticCertified": false,
+      "motion": "linear vertex interpolation only"
+    },
+    "shapeSHA": "9cad6b17d38d55d9c25cd61c513ff49871b0d9914c5db054dfc012f0a8380f2e",
+    "rigSHA": "d6a71d825f74399a50a5abe7c321aacf8c3f5961fabd583fb0172d31c479a9ee",
+    "kind": "surface",
+    "interval": 68,
+    "angles": [
+      51.75,
+      52
+    ]
+  },
+  "acceptedSurface": {
+    "passed": true,
+    "nonadjacent": {
+      "nonadjacentSweptAabbCandidates": 105748,
+      "sharedFeaturePairsExcluded": 308665,
+      "intervalTests": 107274,
+      "maxDepth": 8,
+      "minCertifiedProjectionGapMm": 6.414730386455902e-8,
+      "unresolvedCount": 0,
+      "unresolved": [],
+      "allNonadjacentPairsSeparatedByScreen": true,
+      "numericalMarginMm": 1e-8,
+      "motion": "linear vertex interpolation only",
+      "exactArithmeticCertified": false,
+      "sharedFeatureMotionCertified": false
+    },
+    "shared": {
+      "groups": [
+        {
+          "sharedVertexCount": 1,
+          "pairs": 239062,
+          "unresolvedCount": 0,
+          "unresolved": [],
+          "intervalTests": 242732,
+          "maxDepth": 9,
+          "minCertifiedMarginMm": 1.1625013618399294e-8
+        },
+        {
+          "sharedVertexCount": 2,
+          "pairs": 69603,
+          "unresolvedCount": 0,
+          "unresolved": [],
+          "intervalTests": 69965,
+          "maxDepth": 7,
+          "minCertifiedMarginMm": 3.442393703610251e-7
+        }
+      ],
+      "allSharedPairsSeparatedBeyondSharedFeature": true,
+      "numericalMarginMm": 1e-8,
+      "exactArithmeticCertified": false,
+      "motion": "linear vertex interpolation only"
+    },
+    "shapeSHA": "c0063c75605a22ff49ed35bd15f452e3e36f8ded3767fca70dee55e3b2796092",
+    "rigSHA": "d6a71d825f74399a50a5abe7c321aacf8c3f5961fabd583fb0172d31c479a9ee",
+    "kind": "surface",
+    "interval": 68,
+    "angles": [
+      51.75,
+      52
+    ]
+  },
+  "package": {
+    "scope": "Research-only exact material path package, not published or physical-device measured.",
+    "manifestSHA": "192b19ffeb9924582e406ba577449da2ff5ccd455c947e4c7dd240b8fcd4f287",
+    "pathSHA": "c0063c75605a22ff49ed35bd15f452e3e36f8ded3767fca70dee55e3b2796092",
+    "chunkCount": 18,
+    "compressedPoseBytes": 18957845,
+    "maxCompressedChunkBytes": 1126817,
+    "maxDecodedChunkBytes": 2225952,
+    "rawPoseBytes": 38954160,
+    "compressedFacesBytes": 183444,
+    "releaseEligible": false
+  },
+  "runtime": {
+    "scope": "Node verification of lossless research package; not actual phone/network performance or release.",
+    "manifestSHA": "192b19ffeb9924582e406ba577449da2ff5ccd455c947e4c7dd240b8fcd4f287",
+    "sourcePathSHA": "c0063c75605a22ff49ed35bd15f452e3e36f8ded3767fca70dee55e3b2796092",
+    "allSamplesBitExact": true,
+    "samples": 139,
+    "coordinatesPerSample": 69561,
+    "firstPoseBytes": 1281004,
+    "totalBytes": 19150644,
+    "reads": 20,
+    "cachedChunks": 2,
+    "invalidPoseZeroExtraReads": true,
+    "corruptAssetRejected": true,
+    "releaseEligible": false
+  },
+  "delta": {
+    "unchangedChunks": 16,
+    "unchangedCompressedBytes": 17156053,
+    "changedOrNewChunks": 2,
+    "changedOrNewCompressedBytes": 1801792,
+    "facesExact": true
+  },
+  "canonicalProposalSHA": "eb9b8690d5d0caf1f17c062fc80c756f779798a20fa5285ec12558d39a64a7a7",
+  "thresholdsUnchanged": true,
+  "releaseEligible": false
+}
