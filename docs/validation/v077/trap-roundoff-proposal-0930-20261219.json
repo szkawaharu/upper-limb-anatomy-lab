@@ -1,0 +1,72 @@
+{
+  "scope": "Optional free-coordinate ULP proposal when original fixed exact fitter stalls below 1e-9 with <=12 residual cells and no support residual; original cert and independent checks mandatory. No thresholds relaxed.",
+  "changes": {
+    "continue-q60-adaptive-attempt-0930.sh": {
+      "before": "302813f56900929543a6cdbe5dbfd9038441bb99cb80cb22a01d4dc5001d5560",
+      "after": "e2117e972e5edcf07281c0a308d75001e8f4a9db73ba5c6fa3574db53bfffd7d"
+    },
+    "continue-q60-adaptive-attempt-0930-reuse.sh": {
+      "before": "9e91b13aa9f4ea77aed9051c30e0482583e3f2a06e7e2aff96f276c38b5ea715",
+      "after": "9f245da05bf89d06bbae892181a291cc0877f020ed8c44257f23b3977dd8983e"
+    },
+    "continue-q65-adaptive-attempt-0830.sh": {
+      "before": "6e5fb8c77e06a40f4bfea2cdb4931423a5e09c039b94fc462fc1583584ac06a9",
+      "after": "9fa1cfc3ffd90fcdf1e16d09d599cd2de9436b23abcf0b82615c6dd4d136d562"
+    },
+    "repair-q60-verified-0900.sh": {
+      "before": "35f3b4cd181040a79fdcb5c3271f80ea1bd9001f8167014cac9f65728b33d87f",
+      "after": "2e0ebb740d3846dc19a7750c377b0b0b352ef50f9b760ef26237c4bde3424967"
+    },
+    "repair-q65-adaptive-0900.sh": {
+      "before": "a8ff24a164c32741e7cd2d24991d6c8bd882b1b514c9501365eae68efac3be4b",
+      "after": "7bcc56a9718668dc50c81931db1f1a9384b5015b7ea796e5da9757394cb198f4"
+    },
+    "repair-q60-transient-0900.sh": {
+      "before": "423c2db1da554a6e935599caa4967e06487f47fbeb2a7ff7ae541c3f171d7a30",
+      "after": "f926448e1c7c4c6088bda24c6cb8dfeb65d5b0ebbdf1aa3a87b3a1082345b6f6"
+    },
+    "repair-q65-transient-0900.sh": {
+      "before": "e3c880909dfb643d7f4ba6a50b5644e907c7297ab298a7bd2b2b0b77980e0559",
+      "after": "7228cf2d23a49599deeb58bb89e6c8161d53f7eaeeccc0b744a32f13cdbd3791"
+    }
+  },
+  "proposal": {
+    "scope": "Original exact certificate on representable nudge proposal; full independent gates still required.",
+    "before": [
+      2.6423307986078726e-14,
+      3.804328059309475e-16,
+      1,
+      0.0
+    ],
+    "after": [
+      0.0,
+      0.0,
+      0,
+      0.0
+    ],
+    "rank": 0,
+    "cellCount": 1,
+    "vertex": 537,
+    "coordinate": 0,
+    "ulpSteps": 1,
+    "direction": -1,
+    "deltaMm": -7.105427357601002e-15,
+    "originalCert": [
+      0.9500000000000015,
+      1.0499999999999625
+    ],
+    "parentSHA": "7d37a632da1a118cfce7f53754dcc4fa91d793893a97b7b767d36e89bba9e77f"
+  },
+  "independentOutcome": {
+    "shapeSHA": "32297d2a33d472ef7c17e09919ad82b705e014c79af8435a0da92de48b486c23",
+    "passed": false,
+    "failed": [
+      [
+        "surface",
+        124
+      ]
+    ],
+    "adopted": false
+  },
+  "note": "Representable one-ULP nudge resolved a numerical exact-certificate stall; subsequent unchanged surface gate correctly rejected a candidate. This is not geometry acceptance."
+}
