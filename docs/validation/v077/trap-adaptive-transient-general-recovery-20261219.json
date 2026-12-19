@@ -1,0 +1,48 @@
+{
+  "scope": "Research-side automated fallback regression only; no new geometry adopted.",
+  "oldSeedSHA": "bdc7baddd6f3814c4caced714c52cf4537cde6eb5691b28a15f9439e9d8fc211",
+  "regeneratedSeedSHA": "bdc7baddd6f3814c4caced714c52cf4537cde6eb5691b28a15f9439e9d8fc211",
+  "exactSeedArray": true,
+  "priorVerifierSHA": "341dcbb2d7090c5c0ce898f3aec0cd464cc6b963756b0c33917925db1ba5d224",
+  "negativeAxisRejected": true,
+  "negativePromotionRejected": true,
+  "canonicalUnchanged": true,
+  "oldParent": "18adee0163647630c8b9cdbae16b675e63fce18e305547bd633bcfbedfa87803",
+  "acceptedShape": "af908b9a45d810ae4b43295041881dec1881d204c1220643440785fa6c88228a",
+  "implementationSHA": {
+    "adaptive-q60-controller-0900.py": "273bae1594220ecaf2204554f6b157dd3656321c5f36cf289d7befbdae11af80",
+    "repair-q60-verified-0900.sh": "fb02f706868f23e33c04413fe7221c7cb743f5ecc47296b36b99cf430a55b66f",
+    "repair-q60-transient-0900.sh": "423c2db1da554a6e935599caa4967e06487f47fbeb2a7ff7ae541c3f171d7a30",
+    "q60-adaptive-transient-endpoint-0900.py": "9803fea654d978d9d77ec9ab9fe2450c3a06655d9b4dd11ab699624f3198b33c",
+    "verify-q60-transient-repair-0900.py": "9f9ed30f3d1f3d039e85559189ebe31ed78e22e2dd247d94629e1ac4179265c9",
+    "prepare-q60-next-transient-supports-0900.py": "5613e8943a2438d1cd9ed05937183b6bd0cd7782da96f221506db7cc0c780bb9"
+  },
+  "activation": "Prepared and regression-tested; not yet switched active canonical writer. Only eligible when normal repair cannot generate any supported permanent constraint. Failed original cert, independent or margin checks do not adopt.",
+  "historySeedComparisons": {
+    "earlier-velocity": {
+      "peak": 0.07065549686847761,
+      "count": 5627,
+      "weighted": 0.1796531502332463,
+      "cert": null
+    },
+    "blend-velocity": {
+      "peak": 0.053364063515356275,
+      "count": 5657,
+      "weighted": 0.12684413396053668,
+      "cert": null
+    },
+    "capped-acceleration": {
+      "peak": 0.08149659521997932,
+      "count": 5120,
+      "weighted": 0.0958957446300955,
+      "cert": null
+    },
+    "blend-earlier-harmonic": {
+      "peak": 0.03485307128599757,
+      "count": 10592,
+      "weighted": 0.29029439542238256,
+      "cert": null
+    }
+  },
+  "historyExperimentDecision": "Do not use new history seeds; original selected LP-harmonic score better."
+}
