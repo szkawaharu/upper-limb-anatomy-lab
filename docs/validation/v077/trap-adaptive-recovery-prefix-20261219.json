@@ -6,11 +6,11 @@
     "joint-drag-v071.js": "0c22e57b3d99185c0952cea625472267d32c8504aa0b96ebb9481cb3ff4501ef"
   },
   "latest": {
-    "elev": 59.8125,
-    "folder": "trap-plane0-46-to60-coarse-adapt0630-v2-59p78125-to-59p8125-1797640357127029451",
-    "wedges": "adapt0630-v2-59p6875-to-59p71875-1797637995828023535-repair-repair0-wedges.json",
-    "shapeSHA": "5a6fc28abf357d9e78fc02877d470f139ebd816fd24c1c0400c115f10efcc1ae",
-    "independentSHA": "421fad99cb2a7d9da293aa8e50f61d0a0ad04c588c1d0b330166c88fe20e989a"
+    "elev": 59.875,
+    "folder": "trap-plane0-46-to60-coarse-q60-adaptive-59p875-ulp-repair-0930-repair0-point",
+    "wedges": "q60-adaptive-59p875-ulp-repair-0930-repair0-wedges.json",
+    "shapeSHA": "9b45a9ab33f0eb540409211cb302c1a7030de250b720a3a6c6db40a96d33987c",
+    "independentSHA": "9913138aa1f72f5de26e4de19151b2c8109b64ed68b8ef6aab40108d7c75a94f"
   },
   "entries": {
     "59p03125": {
@@ -960,6 +960,56 @@
         "montageHashes": {
           "back": "92ae06427a65dbe8b8b95d6e26a7dc5bac007e918a6986469f8f6eb314d9f6c0",
           "oblique": "793d382afda89ac589218916c8778ee9c7ba84be048d54298cb6e4bcb1e4d67f"
+        }
+      }
+    },
+    "59p875": {
+      "marker": {
+        "elev": 59.875,
+        "folder": "trap-plane0-46-to60-coarse-q60-adaptive-59p875-ulp-repair-0930-repair0-point",
+        "wedges": "q60-adaptive-59p875-ulp-repair-0930-repair0-wedges.json",
+        "shapeSHA": "9b45a9ab33f0eb540409211cb302c1a7030de250b720a3a6c6db40a96d33987c",
+        "independentSHA": "9913138aa1f72f5de26e4de19151b2c8109b64ed68b8ef6aab40108d7c75a94f",
+        "previousElev": 59.8125,
+        "previousShapeSHA": "5a6fc28abf357d9e78fc02877d470f139ebd816fd24c1c0400c115f10efcc1ae"
+      },
+      "rigSHA": "c5d8bf76e3649cca4d86c815751c0106263d4e156419312b01290ef91b7296f8",
+      "knots": 126,
+      "prefixArrays": {
+        "angles": {
+          "dtype": "<f8",
+          "shape": [
+            126
+          ],
+          "sha256": "bd3c728160de540a5da82978a9663aa69e8b67c8bf27966aa2fa8b2dabeb1d7b"
+        },
+        "nodes": {
+          "dtype": "<f8",
+          "shape": [
+            126,
+            23187,
+            3
+          ],
+          "sha256": "f60bd21b82c5f9ceca20318ad31512f36ddba6d20a3991981337f78d92a6aeb7"
+        },
+        "sourceFaces": {
+          "dtype": "<u4",
+          "shape": [
+            46402,
+            3
+          ],
+          "sha256": "0cae72ca0aee75e4d6a596f043f64eb9d7280e788361014e9de33ef906413f61"
+        }
+      },
+      "visual": {
+        "markerSHA": "fe10d066a7959decc302d98d3f7e774aa872fff95bd54f1a7e8b0e917e6af585",
+        "pixelFile": "q60-adaptive-coarse-59p875-0630-pixels.json",
+        "pixelSHA": "b9d33fe988f1b4b15c76bd496675a8aba4ace19b7d5dc4d1f30d8b5b220a457f",
+        "reviewFile": "q60-adaptive-59p875-0930-visual-receipt.json",
+        "reviewSHA": "973001e8a3bd99333926fcf268799bb32d85eb26aaea21f5c83ec1a8c11b1ef6",
+        "montageHashes": {
+          "back": "bafdb17282871483a869f10e5f26b201054f61d20f934a2427bde1d80c1540ac",
+          "oblique": "181292b10a3def892fa4c1b2937e2367b896e3c3576eb2f7211b3fe4ff077f12"
         }
       }
     }
