@@ -1,0 +1,41 @@
+{
+  "scope": "Exact dependency cache for repair-seed generation only, same projection updates, margins, order and final original independent checks. Actual full point/all projected seed arrays byte-identical to legacy 59.875 repair.",
+  "files": {
+    "repair-next-surface-with-sat-2353.py": {
+      "before": "cb0ef8f9fcdb5faa1a5ad01892eaae3cfc586796fa0fb2b66061db926fa391ad",
+      "after": "2469ea89df4e1af656c01bb238648734a955775462c05e550b1a0cdf5afc2b65"
+    },
+    "q60-adaptive-transient-endpoint-0900.py": {
+      "before": "9803fea654d978d9d77ec9ab9fe2450c3a06655d9b4dd11ab699624f3198b33c",
+      "after": "48f6c36614a7c82c4991182aeac09dea8cbf1c303568ed4c8e0164c2679aa7f8"
+    }
+  },
+  "regression": {
+    "scope": "Proposal-only support-row evaluation cache. Original margin and full independent gates unchanged.",
+    "rows": [
+      {
+        "mode": "point",
+        "iterations": 5,
+        "exactArrays": true,
+        "legacyCalls": 3930,
+        "cachedCalls": 764,
+        "legacySeconds": 1.0317466510000486,
+        "cachedSeconds": 0.20406485100011196,
+        "cachedFullSeconds": 1.9321306049998839,
+        "fullLegacySeedExact": true
+      },
+      {
+        "mode": "all",
+        "iterations": 5,
+        "exactArrays": true,
+        "legacyCalls": 3930,
+        "cachedCalls": 798,
+        "legacySeconds": 1.0976060420000522,
+        "cachedSeconds": 0.22700147199998355,
+        "cachedFullSeconds": 2.0423514509998313,
+        "fullLegacySeedExact": true
+      }
+    ]
+  },
+  "fullGeneratorReplayExact": true
+}
