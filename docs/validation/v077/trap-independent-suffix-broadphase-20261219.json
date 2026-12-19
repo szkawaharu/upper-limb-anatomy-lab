@@ -1,0 +1,53 @@
+{
+  "scope": "Both q60 and q65 independent suffix broad phase regression reproduced 367 receipts byte exactly on known59.75; failing-surface result also exactly reproduced. No thresholds changed or new acceptance.",
+  "q60": {
+    "scope": "Independent audit broad phase only, exact suffix replay 367 identical JSON receipts and unchanged original predicates. No new shape acceptance.",
+    "before": "0f997dd5575019a811b527772430c166b4e8c3f0a860735a961a37ff8ac093fa",
+    "after": "d756901271de9480a1e507305d624135bfa5692957976985a804b093e53e06a4",
+    "regression": {
+      "scope": "Full independent audit replay using suffix broad phase; all immutable receipts exactly match originally accepted direct 59.75 audit.",
+      "files": 367,
+      "independentSHA": "45cb0da4ae0991becec1a942edc32b869aeecd81bb002faf61be1cb0989745b7"
+    },
+    "passFailRegression": {
+      "scope": "Independent nonadjacent broad phase only; suffix includes every actually audited interval; exact inherited proof unchanged; passing and failing original bodies reproduced identically.",
+      "rows": [
+        {
+          "folder": "trap-plane0-46-to60-coarse-adapt0630-v2-59p6875-to-59p71875-1797637995828023535",
+          "angle": [
+            59.6875,
+            59.71875
+          ],
+          "identicalReceipt": true,
+          "passed": false,
+          "fullBroadPairs": 1025758,
+          "suffixBroadPairs": 414655,
+          "fullSeconds": 5.503001497999321,
+          "suffixSeconds": 3.1413151180004206
+        },
+        {
+          "folder": "trap-plane0-46-to60-coarse-adapt0630-v2-59p71875-to-59p75-1797638779874724217",
+          "angle": [
+            59.71875,
+            59.75
+          ],
+          "identicalReceipt": true,
+          "passed": true,
+          "fullBroadPairs": 1026792,
+          "suffixBroadPairs": 414516,
+          "fullSeconds": 3.6729248229994482,
+          "suffixSeconds": 2.646940046999589
+        }
+      ]
+    }
+  },
+  "q65": {
+    "before": "6e5bf15cc04d5dff4636e53476118b4229c52cda106e63cd29e1909c5118fd48",
+    "after": "d7e2ef5f89a196ffacc12a8741cc831a19fd6ebd98a73d5693fb956b6c1e2278",
+    "regression": {
+      "scope": "q65 independent suffix audit setup replay at known previously accepted 59.75, exact 367 receipts; no 60+ acceptance.",
+      "files": 367,
+      "independentSHA": "45cb0da4ae0991becec1a942edc32b869aeecd81bb002faf61be1cb0989745b7"
+    }
+  }
+}
