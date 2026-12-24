@@ -549,7 +549,7 @@ body:not(.developer-mode) #labTools .diagnostic-fold:not([data-dev]) .detail{dis
 <script src="./pectoral-fan-v070.js?v=0700"></script>
 <script src="./pectoral-soft-tissue-v069.js?v=0690"></script>
 <script src="./joint-drag-v0681.js?v=0681"></script>
-<script src="./joint-drag-v071.js?v=0710"></script>
+<script src="./joint-drag-v071.js?v=0722"></script>
 <script src="./engine/math.js?v=0760"></script>
 <script src="./engine/muscle-highlight.js?v=0752"></script>
 <script src="./engine/camera-framing.js?v=0761"></script>
@@ -3175,7 +3175,7 @@ function activateHold(pointerId){
 }
 function applyDirectDrag(e){
  if(!directDrag||directDrag.pointerId!==e.pointerId)return false;
- v572Activity();const prev=directDrag.last,dx=e.clientX-prev[0],dy=e.clientY-prev[1];directDrag.last=[e.clientX,e.clientY];
+ v572Activity(false);const prev=directDrag.last,dx=e.clientX-prev[0],dy=e.clientY-prev[1];directDrag.last=[e.clientX,e.clientY];
  if(!twistMode&&(directDrag.field==='elbow'||directDrag.field==='plane'||(directDrag.field==='elev'&&$('v58Drag2D').checked))){
   const changed=v622Drag(directDrag,dx,dy);
   if(changed){document.querySelectorAll('[data-preset]').forEach(x=>x.classList.remove('active'));v572QueuePose();feedbackJoint(directDrag.field==='elbow'?'肘：'+$('elbow').value+'°':'肩：挙上 '+$('elev').value+'° ／前方 '+$('plane').value+'°',true)}
@@ -3353,7 +3353,17 @@ canvas.addEventListener('pointermove',e=>{
  }
  request();
 });
-function releasePointer(e){if(directDrag?.pointerId===e.pointerId)stopDirectDrag();if(holdCandidate?.pointerId===e.pointerId)clearHold();pointers.delete(e.pointerId);if(pointers.size<3)tripleSwipe=null;if(pointers.size===0)tripleGestureLock=false;if(pointers.size<2)twistPair=null;if(pointers.size===0)twistTouchField=null;const pair=touchPair();prevCenter=pair?.center||null;prevDistance=pair?.distance||0;if(!pointers.size)v572FinishInteraction();}
+function releasePointer(e){
+ // A quick swipe can finish between delivered pointermove events. Apply the
+ // final trusted release coordinates before flushing. Cancellation never
+ // moves the model, and lost capture cannot duplicate the release.
+ if(directDrag?.pointerId===e.pointerId){
+  if(e.type==='pointerup'&&e.isTrusted&&pointers.size===1&&Number.isFinite(e.clientX)&&Number.isFinite(e.clientY)&&Math.hypot(e.clientX-directDrag.last[0],e.clientY-directDrag.last[1])>=.5)applyDirectDrag(e);
+  if(e.type==='pointerup'&&e.isTrusted&&pointers.size===1&&directDrag.field==='elev'&&!twistMode&&$('v58Drag2D').checked&&v71DragEngine?.refineDirection){
+   if(v622Drag(directDrag,0,0,true))v572QueuePose();
+  }
+  stopDirectDrag();
+ }if(holdCandidate?.pointerId===e.pointerId)clearHold();pointers.delete(e.pointerId);if(pointers.size<3)tripleSwipe=null;if(pointers.size===0)tripleGestureLock=false;if(pointers.size<2)twistPair=null;if(pointers.size===0)twistTouchField=null;const pair=touchPair();prevCenter=pair?.center||null;prevDistance=pair?.distance||0;if(!pointers.size)v572FinishInteraction();}
 canvas.addEventListener('pointerup',releasePointer);
 canvas.addEventListener('pointercancel',releasePointer);
 canvas.addEventListener('lostpointercapture',releasePointer);
@@ -3869,8 +3879,8 @@ function v572RenderScale(){
  if(out.textContent!==label)out.textContent=label;
  return scale;
 }
-function v572Activity(){
- v572Moving=true;request();
+function v572Activity(redraw=true){
+ const wasMoving=v572Moving;v572Moving=true;if(redraw||!wasMoving)request();
  if(v572IdleTimer!==null)clearTimeout(v572IdleTimer);
  v572IdleTimer=setTimeout(()=>{v572IdleTimer=null;if(pointers.size||v73NeckDrag)return;v572FinishInteraction()},180);
 }
@@ -4176,8 +4186,9 @@ function v622Solve(pose,side,field,dx,dy,project=v622Project){
  }
  return best;
 }
-function v622Drag(d,dx,dy){
+function v622Drag(d,dx,dy,finalize=false){
  const field=d.field||'elev',pose=v622Pose(),side=d.side||v56Side;
+ const engine=v71DragEngine;
  let next;
  const ranges={};for(const f of ['elev','plane','elbow'])ranges[f]=[+$(f).min,+$(f).max];
  const totalX=d.last[0]-d.origin[0],totalY=d.last[1]-d.origin[1];
@@ -4186,12 +4197,15 @@ function v622Drag(d,dx,dy){
  // screen->joint-space direction. The mapping is then frozen until pointer-up.
  // This prevents elevation-plane reinterpretation from looking like humeral
  // twist while the arm is being raised.
- if(field==='elev'&&$('v58Drag2D').checked&&v71DragEngine&&d.anchorPose&&d.origin){
+ if(field==='elev'&&$('v58Drag2D').checked&&engine&&d.anchorPose&&d.origin){
   if(!d.directionLock&&Math.hypot(totalX,totalY)>=7){
-   d.directionLock=v71DragEngine.lockDirection({anchor:d.anchorPose,side,field,dx:totalX,dy:totalY,point:v622Point,project:v622Project,ranges});
+   d.directionLock=engine.lockDirection({anchor:d.anchorPose,side,field,dx:totalX,dy:totalY,point:v622Point,project:v622Project,ranges,strokePixels:.65*Math.min(canvas.clientWidth,canvas.clientHeight)});
+  }
+  if(d.directionLock&&engine.refineDirection){
+   d.directionLock=engine.refineDirection({lock:d.directionLock,anchor:d.anchorPose,current:pose,side,field,dx:totalX,dy:totalY,point:v622Point,project:v622Project,ranges,strokePixels:.65*Math.min(canvas.clientWidth,canvas.clientHeight),finalize});
   }
   next=d.directionLock
-   ?v71DragEngine.solve({lock:d.directionLock,current:pose,dx:totalX,dy:totalY,point:v622Point,project:v622Project,ranges})
+   ?engine.solve({lock:d.directionLock,current:pose,dx:totalX,dy:totalY,point:v622Point,project:v622Project,ranges})
    :pose;
  }else if(v681DragEngine&&d.anchorPose&&d.origin){
   // Elbow / explicit plane drags retain the v0.68.1 anchored IK.
