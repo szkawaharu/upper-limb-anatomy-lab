@@ -2,7 +2,7 @@ name: v0.77 regression for the tracked shoulder drag change
 on:
   push:
     branches: [redesign/v077-muscle]
-    paths: ['joint-drag-v071.js']
+    paths: ['joint-drag-v071.js', 'joint-drag-v072.js', 'index.html', 'tests/shoulder-drag-v072-regression.cjs', '.github/workflows/v077-integrate-shoulder-drag-regression.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -943,3 +943,13 @@ jobs:
           name: low-start-tracked-code-artifact
           path: early-joined/dual-pilot/opposite-plane59-low-start-continuity/
           if-no-files-found: warn
+
+  tracked-v072-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check versioned shoulder travel and immutable legacy fixture
+        run: node tests/shoulder-drag-v072-regression.cjs
