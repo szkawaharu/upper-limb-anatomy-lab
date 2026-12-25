@@ -549,7 +549,7 @@ body:not(.developer-mode) #labTools .diagnostic-fold:not([data-dev]) .detail{dis
 <script src="./pectoral-fan-v070.js?v=0700"></script>
 <script src="./pectoral-soft-tissue-v069.js?v=0690"></script>
 <script src="./joint-drag-v0681.js?v=0681"></script>
-<script src="./joint-drag-v072.js?v=0722"></script>
+<script src="./joint-drag-v073.js?v=0730"></script>
 <script src="./engine/math.js?v=0760"></script>
 <script src="./engine/muscle-highlight.js?v=0752"></script>
 <script src="./engine/camera-framing.js?v=0761"></script>
@@ -4186,6 +4186,20 @@ function v622Solve(pose,side,field,dx,dy,project=v622Project){
  }
  return best;
 }
+// Freeze shoulder gain from the first meaningful swipe. Keep the usual
+// stroke in a wide viewport and shorten only where the visible canvas edge
+// limits physical travel; do not reinterpret an ongoing gesture.
+function v73ViewportStroke(d,dx,dy){
+ const normal=.65*Math.min(canvas.clientWidth,canvas.clientHeight),mag=Math.hypot(dx,dy);
+ if(!d?.origin||mag<1e-6)return {stroke:normal,min:120};
+ const rect=canvas.getBoundingClientRect(),u=dx/mag,v=dy/mag;
+ const bounds=[Math.max(0,rect.left),Math.max(0,rect.top),Math.min(innerWidth,rect.right),Math.min(innerHeight,rect.bottom)];
+ const [x,y]=d.origin,limits=[];
+ if(u>1e-6)limits.push((bounds[2]-x)/u);else if(u< -1e-6)limits.push((bounds[0]-x)/u);
+ if(v>1e-6)limits.push((bounds[3]-y)/v);else if(v< -1e-6)limits.push((bounds[1]-y)/v);
+ const available=Math.max(0,Math.min(...limits)),stroke=Math.min(normal,Math.max(80,available-12));
+ return {stroke,min:Math.min(120,stroke)};
+}
 function v622Drag(d,dx,dy,finalize=false){
  const field=d.field||'elev',pose=v622Pose(),side=d.side||v56Side;
  const engine=v71DragEngine;
@@ -4199,7 +4213,8 @@ function v622Drag(d,dx,dy,finalize=false){
  // twist while the arm is being raised.
  if(field==='elev'&&$('v58Drag2D').checked&&engine&&d.anchorPose&&d.origin){
   if(!d.directionLock&&Math.hypot(totalX,totalY)>=7){
-   d.directionLock=engine.lockDirection({anchor:d.anchorPose,side,field,dx:totalX,dy:totalY,point:v622Point,project:v622Project,ranges,strokePixels:.65*Math.min(canvas.clientWidth,canvas.clientHeight)});
+   const g=v73ViewportStroke(d,totalX,totalY);
+   d.directionLock=engine.lockDirection({anchor:d.anchorPose,side,field,dx:totalX,dy:totalY,point:v622Point,project:v622Project,ranges,strokePixels:g.stroke,minStrokePixels:g.min});
   }
   if(d.directionLock&&engine.refineDirection){
    d.directionLock=engine.refineDirection({lock:d.directionLock,anchor:d.anchorPose,current:pose,side,field,dx:totalX,dy:totalY,point:v622Point,project:v622Project,ranges,strokePixels:.65*Math.min(canvas.clientWidth,canvas.clientHeight),finalize});
@@ -5439,10 +5454,83 @@ function v73DrawHead(){
  }
 }
 function v73HeadBounds(){if(!v73NeckPose||!$('v73HeadVisible').checked)return [];const a=v73NeckPose.transforms.C0;return [...v73HeadParts.values()].flatMap(({g})=>v62BoxCorners(...g.box).map(p=>AnatomyMath.apply(a,p)))}
-function v73PickHead(x,y){if(!$('v73HeadVisible').checked||!v73HeadParts.size||!pv)return false;const r=canvas.getBoundingClientRect(),points=v73HeadBounds().map(projectForPicking).filter(Boolean);if(!points.length)return false;const minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));return x-r.left>=minX&&x-r.left<=maxX&&y-r.top>=minY&&y-r.top<=maxY}
-canvas.addEventListener('pointerdown',e=>{if(v73NeckDrag){e.preventDefault();e.stopImmediatePropagation();return}if(!v73PickHead(e.clientX,e.clientY))return;e.preventDefault();e.stopImmediatePropagation();try{canvas.setPointerCapture(e.pointerId)}catch(_){}v73NeckDrag={pointerId:e.pointerId,start:CervicalKinematics.beginDrag(e.clientX,e.clientY,v73NeckAngle,state.yaw)};disableCameraAuto();feedbackJoint('頭部：左右回旋（カメラ固定）',true)},true);
-canvas.addEventListener('pointermove',e=>{if(!v73NeckDrag||e.pointerId!==v73NeckDrag.pointerId)return;e.preventDefault();e.stopImmediatePropagation();v73SetNeck(CervicalKinematics.drag(v73NeckDrag.start,e.clientX,e.clientY))},true);
-function v73ReleaseHead(e){if(v73NeckDrag?.pointerId!==e.pointerId)return;e.stopImmediatePropagation();v73NeckDrag=null;v572FinishInteraction();feedbackJoint('頭部回旋を確定しました')}
+// A projected per-part box avoids the old broad head rectangle swallowing an arm.
+// When the visible arm and head overlap, a deliberate hold belongs to the limb;
+// quick horizontal movement still turns the head. Extra touch pointers continue
+// through the normal two/three-finger gesture state machine.
+const v73HeadBoxTriangles=[[0,1,3],[0,3,2],[4,5,7],[4,7,6],[0,1,5],[0,5,4],[2,3,7],[2,7,6],[0,2,6],[0,6,4],[1,3,7],[1,7,5]];
+let v73HeadOverlap=null;
+function v73HeadDepth(x,y){
+ if(!$('v73HeadVisible').checked||!v73HeadParts.size||!pv||!v73NeckPose)return null;
+ const r=canvas.getBoundingClientRect(),px=x-r.left,py=y-r.top,a=v73NeckPose.transforms.C0;
+ let depth=Infinity;
+ for(const {g} of v73HeadParts.values()){
+  const q=v62BoxCorners(...g.box).map(p=>projectForPicking(AnatomyMath.apply(a,p),'right'));if(q.some(p=>!p))continue;
+  for(const f of v73HeadBoxTriangles){
+   const [u,v,w]=f.map(i=>q[i]),dx=v[0]-u[0],dy=v[1]-u[1],ex=w[0]-u[0],ey=w[1]-u[1],det=dx*ey-ex*dy;
+   if(Math.abs(det)<1e-9)continue;
+   const vx=px-u[0],vy=py-u[1],b=(vx*ey-vy*ex)/det,c=(dx*vy-dy*vx)/det;
+   if(b>=-1e-7&&c>=-1e-7&&b+c<=1+1e-7)depth=Math.min(depth,u[2]+b*(v[2]-u[2])+c*(w[2]-u[2]));
+  }
+ }
+ return Number.isFinite(depth)?depth:null;
+}
+function v73RouteHead(x,y){
+ const r=canvas.getBoundingClientRect(),p=[x-r.left,y-r.top],manual=$('directJointChoice').value;
+ const threshold=twistMode?Math.max(42,Math.min(82,Math.min(r.width,r.height)*.17)):Math.max(32,Math.min(50,Math.min(r.width,r.height)*.10));
+ const arm=v621Hit(p,v621Handles(),threshold,twistMode),hd=v73HeadDepth(x,y);
+ let head=hd!==null,overlap=false;
+ if(head&&pointers.size>0)head=false;
+ if(head&&arm&&(manual!=='auto'||twistMode))head=false;
+ if(head&&arm&&arm.d<=12){
+  head=false;
+  if(!grabMode&&arm.depth>hd+.002)overlap=true;
+ }
+ return {head,overlap,arm,headDepth:hd,manual};
+}
+function v73BeginHead(e,x=e.clientX,y=e.clientY,neck=v73NeckAngle,yaw=state.yaw){
+ try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+ v73NeckDrag={pointerId:e.pointerId,pointerType:e.pointerType,last:[e.clientX,e.clientY],start:CervicalKinematics.beginDrag(x,y,neck,yaw)};
+ disableCameraAuto();feedbackJoint('頭部：左右回旋（カメラ固定）',true);
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(v73NeckDrag){
+  if(e.pointerType==='touch'&&v73NeckDrag.pointerType==='touch'&&e.pointerId!==v73NeckDrag.pointerId){
+   // Transfer the already captured first touch into the ordinary pointer map.
+   // The normal pointerdown handler will initialize the new multi-touch gesture.
+   const q=v73NeckDrag;v73NeckDrag=null;v73HeadOverlap=null;clearHold();
+   pointers.set(q.pointerId,q.last);prevCenter=null;prevDistance=0;twistTouchField=null;
+   return;
+  }
+  e.preventDefault();e.stopImmediatePropagation();return;
+ }
+ const route=v73RouteHead(e.clientX,e.clientY);
+ if(route.overlap&&!pointers.size){v73HeadOverlap={pointerId:e.pointerId,x:e.clientX,y:e.clientY,neck:v73NeckAngle,yaw:state.yaw};return}
+ if(pointers.size)v73HeadOverlap=null;
+ if(!route.head)return;
+ e.preventDefault();e.stopImmediatePropagation();v73BeginHead(e);
+},true);
+canvas.addEventListener('pointermove',e=>{
+ if(v73HeadOverlap?.pointerId===e.pointerId){
+  const q=v73HeadOverlap,dx=e.clientX-q.x,dy=e.clientY-q.y;
+  if(directDrag||pointers.size!==1)v73HeadOverlap=null;
+  else if(Math.hypot(dx,dy)>9){
+   v73HeadOverlap=null;
+   if(Math.abs(dx)>=1.25*Math.abs(dy)){
+    clearHold();pointers.delete(e.pointerId);prevCenter=null;prevDistance=0;twistTouchField=null;
+    v73BeginHead(e,q.x,q.y,q.neck,q.yaw);
+   }
+  }
+ }
+ if(!v73NeckDrag||e.pointerId!==v73NeckDrag.pointerId)return;
+ v73NeckDrag.last=[e.clientX,e.clientY];
+ e.preventDefault();e.stopImmediatePropagation();v73SetNeck(CervicalKinematics.drag(v73NeckDrag.start,e.clientX,e.clientY));
+},true);
+function v73ReleaseHead(e){
+ if(v73HeadOverlap?.pointerId===e.pointerId)v73HeadOverlap=null;
+ if(v73NeckDrag?.pointerId!==e.pointerId)return;
+ e.stopImmediatePropagation();v73NeckDrag=null;v572FinishInteraction();feedbackJoint('頭部回旋を確定しました');
+}
 for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,v73ReleaseHead,true);
 $('neckRotation').addEventListener('input',()=>v73SetNeck($('neckRotation').value));$('neckReset').addEventListener('click',()=>v73SetNeck(0));$('v73HeadRetry').addEventListener('click',v73LoadHead);
 for(const id of ['v73HeadVisible','v73NeckMusclesVisible'])$(id).addEventListener('change',()=>{if($('cameraAuto').checked)fitPose();request()});

@@ -2,7 +2,7 @@ name: v0.77 regression for the tracked shoulder drag change
 on:
   push:
     branches: [redesign/v077-muscle]
-    paths: ['joint-drag-v071.js', 'joint-drag-v072.js', 'index.html', 'tests/shoulder-drag-v072-regression.cjs', '.github/workflows/v077-integrate-shoulder-drag-regression.yml']
+    paths: ['joint-drag-v071.js', 'joint-drag-v072.js', 'joint-drag-v073.js', 'index.html', 'tests/shoulder-drag-v072-regression.cjs', 'tests/shoulder-drag-v073-regression.cjs', '.github/workflows/v077-integrate-shoulder-drag-regression.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -953,3 +953,5 @@ jobs:
           persist-credentials: false
       - name: Check versioned shoulder travel and immutable legacy fixture
         run: node tests/shoulder-drag-v072-regression.cjs
+      - name: Check viewport-aware shoulder drag and preserved legacy fixtures
+        run: node tests/shoulder-drag-v073-regression.cjs

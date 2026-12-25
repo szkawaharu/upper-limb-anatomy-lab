@@ -6,7 +6,7 @@ const root=process.argv[2]||'.',path=require('node:path');
 const read=f=>fs.readFileSync(path.resolve(root,f));
 const h=b=>crypto.createHash('sha256').update(b).digest('hex');
 assert.equal(h(read('joint-drag-v071.js')),'0c22e57b3d99185c0952cea625472267d32c8504aa0b96ebb9481cb3ff4501ef','Legacy pinned fixture must remain byte-identical');
-assert.match(read('index.html').toString(),/joint-drag-v072\.js\?v=0722/);
+assert.match(read('index.html').toString(),/joint-drag-v07(?:2\.js\?v=0722|3\.js\?v=0730)/);
 require(path.resolve(root,'joint-drag-v072.js'));
 const engine=globalThis.JointDragEngineV071;
 assert.equal(engine.version,'0.72.2-deadzone-continuity-trial');
