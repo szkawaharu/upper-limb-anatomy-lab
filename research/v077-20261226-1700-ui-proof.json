@@ -1307,7 +1307,7 @@
     ],
     "interpretation": "Inclusive CPU timings: 216 / 353 draw calls single/both. JS CPU stable repeated render 148–150 / 198–226 ms, GL finish wait 2125–2230 / 2829–2982 ms. Headless software GL wait, not physical-device FPS. GPU draw/queued rendering dominates, not status updates or muscle-state construction."
   },
-  "pending": "Conservative wholly offscreen rigid mesh exclusion on ordinary actual views, preserving pixels; workflow commit 03372a578d3775c4abffa43ec9b846a0bce1ff8f.",
+  "pending": "No performance pilot adopted; preserve current UI quality. Investigate actual geometry and draw workload. Physical device still pending.",
   "moving": {
     "run": 51919868243,
     "job": 160524346750,
@@ -1799,5 +1799,346 @@
     ],
     "adopted": false,
     "reason": "4 ordinary actual conditions pixel exact and draw identical, but synchronous GL finish wait unchanged within measurement variation. 4.15–4.89M rigid indices alone; reduction in work, not shader branch, is next focus."
+  },
+  "frustum": {
+    "run": 51920845301,
+    "job": 160527466090,
+    "artifact": 17901374176,
+    "digest": "sha256:8de09ad917bbd4b2fad00189394175a9f1aa0b9ea526df3468d9161c84181d3a",
+    "conclusion": "success",
+    "rows": [
+      {
+        "elev": 0,
+        "both": false,
+        "moving": false,
+        "yaw": 3.141592653589793,
+        "zoom": 6,
+        "pixelExact": true,
+        "stats": [
+          {
+            "tag": "baseline",
+            "use": false,
+            "renderMs": 401,
+            "waitMs": 3774,
+            "draws": 216,
+            "indices": 4864461,
+            "skipped": 0,
+            "skippedIndices": 0,
+            "eligible": 0,
+            "retained": 0,
+            "w": 780,
+            "h": 1328,
+            "sha256": "4acfe12586bfd3e0d5f0483b443dce1583fdbf3791df3b9378e12faf5208e6fc"
+          },
+          {
+            "tag": "pilot",
+            "use": true,
+            "renderMs": 290,
+            "waitMs": 3832,
+            "draws": 216,
+            "indices": 4864461,
+            "skipped": 0,
+            "skippedIndices": 0,
+            "eligible": 203,
+            "retained": 203,
+            "w": 780,
+            "h": 1328,
+            "sha256": "4acfe12586bfd3e0d5f0483b443dce1583fdbf3791df3b9378e12faf5208e6fc"
+          },
+          {
+            "tag": "baseline-after",
+            "use": false,
+            "renderMs": 388,
+            "waitMs": 3736,
+            "draws": 216,
+            "indices": 4864461,
+            "skipped": 0,
+            "skippedIndices": 0,
+            "eligible": 0,
+            "retained": 0,
+            "w": 780,
+            "h": 1328,
+            "sha256": "4acfe12586bfd3e0d5f0483b443dce1583fdbf3791df3b9378e12faf5208e6fc"
+          }
+        ]
+      },
+      {
+        "elev": 45,
+        "both": true,
+        "moving": true,
+        "yaw": 3.141592653589793,
+        "zoom": 6,
+        "pixelExact": true,
+        "stats": [
+          {
+            "tag": "baseline",
+            "use": false,
+            "renderMs": 392,
+            "waitMs": 5467,
+            "draws": 353,
+            "indices": 6315798,
+            "skipped": 0,
+            "skippedIndices": 0,
+            "eligible": 0,
+            "retained": 0,
+            "w": 331,
+            "h": 564,
+            "sha256": "2f3d57c9e2975301d1779da5a568c24fb63b892e39908ee1c2475e7fec6552f1"
+          },
+          {
+            "tag": "pilot",
+            "use": true,
+            "renderMs": 378,
+            "waitMs": 5530,
+            "draws": 260,
+            "indices": 6054612,
+            "skipped": 93,
+            "skippedIndices": 261186,
+            "eligible": 327,
+            "retained": 234,
+            "w": 331,
+            "h": 564,
+            "sha256": "2f3d57c9e2975301d1779da5a568c24fb63b892e39908ee1c2475e7fec6552f1"
+          },
+          {
+            "tag": "baseline-after",
+            "use": false,
+            "renderMs": 374,
+            "waitMs": 5470,
+            "draws": 353,
+            "indices": 6315798,
+            "skipped": 0,
+            "skippedIndices": 0,
+            "eligible": 0,
+            "retained": 0,
+            "w": 331,
+            "h": 564,
+            "sha256": "2f3d57c9e2975301d1779da5a568c24fb63b892e39908ee1c2475e7fec6552f1"
+          }
+        ]
+      },
+      {
+        "elev": 90,
+        "both": true,
+        "moving": false,
+        "yaw": 1.5707963267948966,
+        "zoom": 6,
+        "pixelExact": true,
+        "stats": [
+          {
+            "tag": "baseline",
+            "use": false,
+            "renderMs": 378,
+            "waitMs": 5862,
+            "draws": 353,
+            "indices": 6315798,
+            "skipped": 0,
+            "skippedIndices": 0,
+            "eligible": 0,
+            "retained": 0,
+            "w": 780,
+            "h": 1328,
+            "sha256": "7e7ef94ff8d979bd58c5fed08142a9818b00d495ae8ad054660954a5537a2807"
+          },
+          {
+            "tag": "pilot",
+            "use": true,
+            "renderMs": 414,
+            "waitMs": 5744,
+            "draws": 353,
+            "indices": 6315798,
+            "skipped": 0,
+            "skippedIndices": 0,
+            "eligible": 327,
+            "retained": 327,
+            "w": 780,
+            "h": 1328,
+            "sha256": "7e7ef94ff8d979bd58c5fed08142a9818b00d495ae8ad054660954a5537a2807"
+          },
+          {
+            "tag": "baseline-after",
+            "use": false,
+            "renderMs": 380,
+            "waitMs": 5795,
+            "draws": 353,
+            "indices": 6315798,
+            "skipped": 0,
+            "skippedIndices": 0,
+            "eligible": 0,
+            "retained": 0,
+            "w": 780,
+            "h": 1328,
+            "sha256": "7e7ef94ff8d979bd58c5fed08142a9818b00d495ae8ad054660954a5537a2807"
+          }
+        ]
+      },
+      {
+        "elev": 90,
+        "both": true,
+        "moving": true,
+        "yaw": 0,
+        "zoom": 3.5,
+        "pixelExact": true,
+        "stats": [
+          {
+            "tag": "baseline",
+            "use": false,
+            "renderMs": 428,
+            "waitMs": 4658,
+            "draws": 353,
+            "indices": 6315798,
+            "skipped": 0,
+            "skippedIndices": 0,
+            "eligible": 0,
+            "retained": 0,
+            "w": 331,
+            "h": 564,
+            "sha256": "a7d5765aab62b1832a8d0c903e2d7be5c9824105c3b48752a2783d2f4f322ce3"
+          },
+          {
+            "tag": "pilot",
+            "use": true,
+            "renderMs": 365,
+            "waitMs": 4698,
+            "draws": 198,
+            "indices": 5885928,
+            "skipped": 155,
+            "skippedIndices": 429870,
+            "eligible": 327,
+            "retained": 172,
+            "w": 331,
+            "h": 564,
+            "sha256": "a7d5765aab62b1832a8d0c903e2d7be5c9824105c3b48752a2783d2f4f322ce3"
+          },
+          {
+            "tag": "baseline-after",
+            "use": false,
+            "renderMs": 349,
+            "waitMs": 4744,
+            "draws": 353,
+            "indices": 6315798,
+            "skipped": 0,
+            "skippedIndices": 0,
+            "eligible": 0,
+            "retained": 0,
+            "w": 331,
+            "h": 564,
+            "sha256": "a7d5765aab62b1832a8d0c903e2d7be5c9824105c3b48752a2783d2f4f322ce3"
+          }
+        ]
+      },
+      {
+        "elev": 45,
+        "both": true,
+        "moving": true,
+        "yaw": 3.141592653589793,
+        "zoom": 2.5,
+        "pixelExact": true,
+        "stats": [
+          {
+            "tag": "baseline",
+            "use": false,
+            "renderMs": 331,
+            "waitMs": 3427,
+            "draws": 353,
+            "indices": 6315798,
+            "skipped": 0,
+            "skippedIndices": 0,
+            "eligible": 0,
+            "retained": 0,
+            "w": 331,
+            "h": 564,
+            "sha256": "db0c507d83759306120f6f68a3e6415c7f8c5b68de14d1183cdaca7c96cec6dc"
+          },
+          {
+            "tag": "pilot",
+            "use": true,
+            "renderMs": 308,
+            "waitMs": 3425,
+            "draws": 118,
+            "indices": 5536116,
+            "skipped": 235,
+            "skippedIndices": 779682,
+            "eligible": 327,
+            "retained": 92,
+            "w": 331,
+            "h": 564,
+            "sha256": "db0c507d83759306120f6f68a3e6415c7f8c5b68de14d1183cdaca7c96cec6dc"
+          },
+          {
+            "tag": "baseline-after",
+            "use": false,
+            "renderMs": 346,
+            "waitMs": 3389,
+            "draws": 353,
+            "indices": 6315798,
+            "skipped": 0,
+            "skippedIndices": 0,
+            "eligible": 0,
+            "retained": 0,
+            "w": 331,
+            "h": 564,
+            "sha256": "db0c507d83759306120f6f68a3e6415c7f8c5b68de14d1183cdaca7c96cec6dc"
+          }
+        ]
+      },
+      {
+        "elev": 180,
+        "both": true,
+        "moving": false,
+        "yaw": 1.5707963267948966,
+        "zoom": 3.5,
+        "pixelExact": true,
+        "stats": [
+          {
+            "tag": "baseline",
+            "use": false,
+            "renderMs": 379,
+            "waitMs": 5253,
+            "draws": 353,
+            "indices": 6315798,
+            "skipped": 0,
+            "skippedIndices": 0,
+            "eligible": 0,
+            "retained": 0,
+            "w": 780,
+            "h": 1328,
+            "sha256": "79615ba4fc8b96c9f00ca23bd5618bab42e0b541b8237dcc51e8e31eb569a9e1"
+          },
+          {
+            "tag": "pilot",
+            "use": true,
+            "renderMs": 362,
+            "waitMs": 5266,
+            "draws": 200,
+            "indices": 5892264,
+            "skipped": 153,
+            "skippedIndices": 423534,
+            "eligible": 327,
+            "retained": 174,
+            "w": 780,
+            "h": 1328,
+            "sha256": "79615ba4fc8b96c9f00ca23bd5618bab42e0b541b8237dcc51e8e31eb569a9e1"
+          },
+          {
+            "tag": "baseline-after",
+            "use": false,
+            "renderMs": 511,
+            "waitMs": 5116,
+            "draws": 353,
+            "indices": 6315798,
+            "skipped": 0,
+            "skippedIndices": 0,
+            "eligible": 0,
+            "retained": 0,
+            "w": 780,
+            "h": 1328,
+            "sha256": "79615ba4fc8b96c9f00ca23bd5618bab42e0b541b8237dcc51e8e31eb569a9e1"
+          }
+        ]
+      }
+    ],
+    "adopted": false,
+    "reason": "All six actual pixel comparisons exact. Up to 235/353 offscreen rigid draw calls and 779,682/6,315,798 indices removed (12.34%) but no clear measured GL finish benefit; hold until further measured benefit."
   }
 }
