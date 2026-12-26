@@ -1,0 +1,72 @@
+{
+  "scope": "Individual geometry, global volume, bone, self and trap separation only.",
+  "coverage": {
+    "chartSHA": "3c7ee9d35dfaa62443f7e3da58c84f059acefde9754c0eb6509b153544f85312",
+    "angles": [
+      4.375,
+      4.53125
+    ],
+    "intervals": 5,
+    "counts": {
+      "shape": 5,
+      "self": 5,
+      "bone": 5
+    },
+    "allPassed": true,
+    "proofs": [
+      {
+        "kind": "shape",
+        "chartSHA": "3c7ee9d35dfaa62443f7e3da58c84f059acefde9754c0eb6509b153544f85312",
+        "proofSHA": "d8b039ee565ced17e4dcc256bedb168ecfbf910da5ac0e7d9e76944f32a11b9c",
+        "proofName": "0700-p90-ant-4.53125-prefix-shape-volume.json",
+        "covered": 5
+      },
+      {
+        "kind": "self",
+        "chartSHA": "3c7ee9d35dfaa62443f7e3da58c84f059acefde9754c0eb6509b153544f85312",
+        "proofSHA": "c8b65c13189a425b102348568d796fcc6ee49246df62dcd5101283ff0a4c0b92",
+        "proofName": "0700-p90-ant-4.53125-prefix-fast2-grouped-self-140-145-5.json",
+        "covered": 5
+      },
+      {
+        "kind": "bone",
+        "chartSHA": "3c7ee9d35dfaa62443f7e3da58c84f059acefde9754c0eb6509b153544f85312",
+        "proofSHA": "577cee4320230ea4655d51e70271b54b94eaf5f8b6c9cb6a1ea0ad854feae428",
+        "proofName": "0700-p90-ant-4.53125-prefix-grouped-continuous-140-145-10-clavicle.json",
+        "covered": 5
+      }
+    ],
+    "priorPrefixExact": true,
+    "priorCoverageSHA": "c16aa36190d58688e2918fdf245c500c433a96d7562e8676ee471a4858563c91",
+    "totalIntervals": 145
+  },
+  "coverageSHA": "3a90315d4fa518dc1fa95739ec2ad1f4d322249e498c95d1a1a2e62915c11bf0",
+  "pair": {
+    "scope": "Continuous exact native relative geometry separation for P90 mid against\nalready qualified trap and levator only. Existing other stock contacts\nremain unqualified. No clinical or physical-device claims.",
+    "rows": [
+      {
+        "pair": [
+          "ant",
+          "trap"
+        ],
+        "sourceCandidates": 0,
+        "sourceUnresolved": 0,
+        "midSHA": "3c7ee9d35dfaa62443f7e3da58c84f059acefde9754c0eb6509b153544f85312",
+        "otherSHA": "a3121a4d636e7e1ae2ba484a77064b8ca378c48bde95fa369ad8e22b56fc8f12",
+        "intervals": 5,
+        "angles": [
+          4.375,
+          4.53125
+        ],
+        "allSeparated": true,
+        "unresolved": [],
+        "stats": {
+          "broadCandidates": 0,
+          "satTests": 0,
+          "subdivisions": 0
+        }
+      }
+    ]
+  },
+  "pairSHA": "f7b56fe90f6fae35a99ca932cdd69704dd32c98757a8dd06150c14d855fde573"
+}
