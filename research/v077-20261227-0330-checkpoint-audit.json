@@ -1,0 +1,199 @@
+{
+  "scope": "Metadata and exact hash-link audit only; no new geometry calculations, device tests or release certification.",
+  "publicMain": "4d2fc76e412d450d60b12b8ced82258353e3b0f4",
+  "trapSHA": "a3121a4d636e7e1ae2ba484a77064b8ca378c48bde95fa369ad8e22b56fc8f12",
+  "links": [
+    {
+      "muscle": "mid",
+      "from": 60,
+      "to": 65.625,
+      "intervals": 180,
+      "chartSHA": "42c2883fa7449de1dfc4692d5ea77f21a0404ad6de6952f15fc3419e6785e6df",
+      "receiptSHA": "c04753b025e689c7557e2c1ed689169651e0f48861363416468b1ed01523050f"
+    },
+    {
+      "muscle": "post",
+      "from": 55,
+      "to": 59.65625,
+      "intervals": 149,
+      "chartSHA": "1bab311748022518138f7ccab9b3fe9976c883959648365e4efbeacd4512c382",
+      "receiptSHA": "2916b3c5fb3368acf3edc6f22987f7e5b5045e91d0a82df934727783cdb666a0"
+    },
+    {
+      "muscle": "ant",
+      "from": 0,
+      "to": 2.8125,
+      "intervals": 90,
+      "chartSHA": "01db6497c7a49cb72c54af2577a57b363b7afa4896e4354fb023b93ccb5e8cab",
+      "receiptSHA": "5e3ca2be6bd143f07cafaf4350e12c27972fa1d6a389fa47ad7e0e8bd93b0f3d"
+    },
+    {
+      "muscle": "ant",
+      "from": 2.8125,
+      "to": 3.125,
+      "intervals": 10,
+      "chartSHA": "f2dd045d27227ba45c0e699c1768e04edcca501adf806ffc77ad8b50581943c3",
+      "receiptSHA": "1043a86d65b1484f52447514bda5017ae8679a8d585592ebb63eaca3792c3e4c"
+    }
+  ],
+  "checkpointManifest": {
+    "0300-p90-mid-65.625-prefix.npz": {
+      "sha256": "42c2883fa7449de1dfc4692d5ea77f21a0404ad6de6952f15fc3419e6785e6df",
+      "angles": [
+        0,
+        65.625
+      ],
+      "coverageReceipt": "0300-mid-65.625-coverage.json",
+      "receiptSHA": "c04753b025e689c7557e2c1ed689169651e0f48861363416468b1ed01523050f",
+      "alreadyInChartIndex": false
+    },
+    "0300-p90-post-59.65625-margin.npz": {
+      "sha256": "1bab311748022518138f7ccab9b3fe9976c883959648365e4efbeacd4512c382",
+      "angles": [
+        0,
+        59.65625
+      ],
+      "coverageReceipt": "0300-post-59.65625-coverage.json",
+      "receiptSHA": "2916b3c5fb3368acf3edc6f22987f7e5b5045e91d0a82df934727783cdb666a0",
+      "alreadyInChartIndex": false
+    },
+    "0300-p90-ant-2.8125-prefix.npz": {
+      "sha256": "01db6497c7a49cb72c54af2577a57b363b7afa4896e4354fb023b93ccb5e8cab",
+      "angles": [
+        0,
+        2.8125
+      ],
+      "coverageReceipt": "0300-ant-2.8125-coverage.json",
+      "receiptSHA": "5e3ca2be6bd143f07cafaf4350e12c27972fa1d6a389fa47ad7e0e8bd93b0f3d",
+      "alreadyInChartIndex": false
+    },
+    "0300-p90-ant-contact3C.npz": {
+      "sha256": "f2dd045d27227ba45c0e699c1768e04edcca501adf806ffc77ad8b50581943c3",
+      "angles": [
+        0,
+        3.125
+      ],
+      "coverageReceipt": "0300-ant-3.125-coverage.json",
+      "receiptSHA": "1043a86d65b1484f52447514bda5017ae8679a8d585592ebb63eaca3792c3e4c",
+      "alreadyInChartIndex": false
+    }
+  },
+  "unindexedProofs": [
+    "0300-p90-ant-contact3C-fast2-grouped-self-90-100-4.json",
+    "0300-p90-ant-contact3C-grouped-continuous-90-100-10-clavicle.json",
+    "0300-p90-ant-contact3C-shape-volume.json",
+    "0300-p90-mid-merged70-fast2-grouped-self-2048-2240-4.json",
+    "0300-p90-mid-merged70-grouped-continuous-2048-2240-3-clavicle.json",
+    "0300-p90-mid-merged70B-fast2-grouped-self-1920-1952-4.json",
+    "0300-p90-mid-merged70B-grouped-continuous-1920-1952-3-clavicle.json",
+    "0300-p90-mid-merged70B-shape-volume.json",
+    "0300-p90-post-59.65625-margin-fast2-grouped-self-1892-1909-4.json",
+    "0300-p90-post-59.65625-margin-grouped-continuous-1892-1909-13-clavicle.json",
+    "0300-p90-post-59.65625-margin-shape-volume.json",
+    "0300-p90-post-59.65625-snapshot-fast2-grouped-self-1820-1909-4.json",
+    "0300-p90-post-59.65625-snapshot-grouped-continuous-1820-1909-13-clavicle.json"
+  ],
+  "missingChartIndex": [
+    "0300-p90-mid-65.625-prefix.npz",
+    "0300-p90-post-59.65625-margin.npz",
+    "0300-p90-ant-2.8125-prefix.npz",
+    "0300-p90-ant-contact3C.npz"
+  ],
+  "allPassed": true,
+  "negativeTests": [
+    {
+      "name": "wrong public baseline",
+      "rejected": true,
+      "reason": "public baseline changed"
+    },
+    {
+      "name": "missing coverage",
+      "rejected": true,
+      "reason": "unexpected number of coverage receipts"
+    },
+    {
+      "name": "duplicate coverage",
+      "rejected": true,
+      "reason": "missing or duplicate coverage receipt mid"
+    },
+    {
+      "name": "invalid interval",
+      "rejected": true,
+      "reason": "coverage status or size mismatch"
+    },
+    {
+      "name": "failed coverage flag",
+      "rejected": true,
+      "reason": "coverage status or size mismatch"
+    },
+    {
+      "name": "short bone coverage",
+      "rejected": true,
+      "reason": "coverage count mismatch bone"
+    },
+    {
+      "name": "valid-format wrong candidate hash",
+      "rejected": true,
+      "reason": "missing exact-chart trap separation mid"
+    },
+    {
+      "name": "wrong trap hash",
+      "rejected": true,
+      "reason": "missing exact-chart trap separation mid"
+    },
+    {
+      "name": "pair unresolved",
+      "rejected": true,
+      "reason": "missing exact-chart trap separation mid"
+    },
+    {
+      "name": "pair missing",
+      "rejected": true,
+      "reason": "missing exact-chart trap separation post"
+    },
+    {
+      "name": "prior prefix false",
+      "rejected": true,
+      "reason": "prefix equality not recorded"
+    },
+    {
+      "name": "anterior parent hash mismatch",
+      "rejected": true,
+      "reason": "anterior prefix link invalid"
+    },
+    {
+      "name": "previous chart wrong range",
+      "rejected": true,
+      "reason": "prior chart missing or wrong range"
+    },
+    {
+      "name": "invalid proof SHA",
+      "rejected": true,
+      "reason": "malformed shape proof"
+    },
+    {
+      "name": "indexed receipt mismatch",
+      "rejected": true,
+      "reason": "indexed proof hash mismatch"
+    },
+    {
+      "name": "insufficient referenced counts",
+      "rejected": true,
+      "reason": "insufficient referenced shape coverage"
+    },
+    {
+      "name": "accepted angle differs",
+      "rejected": true,
+      "reason": "missing or duplicate coverage receipt mid"
+    }
+  ],
+  "allNegativeTestsRejected": true,
+  "inputRefs": {
+    "previous": "db6a8241eeb7a3530f7b2f736cbd2bcd1ea90afc",
+    "current": "075cf8796afd96a5d2b2ab36702541e55447ca47",
+    "auditCodeCommit": "50e66c0ab6b9c95a7df8a4355ebf7034fb7cdb6a",
+    "testScriptCommit": "94f0ac342d6de6f740ad6c2ea58294ebbf029625"
+  },
+  "execution": "Pure JavaScript function and 17 negative mutations executed in a hosted JS isolate on the two exact GitHub summaries. The standalone Node test script has not been executed on the offline cloud computer. Source proof content and raw chart bytes not rechecked during this run.",
+  "finding": "Prior summary aggregator filename pattern selected 0230 and 0330 but omitted 0300 chart and detailed-proof index entries. Existing coverage and pair receipts contain the exact qualified chart link and accepted range; no change to geometric results. Derived manifest adds missing chart checkpoint IDs; the 13 unindexed detailed proof summaries still require cloud recovery and exact readback."
+}
