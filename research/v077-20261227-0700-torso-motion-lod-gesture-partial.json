@@ -1,0 +1,73 @@
+{
+  "scope": "Ordinary WebKit same-body iPhone-equivalent matched normal camera; partial actual single-leg release trials. Browser closed during post-gesture capture, repeat pair and final image comparison not completed.",
+  "progressSHA": "38ffd2b80bc2982b4620a281d084471d8a325b2dd3605627170986b68f71cf4d",
+  "rows": [
+    {
+      "name": "baseline44warm35",
+      "mode": "off",
+      "resetBytes": 1023900,
+      "prewarmBytes": 42338376,
+      "peakRequested": 44,
+      "peakDrawn": 44,
+      "distinctDrawn": 3,
+      "final": 44,
+      "elapsedMs": 24582,
+      "settleMs": 9488,
+      "drawnAngles": [
+        0,
+        22,
+        44
+      ],
+      "lodFrames": 0,
+      "lastFull": true,
+      "missing": 0,
+      "motionFrames": []
+    },
+    {
+      "name": "motionLOD44warm35",
+      "mode": "motion",
+      "resetBytes": 1023900,
+      "prewarmBytes": 42338376,
+      "peakRequested": 44,
+      "peakDrawn": 44,
+      "distinctDrawn": 4,
+      "final": 44,
+      "elapsedMs": 35508,
+      "settleMs": 11937,
+      "drawnAngles": [
+        0,
+        11,
+        28,
+        44
+      ],
+      "lodFrames": 2,
+      "lastFull": true,
+      "missing": 0,
+      "motionFrames": [
+        {
+          "e": 11,
+          "moving": true,
+          "mode": "motion",
+          "active": "elev",
+          "use": 39,
+          "triangles": 502342,
+          "width": 331,
+          "height": 564,
+          "time": 303044
+        },
+        {
+          "e": 28,
+          "moving": true,
+          "mode": "motion",
+          "active": "elev",
+          "use": 39,
+          "triangles": 502342,
+          "width": 331,
+          "height": 564,
+          "time": 310163
+        }
+      ]
+    }
+  ],
+  "conclusion": "Actual temporary LOD active in two moving frames and restored full quality on release; compared base one trial elapsed24.582s settle9.488s; LOD35.508s settle11.937s, no speed benefit. Aborted repeat and capture; do not adopt and do not treat as device benchmark."
+}
