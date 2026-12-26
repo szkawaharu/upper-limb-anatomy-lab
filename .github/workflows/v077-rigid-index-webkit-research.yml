@@ -1,0 +1,34 @@
+name: v0.77 rigid torso index WebKit research
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-rigid-index-webkit-research.yml'
+      - 'research/test-rigid-index-webkit-20261227.mjs'
+      - 'research/rigid-render-index-order-20261227.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: v077-rigid-index-webkit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  webkit-rigid-index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install repository browser dependency
+        run: npm ci
+      - name: Install WebKit
+        run: npx playwright install --with-deps webkit
+      - name: Compare same-rig alternate opaque buffer
+        run: node research/test-rigid-index-webkit-20261227.mjs
+      - name: Retain research evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v077-rigid-index-webkit
+          path: test-results/v077-rigid-index/
