@@ -28,7 +28,7 @@ def describe(x):
  return dict(count=len(x),min=float(x.min(initial=np.inf)),median=float(np.median(x)),p95=float(np.quantile(x,.95)),max=float(x.max(initial=0)),over2=int((x>2).sum()),over5=int((x>5).sum()),over10=int((x>10).sum()))
 rest=X/scale;ends={}
 for name,mask in [('scapula',W==0),('humerus',W==1)]:
- ids=np.flatnonzero(mask);assert len(ids)>0;d=closest(bones[name],rest[ids]);ends[name]={'distance':describe(d),'farthest':[{'vertex':int(ids[j]),'distanceMm':float(d[j]),'restMm':rest[ids[j]].tolist()}for j in np.argsort(d)[-12:][::-1]],'watertight':bool(bones[name].is_watertight),'windingConsistent':bool(bones[name].is_winding_consistent)}
+ fixedIds=np.flatnonzero(mask);ids=fixedIds if len(fixedIds) else np.argsort(W if name=='scapula' else -W)[:max(1,int(.01*len(W)))];d=closest(bones[name],rest[ids]);ends[name]={'fixedCount':int(len(fixedIds)),'method':'exact fixed vertices' if len(fixedIds) else 'missing fixed end: closest 1% weights diagnostic only, not fixed','weightRange':[float(W.min()),float(W.max())],'distance':describe(d),'farthest':[{'vertex':int(ids[j]),'distanceMm':float(d[j]),'restMm':rest[ids[j]].tolist()}for j in np.argsort(d)[-12:][::-1]],'watertight':bool(bones[name].is_watertight),'windingConsistent':bool(bones[name].is_winding_consistent)}
 print('DELT_MID_REST '+json.dumps(ends),flush=True)
 # For source closed bone only, signed inside samples; outside the face AABB use zero penetration.
 def depth(b,p):
@@ -47,7 +47,7 @@ for row in report['profiles']:
  out={'elev':row['elev'],'yaw':row['yaw'],'bad':int(bad.sum()),'low':int((valid&(ratio<.5)).sum()),'high':int((valid&(ratio>2)).sum()),'categories':{k:int(v.sum())for k,v in cats.items()},'ratioRange':[float(ratio[valid].min()),float(ratio[valid].max())],'bones':{}}
  for name,end,mask in [('scapula','a',W==0),('humerus','b',W==1)]:
   t=row['pose'][end];R=Rotation.from_quat(t['q']);p=np.array(t['p']);r=np.array(t['rest']);expect=R.apply(X[mask]-r)+p;err=np.linalg.norm(expect-Q[mask],axis=1)/scale
-  actual=R.inv().apply(Q-p)+r;dep=depth(bones[name],actual/scale);src=base[name];info={'maxFixedErrorMm':float(err.max(initial=0)),'fixedCount':int(mask.sum())}
+  actual=R.inv().apply(Q-p)+r;dep=depth(bones[name],actual/scale);src=base[name];info={'maxFixedErrorMm':float(err.max()) if len(err) else None,'fixedCount':int(mask.sum())}
   if dep is not None and src is not None:
    increase=dep-src;idx=np.argsort(increase)[-12:][::-1];info.update(newOver010=int((increase>.1).sum()),maxAdditionalMm=float(increase.max(initial=0)),maxAbsoluteMm=float(dep.max(initial=0)),witnesses=[{'vertex':int(j),'weight':float(W[j]),'baseDepthMm':float(src[j]),'posedDepthMm':float(dep[j]),'additionalMm':float(increase[j])}for j in idx if increase[j]>.1])
   else:info['signedUnavailable']='source bone not closed and consistently oriented'
