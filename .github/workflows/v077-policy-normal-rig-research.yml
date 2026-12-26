@@ -9,6 +9,7 @@ on:
       - 'research/exact-display-pose-policy-v077.mjs'
       - 'research/test-exact-display-pose-policy-v077.mjs'
       - 'research/test-exact-display-policy-normal-rig-v077.mjs'
+      - 'research/test-exact-display-policy-trusted-pointer-v077.mjs'
 permissions:
   contents: read
 concurrency:
@@ -37,3 +38,6 @@ jobs:
           echo "CHROME_PATH=$(node --input-type=module -e "import {chromium} from 'playwright'; console.log(chromium.executablePath())")" >> "$GITHUB_ENV"
       - name: Normal stock body with simulated cache readiness
         run: node research/test-exact-display-policy-normal-rig-v077.mjs
+
+      - name: Trusted pointer with withheld target on actual normal body
+        run: node research/test-exact-display-policy-trusted-pointer-v077.mjs
