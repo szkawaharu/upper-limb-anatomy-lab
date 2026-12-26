@@ -1,0 +1,39 @@
+name: v0.77 research policy and normal rig verification
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-policy-normal-rig-research.yml'
+      - 'research/mutual-pair-regression-gate-v077.mjs'
+      - 'research/test-mutual-pair-regression-gate-v077.mjs'
+      - 'research/exact-display-pose-policy-v077.mjs'
+      - 'research/test-exact-display-pose-policy-v077.mjs'
+      - 'research/test-exact-display-policy-normal-rig-v077.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: v077-policy-normal-rig-research
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Independent Node regression checks
+        run: |
+          node research/test-mutual-pair-regression-gate-v077.mjs
+          node research/test-exact-display-pose-policy-v077.mjs
+      - name: Install actual renderer test dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          echo "CHROME_PATH=$(node --input-type=module -e "import {chromium} from 'playwright'; console.log(chromium.executablePath())")" >> "$GITHUB_ENV"
+      - name: Normal stock body with simulated cache readiness
+        run: node research/test-exact-display-policy-normal-rig-v077.mjs
