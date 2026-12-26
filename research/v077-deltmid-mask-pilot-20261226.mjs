@@ -72,12 +72,12 @@ window.__qaDeltMidTest=function(elev,yaw){
 
 window.__qaDeltMidPrepare=function(variants){
  const spec=V60_ALL.find(x=>x.id==='v60DeltMid'),m=v58Meshes.get(spec.id),orig=m.common;
- const verts=orig.definition.restMesh.vertices,faces=orig.definition.restMesh.faces;
+ const verts=Array.from({length:orig.weights.length},(_,i)=>Array.from(orig.rest.subarray(3*i,3*i+3))),faces=Array.from(orig.faces);if(verts.length*3!==orig.rest.length||faces.length%3)throw Error('source mesh layout');
  const a=v58Anchor(spec.a),b=v58Anchor(spec.b),bindings={original:orig},summary={};
  for(const [name,v]of Object.entries(variants)){
   const w=Float32Array.from(v.weights);if(w.length!==orig.weights.length)throw Error('candidate weight count');
   const def=MuscleDefinitions.create(spec,verts,faces,w,[a,b]);def.attachmentFieldSource={research:true,restOnly:true,estimated:true};
-  const candidate=MuscleDeformation.bind(def,w);for(let i=0;i<w.length;i++)if((w[i]===0)!==(candidate.weights[i]===0)||(w[i]===1)!==(candidate.weights[i]===1))throw Error('candidate fixed mask changed');
+  const exactPins=Array.from(w,x=>x===0?1:x===1?2:0),candidate=MuscleDeformation.bind(def,w);if(candidate.rest.length!==orig.rest.length||candidate.faces.length!==orig.faces.length||candidate.rest.some((v,i)=>v!==orig.rest[i])||candidate.faces.some((v,i)=>v!==orig.faces[i]))throw Error('candidate source mesh changed');for(let i=0;i<w.length;i++)if((exactPins[i]===1)!==(candidate.weights[i]===0)||(exactPins[i]===2)!==(candidate.weights[i]===1))throw Error('candidate fixed mask changed');
   bindings[name]=candidate;summary[name]={fixedA:Array.from(candidate.weights).filter(x=>x===0).length,fixedB:Array.from(candidate.weights).filter(x=>x===1).length,field:candidate.fieldMethod};
  }window.__qaDeltBindings=bindings;window.__qaDeltSelect=name=>{if(!bindings[name])throw Error('candidate missing');m.common=bindings[name];request()};return summary;
 };
