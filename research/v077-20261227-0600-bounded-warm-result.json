@@ -1,0 +1,53 @@
+{
+  "scope": "Ordinary WebKit same-body iPhone-equivalent, actual 0–10 trusted pointer; not actual iPhone.",
+  "receiptSHA": "d025cc9d7d01d173a96a2dd9bd8f523d4076c724172b5dabc3dd0f924b8156d8",
+  "fixtureSHA": "c8e2d914feec9cf2cfc9aa954238d1a24b084915f8e9c2ba57e828f01ae9741a",
+  "rows": [
+    {
+      "mode": "cold",
+      "peakRequested": 10,
+      "peakDrawn": 0,
+      "distinctDrawn": 1,
+      "elapsedMs": 13047,
+      "final": 0,
+      "missing": 0,
+      "prewarm": null,
+      "drawnAngles": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "mode": "warm",
+      "peakRequested": 10,
+      "peakDrawn": 10,
+      "distinctDrawn": 8,
+      "elapsedMs": 40000,
+      "final": 0,
+      "missing": 0,
+      "prewarm": {
+        "full": true,
+        "present": 20,
+        "needs": 20,
+        "bytes": 34512384,
+        "ms": 836
+      },
+      "drawnAngles": [
+        0,
+        2,
+        5,
+        7,
+        9,
+        10,
+        9,
+        6,
+        5,
+        3,
+        0
+      ]
+    }
+  ],
+  "allChecksPassed": true,
+  "conclusion": "Actual bounded cache prewarm restores motion compared with cold but duration worsens; no usable latency or physical device acceptance."
+}
