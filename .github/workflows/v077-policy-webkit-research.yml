@@ -1,0 +1,31 @@
+name: v0.77 research mobile WebKit normal body
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-policy-webkit-research.yml'
+      - 'research/test-exact-display-policy-normal-rig-webkit-v077.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: v077-policy-webkit-research
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install actual WebKit test dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps webkit
+          echo "CHROME_PATH=$(node --input-type=module -e "import {webkit} from 'playwright'; console.log(webkit.executablePath())")" >> "$GITHUB_ENV"
+      - name: Real normal body with mobile WebKit profile and simulated readiness
+        run: node research/test-exact-display-policy-normal-rig-webkit-v077.mjs
