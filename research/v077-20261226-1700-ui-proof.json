@@ -1307,5 +1307,190 @@
     ],
     "interpretation": "Inclusive CPU timings: 216 / 353 draw calls single/both. JS CPU stable repeated render 148–150 / 198–226 ms, GL finish wait 2125–2230 / 2829–2982 ms. Headless software GL wait, not physical-device FPS. GPU draw/queued rendering dominates, not status updates or muscle-state construction."
   },
-  "pending": "Moving-only framebuffer resolution test under same actual pose; final stop full-resolution exact pixel gate; not adopted."
+  "pending": "Rigid-only shader pilot compares exact pixel equality, unchanged draw count, original skin path; run 51920077806. No production modifications.",
+  "moving": {
+    "run": 51919868243,
+    "job": 160524346750,
+    "artifact": 17901716071,
+    "digest": "sha256:20efee9448293ec1aef248c783370f730596958fcb8d0dc282268f72b7dc0eb7",
+    "conclusion": "success",
+    "rows": [
+      {
+        "elev": 45,
+        "mode": "auto",
+        "both": true,
+        "dpr": 3,
+        "stats": [
+          {
+            "tag": "rest-before",
+            "moving": false,
+            "cap": null,
+            "renderMs": 365,
+            "waitMs": 3884,
+            "readbackMs": 179,
+            "w": 780,
+            "h": 1328,
+            "draws": 353,
+            "scale": 2,
+            "sha256": "765786c78afe1923db0e1e00b01694cbf502e97cd4feee2778c0127712f3cd32"
+          },
+          {
+            "tag": "moving-current",
+            "moving": true,
+            "cap": null,
+            "renderMs": 341,
+            "waitMs": 4318,
+            "readbackMs": 25,
+            "w": 331,
+            "h": 564,
+            "draws": 353,
+            "scale": 0.85,
+            "sha256": "2f3d57c9e2975301d1779da5a568c24fb63b892e39908ee1c2475e7fec6552f1"
+          },
+          {
+            "tag": "moving-cap65",
+            "moving": true,
+            "cap": 0.65,
+            "renderMs": 368,
+            "waitMs": 5349,
+            "readbackMs": 16,
+            "w": 253,
+            "h": 431,
+            "draws": 353,
+            "scale": 0.65,
+            "sha256": "ab1a28dbfacb823c80f04e1f9b26c8c93f39e831d99bbf58323f198b3f1110a7"
+          },
+          {
+            "tag": "moving-cap50",
+            "moving": true,
+            "cap": 0.5,
+            "renderMs": 266,
+            "waitMs": 5505,
+            "readbackMs": 10,
+            "w": 195,
+            "h": 332,
+            "draws": 353,
+            "scale": 0.5,
+            "sha256": "5add7adf0ea0dc1910ee346b0909fdeadb4b011479e1f9c7adba89524183c42d"
+          },
+          {
+            "tag": "moving-current-repeat",
+            "moving": true,
+            "cap": null,
+            "renderMs": 319,
+            "waitMs": 4352,
+            "readbackMs": 25,
+            "w": 331,
+            "h": 564,
+            "draws": 353,
+            "scale": 0.85,
+            "sha256": "2f3d57c9e2975301d1779da5a568c24fb63b892e39908ee1c2475e7fec6552f1"
+          },
+          {
+            "tag": "rest-after",
+            "moving": false,
+            "cap": null,
+            "renderMs": 425,
+            "waitMs": 3763,
+            "readbackMs": 129,
+            "w": 780,
+            "h": 1328,
+            "draws": 353,
+            "scale": 2,
+            "sha256": "765786c78afe1923db0e1e00b01694cbf502e97cd4feee2778c0127712f3cd32"
+          }
+        ],
+        "finalExact": true
+      },
+      {
+        "elev": 90,
+        "mode": "auto",
+        "both": true,
+        "dpr": 3,
+        "stats": [
+          {
+            "tag": "rest-before",
+            "moving": false,
+            "cap": null,
+            "renderMs": 345,
+            "waitMs": 3863,
+            "readbackMs": 126,
+            "w": 780,
+            "h": 1328,
+            "draws": 353,
+            "scale": 2,
+            "sha256": "15928a8cc485b89f4c1eb4e6ca3452316bf2bf66fd77a1c09e7d2e482069200a"
+          },
+          {
+            "tag": "moving-current",
+            "moving": true,
+            "cap": null,
+            "renderMs": 334,
+            "waitMs": 4422,
+            "readbackMs": 27,
+            "w": 331,
+            "h": 564,
+            "draws": 353,
+            "scale": 0.85,
+            "sha256": "c6b4d71ff54524d9c840b4d802309a4758621fc1a4766e038580e91ebd0c0c55"
+          },
+          {
+            "tag": "moving-cap65",
+            "moving": true,
+            "cap": 0.65,
+            "renderMs": 351,
+            "waitMs": 5445,
+            "readbackMs": 16,
+            "w": 253,
+            "h": 431,
+            "draws": 353,
+            "scale": 0.65,
+            "sha256": "415bda5205cb69cea7eb9b6367db12ec98a223781c2a4a0ec146a20b7e0ea019"
+          },
+          {
+            "tag": "moving-cap50",
+            "moving": true,
+            "cap": 0.5,
+            "renderMs": 314,
+            "waitMs": 5379,
+            "readbackMs": 10,
+            "w": 195,
+            "h": 332,
+            "draws": 353,
+            "scale": 0.5,
+            "sha256": "cfc5c1bb1f10b95b5e51a328ee52e2f5920668e49f88dedd24b9e8a5dcde3077"
+          },
+          {
+            "tag": "moving-current-repeat",
+            "moving": true,
+            "cap": null,
+            "renderMs": 350,
+            "waitMs": 4438,
+            "readbackMs": 24,
+            "w": 331,
+            "h": 564,
+            "draws": 353,
+            "scale": 0.85,
+            "sha256": "c6b4d71ff54524d9c840b4d802309a4758621fc1a4766e038580e91ebd0c0c55"
+          },
+          {
+            "tag": "rest-after",
+            "moving": false,
+            "cap": null,
+            "renderMs": 404,
+            "waitMs": 3827,
+            "readbackMs": 126,
+            "w": 780,
+            "h": 1328,
+            "draws": 353,
+            "scale": 2,
+            "sha256": "15928a8cc485b89f4c1eb4e6ca3452316bf2bf66fd77a1c09e7d2e482069200a"
+          }
+        ],
+        "finalExact": true
+      }
+    ],
+    "adopted": false,
+    "reason": "Lower moving resolution at 0.65/0.50 increased measured headless GL finish wait versus 0.85; no reason to sacrifice detail. All 353 draw calls and final stop pixels exact. No physical device timing claim."
+  }
 }
