@@ -13,7 +13,7 @@ function mutualPairRegressionGate({ topology, changed, targetedPairs, source, pr
   const hash = /^[a-f0-9]{64}$/;
   for (const id of names) {
     const t = topology[id];
-    if (!t || !hash.test(t.sha) || !Number.isSafeInteger(t.faces) || t.faces < 1)
+    if (!t || !hash.test(t.sha) || !hash.test(t.restSHA) || !hash.test(t.classesSHA) || !Number.isSafeInteger(t.faces) || t.faces < 1)
       return failure("invalid topology metadata", { id });
   }
   if (!changed.every(id => names.includes(id))) return failure("unknown changed muscle");
@@ -22,7 +22,7 @@ function mutualPairRegressionGate({ topology, changed, targetedPairs, source, pr
     if (changed.includes(names[i]) || changed.includes(names[j])) keys.push(JSON.stringify([names[i], names[j]]));
   if (!Array.isArray(targetedPairs) || !targetedPairs.length || new Set(targetedPairs).size !== targetedPairs.length ||
       !targetedPairs.every(key => keys.includes(key))) return failure("invalid targeted pair list");
-  const signature = JSON.stringify(names.map(id => [id, topology[id].sha, topology[id].faces]));
+  const signature = JSON.stringify(names.map(id => [id, topology[id].sha, topology[id].restSHA, topology[id].classesSHA, topology[id].faces]));
   if (!source || !prior || !candidate || source.topologySignature !== signature ||
       prior.topologySignature !== signature || candidate.topologySignature !== signature)
     return failure("topology mismatch");
@@ -31,10 +31,15 @@ function mutualPairRegressionGate({ topology, changed, targetedPairs, source, pr
     return failure("pose mismatch");
   if (!hash.test(source.auditSHA) || !hash.test(prior.auditSHA) || !hash.test(candidate.auditSHA))
     return failure("missing exact audit hashes");
+  if (prior.sourceAuditSHA !== source.auditSHA || candidate.sourceAuditSHA !== source.auditSHA) return failure("source audit mismatch");
+  if (!hash.test(prior.rigSHA) || prior.rigSHA !== candidate.rigSHA) return failure("rig mismatch");
+  if (!prior.positionSHA || !candidate.positionSHA || !names.every(id => hash.test(prior.positionSHA[id]) && hash.test(candidate.positionSHA[id]))) return failure("missing position hashes");
+  if (names.some(id => !changed.includes(id) && prior.positionSHA[id] !== candidate.positionSHA[id])) return failure("unchanged muscle moved");
+  if (!changed.some(id => prior.positionSHA[id] !== candidate.positionSHA[id])) return failure("no changed position hash");
   const own = candidate.individualProof;
   if (!own || !changed.every(id => {
     const p = own[id];
-    return p && hash.test(p.auditSHA) && p.poseSignature === candidate.poseSignature &&
+    return p && hash.test(p.auditSHA) && p.poseSignature === candidate.poseSignature && p.positionSHA === candidate.positionSHA[id] && p.rigSHA === candidate.rigSHA &&
       p.fixedPins === true && p.shape === true && p.globalVolume === true &&
       p.self === true && p.bone === true;
   })) return failure("missing individual independent acceptance");
