@@ -1,0 +1,69 @@
+{
+  "scope": "Read-only evidence-completeness audit of prior actual static pair diagnostic. No new mesh calculation.",
+  "sourceRef": "b68bbbd5d02a2a59a8bd6f8b1d1b8e37c929dd27",
+  "sourceBlobSHA": "c35ee3d5e1d22d70cfd8e5fb8c288ad89a3547be",
+  "muscles": 17,
+  "targets": [
+    "v59TrapUpper",
+    "v60DeltMid",
+    "v60DeltPost"
+  ],
+  "pairRows": 45,
+  "distinctPairs": 45,
+  "expectedPairs": 45,
+  "completeEnumeration": true,
+  "exactPairIDListsProvided": 0,
+  "largestAreaIncreases": [
+    {
+      "target": "v60DeltPost",
+      "opponent": "v59TrapLower",
+      "stockNew": 253,
+      "candidateNew": 377,
+      "stockArea": 88.49903560614135,
+      "candidateArea": 140.36246767482402,
+      "regression": 51.86343206868267
+    },
+    {
+      "target": "v60DeltPost",
+      "opponent": "v59TrapMiddle",
+      "stockNew": 0,
+      "candidateNew": 88,
+      "stockArea": 0,
+      "candidateArea": 30.88595266926842,
+      "regression": 30.88595266926842
+    },
+    {
+      "target": "v59TrapUpper",
+      "opponent": "v58RhomboidMajor",
+      "stockNew": 0,
+      "candidateNew": 0,
+      "stockArea": 0,
+      "candidateArea": 0,
+      "regression": 0
+    },
+    {
+      "target": "v59TrapUpper",
+      "opponent": "v58Serratus",
+      "stockNew": 0,
+      "candidateNew": 0,
+      "stockArea": 0,
+      "candidateArea": 0,
+      "regression": 0
+    },
+    {
+      "target": "v59TrapUpper",
+      "opponent": "v58Subscap",
+      "stockNew": 0,
+      "candidateNew": 0,
+      "stockArea": 0,
+      "candidateArea": 0,
+      "regression": 0
+    }
+  ],
+  "gateEligible": false,
+  "reasons": [
+    "Actual triangle pair identities are not present in this summary.",
+    "Stock and refined target tessellation differs. Exact same-source prior/candidate audit is required.",
+    "No current complete whole-body, continuous, local material, or real-device acceptance."
+  ]
+}
