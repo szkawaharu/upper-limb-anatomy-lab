@@ -1,0 +1,33 @@
+name: v0.77 exact torso normal research check
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-torso-normal-research.yml'
+      - 'research/torso-exact-normal-accumulation-20261227.mjs'
+      - 'research/test-torso-exact-normal-accumulation-20261227.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: v077-torso-normal-research-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  exact-parser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare pinned torso STL and exact normal calculations
+        run: |
+          mkdir -p test-results
+          node research/test-torso-exact-normal-accumulation-20261227.mjs > test-results/torso-normal-research.json
+          cat test-results/torso-normal-research.json
+      - name: Retain numeric test output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v077-torso-normal-research
+          path: test-results/torso-normal-research.json
