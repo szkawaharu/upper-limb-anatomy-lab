@@ -1,0 +1,4 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const {makeAdjacency,layout,packFrame}=require('./gpu_adjacency0930.js');
+test('oriented incident list reproduces every triangle at each vertex',()=>{const f=new Uint16Array([0,1,2,0,2,3]);const a=makeAdjacency(f,4);assert.deepEqual(Array.from(a.starts),[0,2,2,1,3,2,5,1]);assert.deepEqual(Array.from(a.neighbors).filter((x,i)=>i%4<2),[1,2,2,3,2,0,0,1,3,0,0,2]);assert.equal(a.max,2);assert.equal(a.total,6)});
+test('packing retains exact stored free positions and fixed rest/class',()=>{const p=new Float32Array([3,4,5,6,7,8,9,10,11]),r=new Float64Array([1,2,3,4,5,6,7,8,9]),c=new Uint8Array([0,1,3]),s=layout(3,1024),o=new Float32Array(s.width*s.height*4);packFrame(p,r,c,s,o);assert.deepEqual(Array.from(o),[3,4,5,0,4,5,6,1,7,8,9,3]);assert.throws(()=>makeAdjacency(new Uint16Array([0,1,4]),3));assert.throws(()=>layout(100,2))});
