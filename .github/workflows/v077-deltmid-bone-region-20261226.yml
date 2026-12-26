@@ -1,0 +1,46 @@
+name: Research only - source middle deltoid attachment and depth audit
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/v077-deltmid-bone-region-20261226.py'
+      - '.github/workflows/v077-deltmid-bone-region-20261226.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-deltmid-apex
+          path: test-results/source-deltmid/
+          run-id: 51932656778
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python -m pip install numpy==2.5.5 scipy==1.18.1 trimesh==5.2.2 rtree==1.4.1
+      - run: |
+          set -euo pipefail
+          mkdir -p /tmp/upper-limb-atlas
+          for f in FMA13395.stl FMA23130.stl; do
+            curl --fail --retry 3 -LsS "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/${f}" -o "/tmp/upper-limb-atlas/${f}"
+          done
+          python -m py_compile research/v077-deltmid-bone-region-20261226.py
+          python research/v077-deltmid-bone-region-20261226.py test-results/source-deltmid test-results/v077-deltmid-bone-region
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-deltmid-bone-region
+          path: test-results/v077-deltmid-bone-region/
+          retention-days: 2
