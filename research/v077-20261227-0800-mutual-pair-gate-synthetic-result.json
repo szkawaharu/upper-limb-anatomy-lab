@@ -1,0 +1,742 @@
+{
+  "scope": "Synthetic tests only; no actual model integration.",
+  "passed": 122,
+  "rows": [
+    {
+      "name": "valid targeted strict reduction",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "pair count drops but another pair introduced",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "neighbor contact introduced",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "previously absent neutral pair reintroduced",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "missing neighbor audit",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "missing source pair audit",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "unresolved candidate",
+      "expected": false,
+      "actual": false,
+      "reason": "unresolved or missing intersections"
+    },
+    {
+      "name": "unresolved previous",
+      "expected": false,
+      "actual": false,
+      "reason": "unresolved or missing intersections"
+    },
+    {
+      "name": "mismatched pose",
+      "expected": false,
+      "actual": false,
+      "reason": "pose mismatch"
+    },
+    {
+      "name": "mismatched topology",
+      "expected": false,
+      "actual": false,
+      "reason": "topology mismatch"
+    },
+    {
+      "name": "bad proof",
+      "expected": false,
+      "actual": false,
+      "reason": "missing individual independent acceptance"
+    },
+    {
+      "name": "missing proof",
+      "expected": false,
+      "actual": false,
+      "reason": "missing individual independent acceptance"
+    },
+    {
+      "name": "duplicate intersection",
+      "expected": false,
+      "actual": false,
+      "reason": "duplicate triangle pair"
+    },
+    {
+      "name": "invalid index",
+      "expected": false,
+      "actual": false,
+      "reason": "invalid triangle IDs"
+    },
+    {
+      "name": "duplicate audit",
+      "expected": false,
+      "actual": false,
+      "reason": "duplicate or unexpected pair"
+    },
+    {
+      "name": "noncanonical pair",
+      "expected": false,
+      "actual": false,
+      "reason": "noncanonical pair"
+    },
+    {
+      "name": "unchanged target",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "unknown targeted pair",
+      "expected": false,
+      "actual": false,
+      "reason": "invalid targeted pair list"
+    },
+    {
+      "name": "only neighbor reduction",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "unrelated neutral audit",
+      "expected": false,
+      "actual": false,
+      "reason": "source audit mismatch"
+    },
+    {
+      "name": "different rig",
+      "expected": false,
+      "actual": false,
+      "reason": "rig mismatch"
+    },
+    {
+      "name": "unchanged opponent drift",
+      "expected": false,
+      "actual": false,
+      "reason": "unchanged muscle moved"
+    },
+    {
+      "name": "individual proof belongs to different geometry",
+      "expected": false,
+      "actual": false,
+      "reason": "missing individual independent acceptance"
+    },
+    {
+      "name": "unchanged candidate geometry",
+      "expected": false,
+      "actual": false,
+      "reason": "no changed position hash"
+    },
+    {
+      "name": "metadata source rest changed",
+      "expected": false,
+      "actual": false,
+      "reason": "topology mismatch"
+    },
+    {
+      "name": "metadata ownership changed",
+      "expected": false,
+      "actual": false,
+      "reason": "topology mismatch"
+    },
+    {
+      "name": "17-muscle case 0",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 1",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 2",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 3",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 4",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 5",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 6",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 7",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 8",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 9",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 10",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 11",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 12",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 13",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 14",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 15",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 16",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 17",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 18",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 19",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 20",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 21",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 22",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 23",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 24",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 25",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 26",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 27",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 28",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 29",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 30",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 31",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 32",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 33",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 34",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 35",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 36",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 37",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 38",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 39",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 40",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 41",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 42",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 43",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 44",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 45",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 46",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 47",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 48",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 49",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 50",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 51",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 52",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 53",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 54",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 55",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 56",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 57",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 58",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 59",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 60",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 61",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 62",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 63",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 64",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 65",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 66",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 67",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 68",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 69",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 70",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 71",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 72",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 73",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 74",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 75",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 76",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 77",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 78",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 79",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 80",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 81",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 82",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 83",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 84",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 85",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 86",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 87",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 88",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 89",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 90",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 91",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    },
+    {
+      "name": "17-muscle case 92",
+      "expected": true,
+      "actual": true,
+      "reason": "strict static pair subset and targeted reduction"
+    },
+    {
+      "name": "17-muscle case 93",
+      "expected": false,
+      "actual": false,
+      "reason": "new triangle intersection introduced"
+    },
+    {
+      "name": "17-muscle case 94",
+      "expected": false,
+      "actual": false,
+      "reason": "incomplete pair coverage"
+    },
+    {
+      "name": "17-muscle case 95",
+      "expected": false,
+      "actual": false,
+      "reason": "no targeted source-relative improvement"
+    }
+  ],
+  "moduleCommit": "8fb0d05adc99fc3acbd318baf9c4e0eb7360d9a2",
+  "testCommit": "7a0b1b222b37497929a95969c78a08d68704fa95",
+  "actualGeometryValidated": false,
+  "productionIntegrated": false
+}
