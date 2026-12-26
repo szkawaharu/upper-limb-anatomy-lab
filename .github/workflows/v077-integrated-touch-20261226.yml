@@ -1,0 +1,34 @@
+name: Research only - tracked v077 touch gate
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/v077-integrated-touch-20261226.mjs'
+      - '.github/workflows/v077-integrated-touch-20261226.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v077-integrated-touch-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  trusted-touch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: node --check research/v077-integrated-touch-20261226.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: node research/v077-integrated-touch-20261226.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-integrated-touch
+          path: test-results/v077-integrated-touch-20261226/
+          retention-days: 2
