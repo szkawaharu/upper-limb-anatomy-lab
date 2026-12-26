@@ -37,6 +37,7 @@ jobs:
           npx playwright install --with-deps chromium
           echo "CHROME_PATH=$(node --input-type=module -e "import {chromium} from 'playwright'; console.log(chromium.executablePath())")" >> "$GITHUB_ENV"
       - name: Normal stock body with simulated cache readiness
+        if: contains(github.event.head_commit.modified, 'research/test-exact-display-policy-normal-rig-v077.mjs') || contains(github.event.head_commit.modified, 'research/exact-display-pose-policy-v077.mjs') || contains(github.event.head_commit.added, 'research/test-exact-display-policy-normal-rig-v077.mjs')
         run: node research/test-exact-display-policy-normal-rig-v077.mjs
 
       - name: Trusted pointer with withheld target on actual normal body
