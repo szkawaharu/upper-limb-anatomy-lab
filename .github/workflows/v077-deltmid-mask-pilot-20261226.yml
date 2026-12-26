@@ -1,0 +1,58 @@
+name: Research only - neutral source middle deltoid attachment mask pilot
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/v077-deltmid-mask-pilot-20261226.py'
+      - 'research/v077-deltmid-mask-pilot-20261226.mjs'
+      - '.github/workflows/v077-deltmid-mask-pilot-20261226.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-deltmid-apex
+          path: test-results/source-deltmid/
+          run-id: 51932656778
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm ci && npx playwright install --with-deps webkit
+      - run: python -m pip install numpy==2.5.5 scipy==1.18.1 trimesh==5.2.2 rtree==1.4.1
+      - run: |
+          set -euo pipefail
+          mkdir -p /tmp/upper-limb-atlas
+          for f in FMA13395.stl FMA23130.stl; do
+            curl --fail --retry 3 -LsS "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/${f}" -o "/tmp/upper-limb-atlas/${f}"
+          done
+          python research/v077-deltmid-mask-pilot-20261226.py test-results/source-deltmid test-results/deltmid-mask-input
+          node --check research/v077-deltmid-mask-pilot-20261226.mjs
+          node research/v077-deltmid-mask-pilot-20261226.mjs
+          for v in original originOnly bothEstimated; do
+            python research/v077-deltmid-mask-depth-20261226.py "test-results/v077-deltmid-mask-pilot-20261226/${v}" "test-results/deltmid-mask-depth/${v}"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-deltmid-mask-pilot
+          path: |
+            test-results/deltmid-mask-input/
+            test-results/v077-deltmid-mask-pilot-20261226/
+            test-results/deltmid-mask-depth/
+          retention-days: 2
