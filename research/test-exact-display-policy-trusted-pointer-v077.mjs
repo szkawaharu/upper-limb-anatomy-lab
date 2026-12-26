@@ -111,7 +111,17 @@ const block=String.raw`
   console.log("V077_POINTER_POLICY_REPORT "+JSON.stringify({scope:"Trusted pointer events on actual normal stock body; synthetic availability, not v0.77 precise chart loader, not physical device or speed proof.",actualAtlas:true,normalBody:true,simulatedAvailability:true,productAccepted:false,realDeviceTested:false,baseline,candidate,reversed,errors}));
   await browser.close();if(server)await server.close();process.exit(0);
 `;
-code=code.replace(marker,marker+"\n"+block);
+// The viewer is enclosed in a local script scope, so install the wrapper
+// inside the existing QA instrumentation, not in an unrelated evaluate realm.
+const installStart="  await page.evaluate(async()=>{\n",installEnd="\n  });\n  async function run(";
+const start=block.indexOf(installStart),end=block.indexOf(installEnd,start);
+assert(start>=0&&end>start,"pointer installation block changed");
+const installBody=block.slice(start+installStart.length,end);
+const instrumentMarker="const instrument = String.raw"+String.fromCharCode(96);
+assert.equal(code.split(instrumentMarker).length,2,"viewer QA scope changed");
+code=code.replace(instrumentMarker,()=>instrumentMarker+"\nwindow.__qaInstallPointerPolicy=async()=>{\n"+installBody+"\n};\n");
+const runBlock=block.slice(0,start)+"  await page.evaluate(()=>window.__qaInstallPointerPolicy());\n  async function run("+block.slice(end+installEnd.length);
+code=code.replace(marker,marker+"\n"+runBlock);
 writeFileSync(out,code,{flag:"wx"});
 try{
  const r=spawnSync(process.execPath,[out],{encoding:"utf8",timeout:12*60*1000,maxBuffer:16*1024*1024,env:{...process.env,QA_OUTPUT:"test-results/v077-exact-display-policy-pointer"}});
