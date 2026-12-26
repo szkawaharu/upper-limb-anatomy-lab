@@ -37,11 +37,25 @@ window.__qaGrab={
   const distance=scenario==='edge40'?40:80;
   const available=q=>Math.min(dx>1e-6?(right-q[0])/dx:dx< -1e-6?(left-q[0])/dx:Infinity,dy>1e-6?(bottom-q[1])/dy:dy< -1e-6?(top-q[1])/dy:Infinity);
   if(scenario==='edge40'){const center=[(left+right)/2,(top+bottom)/2];const lim=available(center);p=[center[0]+dx*(lim-distance-2),center[1]+dy*(lim-distance-2)];}
-  function valid(q){const end=[q[0]+dx*distance,q[1]+dy*distance];if(q[0]<left||q[0]>right||q[1]<top||q[1]>bottom||end[0]<left||end[0]>right||end[1]<top||end[1]>bottom)return false;const el=document.elementFromPoint(q[0],q[1]);const h=v73RouteHead(q[0],q[1]);return el===canvas&&!h.head&&!h.overlap;}
-  let best=null;for(const shift of [0,12,-12,24,-24,36,-36,48,-48]){const q=[p[0]-dy*shift,p[1]+dx*shift];if(valid(q)){best=q;break}}
-  if(!best)throw Error('no unobstructed grab path '+scenario+' '+JSON.stringify({p,dx,dy,left,right,top,bottom}));
+  const reasons=[];
+  function valid(q){
+   const end=[q[0]+dx*distance,q[1]+dy*distance];
+   if(q[0]<left||q[0]>right||q[1]<top||q[1]>bottom||end[0]<left||end[0]>right||end[1]<top||end[1]>bottom){reasons.push({q,reason:'outside visible canvas'});return false}
+   const el=document.elementFromPoint(q[0],q[1]),h=v73RouteHead(q[0],q[1]),pick=v621Pick(q[0],q[1],false);
+   const ok=el===canvas&&!h.head&&!h.overlap&&pick?.field==='elev'&&pick?.side==='right'&&(scenario==='edge40'||h.arm?.field==='elev');
+   if(!ok)reasons.push({q,element:el?.id||el?.tagName,head:h.head,overlap:h.overlap,arm:h.arm,pick});return ok;
+  }
+  let best=null;
+  const centers=[p];
+  if(scenario==='arm80'){
+   for(const h of v621Handles().filter(h=>h.side==='right'&&h.id==='elev'))for(const t of [.15,.3,.5,.7,.85])centers.push([rect.left+h.a[0]*(1-t)+h.b[0]*t,rect.top+h.a[1]*(1-t)+h.b[1]*t]);
+  }
+  outer:for(const center of centers)for(const along of [0,-12,12,-24,24])for(const shift of [0,8,-8,16,-16,24,-24,36,-36,48,-48]){
+   const q=[center[0]+dx*along-dy*shift,center[1]+dy*along+dx*shift];if(valid(q)){best=q;break outer}
+  }
+  if(!best)throw Error('no unobstructed grab path '+scenario+' '+JSON.stringify({p,dx,dy,left,right,top,bottom,loadingHidden:$('v63Loading').hidden,reasons:reasons.slice(0,16),candidates:reasons.length}));
   qaTraceRows=[];qaTraceStart=performance.now();qaTraceActive=true;
-  return {start:best,end:[best[0]+dx*distance,best[1]+dy*distance],distance,engine:v71DragEngine?.version,viewport:{left,right,top,bottom},camera:{yaw:state.yaw,pitch:state.pitch,zoom:state.zoom,target:state.target.slice()}};
+  return {start:best,end:[best[0]+dx*distance,best[1]+dy*distance],distance,rejectedStartCandidates:reasons.length,engine:v71DragEngine?.version,viewport:{left,right,top,bottom},camera:{yaw:state.yaw,pitch:state.pitch,zoom:state.zoom,target:state.target.slice()}};
  },
  status(){return {field:directDrag?.field||null,side:directDrag?.side||null,elev:settings.elev,plane:settings.plane,requested:Number($('elev').value),pending:v572Pending,moving:v572Moving,neck:v73NeckAngle};},
  finish(){
@@ -68,7 +82,8 @@ await page.route(/\/index\.html(?:\?.*)?$/,r=>r.fulfill({body:html,contentType:'
 try{
  await page.goto(server.url,{waitUntil:'domcontentloaded',timeout:120000});
  await page.waitForFunction(()=>{const r=window.__qaGrab?.ready();return !!r&&r.realReady&&r.handReady&&r.deep===17&&r.torso===r.torsoExpected&&r.head?.skullParts===22&&r.head?.neckMuscles===6&&!r.software;},null,{timeout:420000});
- await page.locator('#v63LoadShow').click({timeout:1000}).catch(()=>{});
+ await page.locator('#v63LoadShow').click({timeout:1500}).catch(()=>{});
+ await page.waitForFunction(()=>document.querySelector('#v63Loading')?.hidden===true,null,{timeout:90000});
  const ready=await page.evaluate(()=>window.__qaGrab.ready()),rows=[];
  for(const scenario of ['arm80','edge40']){
   let baseline=null;
