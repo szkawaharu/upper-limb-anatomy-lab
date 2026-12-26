@@ -76,9 +76,12 @@ window.__qaDeltMidPrepare=function(variants){
  const a=v58Anchor(spec.a),b=v58Anchor(spec.b),bindings={original:orig},summary={};
  for(const [name,v]of Object.entries(variants)){
   const w=Float32Array.from(v.weights);if(w.length!==orig.weights.length)throw Error('candidate weight count');
+  // Keep non-pins strictly within float32 interior after the graph regularizer.
+  // The regularizer retains 1% of the input; 1e-4 avoids accidental rounding to 0/1.
+  let clampCount=0,maxClamp=0;for(let i=0;i<w.length;i++){if(w[i]===0||w[i]===1)continue;const old=w[i];w[i]=Math.max(1e-4,Math.min(1-1e-4,old));if(w[i]!==old){clampCount++;maxClamp=Math.max(maxClamp,Math.abs(w[i]-old));}}
   const def=MuscleDefinitions.create(spec,verts,faces,w,[a,b]);def.attachmentFieldSource={research:true,restOnly:true,estimated:true};
-  const exactPins=Array.from(w,x=>x===0?1:x===1?2:0),candidate=MuscleDeformation.bind(def,w);if(candidate.rest.length!==orig.rest.length||candidate.faces.length!==orig.faces.length||candidate.rest.some((v,i)=>v!==orig.rest[i])||candidate.faces.some((v,i)=>v!==orig.faces[i]))throw Error('candidate source mesh changed');for(let i=0;i<w.length;i++)if((exactPins[i]===1)!==(candidate.weights[i]===0)||(exactPins[i]===2)!==(candidate.weights[i]===1))throw Error('candidate fixed mask changed');
-  bindings[name]=candidate;summary[name]={fixedA:Array.from(candidate.weights).filter(x=>x===0).length,fixedB:Array.from(candidate.weights).filter(x=>x===1).length,field:candidate.fieldMethod};
+  const exactPins=Array.from(w,x=>x===0?1:x===1?2:0),candidate=MuscleDeformation.bind(def,w);if(candidate.rest.length!==orig.rest.length||candidate.faces.length!==orig.faces.length||candidate.rest.some((v,i)=>v!==orig.rest[i])||candidate.faces.some((v,i)=>v!==orig.faces[i]))throw Error('candidate source mesh changed');for(let i=0;i<w.length;i++)if((exactPins[i]===1)!==(candidate.weights[i]===0)||(exactPins[i]===2)!==(candidate.weights[i]===1))throw Error('candidate fixed mask changed '+JSON.stringify({name,i,input:w[i],pin:exactPins[i],output:candidate.weights[i],clampCount,maxClamp}));
+  bindings[name]=candidate;summary[name]={fixedA:Array.from(candidate.weights).filter(x=>x===0).length,fixedB:Array.from(candidate.weights).filter(x=>x===1).length,field:candidate.fieldMethod,clampCount,maxClamp};
  }window.__qaDeltBindings=bindings;window.__qaDeltSelect=name=>{if(!bindings[name])throw Error('candidate missing');m.common=bindings[name];request()};return summary;
 };
 
