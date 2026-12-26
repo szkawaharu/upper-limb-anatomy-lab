@@ -1,0 +1,105 @@
+// Research only: verify the development branch's actual loaded engine. No production code changes.
+import { webkit, chromium, devices } from 'playwright';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import assert from 'node:assert/strict';
+import { staticServer } from '../tests/helpers/static-server.mjs';
+
+const browserName='webkit';const out='test-results/v077-deltmid-apex-20261226';mkdirSync(out,{recursive:true});
+const instrument=String.raw`
+window.__qaShortCanvas=()=>{render();const q=gl.getError();if(q!==0)throw Error('canvas readback GL '+q);return canvas.toDataURL('image/png')};window.__qaInputRecords=[];for(const type of ['pointerdown','pointermove','pointerup','pointercancel'])canvas.addEventListener(type,e=>window.__qaInputRecords.push({type,pointerType:e.pointerType,trusted:e.isTrusted,x:e.clientX,y:e.clientY}),true);
+window.__qaPoleEdge={
+ ready(){return {real:realReady,hand:handReady,thorax:v57State.mode,loaded:v58Meshes.size,expected:V60_ALL.length,software:SOFTWARE,overlay:$('v63Loading').hidden,headVisible:$('v73HeadVisible').checked,autoFit:$('cameraAuto').checked,autoProtect:$('v572Fit').checked}},
+ configure(elev,yaw,plane=0,draw=true){v56ChooseSide('right');disableCameraAuto();state.yaw=yaw;state.pitch=.12;state.zoom=6;
+  for(const [k,v] of Object.entries({elev,plane,elbow:41,axial:12,pronation:27}))$(k).value=String(v);
+  if(!$('v58Drag2D').checked)$('v58Drag2D').click();if(twistMode)setTwistMode(false);$('directJointChoice').value='elev';
+  if(!grabMode)$('grabModeToggle').click();if($('v73HeadVisible').checked)$('v73HeadVisible').click();
+  v572FlushPose();update();if(draw)render();
+ },
+ point(avail,sign,pointerSafe=false){const r=canvas.getBoundingClientRect(),left=Math.max(0,r.left),right=Math.min(innerWidth,r.right),top=Math.max(0,r.top),bottom=Math.min(innerHeight,r.bottom);
+  const y=sign<0?top+avail+1:bottom-avail-1,endY=y+sign*avail;
+  if(y<=top||y>=bottom||endY<=top||endY>=bottom)return null;
+  for(const f of [.5,.35,.65,.2,.8,.1,.9]){const x=left+(right-left)*f;
+   if(!pointerSafe||((document.elementFromPoint(x,y)===canvas)&&(document.elementFromPoint(x,endY)===canvas)&&!v73RouteHead(x,y).head))return {x,y,endY,top,bottom}}
+  return null;
+ },
+ read(){return {elev:Number($('elev').value),plane:Number($('plane').value),elbow:Number($('elbow').value),axial:Number($('axial').value),pronation:Number($('pronation').value),cameraAuto:$('cameraAuto').checked,protect:$('v572Fit').checked,grab:grabMode,active:!!directDrag,gl:gl.getError(),snapshotElev:settings.elev}},
+ trace(elev,yaw,available){this.configure(elev,yaw,0,false);const sign=elev===0?-1:1,p=this.point(available,sign);if(!p)throw Error('canvas travel unavailable');
+  const start=this.read(),d={field:'elev',side:'right',origin:[p.x,p.y],last:[p.x,p.y],anchorPose:v622Pose(),directionLock:null,accum:0,planeAccum:0};
+  let maxOnePixel=0,previous=elev,values=[],elapsed=performance.now();
+  for(let i=1;i<=available;i++){d.last=[p.x,p.y+sign*i];v622Drag(d,0,sign);const e=Number($('elev').value);maxOnePixel=Math.max(maxOnePixel,Math.abs(e-previous));previous=e;values.push(e);}
+  const end=this.read();elapsed=performance.now()-elapsed;
+  d.last=d.origin.slice();v622Drag(d,0,0,true);const returned=this.read();
+  return {elev,yaw,available,start,end,returned,maxOnePixel,values,elapsed,scope:'direct source solver with real rig, no pointer timing claim'};
+ }
+};
+
+window.__qaIntegratedVersion=()=>v71DragEngine?.version;
+window.__qaDeltMidTest=function(elev,yaw){
+ const orig=highlightColor;const spec=V60_ALL.find(x=>x.id==='v60DeltMid'),m=v58Meshes.get(spec.id);
+ if(!m?.common)throw Error('middle deltoid source binding absent');
+ $('v56Both').checked=false;window.__qaPoleEdge.configure(elev,yaw,90,false);
+ for(const [k,v] of Object.entries({elev,plane:90,axial:0,elbow:0,pronation:0}))$(k).value=String(v);
+ if($('sync')&&!$('sync').checked)$('sync').click();
+ v572FlushPose();update();highlightColor=function(id,base,side){if(id==='v60DeltMid')return [.05,.50,.21];return orig(id,base,side)};
+ try{render();gl.finish();if(gl.getError()!==0)throw Error('draw error');
+ const B=m.common,f=v73MuscleState(spec,m,v56Side);if(!f)throw Error('no state');const Q=MuscleDeformation.deform(f),X=B.rest,F=B.faces,w=B.weights,n=w.length;
+ if(Q.length!==X.length||F.length%3||X.length!==n*3)throw Error('shape mismatch');
+ const V=(p,i)=>[p[i*3],p[i*3+1],p[i*3+2]],sub=(a,b)=>a.map((v,j)=>v-b[j]),len=a=>Math.hypot(...a),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const scale=atlasScale;
+ const area=(p,i,j,k)=>len(cross(sub(V(p,j),V(p,i)),sub(V(p,k),V(p,i))));
+ const graph=Array.from({length:n},()=>new Set()),faceRows=[];let degenerate=0,low=0,high=0;
+ for(let i=0;i<F.length;i+=3){const ids=Array.from(F.subarray?F.subarray(i,i+3):F.slice(i,i+3)),[a,b,c]=ids;for(const [u,v] of [[a,b],[a,c],[b,c]]){graph[u].add(v);graph[v].add(u)}
+  const ar=area(X,a,b,c),now=area(Q,a,b,c);if(ar<1e-12){degenerate++;continue}const ratio=now/ar;if(ratio<.5)low++;if(ratio>2)high++;
+  faceRows.push({face:i/3,vertices:ids,ratio,weights:ids.map(j=>w[j]),restAreaMm2:ar/(2*scale*scale),posedAreaMm2:now/(2*scale*scale)});
+ }
+ function screen(p){const a=pv;const x=a[0]*p[0]+a[4]*p[1]+a[8]*p[2]+a[12],y=a[1]*p[0]+a[5]*p[1]+a[9]*p[2]+a[13],z=a[3]*p[0]+a[7]*p[1]+a[11]*p[2]+a[15];return [(x/z+1)*canvas.width/2,(1-y/z)*canvas.height/2]}
+ const candidates=[];let fixedA=0,fixedB=0;const restMean=[0,0,0];
+ for(let i=0;i<n;i++){if(w[i]===0)fixedA++;if(w[i]===1)fixedB++;const ns=[...graph[i]];if(!ns.length)continue;
+  const mean=P=>{const s=[0,0,0];for(const j of ns){s[0]+=P[j*3];s[1]+=P[j*3+1];s[2]+=P[j*3+2]}return s.map(v=>v/ns.length)};
+  const a=V(X,i),b=V(Q,i),r0=len(sub(a,mean(X)))/scale,r1=len(sub(b,mean(Q)))/scale;
+  const c=screen(b),m0=screen(mean(Q));
+  candidates.push({vertex:i,weight:w[i],neighbors:ns.length,restResidualMm:r0,posedResidualMm:r1,additionalResidualMm:r1-r0,screen:c,upwardApexPx:m0[1]-c[1],rest:a,posed:b});
+ }
+ const extreme=candidates.slice().sort((a,b)=>b.additionalResidualMm-a.additionalResidualMm).slice(0,32);
+ const topScreen=candidates.slice().sort((a,b)=>b.upwardApexPx-a.upwardApexPx).slice(0,32);
+ const maxfaces=faceRows.slice().sort((a,b)=>b.ratio-a.ratio).slice(0,32),minfaces=faceRows.slice().sort((a,b)=>a.ratio-b.ratio).slice(0,16);
+ const attach=B.definition.attachments.map(a=>({kind:a.kind,bone:a.bone,count:a.indices.length,verticesInExtreme:extreme.filter(v=>a.indices.includes(v.vertex)).map(v=>v.vertex)}));
+ const raw=a=>{const b=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);let x='';for(let k=0;k<b.length;k+=32768)x+=String.fromCharCode(...b.subarray(k,k+32768));return btoa(x)};
+ return {raw:{positions:raw(Q),rest:raw(Float32Array.from(X)),faces:raw(Uint32Array.from(F)),weights:raw(Float32Array.from(w))},elev,plane:+$('plane').value,axial:+$('axial').value,yaw,vertexCount:n,faces:F.length/3,fixedA,fixedB,smallFace:low,largeFace:high,degenerate,field:B.fieldMethod,attach,extreme,topScreen,maxfaces,minfaces,pose:{a:f.a,b:f.b},png:canvas.toDataURL('image/png'),scope:'Actual ordinary GPU full atlas screenshot; independent CPU forward geometry diagnostic, not GPU vertex readback or qualified geometric correction.'};
+ }finally{highlightColor=orig}
+};
+
+`;
+function once(s,a,b){assert.equal(s.split(a).length,2,'source marker');return s.replace(a,b)}
+function hooked(html){
+ return once(html,'})();\n</script></body></html>',instrument+'\n})();\n</script></body></html>');
+}
+const raw='https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/';
+const cdn='https://cdn.jsdelivr.net/gh/Kevin-Mattheus-Moerman/BodyParts3D@2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/';
+const cache=new Map(),assetLog={};async function getAsset(name){if(!/^[A-Za-z0-9_.-]+\.stl$/i.test(name))throw Error('unexpected STL name');if(!cache.has(name)){const p=(async()=>{let last;for(const base of [raw,raw,cdn])try{const r=await fetch(base+name,{signal:AbortSignal.timeout(45000)});if(!r.ok)throw Error(String(r.status));const b=Buffer.from(await r.arrayBuffer());assetLog[name]={bytes:b.length,sha256:createHash('sha256').update(b).digest('hex'),source:base===raw?'raw':'cdn'};return b}catch(e){last=e}throw Error(name+': '+last)})();cache.set(name,p);p.catch(()=>cache.delete(name));}return cache.get(name)}
+const result={scope:'Research: source middle deltoid actual high-angle rendering and CPU forward geometry apex diagnostics. Not physical device or qualified correction.',releaseEligible:false,readiness:null,profiles:[],assetLog};
+const persist=()=>writeFileSync(out+'/result.json',JSON.stringify(result,null,2)+'\n');persist();
+const server=await staticServer(),browser=await (browserName==='webkit'?webkit:chromium).launch(browserName==='webkit'?{headless:true}:{headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+try{
+ const context=await browser.newContext({...devices['iPhone 13'],ignoreHTTPSErrors:true});try{
+  const page=await context.newPage(),errors=[],assetFailures=[],html=readFileSync(new URL('../index.html',import.meta.url),'utf8');const cdp=browserName==='chromium'?await context.newCDPSession(page):null;
+  page.on('pageerror',e=>{errors.push(String(e));console.log('pageerror '+String(e))});
+  await page.route('**/*.stl',async route=>{const name=new URL(route.request().url()).pathname.split('/').at(-1);try{await route.fulfill({body:await getAsset(name),contentType:'application/octet-stream',headers:{'access-control-allow-origin':'*'}})}catch(e){assetFailures.push(String(e));console.log('asset error '+String(e));await route.abort()}});
+  await page.route(server.url+'*',route=>route.fulfill({body:hooked(html),contentType:'text/html'}));
+  await page.goto(server.url,{waitUntil:'domcontentloaded',timeout:120000});
+  for(let attempt=0;attempt<10;attempt++){
+   try{await page.waitForFunction(()=>{const q=window.__qaPoleEdge?.ready();return q&&q.real&&q.hand&&q.thorax==='atlas'&&q.loaded===q.expected&&q.overlay&&!q.software},null,{timeout:30000});break}catch(e){
+    const q=await page.evaluate(()=>({ready:window.__qaPoleEdge?.ready()??null,status:document.getElementById('v63LoadDetail')?.textContent,title:document.getElementById('v63LoadTitle')?.textContent}));result.loading=q;result.pageErrors=errors;result.assetFailures=assetFailures;persist();console.log('Loading '+JSON.stringify({q,assetCount:Object.keys(assetLog).length,errors,assetFailures}));if(attempt===9||errors.length)throw e;
+   }
+  }
+  result.readiness=await page.evaluate(()=>window.__qaPoleEdge.ready());result.version=await page.evaluate(()=>window.__qaIntegratedVersion());assert.equal(result.version,'0.77.0-short-edge');assert.equal(result.readiness.autoFit,false);assert.equal(result.readiness.autoProtect,false);persist();console.log('Actual atlas ready '+JSON.stringify(result.readiness));
+
+  for(const [elev,yaw] of [[0,Math.PI*1.25],[45,Math.PI*1.25],[85,Math.PI*1.25],[90,Math.PI*1.25],[90,Math.PI*1.5]]){
+  const r=await page.evaluate(([e,y])=>window.__qaDeltMidTest(e,y),[elev,yaw]);
+  const png=Buffer.from(r.png.split(',')[1],'base64');delete r.png;const raw=r.raw;delete r.raw;r.raw={};for(const [k,v] of Object.entries(raw)){const b=Buffer.from(v,'base64'),name=elev+'-'+yaw+'-'+k+'.bin';writeFileSync(out+'/'+name,b);r.raw[k]={name,bytes:b.length,sha256:createHash('sha256').update(b).digest('hex')}};r.pngSHA=createHash('sha256').update(png).digest('hex');writeFileSync(out+'/'+elev+'-'+yaw+'.png',png);
+  assert.equal(r.plane,90);assert.equal(r.axial,0);result.profiles.push(r);persist();console.log('Delt mid '+JSON.stringify({elev,yaw,vertexCount:r.vertexCount,smallFace:r.smallFace,largeFace:r.largeFace,extreme:r.extreme.slice(0,3),topScreen:r.topScreen.slice(0,3)}));
+  }
+  result.pageErrors=errors;result.assetFailures=assetFailures;persist();assert.deepEqual(errors,[]);assert.deepEqual(assetFailures,[]);assert.equal(result.profiles.length,5);
+ }finally{await context.close()}
+}finally{await browser.close();await server.close()}
