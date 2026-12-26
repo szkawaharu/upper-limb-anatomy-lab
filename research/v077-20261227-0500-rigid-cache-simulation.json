@@ -1,0 +1,734 @@
+{
+  "scope": "Source atlas render index reordering only; modeled FIFO/LRU cache misses, not a GPU speed measurement. Anatomy and collision triangle indices unchanged. No public changes.",
+  "sourceRef": "2c83c698788cff57f6317bddcf712e7acfbea7d8",
+  "sourceAssets": [
+    {
+      "id": "C1",
+      "file": "FMA12519.stl",
+      "group": "spine",
+      "side": null,
+      "level": 1,
+      "bytes": 308684,
+      "sha": "0baa9a334c9dcc0edf18766583e6844cf02feb97"
+    },
+    {
+      "id": "discC3",
+      "file": "FMA13896.stl",
+      "group": "discs",
+      "side": null,
+      "level": 3,
+      "bytes": 151684,
+      "sha": "96315433859255ca3d306070e2267dd85f45d2d0"
+    },
+    {
+      "id": "cartL4",
+      "file": "FMA8167.stl",
+      "group": "cartilage",
+      "side": "left",
+      "level": 4,
+      "bytes": 161084,
+      "sha": "ccb28f4648eeb80f8f8990b38748b65a363c30bb"
+    },
+    {
+      "id": "R11",
+      "file": "FMA8531.stl",
+      "group": "ribs",
+      "side": "right",
+      "level": 11,
+      "bytes": 1121484,
+      "sha": "e34fd45f1b94a2c8bbbff8b6462f93d736ab3089"
+    },
+    {
+      "id": "R6",
+      "file": "FMA8175.stl",
+      "group": "ribs",
+      "side": "right",
+      "level": 6,
+      "bytes": 2231784,
+      "sha": "dbde29d9fd73772c96e91f7f3461d91b2beb1091"
+    },
+    {
+      "id": "L6",
+      "file": "FMA8202.stl",
+      "group": "ribs",
+      "side": "left",
+      "level": 6,
+      "bytes": 2221784,
+      "sha": "8f305c97a23c4142a86ea005c74f379d9a1d5e6e"
+    },
+    {
+      "id": "manubrium",
+      "file": "FMA7486.stl",
+      "group": "sternum",
+      "side": null,
+      "level": null,
+      "bytes": 594184,
+      "sha": "13a9334b67a3092084bf9b74b761563611a493a2"
+    }
+  ],
+  "rows": [
+    {
+      "id": "C1",
+      "vertices": 3082,
+      "triangles": 6172,
+      "exactSourceTriangles": true,
+      "variants": {
+        "16": {
+          "elapsedMs": 72,
+          "cache": {
+            "16-lru": {
+              "before": 5873,
+              "after": 4929,
+              "reductionPercent": 16.07355695555934
+            },
+            "16-fifo": {
+              "before": 5898,
+              "after": 4957,
+              "reductionPercent": 15.954560868090878
+            },
+            "32-lru": {
+              "before": 5135,
+              "after": 4653,
+              "reductionPercent": 9.386562804284324
+            },
+            "32-fifo": {
+              "before": 5110,
+              "after": 4653,
+              "reductionPercent": 8.943248532289628
+            },
+            "64-lru": {
+              "before": 4564,
+              "after": 4508,
+              "reductionPercent": 1.2269938650306749
+            },
+            "64-fifo": {
+              "before": 4536,
+              "after": 4511,
+              "reductionPercent": 0.5511463844797179
+            }
+          }
+        },
+        "32": {
+          "elapsedMs": 118,
+          "cache": {
+            "16-lru": {
+              "before": 5873,
+              "after": 4876,
+              "reductionPercent": 16.975991827004936
+            },
+            "16-fifo": {
+              "before": 5898,
+              "after": 4904,
+              "reductionPercent": 16.85317056629366
+            },
+            "32-lru": {
+              "before": 5135,
+              "after": 4491,
+              "reductionPercent": 12.541382667964946
+            },
+            "32-fifo": {
+              "before": 5110,
+              "after": 4503,
+              "reductionPercent": 11.87866927592955
+            },
+            "64-lru": {
+              "before": 4564,
+              "after": 4309,
+              "reductionPercent": 5.587204206836109
+            },
+            "64-fifo": {
+              "before": 4536,
+              "after": 4296,
+              "reductionPercent": 5.291005291005291
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "discC3",
+      "vertices": 1509,
+      "triangles": 3030,
+      "exactSourceTriangles": true,
+      "variants": {
+        "16": {
+          "elapsedMs": 36,
+          "cache": {
+            "16-lru": {
+              "before": 2756,
+              "after": 2361,
+              "reductionPercent": 14.332365747460088
+            },
+            "16-fifo": {
+              "before": 2778,
+              "after": 2369,
+              "reductionPercent": 14.722822174226062
+            },
+            "32-lru": {
+              "before": 2398,
+              "after": 2209,
+              "reductionPercent": 7.881567973311093
+            },
+            "32-fifo": {
+              "before": 2415,
+              "after": 2210,
+              "reductionPercent": 8.488612836438923
+            },
+            "64-lru": {
+              "before": 2226,
+              "after": 2110,
+              "reductionPercent": 5.211141060197664
+            },
+            "64-fifo": {
+              "before": 2226,
+              "after": 2112,
+              "reductionPercent": 5.121293800539084
+            }
+          }
+        },
+        "32": {
+          "elapsedMs": 57,
+          "cache": {
+            "16-lru": {
+              "before": 2756,
+              "after": 2329,
+              "reductionPercent": 15.493468795355588
+            },
+            "16-fifo": {
+              "before": 2778,
+              "after": 2341,
+              "reductionPercent": 15.730741540676746
+            },
+            "32-lru": {
+              "before": 2398,
+              "after": 2120,
+              "reductionPercent": 11.592994161801501
+            },
+            "32-fifo": {
+              "before": 2415,
+              "after": 2123,
+              "reductionPercent": 12.091097308488612
+            },
+            "64-lru": {
+              "before": 2226,
+              "after": 2045,
+              "reductionPercent": 8.131176999101527
+            },
+            "64-fifo": {
+              "before": 2226,
+              "after": 2051,
+              "reductionPercent": 7.861635220125786
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "cartL4",
+      "vertices": 1612,
+      "triangles": 3220,
+      "exactSourceTriangles": true,
+      "variants": {
+        "16": {
+          "elapsedMs": 43,
+          "cache": {
+            "16-lru": {
+              "before": 3159,
+              "after": 2567,
+              "reductionPercent": 18.74010762899652
+            },
+            "16-fifo": {
+              "before": 3111,
+              "after": 2588,
+              "reductionPercent": 16.81131468981035
+            },
+            "32-lru": {
+              "before": 2857,
+              "after": 2439,
+              "reductionPercent": 14.630731536576828
+            },
+            "32-fifo": {
+              "before": 2858,
+              "after": 2431,
+              "reductionPercent": 14.940517844646607
+            },
+            "64-lru": {
+              "before": 2515,
+              "after": 2353,
+              "reductionPercent": 6.441351888667992
+            },
+            "64-fifo": {
+              "before": 2406,
+              "after": 2354,
+              "reductionPercent": 2.1612635078969245
+            }
+          }
+        },
+        "32": {
+          "elapsedMs": 60,
+          "cache": {
+            "16-lru": {
+              "before": 3159,
+              "after": 2569,
+              "reductionPercent": 18.676796454574234
+            },
+            "16-fifo": {
+              "before": 3111,
+              "after": 2570,
+              "reductionPercent": 17.389906782385086
+            },
+            "32-lru": {
+              "before": 2857,
+              "after": 2345,
+              "reductionPercent": 17.92089604480224
+            },
+            "32-fifo": {
+              "before": 2858,
+              "after": 2347,
+              "reductionPercent": 17.87963610916725
+            },
+            "64-lru": {
+              "before": 2515,
+              "after": 2281,
+              "reductionPercent": 9.304174950298211
+            },
+            "64-fifo": {
+              "before": 2406,
+              "after": 2283,
+              "reductionPercent": 5.112219451371571
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "R11",
+      "vertices": 11216,
+      "triangles": 22428,
+      "exactSourceTriangles": true,
+      "variants": {
+        "16": {
+          "elapsedMs": 257,
+          "cache": {
+            "16-lru": {
+              "before": 21466,
+              "after": 18097,
+              "reductionPercent": 15.694586788409579
+            },
+            "16-fifo": {
+              "before": 21529,
+              "after": 18200,
+              "reductionPercent": 15.462864043847834
+            },
+            "32-lru": {
+              "before": 17996,
+              "after": 17049,
+              "reductionPercent": 5.262280506779284
+            },
+            "32-fifo": {
+              "before": 17764,
+              "after": 17073,
+              "reductionPercent": 3.8898896644899796
+            },
+            "64-lru": {
+              "before": 15892,
+              "after": 16377,
+              "reductionPercent": -3.0518499874150518
+            },
+            "64-fifo": {
+              "before": 15865,
+              "after": 16389,
+              "reductionPercent": -3.3028679483138985
+            }
+          }
+        },
+        "32": {
+          "elapsedMs": 382,
+          "cache": {
+            "16-lru": {
+              "before": 21466,
+              "after": 17868,
+              "reductionPercent": 16.76139010528277
+            },
+            "16-fifo": {
+              "before": 21529,
+              "after": 17890,
+              "reductionPercent": 16.902782293650425
+            },
+            "32-lru": {
+              "before": 17996,
+              "after": 16320,
+              "reductionPercent": 9.313180706823738
+            },
+            "32-fifo": {
+              "before": 17764,
+              "after": 16356,
+              "reductionPercent": 7.926142760639496
+            },
+            "64-lru": {
+              "before": 15892,
+              "after": 15766,
+              "reductionPercent": 0.7928517493078279
+            },
+            "64-fifo": {
+              "before": 15865,
+              "after": 15761,
+              "reductionPercent": 0.6555310431768043
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "R6",
+      "vertices": 22319,
+      "triangles": 44634,
+      "exactSourceTriangles": true,
+      "variants": {
+        "16": {
+          "elapsedMs": 487,
+          "cache": {
+            "16-lru": {
+              "before": 41986,
+              "after": 35738,
+              "reductionPercent": 14.881150859810413
+            },
+            "16-fifo": {
+              "before": 42078,
+              "after": 35960,
+              "reductionPercent": 14.539664432720187
+            },
+            "32-lru": {
+              "before": 36721,
+              "after": 33631,
+              "reductionPercent": 8.414803518422701
+            },
+            "32-fifo": {
+              "before": 36590,
+              "after": 33665,
+              "reductionPercent": 7.9939874282590875
+            },
+            "64-lru": {
+              "before": 32320,
+              "after": 32421,
+              "reductionPercent": -0.3125
+            },
+            "64-fifo": {
+              "before": 32146,
+              "after": 32446,
+              "reductionPercent": -0.9332420829963293
+            }
+          }
+        },
+        "32": {
+          "elapsedMs": 842,
+          "cache": {
+            "16-lru": {
+              "before": 41986,
+              "after": 35730,
+              "reductionPercent": 14.900204830181488
+            },
+            "16-fifo": {
+              "before": 42078,
+              "after": 35844,
+              "reductionPercent": 14.815342934550122
+            },
+            "32-lru": {
+              "before": 36721,
+              "after": 32548,
+              "reductionPercent": 11.36406960594755
+            },
+            "32-fifo": {
+              "before": 36590,
+              "after": 32547,
+              "reductionPercent": 11.049467067504782
+            },
+            "64-lru": {
+              "before": 32320,
+              "after": 31346,
+              "reductionPercent": 3.0136138613861387
+            },
+            "64-fifo": {
+              "before": 32146,
+              "after": 31366,
+              "reductionPercent": 2.426429415790456
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "L6",
+      "vertices": 22219,
+      "triangles": 44434,
+      "exactSourceTriangles": true,
+      "variants": {
+        "16": {
+          "elapsedMs": 511,
+          "cache": {
+            "16-lru": {
+              "before": 42007,
+              "after": 35587,
+              "reductionPercent": 15.283167091199086
+            },
+            "16-fifo": {
+              "before": 41918,
+              "after": 35744,
+              "reductionPercent": 14.728756142945752
+            },
+            "32-lru": {
+              "before": 35934,
+              "after": 33414,
+              "reductionPercent": 7.012856904324595
+            },
+            "32-fifo": {
+              "before": 35794,
+              "after": 33408,
+              "reductionPercent": 6.665921662848522
+            },
+            "64-lru": {
+              "before": 32191,
+              "after": 32211,
+              "reductionPercent": -0.062129166537230905
+            },
+            "64-fifo": {
+              "before": 32069,
+              "after": 32220,
+              "reductionPercent": -0.4708597087530013
+            }
+          }
+        },
+        "32": {
+          "elapsedMs": 806,
+          "cache": {
+            "16-lru": {
+              "before": 42007,
+              "after": 35497,
+              "reductionPercent": 15.497417097150475
+            },
+            "16-fifo": {
+              "before": 41918,
+              "after": 35536,
+              "reductionPercent": 15.224963023044992
+            },
+            "32-lru": {
+              "before": 35934,
+              "after": 32452,
+              "reductionPercent": 9.68998719875327
+            },
+            "32-fifo": {
+              "before": 35794,
+              "after": 32462,
+              "reductionPercent": 9.308822707716377
+            },
+            "64-lru": {
+              "before": 32191,
+              "after": 31237,
+              "reductionPercent": 2.963561243825914
+            },
+            "64-fifo": {
+              "before": 32069,
+              "after": 31235,
+              "reductionPercent": 2.600642364900683
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "manubrium",
+      "vertices": 5943,
+      "triangles": 11882,
+      "exactSourceTriangles": true,
+      "variants": {
+        "16": {
+          "elapsedMs": 135,
+          "cache": {
+            "16-lru": {
+              "before": 10972,
+              "after": 9488,
+              "reductionPercent": 13.525337222019687
+            },
+            "16-fifo": {
+              "before": 10910,
+              "after": 9535,
+              "reductionPercent": 12.603116406966086
+            },
+            "32-lru": {
+              "before": 9468,
+              "after": 8946,
+              "reductionPercent": 5.513307984790875
+            },
+            "32-fifo": {
+              "before": 9461,
+              "after": 8938,
+              "reductionPercent": 5.527956875594546
+            },
+            "64-lru": {
+              "before": 8797,
+              "after": 8626,
+              "reductionPercent": 1.9438444924406046
+            },
+            "64-fifo": {
+              "before": 8730,
+              "after": 8626,
+              "reductionPercent": 1.1912943871706758
+            }
+          }
+        },
+        "32": {
+          "elapsedMs": 204,
+          "cache": {
+            "16-lru": {
+              "before": 10972,
+              "after": 9336,
+              "reductionPercent": 14.910681735326285
+            },
+            "16-fifo": {
+              "before": 10910,
+              "after": 9339,
+              "reductionPercent": 14.399633363886343
+            },
+            "32-lru": {
+              "before": 9468,
+              "after": 8531,
+              "reductionPercent": 9.896493451626531
+            },
+            "32-fifo": {
+              "before": 9461,
+              "after": 8532,
+              "reductionPercent": 9.819258006553218
+            },
+            "64-lru": {
+              "before": 8797,
+              "after": 8249,
+              "reductionPercent": 6.229396385131294
+            },
+            "64-fifo": {
+              "before": 8730,
+              "after": 8248,
+              "reductionPercent": 5.521191294387171
+            }
+          }
+        }
+      }
+    }
+  ],
+  "aggregate": [
+    {
+      "target": 16,
+      "capacity": 16,
+      "policy": "lru",
+      "before": 128219,
+      "after": 108767,
+      "reductionPercent": 15.170918506617584,
+      "worse": 0
+    },
+    {
+      "target": 16,
+      "capacity": 16,
+      "policy": "fifo",
+      "before": 128222,
+      "after": 109353,
+      "reductionPercent": 14.71588338974591,
+      "worse": 0
+    },
+    {
+      "target": 16,
+      "capacity": 32,
+      "policy": "lru",
+      "before": 110509,
+      "after": 102341,
+      "reductionPercent": 7.3912532010967436,
+      "worse": 0
+    },
+    {
+      "target": 16,
+      "capacity": 32,
+      "policy": "fifo",
+      "before": 109992,
+      "after": 102378,
+      "reductionPercent": 6.9223216233907925,
+      "worse": 0
+    },
+    {
+      "target": 16,
+      "capacity": 64,
+      "policy": "lru",
+      "before": 98505,
+      "after": 98606,
+      "reductionPercent": -0.10253286635196183,
+      "worse": 3
+    },
+    {
+      "target": 16,
+      "capacity": 64,
+      "policy": "fifo",
+      "before": 97978,
+      "after": 98658,
+      "reductionPercent": -0.6940333544265039,
+      "worse": 3
+    },
+    {
+      "target": 32,
+      "capacity": 16,
+      "policy": "lru",
+      "before": 128219,
+      "after": 108205,
+      "reductionPercent": 15.609231081197015,
+      "worse": 0
+    },
+    {
+      "target": 32,
+      "capacity": 16,
+      "policy": "fifo",
+      "before": 128222,
+      "after": 108424,
+      "reductionPercent": 15.440408042301634,
+      "worse": 0
+    },
+    {
+      "target": 32,
+      "capacity": 32,
+      "policy": "lru",
+      "before": 110509,
+      "after": 98807,
+      "reductionPercent": 10.58918278149291,
+      "worse": 0
+    },
+    {
+      "target": 32,
+      "capacity": 32,
+      "policy": "fifo",
+      "before": 109992,
+      "after": 98870,
+      "reductionPercent": 10.111644483235144,
+      "worse": 0
+    },
+    {
+      "target": 32,
+      "capacity": 64,
+      "policy": "lru",
+      "before": 98505,
+      "after": 95233,
+      "reductionPercent": 3.321658799045734,
+      "worse": 0
+    },
+    {
+      "target": 32,
+      "capacity": 64,
+      "policy": "fifo",
+      "before": 97978,
+      "after": 95240,
+      "reductionPercent": 2.7945048888525994,
+      "worse": 0
+    }
+  ],
+  "synthetic": {
+    "syntheticCases": 1000,
+    "invalidInputCases": 7,
+    "exactTriangleMultiset": true,
+    "sourceIndicesUnchanged": true
+  },
+  "candidateTargetCache": 32
+}
