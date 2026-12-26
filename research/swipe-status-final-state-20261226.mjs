@@ -1,0 +1,16 @@
+// Exact source status text final-state equivalence, mocked DOM only.
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import assert from 'node:assert/strict';
+const text=readFileSync('index.html','utf8'),b=Buffer.from(text),sha=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');assert.equal(sha,'3361fef138b8406f5eecf24c18453115a85fcec5');
+const L=text.split('\n'),names=["updateDeltoidStatus","updateBrachioradialisStatus","updatePronatorTeresStatus","updateSupinatorStatus","updateFlexorCarpiRadialisStatus","updateFlexorCarpiUlnarisStatus","updatePalmarisLongusStatus","updateFDSStatus","updateFDPStatus"];
+const src=names.map(n=>{const start=L.findIndex(x=>x.startsWith('function '+n+'('));if(start<0)throw Error(n);let end=start+1,depth=0;for(let i=start;i<L.length;i++){depth+=([...L[i]].filter(c=>c==='{').length-[...L[i]].filter(c=>c==='}').length);if(depth===0){end=i+1;break}}return L.slice(start,end).join('\n')}).join('\n');
+const runner=new Function('scenario','skipPre',`let settings=scenario.settings,realReady=scenario.realReady,modelWarning=scenario.modelWarning,geomDynamic=scenario.before,ready=scenario.beforeDelt,writes=0;const els=Object.create(null);const $=id=>{if(scenario.missing.includes(id))return null;if(!els[id]){let txt='';els[id]={get textContent(){return txt},set textContent(v){txt=v;writes++}}}return els[id]};const v60DeltReady=()=>ready;${src}
+const run=()=>{${names.map(n=>n+'();').join('')}};
+if(!skipPre)run();geomDynamic=scenario.after;ready=scenario.afterDelt;run();return {texts:Object.fromEntries(Object.entries(els).map(([k,v])=>[k,v.textContent])),writes};`);
+let seed=0x2b3f02a1;const bit=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return(seed>>>31)!==0};
+const flags=['deltoid','brachioradialis','pronatorTeres','supinator','flexorCarpiRadialis','flexorCarpiUlnaris','palmarisLongus','flexorDigitorumSuperficialis','flexorDigitorumProfundus','hand'],parts=['deltoidAnterior','deltoidMiddle','deltoidPosterior','brachioradialis','tendonBR','pronatorTeresHumeral','pronatorTeresUlnar','tendonPT','supinatorSuperficial','supinatorDeep','tendonSupinator','flexorCarpiRadialis','tendonFCR','flexorCarpiUlnarisHumeral','flexorCarpiUlnarisUlnar','tendonFCU','pisohamateBand','pisometacarpalBand','palmarisLongus','tendonPL','palmarAponeurosisPL2','palmarAponeurosisPL3','palmarAponeurosisPL4','fdsTendonI','fdsTendonM','fdsTendonR','fdsTendonL','fdpTendonI','fdpTendonM','fdpTendonR','fdpTendonL'],ids=['deltoidStatus','brachioradialisStatus','pronatorTeresStatus','supinatorStatus','flexorCarpiRadialisStatus','flexorCarpiUlnarisStatus','palmarisLongusStatus','fdsStatus','fdpStatus'];
+let cases=0,baseWrites=0,trialWrites=0;
+for(let i=0;i<16384;i++){const q={settings:Object.fromEntries(flags.map(f=>[f,bit()])),realReady:bit(),modelWarning:bit(),beforeDelt:bit(),afterDelt:bit(),before:Object.fromEntries(parts.map(p=>[p,bit()])),after:Object.fromEntries(parts.map(p=>[p,bit()])),missing:ids.filter(()=>bit()&&bit()&&bit())};const a=runner(q,false),b=runner(q,true);assert.deepEqual(a.texts,b.texts);cases++;baseWrites+=a.writes;trialWrites+=b.writes}
+assert.deepEqual([cases,baseWrites,trialWrites],[16384,258070,129035]);
+console.log(JSON.stringify({scope:'mock DOM final-state equivalence only',cases,baseWrites,trialWrites,exactFinalText:cases}));
