@@ -1,0 +1,30 @@
+name: v0.77 short-edge development integration
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'index.html'
+      - 'joint-drag-v077-edge.js'
+      - 'tests/v077-short-edge-integration.mjs'
+      - '.github/workflows/v077-short-edge-dev-integration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v077-short-edge-dev-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check joint-drag-v077-edge.js
+      - run: node tests/shoulder-drag-v072-regression.cjs
+      - run: node tests/shoulder-drag-v073-regression.cjs
+      - run: node tests/v077-short-edge-integration.mjs
