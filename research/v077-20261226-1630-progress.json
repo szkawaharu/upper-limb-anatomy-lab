@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-26T16:30:00+09:00",
+  "scope": "Development-only; no main/public release, no physical iPhone/iPad, no whole body/clinical qualification.",
+  "ui": {
+    "commit": "000b4b11333a119494196fa7d670a9d51e7e1c07",
+    "helperBlob": "47f4b223fe8b73aecb5df38c6f8a531eebb46fba",
+    "math": {
+      "run": 51916252355,
+      "cycles": 12600,
+      "steps": 1872000,
+      "wideExact": 5400,
+      "nonpoleExact": 5040
+    },
+    "webkit": {
+      "run": 51916252355,
+      "job": 160512733838,
+      "artifact": 17899647212,
+      "shortConditions": 18,
+      "wideConditions": 12,
+      "wideExact": true,
+      "shortMaxDegPerPx": 7,
+      "baseline40": 84,
+      "candidate40": 180,
+      "trustedMouseLengths": [
+        40,
+        60,
+        80,
+        160,
+        240
+      ],
+      "allCandidate180": true,
+      "physicalDevice": false
+    },
+    "chromiumTouchRetry": {
+      "run": 51916638522,
+      "job": 160513973738,
+      "conclusion": "cancelled, partial log evidence only",
+      "artifact": 17900058373,
+      "baseline": [
+        {
+          "px": 40,
+          "angle": 84
+        },
+        {
+          "px": 160,
+          "angle": 180
+        },
+        {
+          "px": 240,
+          "angle": 180
+        }
+      ],
+      "pilot": [
+        {
+          "px": 40,
+          "angle": 180
+        },
+        {
+          "px": 60,
+          "angle": 180
+        }
+      ],
+      "shared180CanvasSHA": "6e70a89b1b9098d450e90c584f4bc90a75d575bce5733c99fad7406d4c8c2fcb",
+      "physicalDevice": false
+    },
+    "integration": {
+      "run": 51917790490,
+      "conclusion": "success",
+      "codeCases": 480,
+      "wideExact": 192,
+      "short": 72
+    },
+    "broadRegression": {
+      "run": 51917790392,
+      "unit": "success",
+      "plane77": "success",
+      "plane59": "success",
+      "lowStart": "in_progress"
+    }
+  },
+  "chest": {
+    "range": [
+      44,
+      45
+    ],
+    "stages": [
+      {
+        "sha": "b4f801d4fe628c68f50e84e985384314bafbe0a562375a3904199d4d28479d",
+        "ownIntervals": 32,
+        "relativeRows": 160,
+        "added": 0,
+        "removed": 148,
+        "actual45RedExcess": [
+          2862,
+          2762
+        ]
+      },
+      {
+        "sha": "0059e81aaf45162dc26b69ad1d8211bb56b670751a6f093e7e32e92405cbfc77",
+        "ownIntervals": 32,
+        "relativeRows": 160,
+        "added": 0,
+        "removed": 27,
+        "actual45RedExcess": [
+          2762,
+          2717
+        ],
+        "newlyExposed": 0,
+        "actualProof": "89f9b98a966f4c1548babf79dfb087cb2d55fe26dc8586c72891a4ee7198c7cc"
+      }
+    ],
+    "release": false
+  },
+  "p90": {
+    "range": [
+      50,
+      60
+    ],
+    "residual": "346d5e9a60cbdcfdd6dba4d43ce983d618b4d937487a49291b869c2f0ff98866",
+    "shapeIntervals": 320,
+    "namedBones": 23,
+    "boneAllPassed": true,
+    "selfPassBlocks": 14,
+    "selfTotalBlocks": 40,
+    "actual55and60FlapSuppressed": true,
+    "actualProof": "f73b5f1a78cdc6e0d093517e51123b757aa83596be1af0f53a5287f05aaccf96",
+    "arc": "17388716b9771b1c1da358cb25bc9859199fc7f2054c25fbfa8f562820fcc3cc",
+    "arcChangedFaceSelf": {
+      "passed": 39,
+      "total": 40,
+      "unresolved": [
+        [
+          29924,
+          29935
+        ],
+        [
+          29923,
+          29924
+        ]
+      ]
+    },
+    "arcChangedFaceBones": "all 320 intervals and 23 bones passed",
+    "unrelatedPairs": [
+      [
+        87021,
+        90295
+      ],
+      [
+        87027,
+        90279
+      ]
+    ],
+    "release": false
+  },
+  "main": "4d2fc76e412d450d60b12b8ced82258353e3b0f4"
+}
