@@ -1,0 +1,45 @@
+name: Research only - pole-edge live engine switch
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/drag-pole-edge-live-20261226.mjs'
+      - '.github/workflows/v077-pole-edge-live-20261226.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: v077-pole-edge-live-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  one-atlas-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const {data:a}=await github.rest.actions.getArtifact({...context.repo,artifact_id:17898805367});
+            if(a.expired||a.name!=='pole-edge-webkit'||a.workflow_run?.id!==51911241618||a.workflow_run?.head_sha!=='442a76d28bb465b91385b4b0244f425b055f1396'||a.digest!=='sha256:86e073c59fc0ab39f3f79421b94481868f0b49de6631c9a42cba71b4b8626220')throw Error('prior artifact identity mismatch');
+      - uses: actions/download-artifact@v4
+        with:
+          name: pole-edge-webkit
+          run-id: 51911241618
+          github-token: ${{ github.token }}
+          path: baseline-previous/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/drag-pole-edge-live-20261226.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pole-edge-live
+          path: test-results/pole-edge-live-20261226/
+          retention-days: 2
