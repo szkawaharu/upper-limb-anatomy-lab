@@ -1,0 +1,122 @@
+/**
+ * Research-only trusted-pointer test on the real normal V0.76 app renderer.
+ * Simulates delayed availability; NOT the v0.77 exact chart loader or a
+ * release candidate. Does not modify the checked-in viewer.
+ */
+import {readFileSync,writeFileSync,unlinkSync,existsSync} from "node:fs";
+import {spawnSync} from "node:child_process";
+import assert from "node:assert/strict";
+const source="tests/browser-v073.mjs",out="tests/.v077-display-policy-pointer-qa.mjs";
+assert(!existsSync(out),"do not overwrite a file");
+let code=readFileSync(source,"utf8");
+const marker='  console.log("Actual atlas loaded");';assert.equal(code.split(marker).length,2);
+const block=String.raw`
+  // Install only after the original viewer finished its real atlas loading.
+  // Each accepted test pose runs the original whole-body update and renderer.
+  // The mock cache represents availability, not an anatomical qualification.
+  await page.evaluate(async()=>{
+    const {selectExactDisplayPose,isCurrentPoseSelection}=await import("./research/exact-display-pose-policy-v077.mjs");
+    window.__qa.skipRender(true);
+    for(const id of ["sync","cameraAuto","v572Fit","v58Drag2D"]){
+      const el=document.getElementById(id);if(el){el.checked=false;el.dispatchEvent(new Event("change",{bubbles:true}));}
+    }
+    const manual=document.getElementById("directJointChoice");manual.value="elev";manual.dispatchEvent(new Event("change",{bubbles:true}));
+    if(!window.__labDirect().grabMode)document.getElementById("grabModeToggle").click();
+    const originalUpdate=update,scene="right:p90:ax0:neck0";
+    let enabled=false,allowIntermediate=false,live=false,generation=0,requested=0,displayed=0,lastCommit=0,ready=[],trace=[];
+    const out=document.createElement("output");out.id="qaPolicyStatus";out.setAttribute("role","status");document.body.append(out);
+    const writeStatus=()=>{out.textContent="requested "+requested+" / displayed "+displayed;out.dataset.generation=String(generation)};
+    canvas.addEventListener("pointerdown",()=>{if(enabled)live=true;},true);
+    for(const kind of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(kind,()=>{if(enabled)live=false;},true);
+    update=function(){
+      if(!enabled)return originalUpdate();
+      const el=document.getElementById("elev"),n=Number(el.value);
+      if(n!==requested){requested=n;generation++}
+      const req={angle:requested,generation,sceneKey:scene},disp={angle:displayed,sceneKey:scene};
+      const actualScene=v56Side==="right"&&Number(document.getElementById("plane").value)===90&&Number(document.getElementById("axial").value)===0&&v73NeckAngleValue()===0&&!document.getElementById("sync").checked;
+      if(!actualScene)throw Error("unexpected scene in test-only gate");
+      const plan=selectExactDisplayPose({requested:req,displayed:disp,available:ready.map(angle=>({angle,sceneKey:scene,completeExact:true,allRequiredChartsVerified:true})),moving:live&&allowIntermediate,nowMs:performance.now(),lastCommitMs:lastCommit,minimumIntervalMs:100});
+      if(plan.action!=="wait"&&isCurrentPoseSelection(plan,{angle:Number(el.value),generation,sceneKey:scene},live&&allowIntermediate)){
+        const finalRequest=el.value;
+        try{el.value=String(plan.displayedAngle);originalUpdate();displayed=Number(settings.elev);lastCommit=performance.now();}
+        finally{el.value=finalRequest;document.getElementById("elevV").textContent=finalRequest+"°";}
+        if(displayed!==plan.displayedAngle)throw Error("body pose mismatch");
+        trace.push({action:plan.action,requested,displayed,generation,live});
+      }
+      writeStatus();
+    };
+    const snapshot=()=>({requested:Number(document.getElementById("elev").value),displayed:Number(settings.elev),generation,live,trace:trace.slice(),direct:window.__labDirect().active,loaded:window.__labDeepMuscles().loaded.length});
+    window.__qaPolicy={
+      configure(previews,initial,available){
+        enabled=false;
+        window.__qa.both({elev:initial,plane:90,axial:0,elbow:0,pronation:0},{elev:0,plane:0,axial:0,elbow:0,pronation:0});
+        window.__qa.neck(0);
+        window.__qa.camera(0);
+        const r=window.__qa.renderActualApp();if(r.glError)throw Error("initial GL error");
+        requested=displayed=initial;generation=0;live=false;trace=[];ready=available.slice();lastCommit=performance.now()-1000;allowIntermediate=previews;enabled=true;writeStatus();
+        return snapshot();
+      },
+      ready(available){ready=available.slice();update();return snapshot();},
+      snapshot,
+      capture(){const r=window.__qa.renderActualApp();return {...snapshot(),glError:r.glError,wholeBody:window.__labUpperBody().poses.right.elev};},
+      pick(direction){
+        const rect=canvas.getBoundingClientRect(),h=v621Handles().find(x=>x.id==="elev"&&x.side==="right");
+        if(!h)throw Error("right upper-arm handle unavailable");
+        const candidates=[.5,.65,.35,.8,.2].map(t=>({x:rect.left+h.a[0]*(1-t)+h.b[0]*t,y:rect.top+h.a[1]*(1-t)+h.b[1]*t}));
+        // Keep the whole 101px drag on the actual canvas, not on controls.
+        for(const p of candidates){
+          const end=p.y+direction*101,hit=v621Pick(p.x,p.y,false);
+          if(hit?.side==="right"&&hit.field==="elev"&&p.y>rect.top+8&&p.y<rect.bottom-8&&end>rect.top+8&&end<rect.bottom-8&&document.elementFromPoint(p.x,p.y)===canvas)return p;
+        }
+        throw Error("no safe right upper arm drag in current camera");
+      },
+      reset(){enabled=false;update();}
+    };
+  });
+  async function run(previews,initial,direction,available){
+    const begin=await page.evaluate(x=>window.__qaPolicy.configure(x.previews,x.initial,x.available),{previews,initial,available});
+    assert.equal(begin.displayed,initial);assert.equal(begin.loaded,17);
+    const p=await page.evaluate(d=>window.__qaPolicy.pick(d),direction);
+    await page.mouse.move(p.x,p.y);await page.mouse.down();
+    assert.equal(await page.evaluate(()=>window.__labDirect().active),"elev");
+    const steps=[];
+    for(let i=1;i<=8;i++){
+      await page.mouse.move(p.x,p.y+direction*101*i/8);await page.waitForTimeout(140);
+      const state=await page.evaluate(()=>window.__qaPolicy.capture());
+      assert.equal(state.glError,0);assert.equal(state.loaded,17);assert.equal(Number(state.wholeBody),state.displayed);
+      if(direction<0){assert(state.displayed>=initial&&state.displayed<=state.requested);}
+      else{assert(state.displayed<=initial&&state.displayed>=state.requested);}
+      steps.push({requested:state.requested,displayed:state.displayed,live:state.live});
+    }
+    await page.mouse.up();
+    const release=await page.evaluate(()=>window.__qaPolicy.capture());
+    assert.equal(release.live,false);assert.equal(release.glError,0);assert(Math.abs(release.requested-initial)>=30,"trusted gesture did not request enough motion");
+    assert(!available.includes(release.requested),"target was not withheld");
+    assert.notEqual(release.displayed,release.requested,"test final must wait for exact availability");
+    await page.evaluate(a=>window.__qaPolicy.ready(a),[...available,release.requested]);
+    const final=await page.evaluate(()=>window.__qaPolicy.capture());
+    assert.equal(final.displayed,release.requested);assert.equal(final.requested,release.requested);assert.equal(final.glError,0);assert.equal(Number(final.wholeBody),final.displayed);
+    assert(final.trace.every(x=>x.action!=="intermediate"||x.live===true),"intermediate after release");
+    const image=await page.screenshot();
+    return {previews,initial,direction,available,steps,release,final,finalScreenSHA:createHash("sha256").update(image).digest("hex")};
+  }
+  const baseline=await run(false,0,-1,[0]);
+  const candidate=await run(true,0,-1,[0,10,20,30,40]);
+  assert.equal(baseline.final.requested,candidate.final.requested);
+  assert(baseline.steps.every(x=>x.displayed===0));
+  assert(candidate.steps.some(x=>x.displayed>0&&x.displayed<x.requested));
+  const reversed=await run(true,candidate.final.displayed,1,[candidate.final.displayed,35,25,15,5]);
+  assert(reversed.steps.some(x=>x.displayed<reversed.initial&&x.displayed>x.requested));
+  assert.deepEqual(errors,[]);
+  console.log("V077_POINTER_POLICY_REPORT "+JSON.stringify({scope:"Trusted pointer events on actual normal stock body; synthetic availability, not v0.77 precise chart loader, not physical device or speed proof.",actualAtlas:true,normalBody:true,simulatedAvailability:true,productAccepted:false,realDeviceTested:false,baseline,candidate,reversed,errors}));
+  await browser.close();if(server)await server.close();process.exit(0);
+`;
+code=code.replace(marker,marker+"\n"+block);
+writeFileSync(out,code,{flag:"wx"});
+try{
+ const r=spawnSync(process.execPath,[out],{encoding:"utf8",timeout:12*60*1000,maxBuffer:16*1024*1024,env:{...process.env,QA_OUTPUT:"test-results/v077-exact-display-policy-pointer"}});
+ process.stdout.write(r.stdout||"");process.stderr.write(r.stderr||"");
+ if(r.error)throw r.error;
+ assert.equal(r.status,0,"actual pointer test failed");
+ assert((r.stdout||"").includes("V077_POINTER_POLICY_REPORT"),"missing actual pointer receipt");
+}finally{unlinkSync(out);}
