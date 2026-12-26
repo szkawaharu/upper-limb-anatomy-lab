@@ -1,0 +1,72 @@
+{
+  "coverage": {
+    "chartSHA": "67aa22f1e2b88af2d26fefb96159b0ce2991f992ff95a13e283ca06af1b4d122",
+    "angles": [
+      65,
+      66.25
+    ],
+    "intervals": 40,
+    "counts": {
+      "shape": 40,
+      "self": 40,
+      "bone": 40
+    },
+    "allPassed": true,
+    "proofs": [
+      {
+        "kind": "shape",
+        "chartSHA": "5f26f247fbe28d405fa476628b99016eb3af171af4c11c8a305fb52ff6dc62b9",
+        "proofSHA": "c4ee0c6609da25af729c0837836a5158396e2704439c7d0449ac57319674e8f2",
+        "proofName": "0600-p90-post-extended75-dense-shape-volume.json",
+        "covered": 40
+      },
+      {
+        "kind": "self",
+        "chartSHA": "5f26f247fbe28d405fa476628b99016eb3af171af4c11c8a305fb52ff6dc62b9",
+        "proofSHA": "4b95109b5b93f9e60014048bc5dfc86ea70ecff43733b58d2b242ea08a93288f",
+        "proofName": "0600-p90-post-extended75-dense-fast2-grouped-self-2080-2240-4.json",
+        "covered": 40
+      },
+      {
+        "kind": "bone",
+        "chartSHA": "5f26f247fbe28d405fa476628b99016eb3af171af4c11c8a305fb52ff6dc62b9",
+        "proofSHA": "d26b803d6ffceaaf457740ded55fec9eddcd453c0851d23502287be0923a9d51",
+        "proofName": "0600-p90-post-extended75-dense-grouped-continuous-2080-2240-13-clavicle.json",
+        "covered": 40
+      }
+    ],
+    "priorPrefixExact": true,
+    "priorCoverageSHA": "6960cce754c00670d9df49804a34df402814c53d1ca13c43fc3b58840259057f",
+    "totalIntervals": 2120
+  },
+  "coverageSHA": "736be7444fe4dc712f77e481b224853a9a1a00882fb96f8abf88f50d6b552daf",
+  "pair": {
+    "scope": "Continuous exact native relative geometry separation for P90 mid against\nalready qualified trap and levator only. Existing other stock contacts\nremain unqualified. No clinical or physical-device claims.",
+    "rows": [
+      {
+        "pair": [
+          "post",
+          "trap"
+        ],
+        "sourceCandidates": 0,
+        "sourceUnresolved": 0,
+        "midSHA": "67aa22f1e2b88af2d26fefb96159b0ce2991f992ff95a13e283ca06af1b4d122",
+        "otherSHA": "a3121a4d636e7e1ae2ba484a77064b8ca378c48bde95fa369ad8e22b56fc8f12",
+        "intervals": 40,
+        "angles": [
+          65,
+          66.25
+        ],
+        "allSeparated": true,
+        "unresolved": [],
+        "stats": {
+          "broadCandidates": 0,
+          "satTests": 0,
+          "subdivisions": 0
+        }
+      }
+    ]
+  },
+  "pairSHA": "8b8da215b01dd8786856a281d43fcabca5afdc3197b03851add3f03990fba576",
+  "scope": "Individual native shape, global volume, self, bone, trap separation only; rendering high angle, other muscles and device pending."
+}
