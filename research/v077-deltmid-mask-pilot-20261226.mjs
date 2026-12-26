@@ -80,8 +80,16 @@ window.__qaDeltMidPrepare=function(variants){
   // The regularizer retains 1% of the input; 1e-4 avoids accidental rounding to 0/1.
   let clampCount=0,maxClamp=0;for(let i=0;i<w.length;i++){if(w[i]===0||w[i]===1)continue;const old=w[i];w[i]=Math.max(1e-4,Math.min(1-1e-4,old));if(w[i]!==old){clampCount++;maxClamp=Math.max(maxClamp,Math.abs(w[i]-old));}}
   const def=MuscleDefinitions.create(spec,verts,faces,w,[a,b]);def.attachmentFieldSource={research:true,restOnly:true,estimated:true};
-  const exactPins=Array.from(w,x=>x===0?1:x===1?2:0),candidate=MuscleDeformation.bind(def,w);if(candidate.rest.length!==orig.rest.length||candidate.faces.length!==orig.faces.length||candidate.rest.some((v,i)=>v!==orig.rest[i])||candidate.faces.some((v,i)=>v!==orig.faces[i]))throw Error('candidate source mesh changed');for(let i=0;i<w.length;i++)if((exactPins[i]===1)!==(candidate.weights[i]===0)||(exactPins[i]===2)!==(candidate.weights[i]===1))throw Error('candidate fixed mask changed '+JSON.stringify({name,i,input:w[i],pin:exactPins[i],output:candidate.weights[i],clampCount,maxClamp}));
-  bindings[name]=candidate;summary[name]={fixedA:Array.from(candidate.weights).filter(x=>x===0).length,fixedB:Array.from(candidate.weights).filter(x=>x===1).length,field:candidate.fieldMethod,clampCount,maxClamp};
+  const exactPins=Array.from(w,x=>x===0?1:x===1?2:0);
+  const graph=MaterialCoordinates.adjacency(verts,faces),regularized=MaterialCoordinates.regularize(w,w,graph),before=Float32Array.from(w);
+  const candidate=MuscleDeformation.bind(def,w);if(candidate.rest.length!==orig.rest.length||candidate.faces.length!==orig.faces.length||candidate.rest.some((v,i)=>v!==orig.rest[i])||candidate.faces.some((v,i)=>v!==orig.faces[i]))throw Error('candidate source mesh changed');
+  const mismatches=[];for(let i=0;i<before.length;i++){const actual=candidate.weights[i],pin=exactPins[i];if((pin===1)!==(actual===0)||(pin===2)!==(actual===1)){
+   const neighbors=[];let sum=0;for(let k=graph.offsets[i];k<graph.offsets[i+1];k++){sum+=graph.weights[k];neighbors.push([graph.indices[k],graph.weights[k],before[graph.indices[k]],regularized[graph.indices[k]]])}
+   mismatches.push({i,input:before[i],inputAfterBind:w[i],pin,regularized:regularized[i],bound:actual,graphSum:sum,neighbors:neighbors.slice(0,32),degree:neighbors.length});
+  }}
+  const mismatchBeforeBind=Array.from(regularized).filter((x,i)=>(x===0)!==(exactPins[i]===1)||(x===1)!==(exactPins[i]===2)).length;
+  summary[name]={qualifiedBinding:mismatches.length===0,changedInputs:Array.from(w).filter((x,i)=>x!==before[i]).length,regularizedMismatch:mismatchBeforeBind,boundMismatch:mismatches.length,mismatches:mismatches.slice(0,50),fixedA:Array.from(candidate.weights).filter(x=>x===0).length,fixedB:Array.from(candidate.weights).filter(x=>x===1).length,field:candidate.fieldMethod,clampCount,maxClamp};
+  if(!mismatches.length)bindings[name]=candidate;
  }window.__qaDeltBindings=bindings;window.__qaDeltSelect=name=>{if(!bindings[name])throw Error('candidate missing');m.common=bindings[name];request()};return summary;
 };
 
@@ -114,8 +122,9 @@ try{
   const prior=await page.evaluate(()=>window.__qaDeltMidTest(0,Math.PI*1.25));
   for(const k of ['rest','faces','weights'])assert.equal(createHash('sha256').update(Buffer.from(prior.raw[k],'base64')).digest('hex'),input.sourceRaw[k].sha256,'source mismatch '+k);
   result.bindings=await page.evaluate(v=>window.__qaDeltMidPrepare(v),input.variants);
-  result.sourceReceiptSHA=input.sourceReceiptSHA;result.origin=input.origin;result.insertionEstimate=input.insertionEstimate;result.variants={};persist();
+  console.log('BIND_DIAGNOSTIC '+JSON.stringify(result.bindings));result.sourceReceiptSHA=input.sourceReceiptSHA;result.origin=input.origin;result.insertionEstimate=input.insertionEstimate;result.variants={};persist();
   for(const name of ['original','originOnly','bothEstimated']){
+   if(name!=='original'&&!result.bindings[name]?.qualifiedBinding){console.log('REJECT_BIND '+name);continue}
    await page.evaluate(m=>window.__qaDeltSelect(m),name);const dir=out+'/'+name;mkdirSync(dir,{recursive:true});const profiles=[];
    for(const elev of [0,45,85,90]){
     const yaw=Math.PI*1.25,r=await page.evaluate(([e,y])=>window.__qaDeltMidTest(e,y),[elev,yaw]);const png=Buffer.from(r.png.split(',')[1],'base64');delete r.png;const raw=r.raw;delete r.raw;r.raw={};
@@ -127,6 +136,6 @@ try{
    writeFileSync(dir+'/result.json',JSON.stringify({readiness:result.readiness,profiles,pageErrors:errors,assetFailures,scope:'Actual source stock mesh, neutral candidate attachment mask only'})+'\n');
   }
   await page.evaluate(()=>window.__qaDeltSelect('original'));
-  result.pageErrors=errors;result.assetFailures=assetFailures;persist();assert.deepEqual(errors,[]);assert.deepEqual(assetFailures,[]);assert.equal(Object.keys(result.variants).length,3);
+  result.pageErrors=errors;result.assetFailures=assetFailures;persist();assert.deepEqual(errors,[]);assert.deepEqual(assetFailures,[]);assert(Object.keys(result.variants).includes('original'));assert(Object.entries(result.bindings).every(([name,v])=>v.qualifiedBinding===Object.keys(result.variants).includes(name)));
  }finally{await context.close()}
 }finally{await browser.close();await server.close()}
