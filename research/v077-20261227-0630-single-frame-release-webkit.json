@@ -1,0 +1,87 @@
+{
+  "scope": "Actual ordinary WebKit iPhone equivalent trusted pointer single-leg 0→44 then release, not real iPhone or actual displayed frame presentation.",
+  "receiptSHA": "bea3f8cda5a922e1b5a451fded2cf8eed2f84837fc8abb627985dfb41d344e8f",
+  "rows": [
+    {
+      "name": "base45release",
+      "single": false,
+      "warm": false,
+      "deg": 45,
+      "resetBytes": 4095600,
+      "peakRequested": 44,
+      "peakDrawn": 44,
+      "distinctDrawn": 2,
+      "final": 44,
+      "elapsedMs": 11162,
+      "settleMs": 5149,
+      "drawnAngles": [
+        0,
+        0,
+        0,
+        44
+      ],
+      "missing": 0,
+      "fetches": 16,
+      "waits": 5,
+      "cancelled": 8,
+      "prewarm": null
+    },
+    {
+      "name": "lane45release",
+      "single": true,
+      "warm": false,
+      "deg": 45,
+      "resetBytes": 1023900,
+      "peakRequested": 44,
+      "peakDrawn": 44,
+      "distinctDrawn": 2,
+      "final": 44,
+      "elapsedMs": 12374,
+      "settleMs": 6385,
+      "drawnAngles": [
+        0,
+        0,
+        0,
+        44
+      ],
+      "missing": 0,
+      "fetches": 35,
+      "waits": 5,
+      "cancelled": 4,
+      "prewarm": null
+    },
+    {
+      "name": "lane45warm35",
+      "single": true,
+      "warm": true,
+      "deg": 45,
+      "resetBytes": 1023900,
+      "peakRequested": 44,
+      "peakDrawn": 44,
+      "distinctDrawn": 6,
+      "final": 44,
+      "elapsedMs": 14426,
+      "settleMs": 2668,
+      "drawnAngles": [
+        0,
+        11,
+        17,
+        22,
+        34,
+        44
+      ],
+      "missing": 0,
+      "fetches": 10,
+      "waits": 2,
+      "cancelled": 0,
+      "prewarm": {
+        "full": true,
+        "present": 138,
+        "needs": 138,
+        "bytes": 42338376,
+        "ms": 2468
+      }
+    }
+  ],
+  "conclusion": "All final 44° exact. Cold base and cold lane showed no intermediate poses, settled after 5.149/6.385 seconds. Lane prewarm 0–35 required 42.338MB and 2.468s, showed 0,11,17,22,34,44 with zero missing; settled 2.668s after release, total duration 14.426s (base cold 11.162s). More visible progress but no whole speed improvement; not release-ready."
+}
