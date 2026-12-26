@@ -24,12 +24,12 @@ def loadbone(name,sha):
  p=Path('/tmp/upper-limb-atlas')/name;assert H(p)==sha;b=trimesh.load_mesh(p,process=True);b.vertices=world(np.asarray(b.vertices));return b
 sc=loadbone('FMA13395.stl','c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b')
 hu=loadbone('FMA23130.stl','6e26ad2b9794b136000abe2cc0b54cade989b943214e2149732cc2db2e337dce')
-E=np.unique(np.sort(F[:,[[0,1],[1,2],[2,0]]].reshape(-1,2),axis=1),axis=0);length=np.linalg.norm(X[E[:,0]]-X[E[:,1]],axis=1);spacing=float(np.median(length))
+E=np.unique(np.sort(F[:,[[0,1],[1,2],[2,0]]].reshape(-1,2),axis=1),axis=0);length=np.linalg.norm(X[E[:,0]]-X[E[:,1]],axis=1);spacing=float(np.median(length));used=np.bincount(E.ravel(),minlength=len(X))>0;orphans=np.flatnonzero(~used);print('SOURCE_ORPHANS '+json.dumps({'ids':orphans.tolist(),'weights':W[orphans].tolist()}),flush=True)
 def restrict(bone,reg):
  r=trimesh.Trimesh(vertices=bone.vertices.copy(),faces=bone.faces[reg[bone.faces].all(1)],process=False);r.remove_unreferenced_vertices();assert len(r.faces)>0;return r
 def dist(names):return np.linalg.norm(np.asarray(sc.vertices)[:,None,:]-np.array([L[k]for k in names])[None,:,:],axis=2).min(1)
 axis=L['AA']-L['TS'];axis/=np.linalg.norm(axis);reg=(dist(D['includedLandmarks'])<dist(D['excludedLandmarks']))&(np.asarray(sc.vertex_normals)@axis>0)
-roi=restrict(sc,reg);prox=L['GH']-L['EL'];prox/=np.linalg.norm(prox);allowed=np.flatnonzero(((X-L['GH'])@prox>=0)&(W!=1))
+roi=restrict(sc,reg);prox=L['GH']-L['EL'];prox/=np.linalg.norm(prox);allowed=np.flatnonzero(((X-L['GH'])@prox>=0)&(W!=1)&used)
 def choose(roi,bone,ids):
  d=np.full(len(X),np.inf)
  for j in range(0,len(ids),256):
@@ -40,13 +40,13 @@ o,org=choose(roi,sc,allowed)
 shaft=L['EL']-L['GH'];t=(np.asarray(hu.vertices)-L['GH'])@shaft/(shaft@shaft)
 # Broad lateral shaft estimate, not a histological deltoid tuberosity mask.
 reg=(t>=.22)&(t<=.68)&(np.asarray(hu.vertex_normals)[:,0]>0)
-roi=restrict(hu,reg);tx=(X-L['GH'])@shaft/(shaft@shaft);ids=np.flatnonzero((tx>=.22)&(tx<=.68)&(W>=.85)&~np.isin(np.arange(len(X)),o));i,ins=choose(roi,hu,ids)
+roi=restrict(hu,reg);tx=(X-L['GH'])@shaft/(shaft@shaft);ids=np.flatnonzero((tx>=.22)&(tx<=.68)&(W>=.85)&used&~np.isin(np.arange(len(X)),o));i,ins=choose(roi,hu,ids)
 assert not np.intersect1d(o,i).size
 u,v=E.T;ww=1/np.maximum(length,.04);G=coo_matrix((np.r_[ww,ww],(np.r_[u,v],np.r_[v,u])),shape=(len(X),len(X))).tocsr();deg=np.asarray(G.sum(1)).ravel();Lap=diags(deg)-G
 def harmonic(end):
- hard=np.r_[o,end];value=np.r_[np.zeros(len(o)),np.ones(len(end))];free=np.setdiff1d(np.arange(len(X)),hard);lam=.03;A=Lap[free][:,free]+diags(lam*deg[free]);rhs=lam*deg[free]*W[free]-Lap[free][:,hard]@value
- out=np.clip(W,2**-24,1-2**-24);out[hard]=value;out[free]=np.clip(spsolve(A,rhs),2**-24,1-2**-24);out=out.astype('<f4');assert np.array_equal(np.flatnonzero(out==0),np.sort(o)) and np.array_equal(np.flatnonzero(out==1),np.sort(end))
+ hard=np.r_[o,end];value=np.r_[np.zeros(len(o)),np.ones(len(end))];free=np.setdiff1d(np.flatnonzero(deg>0),hard);lam=.03;A=Lap[free][:,free]+diags(lam*deg[free]);rhs=lam*deg[free]*W[free]-Lap[free][:,hard]@value
+ out=np.clip(W,2**-24,1-2**-24);out[hard]=value;solution=spsolve(A,rhs);assert np.isfinite(solution).all(),'nonfinite attached-component solve';out[free]=np.clip(solution,2**-24,1-2**-24);out=out.astype('<f4');assert np.isfinite(out).all();assert np.array_equal(np.flatnonzero(out==0),np.sort(o)) and np.array_equal(np.flatnonzero(out==1),np.sort(end))
  return out
 variants={name:harmonic(end)for name,end in [('originOnly',np.array([],int)),('bothEstimated',i)]}
-result={'scope':__doc__,'sourceReceiptSHA':H(root/'result.json'),'sourceRaw':r['raw'],'origin':org,'insertionEstimate':ins,'originIDs':o.tolist(),'insertionIDs':i.tolist(),'variants':{k:{'weights':v.tolist(),'min':float(v.min()),'max':float(v.max()),'fixedA':int((v==0).sum()),'fixedB':int((v==1).sum()),'sha256':hashlib.sha256(v.tobytes()).hexdigest()}for k,v in variants.items()},'releaseEligible':False}
-(out/'weights.json').write_text(json.dumps(result,separators=(',',':')));print('REST_MASKS '+json.dumps({'origin':org,'insertionEstimate':ins,'variants':{k:{j:v for j,v in q.items()if j!='weights'}for k,q in result['variants'].items()}}),flush=True)
+result={'scope':__doc__,'sourceReceiptSHA':H(root/'result.json'),'sourceRaw':r['raw'],'orphanIDs':orphans.tolist(),'origin':org,'insertionEstimate':ins,'originIDs':o.tolist(),'insertionIDs':i.tolist(),'variants':{k:{'weights':v.tolist(),'min':float(v.min()),'max':float(v.max()),'fixedA':int((v==0).sum()),'fixedB':int((v==1).sum()),'sha256':hashlib.sha256(v.tobytes()).hexdigest()}for k,v in variants.items()},'releaseEligible':False}
+(out/'weights.json').write_text(json.dumps(result,separators=(',',':'),allow_nan=False));print('REST_MASKS '+json.dumps({'origin':org,'insertionEstimate':ins,'variants':{k:{j:v for j,v in q.items()if j!='weights'}for k,q in result['variants'].items()}}),flush=True)
