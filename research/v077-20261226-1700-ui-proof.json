@@ -2140,5 +2140,68 @@
     ],
     "adopted": false,
     "reason": "All six actual pixel comparisons exact. Up to 235/353 offscreen rigid draw calls and 779,682/6,315,798 indices removed (12.34%) but no clear measured GL finish benefit; hold until further measured benefit."
+  },
+  "nativeP90": {
+    "scope": "50–60 degree fixed-pin research, no full acceptance",
+    "allFree": {
+      "candidateSHA": "2d06c2150512aaeeb2bb30adb96af994ef434ed8c19eb3e03af394bfa50e75dc",
+      "parentSHA": "17388716b9771b1c1da358cb25bc9859199fc7f2054c25fbfa8f562820fcc3cc",
+      "vertices": 5,
+      "changedFaces": 44,
+      "maxMoveMm": 0.003100686215122071,
+      "pairs": [
+        [
+          87021,
+          90295
+        ],
+        [
+          87027,
+          90279
+        ]
+      ],
+      "fullShapeIntervals": 320,
+      "shapeAllPassed": true,
+      "changedSelfIntervals": 16,
+      "changedBoneIntervals": 16,
+      "namedBones": 23,
+      "changedAllPassed": true,
+      "proofs": {
+        "self": "382c66afeb16bf0a0a28189d30a919b158cb96112cf7dce061ddb7fac0a1aaf6",
+        "bone": "8b1cebe8c2867b54f7d731d376ad6e6ca3e4070df18857ace370c25cbdf3c0a4",
+        "shape": "4b30401ba85a0c33a2e57b098694dd600f6e136d6ccc20e831356920ad389dc3"
+      }
+    },
+    "remainingTrunk": {
+      "priorFail": [
+        50,
+        50.03125
+      ],
+      "pairs": [
+        [
+          29924,
+          29935
+        ],
+        [
+          29923,
+          29924
+        ]
+      ],
+      "delaySHA": "1d43ce8e98e1572ef6f32288cc8ac06163fa6f0c3778b1f1840978e865c219a6",
+      "jointV3SHA": "ad13dc2a13115356225fc64869dbbb8093a56e9fe38da51e90aece93da05151d",
+      "newUnresolved": [
+        50.125,
+        50.25
+      ],
+      "bothShapeAll320": true,
+      "bonesAllChanged": true,
+      "adopted": false,
+      "reason": "Only moved remaining shared failure; no relaxed threshold."
+    },
+    "backup": {
+      "file": "上肢3D解剖ラボ_1226_1700_局所交差差分.zip",
+      "sha256": "ddfd9fbacedfb0a2d7c2451c565d1b7311ccb9baca5fa2cb60674d6b4511a789",
+      "readbackVerifiedEntries": 45
+    },
+    "release": false
   }
 }
