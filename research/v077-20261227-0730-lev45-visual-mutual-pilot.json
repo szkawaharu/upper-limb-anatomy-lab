@@ -1,0 +1,126 @@
+{
+  "scope": "Experimental levator at 45 degrees. Frozen exact refined upper trapezius and other precise charts. Native render readback and static sampled contact are independent. Not production eligible.",
+  "visual": {
+    "scope": "Actual ordinary WebKit same-body free coordinates match experimental\nnative levator at 45°; other three precise charts and bone pose unchanged.\nNo clinical, contact or device acceptance.",
+    "chartSHA": "923452e93568e2b18839879709aa7de77cdf8b6fa42278e7c77d61f7cf12a5d2",
+    "receiptSHA": "b09bb2105248736990be4f75463b627e6e8e7932031fca575a69efdfcbb628e6",
+    "rows": [
+      {
+        "angle": 45,
+        "yaw": 225,
+        "allMuscles": 17,
+        "exactOtherCharts": true,
+        "exactRig": true,
+        "freeBitMismatch": 0,
+        "pinMaxMm": 0.000011037299880986989,
+        "pixelDifferenceMean": 0.040597968798270004,
+        "pixelsAnyChannelOver20": 1041,
+        "pixels": 1035840,
+        "stockImageSHA": "3e0e899e643e50a9a5b742ba7d6acb735b45c70b90c397f601624705945ede3f",
+        "candidateImageSHA": "9d2a7e754d4aa420e78dee23e8fb9695350cb1c5c4f7e34b0787858ebb03650f",
+        "passing": true
+      },
+      {
+        "angle": 45,
+        "yaw": 270,
+        "allMuscles": 17,
+        "exactOtherCharts": true,
+        "exactRig": true,
+        "freeBitMismatch": 0,
+        "pinMaxMm": 0.000011037299880986989,
+        "pixelDifferenceMean": 0.12285488106271239,
+        "pixelsAnyChannelOver20": 3352,
+        "pixels": 1035840,
+        "stockImageSHA": "c18ee85d96b1badbb4aafd23eaff90e0b295c0938cd3be6476af6b80c9e535cd",
+        "candidateImageSHA": "b9f81b9b87e32432169b18db8eda12a88d7f2a53af404847fcb6c2e56b94e8de",
+        "passing": true
+      }
+    ],
+    "allPassed": true,
+    "releaseReady": false
+  },
+  "mutualLP": {
+    "scope": "Static 45-degree levator, preserve source pins and exact qualified trap.\nReduce source-relative sampled penetration by shape/volume/bone-constrained\nlocal free-point LP. Candidate only, no continuous or medical claim.",
+    "sourceSHA": "923452e93568e2b18839879709aa7de77cdf8b6fa42278e7c77d61f7cf12a5d2",
+    "trapSHA": "a3121a4d636e7e1ae2ba484a77064b8ca378c48bde95fa369ad8e22b56fc8f12",
+    "candidateSHA": "4f93480895dc276054af577fade7973302fe243392abdb46679478b08a5d5be8",
+    "initial": {
+      "maxOwn": 1.8820139031347227,
+      "maxOther": 1.654657785223838,
+      "ownV": 306,
+      "ownF": 624,
+      "otherV": 1657,
+      "otherF": 3324,
+      "deficit": 3591.8895842483525
+    },
+    "history": [
+      {
+        "iteration": 0,
+        "result": {
+          "maxOwn": 1.8421722838589172,
+          "maxOther": 1.627016607356028,
+          "ownV": 299,
+          "ownF": 615,
+          "otherV": 1653,
+          "otherF": 3315,
+          "deficit": 3447.2186837123563
+        },
+        "maxMoveMm": 0.06927815182334127
+      },
+      {
+        "iteration": 1,
+        "result": {
+          "maxOwn": 1.8225327848615738,
+          "maxOther": 1.613028338243091,
+          "ownV": 296,
+          "ownF": 600,
+          "otherV": 1652,
+          "otherF": 3308,
+          "deficit": 3373.208356211866
+        },
+        "maxMoveMm": 0.10392962909866434
+      },
+      {
+        "iteration": 2,
+        "result": {
+          "maxOwn": 1.802890164915309,
+          "maxOther": 1.5975046095262972,
+          "ownV": 291,
+          "ownF": 591,
+          "otherV": 1647,
+          "otherF": 3298,
+          "deficit": 3300.0534349929553
+        },
+        "maxMoveMm": 0.13858110785356093
+      },
+      {
+        "iteration": 3,
+        "result": {
+          "maxOwn": 1.783117074765447,
+          "maxOther": 1.581055112073079,
+          "ownV": 284,
+          "ownF": 583,
+          "otherV": 1643,
+          "otherF": 3294,
+          "deficit": 3227.12788639276
+        },
+        "maxMoveMm": 0.17323258720015727
+      }
+    ]
+  },
+  "initialCandidateBoneVertexCentroidDiagnostic": {
+    "C2": {
+      "maxAdditionalMm": 0.09307470849448543,
+      "samplesOver0.1": 0
+    },
+    "C3": {
+      "maxAdditionalMm": 0.19199531778064888,
+      "samplesOver0.1": 5
+    },
+    "C4": {
+      "maxAdditionalMm": 0.3025167769184756,
+      "samplesOver0.1": 51
+    }
+  },
+  "rejectionReason": "45-degree transport candidate worsens new trap/levator intersections versus stock and bone centroid sample violations remain. LP reduced sampled mutual deficit but did not certify contact, self, continuity, local material volume or real device. Visual comparison of transport candidate, not LP candidate."
+}
