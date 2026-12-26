@@ -1,0 +1,51 @@
+name: Research only - shoulder pole edge gesture
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/drag-pole-edge-20261226.mjs'
+      - 'research/drag-pole-edge-webkit-20261226.mjs'
+      - '.github/workflows/v077-pole-edge-pilot-20261226.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v077-pole-edge-pilot-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  pure-math:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node research/drag-pole-edge-20261226.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pole-edge-math
+          path: test-results/drag-pole-edge-20261226/
+          retention-days: 2
+  actual-webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/drag-pole-edge-webkit-20261226.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pole-edge-webkit
+          path: test-results/drag-pole-edge-20261226/
+          retention-days: 2
