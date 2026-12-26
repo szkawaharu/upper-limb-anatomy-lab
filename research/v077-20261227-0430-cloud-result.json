@@ -1,0 +1,919 @@
+{
+  "scope": "Research only. New 10 native intervals for p90 mid; other candidate static/partial results not accepted. No actual device or public release.",
+  "accepted": {
+    "mid": 65.9375,
+    "post": 59.65625,
+    "ant": 3.125,
+    "trap": 90
+  },
+  "proofs": [
+    {
+      "name": "0430-p90-ant-3.75-prefix-fast2-grouped-self-100-120-4.json",
+      "sha256": "0fc036b6a7169036054c900a61781376e9418c55a1977cd52f3ab747126230c3",
+      "sourceSHA": "bba36ef5cd3e1a5e20c4d7e70f901667dcaa2e0fb383474b5da806770e170dd5",
+      "rows": 5,
+      "first": [
+        3.125,
+        3.25
+      ],
+      "last": [
+        3.625,
+        3.75
+      ],
+      "failed": 0,
+      "firstFailure": null
+    },
+    {
+      "name": "0430-p90-ant-3.75-prefix-grouped-continuous-100-120-10-clavicle.json",
+      "sha256": "18ce335173aabce00cd13f78512400cc01095a25108f2cd44dccdac4b5c6314b",
+      "sourceSHA": "bba36ef5cd3e1a5e20c4d7e70f901667dcaa2e0fb383474b5da806770e170dd5",
+      "rows": 5,
+      "first": [
+        3.125,
+        3.25
+      ],
+      "last": [
+        3.625,
+        3.75
+      ],
+      "failed": 5,
+      "firstFailure": {
+        "angles": [
+          3.125,
+          3.25
+        ],
+        "intervals": 4,
+        "bones": {
+          "clavicle": {
+            "visited": 64862,
+            "certifiedCells": 43626,
+            "observedWorstMm": 0.05685574315145292,
+            "maxCertifiedUpperMm": 0.09999922231774025,
+            "subcalls": 1,
+            "violating": 0,
+            "unresolved": 0,
+            "violationIds": [],
+            "unresolvedIds": [],
+            "passing": true,
+            "seconds": 1.4199490547180176
+          },
+          "scapula": {
+            "visited": 267420,
+            "certifiedCells": 143252,
+            "observedWorstMm": 0.0841087992956485,
+            "maxCertifiedUpperMm": 0.09999957179321384,
+            "subcalls": 1,
+            "violating": 0,
+            "unresolved": 0,
+            "violationIds": [],
+            "unresolvedIds": [],
+            "passing": true,
+            "seconds": 10.856395244598389
+          },
+          "humerus": {
+            "visited": 45497,
+            "certifiedCells": 33034,
+            "observedWorstMm": 0.10762121550645991,
+            "maxCertifiedUpperMm": 0.09993776770819297,
+            "subcalls": 1,
+            "violating": 2,
+            "unresolved": 0,
+            "violationIds": [
+              13285,
+              13286
+            ],
+            "unresolvedIds": [],
+            "passing": false,
+            "seconds": 1.340317726135254
+          },
+          "R2": {
+            "visited": 30988,
+            "certifiedCells": 29397,
+            "observedWorstMm": 0,
+            "maxCertifiedUpperMm": 0.09867083015687135,
+            "subcalls": 1,
+            "violating": 0,
+            "unresolved": 0,
+            "violationIds": [],
+            "unresolvedIds": [],
+            "passing": true,
+            "seconds": 0.4550755023956299
+          },
+          "R3": {
+            "visited": 33963,
+            "certifiedCells": 29976,
+            "observedWorstMm": 0,
+            "maxCertifiedUpperMm": 0.09978094321063731,
+            "subcalls": 1,
+            "violating": 0,
+            "unresolved": 0,
+            "violationIds": [],
+            "unresolvedIds": [],
+            "passing": true,
+            "seconds": 0.566796064376831
+          },
+          "R4": {
+            "visited": 29724,
+            "certifiedCells": 29301,
+            "observedWorstMm": 0,
+            "maxCertifiedUpperMm": 0.09996699881380756,
+            "subcalls": 1,
+            "violating": 0,
+            "unresolved": 0,
+            "violationIds": [],
+            "unresolvedIds": [],
+            "passing": true,
+            "seconds": 0.1798086166381836
+          },
+          "R5": {
+            "visited": 29082,
+            "certifiedCells": 29082,
+            "observedWorstMm": 0,
+            "maxCertifiedUpperMm": 0,
+            "subcalls": 0,
+            "violating": 0,
+            "unresolved": 0,
+            "violationIds": [],
+            "unresolvedIds": [],
+            "passing": true,
+            "seconds": 0.04903578758239746
+          },
+          "R6": {
+            "visited": 29082,
+            "certifiedCells": 29082,
+            "observedWorstMm": 0,
+            "maxCertifiedUpperMm": 0,
+            "subcalls": 0,
+            "violating": 0,
+            "unresolved": 0,
+            "violationIds": [],
+            "unresolvedIds": [],
+            "passing": true,
+            "seconds": 0.03326249122619629
+          },
+          "R7": {
+            "visited": 29082,
+            "certifiedCells": 29082,
+            "observedWorstMm": 0,
+            "maxCertifiedUpperMm": 0,
+            "subcalls": 0,
+            "violating": 0,
+            "unresolved": 0,
+            "violationIds": [],
+            "unresolvedIds": [],
+            "passing": true,
+            "seconds": 0.057462453842163086
+          },
+          "R8": {
+            "visited": 29082,
+            "certifiedCells": 29082,
+            "observedWorstMm": 0,
+            "maxCertifiedUpperMm": 0,
+            "subcalls": 0,
+            "violating": 0,
+            "unresolved": 0,
+            "violationIds": [],
+            "unresolvedIds": [],
+            "passing": true,
+            "seconds": 0.06328797340393066
+          }
+        },
+        "allPassed": false
+      }
+    },
+    {
+      "name": "0430-p90-ant-3.75-prefix-shape-volume.json",
+      "sha256": "2a5639db04d803ab7f0a2b7cdcb62f565f26c47306195e952768b7a20224e28e",
+      "sourceSHA": "bba36ef5cd3e1a5e20c4d7e70f901667dcaa2e0fb383474b5da806770e170dd5",
+      "rows": 20,
+      "first": [
+        3.125,
+        3.15625
+      ],
+      "last": [
+        3.71875,
+        3.75
+      ],
+      "failed": 17,
+      "firstFailure": {
+        "angles": [
+          3.1875,
+          3.21875
+        ],
+        "area": [
+          0.4961097860353196,
+          1.9986220508148183
+        ],
+        "edge": [
+          0.6363557489419294,
+          1.4205113104716007
+        ],
+        "areaBad": [
+          20140,
+          20141
+        ],
+        "edgeBad": [],
+        "volume": [
+          0.9540731684861679,
+          0.9652363888741715
+        ],
+        "passing": false
+      }
+    },
+    {
+      "name": "0430-p90-post-65-margin-shape-volume.json",
+      "sha256": "7e8765550669114246a29fc34a547faa93737112f9183e75c6ad6dcdcad85a1d",
+      "sourceSHA": "60c5673f8668c7b366c674733e41e95f134934b821998a2898e3399f5d9f6dda",
+      "rows": 171,
+      "first": [
+        59.65625,
+        59.6875
+      ],
+      "last": [
+        64.96875,
+        65
+      ],
+      "failed": 14,
+      "firstFailure": {
+        "angles": [
+          60.28125,
+          60.3125
+        ],
+        "area": [
+          0.4998627923938984,
+          1.9977248566686168
+        ],
+        "edge": [
+          0.5300517389094965,
+          1.998198337807966
+        ],
+        "areaBad": [
+          43870
+        ],
+        "edgeBad": [],
+        "volume": [
+          1.0389036801927942,
+          1.0441019601674544
+        ],
+        "passing": false
+      }
+    }
+  ],
+  "receipts": [
+    {
+      "name": "0430-mid-65.9375-coverage.json",
+      "sha256": "cd6fef669b412cc2acf8fb2674c29c93225fe1b03a85ea22224cd00272413fe0",
+      "result": {
+        "chartSHA": "09164fa896045dc16a03050af85a50fce8658600755b86b751dcec88fe44c146",
+        "angles": [
+          65.625,
+          65.9375
+        ],
+        "intervals": 10,
+        "counts": {
+          "shape": 10,
+          "self": 10,
+          "bone": 10
+        },
+        "allPassed": true,
+        "proofs": [
+          {
+            "kind": "shape",
+            "chartSHA": "fe629da5bb50ae53349788d2fb9c3753bf0a34395208595640e4d92660dd5717",
+            "proofSHA": "2dc5462c8707b53b75fbfa9d4234c1df4c78e416fa78cdf12cfe8a2529817700",
+            "proofName": "0300-p90-mid-merged70B-shape-volume.json",
+            "covered": 10
+          },
+          {
+            "kind": "self",
+            "chartSHA": "1b7dd58e1b411ceb24780b5a2bebc9883ad4bf3f19eb24ca56de9762fe345907",
+            "proofSHA": "93bd7a2ca6b522b0615100cec62970678dfdc74634f069fa4107b2f4e669231b",
+            "proofName": "0300-p90-mid-merged70-fast2-grouped-self-2048-2240-4.json",
+            "covered": 10
+          },
+          {
+            "kind": "bone",
+            "chartSHA": "1b7dd58e1b411ceb24780b5a2bebc9883ad4bf3f19eb24ca56de9762fe345907",
+            "proofSHA": "e8663de26f76d0aa4de1023aca36034465adc82c5322f7d382a3a29de5698163",
+            "proofName": "0300-p90-mid-merged70-grouped-continuous-2048-2240-3-clavicle.json",
+            "covered": 10
+          }
+        ],
+        "priorPrefixExact": true
+      }
+    },
+    {
+      "name": "0430-mid-trap-continuous-2100-2110.json",
+      "sha256": "d509208dc13c20a947be44bdc5931294a6ae5c2dcc1eee839d4b80c8959e5329",
+      "result": {
+        "scope": "Continuous exact native relative geometry separation for P90 mid against\nalready qualified trap and levator only. Existing other stock contacts\nremain unqualified. No clinical or physical-device claims.",
+        "rows": [
+          {
+            "pair": [
+              "mid",
+              "trap"
+            ],
+            "sourceCandidates": 0,
+            "sourceUnresolved": 0,
+            "midSHA": "09164fa896045dc16a03050af85a50fce8658600755b86b751dcec88fe44c146",
+            "otherSHA": "a3121a4d636e7e1ae2ba484a77064b8ca378c48bde95fa369ad8e22b56fc8f12",
+            "intervals": 10,
+            "angles": [
+              65.625,
+              65.9375
+            ],
+            "allSeparated": true,
+            "unresolved": [],
+            "stats": {
+              "broadCandidates": 0,
+              "satTests": 0,
+              "subdivisions": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "0430-p90-ant-extended6-screen.json",
+      "sha256": "03148c71ce5286538d631429d83407193bb091801541cc9f0a7ae6ebf4d85cf4",
+      "result": {
+        "scope": "P90 posterior deltoid static transfer, exact source owner and rest mesh.\nNo mutual or continuous acceptance until independent checks.",
+        "sourceSHA": "6c66ffbb654d862f4fd0235b77cdc0a3d58d3ca6e1e237e623b84ed95cc3406d",
+        "chartSHA": "b19ac017d551d460592e68e0557b5e7bb9c8f0c7647b4d7f9391d94a7bafa3ff",
+        "rows": [
+          {
+            "angle": 3.75,
+            "iterations": 2,
+            "areaBad": 0,
+            "edgeBad": 0,
+            "area": [
+              0.5038360574938462,
+              1.9997153099114855
+            ],
+            "volume": 0.9593228482549926,
+            "maxBone": 0.05213805897012258,
+            "boneCount": 0,
+            "passed": true,
+            "history": [
+              {
+                "it": 0,
+                "count": 0,
+                "deficit": 0,
+                "volume": 0.9593228482549926,
+                "boneMax": 0.05213805897012258,
+                "maxMove": 0.04500031313835192,
+                "step": 0.045,
+                "damp": 1
+              }
+            ]
+          },
+          {
+            "angle": 4.375,
+            "iterations": 2,
+            "areaBad": 0,
+            "edgeBad": 0,
+            "area": [
+              0.5014632262566855,
+              1.9973767558722366
+            ],
+            "volume": 0.9599610628426033,
+            "maxBone": 0.06957744238060293,
+            "boneCount": 0,
+            "passed": true,
+            "history": [
+              {
+                "it": 0,
+                "count": 1,
+                "deficit": 0.0021281738406835338,
+                "volume": 0.9599610636999398,
+                "boneMax": 0.06957744238060293,
+                "maxMove": 0.04499958102348507,
+                "step": 0.045,
+                "damp": 1
+              },
+              {
+                "it": 1,
+                "count": 0,
+                "deficit": 0,
+                "volume": 0.9599610628426033,
+                "boneMax": 0.06957744238060293,
+                "maxMove": 0.04499958102348507,
+                "step": 0.045,
+                "damp": 1
+              }
+            ]
+          },
+          {
+            "angle": 5,
+            "iterations": 12,
+            "areaBad": 0,
+            "edgeBad": 0,
+            "area": [
+              0.5038143793351118,
+              1.9985651011234917
+            ],
+            "volume": 0.9599114746469021,
+            "maxBone": 0.08890088767875393,
+            "boneCount": 0,
+            "passed": true,
+            "history": [
+              {
+                "it": 0,
+                "count": 1,
+                "deficit": 0.0035717050067631817,
+                "volume": 0.9599114728126751,
+                "boneMax": 0.08890088767875393,
+                "maxMove": 0.0779426578774153,
+                "step": 0.045,
+                "damp": 1
+              },
+              {
+                "it": 1,
+                "count": 0,
+                "deficit": 0,
+                "volume": 0.9599114746469021,
+                "boneMax": 0.08890088767875393,
+                "maxMove": 0.0779426578774153,
+                "step": 0.045,
+                "damp": 1
+              }
+            ]
+          },
+          {
+            "angle": 5.625,
+            "iterations": 12,
+            "areaBad": 22,
+            "edgeBad": 0,
+            "area": [
+              0.23860743780416843,
+              2.892050152150455
+            ],
+            "volume": 0.9595052406068435,
+            "maxBone": 0.10935094805655865,
+            "boneCount": 3,
+            "passed": false,
+            "history": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "0430-p90-mid-refold70-screen.json",
+      "sha256": "6847d89f6f53a3d1156392c9cb07f366304eb5f733849ed9ce4f27089872ac05",
+      "result": {
+        "scope": "Local patch correction for distinct high-angle self-fold clusters. Preserve\nsource mesh and every fixed node. Each local fit uses the nearest preceding\nunfolded knot for that cluster; exact independent native checks required.",
+        "sourceSHA": "4b3c03101ef4dfe91fdfd19bec98d8201f65bce2fd13d53acaa092e6d9c3122d",
+        "candidateSHA": "3d0af9edb4356d029a6ac2d8f993e21d3ba64ec1cade13fc661267d99bbb15f5",
+        "rows": [
+          {
+            "angle": 66.09375,
+            "passed": true,
+            "groups": [
+              {
+                "extent": 0,
+                "gain": 1,
+                "move": 0.1143842021919491,
+                "oldHits": 0,
+                "history": []
+              }
+            ],
+            "maxMove": 0.1143842021919491,
+            "boneMax": 0.000009329487664189173
+          },
+          {
+            "angle": 66.25,
+            "passed": true,
+            "groups": [
+              {
+                "extent": 3,
+                "gain": 1,
+                "move": 0.223950968982703,
+                "oldHits": 0,
+                "history": []
+              }
+            ],
+            "maxMove": 0.223950968982703,
+            "boneMax": 0.000010231289936379895
+          },
+          {
+            "angle": 66.875,
+            "passed": true,
+            "groups": [
+              {
+                "extent": 0,
+                "gain": 0,
+                "move": 0,
+                "oldHits": 0,
+                "history": []
+              }
+            ],
+            "maxMove": 0,
+            "boneMax": 0.00000763256855833283
+          },
+          {
+            "angle": 67.5,
+            "passed": true,
+            "groups": [
+              {
+                "extent": 0,
+                "gain": 0,
+                "move": 0,
+                "oldHits": 0,
+                "history": []
+              }
+            ],
+            "maxMove": 0,
+            "boneMax": 0.00000911405058490189
+          },
+          {
+            "angle": 67.65625,
+            "passed": true,
+            "groups": [
+              {
+                "extent": 2,
+                "gain": 1,
+                "move": 0.11328506457887363,
+                "oldHits": 0,
+                "history": []
+              }
+            ],
+            "maxMove": 0.11328506457887363,
+            "boneMax": 0.000010433695603717652
+          },
+          {
+            "angle": 67.8125,
+            "passed": true,
+            "groups": [
+              {
+                "extent": 2,
+                "gain": 1,
+                "move": 0.06048592319402334,
+                "oldHits": 0,
+                "history": []
+              }
+            ],
+            "maxMove": 0.06048592319402334,
+            "boneMax": 0.000009747900698631184
+          },
+          {
+            "angle": 68.125,
+            "passed": true,
+            "groups": [
+              {
+                "extent": 2,
+                "gain": 1,
+                "move": 0.057399761220670274,
+                "oldHits": 0,
+                "history": []
+              }
+            ],
+            "maxMove": 0.057399761220670274,
+            "boneMax": 0.000007696238146337464
+          },
+          {
+            "angle": 68.75,
+            "passed": true,
+            "groups": [
+              {
+                "extent": 2,
+                "gain": 1,
+                "move": 0.055694602667709106,
+                "oldHits": 0,
+                "history": []
+              }
+            ],
+            "maxMove": 0.055694602667709106,
+            "boneMax": 0.000008278265083705438
+          },
+          {
+            "angle": 69.0625,
+            "passed": true,
+            "groups": [
+              {
+                "extent": 2,
+                "gain": 1,
+                "move": 0.059022805143058306,
+                "oldHits": 0,
+                "history": []
+              }
+            ],
+            "maxMove": 0.059022805143058306,
+            "boneMax": 0.000009733645851106587
+          },
+          {
+            "angle": 69.375,
+            "passed": true,
+            "groups": [
+              {
+                "extent": 2,
+                "gain": 1,
+                "move": 0.06511950111980064,
+                "oldHits": 0,
+                "history": []
+              }
+            ],
+            "maxMove": 0.06511950111980064,
+            "boneMax": 0.000008468282586493459
+          },
+          {
+            "angle": 69.53125,
+            "passed": true,
+            "groups": [
+              {
+                "extent": 2,
+                "gain": 1,
+                "move": 0.06816958133626069,
+                "oldHits": 0,
+                "history": []
+              }
+            ],
+            "maxMove": 0.06816958133626069,
+            "boneMax": 0.000007695201889208747
+          },
+          {
+            "angle": 69.6875,
+            "passed": true,
+            "groups": [
+              {
+                "extent": 2,
+                "gain": 1,
+                "move": 0.07122972857816802,
+                "oldHits": 0,
+                "history": []
+              }
+            ],
+            "maxMove": 0.07122972857816802,
+            "boneMax": 0.000009194115681232518
+          },
+          {
+            "angle": 69.75,
+            "passed": true,
+            "groups": [
+              {
+                "extent": 2,
+                "gain": 1,
+                "move": 0.07245652310813908,
+                "oldHits": 0,
+                "history": []
+              }
+            ],
+            "maxMove": 0.07245652310813908,
+            "boneMax": 0.000009025187592714978
+          },
+          {
+            "angle": 69.84375,
+            "passed": true,
+            "groups": [
+              {
+                "extent": 2,
+                "gain": 1,
+                "move": 0.07429218970689362,
+                "oldHits": 0,
+                "history": []
+              }
+            ],
+            "maxMove": 0.07429218970689362,
+            "boneMax": 0.000009401159058786135
+          },
+          {
+            "angle": 69.90625,
+            "passed": true,
+            "groups": [
+              {
+                "extent": 2,
+                "gain": 1,
+                "move": 0.0755194198441305,
+                "oldHits": 0,
+                "history": []
+              }
+            ],
+            "maxMove": 0.0755194198441305,
+            "boneMax": 0.000009831615548044903
+          },
+          {
+            "angle": 70,
+            "passed": true,
+            "groups": [
+              {
+                "extent": 2,
+                "gain": 1,
+                "move": 0.07734849515120501,
+                "oldHits": 0,
+                "history": []
+              }
+            ],
+            "maxMove": 0.07734849515120501,
+            "boneMax": 0.000009373407967805392
+          }
+        ]
+      }
+    },
+    {
+      "name": "0430-p90-post-65-margin-screen.json",
+      "sha256": "e4b9df2a7e911cf932d61675b50dc827f1e211ad15fa7e8db8f097662a3c6ccb",
+      "result": {
+        "scope": "Research: tiny free-point corrections at failing native interpolation\nintervals. Keep the exact verified 0–25° shape prefix and all owner pins.\nRepair static area margin only; independent native guards still required.",
+        "sourceSHA": "f1efe25478a77af9e607501e4bb7c910d4cb0d270347847da2f06254d9c0c7a9",
+        "candidateSHA": "60c5673f8668c7b366c674733e41e95f134934b821998a2898e3399f5d9f6dda",
+        "rows": [
+          {
+            "angle": 59.8125,
+            "target": [
+              43870
+            ],
+            "initial": 0.012012132596587621,
+            "final": 0,
+            "history": [
+              {
+                "cost": 0,
+                "band": [
+                  0.5150576800654697,
+                  0.5150576800654697
+                ],
+                "step": 0.015,
+                "damp": 1,
+                "maxMove": 0.004338788556623285
+              }
+            ]
+          },
+          {
+            "angle": 60,
+            "target": [
+              43870
+            ],
+            "initial": 0.0028539644834235656,
+            "final": 0.000006302798156165856,
+            "history": [
+              {
+                "cost": 0.000006302798156165856,
+                "band": [
+                  0.5149936972018438,
+                  0.5149936972018438
+                ],
+                "step": 0.015,
+                "damp": 1,
+                "maxMove": 0.000902124353359568
+              }
+            ]
+          },
+          {
+            "angle": 60.625,
+            "target": [
+              43870
+            ],
+            "initial": 0.011979202007211809,
+            "final": 0,
+            "history": [
+              {
+                "cost": 0,
+                "band": [
+                  0.5150857263944263,
+                  0.5150857263944263
+                ],
+                "step": 0.015,
+                "damp": 1,
+                "maxMove": 0.004499882191154825
+              }
+            ]
+          },
+          {
+            "angle": 61.25,
+            "target": [
+              43870
+            ],
+            "initial": 0.011978341534183978,
+            "final": 0,
+            "history": [
+              {
+                "cost": 0,
+                "band": [
+                  0.5150787583373686,
+                  0.5150787583373686
+                ],
+                "step": 0.015,
+                "damp": 1,
+                "maxMove": 0.004521361342426644
+              }
+            ]
+          },
+          {
+            "angle": 61.875,
+            "target": [
+              43870
+            ],
+            "initial": 0.0028465187124034896,
+            "final": 0,
+            "history": [
+              {
+                "cost": 0,
+                "band": [
+                  0.5150030672846279,
+                  0.5150030672846279
+                ],
+                "step": 0.015,
+                "damp": 1,
+                "maxMove": 0.000902124353359568
+              }
+            ]
+          },
+          {
+            "angle": 63.125,
+            "target": [
+              43870
+            ],
+            "initial": 0.0028631954200719623,
+            "final": 0,
+            "history": [
+              {
+                "cost": 0,
+                "band": [
+                  0.5150049575696892,
+                  0.5150049575696892
+                ],
+                "step": 0.015,
+                "damp": 1,
+                "maxMove": 0.0009074941411739701
+              }
+            ]
+          },
+          {
+            "angle": 63.75,
+            "target": [
+              43870
+            ],
+            "initial": 0.011950620708409132,
+            "final": 0,
+            "history": [
+              {
+                "cost": 0,
+                "band": [
+                  0.5150896970502972,
+                  0.5150896970502972
+                ],
+                "step": 0.015,
+                "damp": 1,
+                "maxMove": 0.004580429008413489
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "charts": [
+    {
+      "name": "0430-p90-ant-3.75-contact-progress.npz",
+      "sha256": "53aa6e0b81f568c2278adf8dc2f172aeef48451608bb4a04b1e4a78aaaa38c39",
+      "angles": [
+        0,
+        3.75
+      ],
+      "knots": 15
+    },
+    {
+      "name": "0430-p90-ant-3.75-prefix.npz",
+      "sha256": "bba36ef5cd3e1a5e20c4d7e70f901667dcaa2e0fb383474b5da806770e170dd5",
+      "angles": [
+        0,
+        3.75
+      ],
+      "knots": 12
+    },
+    {
+      "name": "0430-p90-ant-extended6.npz",
+      "sha256": "b19ac017d551d460592e68e0557b5e7bb9c8f0c7647b4d7f9391d94a7bafa3ff",
+      "angles": [
+        0,
+        5
+      ],
+      "knots": 14
+    },
+    {
+      "name": "0430-p90-mid-65.9375-prefix.npz",
+      "sha256": "09164fa896045dc16a03050af85a50fce8658600755b86b751dcec88fe44c146",
+      "angles": [
+        0,
+        65.9375
+      ],
+      "knots": 156
+    },
+    {
+      "name": "0430-p90-mid-refold70.npz",
+      "sha256": "3d0af9edb4356d029a6ac2d8f993e21d3ba64ec1cade13fc661267d99bbb15f5",
+      "angles": [
+        0,
+        70
+      ],
+      "knots": 172
+    },
+    {
+      "name": "0430-p90-post-65-margin.npz",
+      "sha256": "60c5673f8668c7b366c674733e41e95f134934b821998a2898e3399f5d9f6dda",
+      "angles": [
+        0,
+        65
+      ],
+      "knots": 101
+    }
+  ]
+}
