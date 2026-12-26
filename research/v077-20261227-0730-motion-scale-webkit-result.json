@@ -1,0 +1,120 @@
+{
+  "scope": "Ordinary WebKit iPhone-equivalent same-body native integer chart, matched warm0\u201335 then actual trusted gesture to44, baseline .85 vs experimental .60 motion-only resolution. Four trials, no real device. Lowering moving image resolution only; full idle geometry and image restored. Not production acceptance.",
+  "receiptSHA": "20d0f224cc20f34b7a02ed0432f54c5a9f84482f585cddff81ba53ef03401512",
+  "fixtureSHA": "49de931ec67036314dba37c1d40f0bd9b33e1846da68312afca38cc9ea6bdacf",
+  "rows": [
+    {
+      "name": "base1",
+      "lower": false,
+      "elapsedMs": 15372,
+      "settleMs": 4934,
+      "distinctDrawn": 5,
+      "final": 44,
+      "movingFrames": 3,
+      "movingRatios": [
+        0.85,
+        0.85,
+        0.85
+      ],
+      "idleSize": [
+        780,
+        1328
+      ],
+      "idleRatio": 2,
+      "idleImageSHA": "1e9bb25f0ecb32c939eae7c6a9622a06d7b24871429d6f8075dcfad771693859",
+      "idlePixelsExact": true,
+      "positionsExact": true,
+      "missing": 0,
+      "prewarmMs": 4015
+    },
+    {
+      "name": "lower1",
+      "lower": true,
+      "elapsedMs": 14907,
+      "settleMs": 4878,
+      "distinctDrawn": 5,
+      "final": 44,
+      "movingFrames": 3,
+      "movingRatios": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "idleSize": [
+        780,
+        1328
+      ],
+      "idleRatio": 2,
+      "idleImageSHA": "1e9bb25f0ecb32c939eae7c6a9622a06d7b24871429d6f8075dcfad771693859",
+      "idlePixelsExact": true,
+      "positionsExact": true,
+      "missing": 0,
+      "prewarmMs": 2319
+    },
+    {
+      "name": "lower2",
+      "lower": true,
+      "elapsedMs": 15683,
+      "settleMs": 71,
+      "distinctDrawn": 7,
+      "final": 44,
+      "movingFrames": 6,
+      "movingRatios": [
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6
+      ],
+      "idleSize": [
+        780,
+        1328
+      ],
+      "idleRatio": 2,
+      "idleImageSHA": "1e9bb25f0ecb32c939eae7c6a9622a06d7b24871429d6f8075dcfad771693859",
+      "idlePixelsExact": true,
+      "positionsExact": true,
+      "missing": 0,
+      "prewarmMs": 2915
+    },
+    {
+      "name": "base2",
+      "lower": false,
+      "elapsedMs": 18106,
+      "settleMs": 2962,
+      "distinctDrawn": 7,
+      "final": 44,
+      "movingFrames": 5,
+      "movingRatios": [
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85
+      ],
+      "idleSize": [
+        780,
+        1328
+      ],
+      "idleRatio": 2,
+      "idleImageSHA": "1e9bb25f0ecb32c939eae7c6a9622a06d7b24871429d6f8075dcfad771693859",
+      "idlePixelsExact": true,
+      "positionsExact": true,
+      "missing": 0,
+      "prewarmMs": 2516
+    }
+  ],
+  "meanElapsedMs": [
+    16739.0,
+    15295.0
+  ],
+  "meanSettleMs": [
+    3948.0,
+    2474.5
+  ],
+  "allIdlePixelsAndGeometryExact": true,
+  "noMissing": true,
+  "releaseReady": false,
+  "conclusion": "Exploratory mean elapsed reduction about 8.6%, variable timing, same distinct displayed angles across paired trials; no consistent major speed gain or physical-device proof. Preserve current .85 motion scale pending broader repeat/device check."
+}
