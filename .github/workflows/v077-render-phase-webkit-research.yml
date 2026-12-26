@@ -1,0 +1,33 @@
+name: v0.77 render phase WebKit research
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-render-phase-webkit-research.yml'
+      - 'research/test-render-phase-webkit-20261227.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: v077-render-phase-webkit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  webkit-phase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install repository browser dependency
+        run: npm ci
+      - name: Install WebKit
+        run: npx playwright install --with-deps webkit
+      - name: Compare ordinary render and exact phase profiling
+        run: node research/test-render-phase-webkit-20261227.mjs
+      - name: Retain research output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v077-render-phase-webkit
+          path: test-results/v077-render-phase/
