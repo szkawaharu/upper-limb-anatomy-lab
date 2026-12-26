@@ -1,0 +1,510 @@
+{
+  "scope": "Research-only exact integer prefetch planner. Simulation, not browser or physical-device operation; no geometry substitutions, production changes, or release claim.",
+  "fixedLeadStudy": {
+    "scope": "Pure request-planning simulation, not browser timing. 4,000 synthetic variable-direction traces + one earlier actual displayed angle sequence replay. One speculative job, exact demand optimistic immediate fill, equal cache/budget, no frame substitutions.",
+    "budgetBytes": 50331648,
+    "traceCount": 4001,
+    "summary": [
+      {
+        "warm": 0,
+        "delay": 1,
+        "baseline": {
+          "hits": 106916,
+          "misses": 19730,
+          "issued": 62442
+        },
+        "candidate": {
+          "hits": 114506,
+          "misses": 12140,
+          "issued": 69862
+        },
+        "better": 3030,
+        "worse": 209,
+        "ties": 762,
+        "actualReplay": {
+          "baseline": {
+            "hits": 8,
+            "misses": 8,
+            "issued": 11,
+            "hitPeak": 57
+          },
+          "candidate": {
+            "hits": 14,
+            "misses": 2,
+            "issued": 14,
+            "hitPeak": 74
+          }
+        }
+      },
+      {
+        "warm": 0,
+        "delay": 2,
+        "baseline": {
+          "hits": 95837,
+          "misses": 30809,
+          "issued": 45961
+        },
+        "candidate": {
+          "hits": 96562,
+          "misses": 30084,
+          "issued": 51508
+        },
+        "better": 1351,
+        "worse": 938,
+        "ties": 1712,
+        "actualReplay": {
+          "baseline": {
+            "hits": 8,
+            "misses": 8,
+            "issued": 7,
+            "hitPeak": 57
+          },
+          "candidate": {
+            "hits": 7,
+            "misses": 9,
+            "issued": 10,
+            "hitPeak": 57
+          }
+        }
+      },
+      {
+        "warm": 0,
+        "delay": 3,
+        "baseline": {
+          "hits": 91528,
+          "misses": 35118,
+          "issued": 37091
+        },
+        "candidate": {
+          "hits": 91154,
+          "misses": 35492,
+          "issued": 41484
+        },
+        "better": 860,
+        "worse": 1131,
+        "ties": 2010,
+        "actualReplay": {
+          "baseline": {
+            "hits": 7,
+            "misses": 9,
+            "issued": 5,
+            "hitPeak": 57
+          },
+          "candidate": {
+            "hits": 7,
+            "misses": 9,
+            "issued": 6,
+            "hitPeak": 57
+          }
+        }
+      },
+      {
+        "warm": 8,
+        "delay": 1,
+        "baseline": {
+          "hits": 117607,
+          "misses": 9039,
+          "issued": 50843
+        },
+        "candidate": {
+          "hits": 121181,
+          "misses": 5465,
+          "issued": 56079
+        },
+        "better": 2244,
+        "worse": 269,
+        "ties": 1488,
+        "actualReplay": {
+          "baseline": {
+            "hits": 13,
+            "misses": 3,
+            "issued": 10,
+            "hitPeak": 57
+          },
+          "candidate": {
+            "hits": 16,
+            "misses": 0,
+            "issued": 10,
+            "hitPeak": 74
+          }
+        }
+      },
+      {
+        "warm": 8,
+        "delay": 2,
+        "baseline": {
+          "hits": 111244,
+          "misses": 15402,
+          "issued": 39465
+        },
+        "candidate": {
+          "hits": 112411,
+          "misses": 14235,
+          "issued": 43083
+        },
+        "better": 1367,
+        "worse": 523,
+        "ties": 2111,
+        "actualReplay": {
+          "baseline": {
+            "hits": 11,
+            "misses": 5,
+            "issued": 6,
+            "hitPeak": 57
+          },
+          "candidate": {
+            "hits": 10,
+            "misses": 6,
+            "issued": 9,
+            "hitPeak": 57
+          }
+        }
+      },
+      {
+        "warm": 8,
+        "delay": 3,
+        "baseline": {
+          "hits": 108487,
+          "misses": 18159,
+          "issued": 32661
+        },
+        "candidate": {
+          "hits": 108501,
+          "misses": 18145,
+          "issued": 35360
+        },
+        "better": 718,
+        "worse": 709,
+        "ties": 2574,
+        "actualReplay": {
+          "baseline": {
+            "hits": 10,
+            "misses": 6,
+            "issued": 7,
+            "hitPeak": 57
+          },
+          "candidate": {
+            "hits": 10,
+            "misses": 6,
+            "issued": 7,
+            "hitPeak": 57
+          }
+        }
+      }
+    ]
+  },
+  "adaptiveStudy": {
+    "scope": "Pure optimistic planner replay, no actual browser; one speculative block; estimated lead compared with known simulated delay and wrong estimates; 1200 synthetic traces and one recorded displayed-angle trace. Equal budget and cache policy, same demand, no geometry substitution.",
+    "traceCount": 1201,
+    "budgetBytes": 50331648,
+    "results": [
+      {
+        "warm": 0,
+        "delay": 1,
+        "base": {
+          "hits": 32000,
+          "misses": 5873,
+          "issued": 18724
+        },
+        "one": {
+          "hits": 34267,
+          "misses": 3606,
+          "issued": 20985
+        },
+        "match": {
+          "hits": 34267,
+          "misses": 3606,
+          "issued": 20985
+        },
+        "under": {
+          "hits": 34267,
+          "misses": 3606,
+          "issued": 20985
+        },
+        "over": {
+          "hits": 32833,
+          "misses": 5040,
+          "issued": 20527
+        },
+        "actual": {
+          "base": {
+            "hits": 8,
+            "misses": 8,
+            "issued": 11,
+            "hitPeak": 57
+          },
+          "one": {
+            "hits": 14,
+            "misses": 2,
+            "issued": 14,
+            "hitPeak": 74
+          },
+          "match": {
+            "hits": 14,
+            "misses": 2,
+            "issued": 14,
+            "hitPeak": 74
+          }
+        }
+      },
+      {
+        "warm": 0,
+        "delay": 2,
+        "base": {
+          "hits": 28722,
+          "misses": 9151,
+          "issued": 13754
+        },
+        "one": {
+          "hits": 28895,
+          "misses": 8978,
+          "issued": 15417
+        },
+        "match": {
+          "hits": 29661,
+          "misses": 8212,
+          "issued": 14456
+        },
+        "under": {
+          "hits": 28895,
+          "misses": 8978,
+          "issued": 15417
+        },
+        "over": {
+          "hits": 29591,
+          "misses": 8282,
+          "issued": 14317
+        },
+        "actual": {
+          "base": {
+            "hits": 8,
+            "misses": 8,
+            "issued": 7,
+            "hitPeak": 57
+          },
+          "one": {
+            "hits": 7,
+            "misses": 9,
+            "issued": 10,
+            "hitPeak": 57
+          },
+          "match": {
+            "hits": 9,
+            "misses": 7,
+            "issued": 8,
+            "hitPeak": 74
+          }
+        }
+      },
+      {
+        "warm": 0,
+        "delay": 3,
+        "base": {
+          "hits": 27420,
+          "misses": 10453,
+          "issued": 11114
+        },
+        "one": {
+          "hits": 27270,
+          "misses": 10603,
+          "issued": 12426
+        },
+        "match": {
+          "hits": 27849,
+          "misses": 10024,
+          "issued": 11229
+        },
+        "under": {
+          "hits": 27575,
+          "misses": 10298,
+          "issued": 11452
+        },
+        "over": {
+          "hits": 27849,
+          "misses": 10024,
+          "issued": 11229
+        },
+        "actual": {
+          "base": {
+            "hits": 7,
+            "misses": 9,
+            "issued": 5,
+            "hitPeak": 57
+          },
+          "one": {
+            "hits": 7,
+            "misses": 9,
+            "issued": 6,
+            "hitPeak": 57
+          },
+          "match": {
+            "hits": 7,
+            "misses": 9,
+            "issued": 5,
+            "hitPeak": 57
+          }
+        }
+      },
+      {
+        "warm": 8,
+        "delay": 1,
+        "base": {
+          "hits": 35151,
+          "misses": 2722,
+          "issued": 15248
+        },
+        "one": {
+          "hits": 36239,
+          "misses": 1634,
+          "issued": 16761
+        },
+        "match": {
+          "hits": 36239,
+          "misses": 1634,
+          "issued": 16761
+        },
+        "under": {
+          "hits": 36239,
+          "misses": 1634,
+          "issued": 16761
+        },
+        "over": {
+          "hits": 35550,
+          "misses": 2323,
+          "issued": 16923
+        },
+        "actual": {
+          "base": {
+            "hits": 13,
+            "misses": 3,
+            "issued": 10,
+            "hitPeak": 57
+          },
+          "one": {
+            "hits": 16,
+            "misses": 0,
+            "issued": 10,
+            "hitPeak": 74
+          },
+          "match": {
+            "hits": 16,
+            "misses": 0,
+            "issued": 10,
+            "hitPeak": 74
+          }
+        }
+      },
+      {
+        "warm": 8,
+        "delay": 2,
+        "base": {
+          "hits": 33308,
+          "misses": 4565,
+          "issued": 11808
+        },
+        "one": {
+          "hits": 33654,
+          "misses": 4219,
+          "issued": 12868
+        },
+        "match": {
+          "hits": 33921,
+          "misses": 3952,
+          "issued": 12584
+        },
+        "under": {
+          "hits": 33654,
+          "misses": 4219,
+          "issued": 12868
+        },
+        "over": {
+          "hits": 33853,
+          "misses": 4020,
+          "issued": 12579
+        },
+        "actual": {
+          "base": {
+            "hits": 11,
+            "misses": 5,
+            "issued": 6,
+            "hitPeak": 57
+          },
+          "one": {
+            "hits": 10,
+            "misses": 6,
+            "issued": 9,
+            "hitPeak": 57
+          },
+          "match": {
+            "hits": 12,
+            "misses": 4,
+            "issued": 7,
+            "hitPeak": 74
+          }
+        }
+      },
+      {
+        "warm": 8,
+        "delay": 3,
+        "base": {
+          "hits": 32503,
+          "misses": 5370,
+          "issued": 9795
+        },
+        "one": {
+          "hits": 32486,
+          "misses": 5387,
+          "issued": 10587
+        },
+        "match": {
+          "hits": 32823,
+          "misses": 5050,
+          "issued": 10172
+        },
+        "under": {
+          "hits": 32688,
+          "misses": 5185,
+          "issued": 10284
+        },
+        "over": {
+          "hits": 32823,
+          "misses": 5050,
+          "issued": 10172
+        },
+        "actual": {
+          "base": {
+            "hits": 10,
+            "misses": 6,
+            "issued": 7,
+            "hitPeak": 57
+          },
+          "one": {
+            "hits": 10,
+            "misses": 6,
+            "issued": 7,
+            "hitPeak": 57
+          },
+          "match": {
+            "hits": 10,
+            "misses": 6,
+            "issued": 5,
+            "hitPeak": 57
+          }
+        }
+      }
+    ]
+  },
+  "contract": {
+    "cases": 10000,
+    "empty": 706,
+    "invalidLeadRejected": 4,
+    "allPassed": true
+  },
+  "replay": {
+    "exact": true,
+    "plannerBlob": "840c3c325fa56c3f798d6487bded068d086590f6",
+    "testBlob": "f24991f9dff983ca98abe6b2977ba5e4765044a3"
+  },
+  "adopted": false,
+  "reason": "Prediction improves simulated cache-hit coverage with timely completion, but can increase speculative requests or lose hits with longer or misestimated latency. Accurate lead estimate helps simulation; actual browser A/B/A and cancellation/memory verification required."
+}
