@@ -37,12 +37,13 @@ async function bytes(e){
  assert.equal(b.length,e.bytes);assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),e.sha);
  return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
 }
-const real=[];
+const real=[],dynamic=[];
 for(const id of ids){
  const e=manifest.find(x=>x.id===id);assert.ok(e,id);const b=await bytes(e),base=parsers.base(b,e),times={};
  for(const [k,p]of Object.entries(parsers)){compareMesh(base,p(b,e));times[k]=[];}
  for(let j=0;j<7;j++){const keys=Object.keys(parsers);for(const k of keys.slice(j%keys.length).concat(keys.slice(0,j%keys.length))){const t=performance.now(),got=parsers[k](b,e);times[k].push(performance.now()-t);compareMesh(base,got);}}
  real.push({id,sourceGitBlobSHA:e.sha,bytes:e.bytes,vertices:base.vertices.length,triangles:base.faces.length/3,exact:true,times,medianMs:Object.fromEntries(Object.entries(times).map(([k,v])=>[k,median(v)]))});
+ if(['C1','R6','L6'].includes(id)){const tt={base:[],scalar:[]};for(let i=0;i<7;i++){const verts=base.vertices.map(([x,y,z])=>[x+Math.cos(y+i*.04)*.0001,y+Math.sin(z+i*.06)*.00013,z+Math.sin(x+i*.03)*.0001]),res={};for(const k of (i%2?['scalar','base']:['base','scalar'])){const t=performance.now();res[k]=(k==='base'?f.mesh:exactScalarNormalsMesh)(verts,base.faces);tt[k].push(performance.now()-t);}compareMesh(res.base,res.scalar);}dynamic.push({id,frames:7,exact:true,times:tt,medianMs:{base:median(tt.base),scalar:median(tt.scalar)}});}
 }
 let seed=0x83045721;function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
 for(let i=0;i<1500;i++){
@@ -57,4 +58,4 @@ for(let i=0;i<64;i++){
  let message;try{parsers.base(b,e);assert.fail('malformed not rejected')}catch(err){message=err.message;}
  for(const [k,p] of Object.entries(parsers))assert.throws(()=>p(b,e),err=>err.message===message,k);
 }
-console.log(JSON.stringify({scope:'Exact CPU mesh parsing/normal accumulation; no browser, GPU, operation or release claim.',real,synthetic:{random:1500,special:5,malformed:64},allPassed:true},null,2));
+console.log(JSON.stringify({scope:'Exact CPU mesh parsing/normal accumulation; no browser, GPU, operation or release claim.',real,dynamic,synthetic:{random:1500,special:5,malformed:64},allPassed:true},null,2));
