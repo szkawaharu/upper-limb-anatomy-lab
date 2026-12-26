@@ -1,0 +1,592 @@
+{
+  "scope": "Research only. Exact additional native P90 single-muscle range and trap separation; high candidates not accepted, actual device/whole-body/local material not verified.",
+  "accepted": {
+    "mid": 66.25,
+    "post": 60,
+    "ant": 3.125,
+    "trap": 90
+  },
+  "proofs": [
+    {
+      "name": "0430-p90-mid-refold70-fast2-grouped-self-2110-2112-4.json",
+      "sha256": "e5c4cf8392435dec7c17d7461a2095a890427df3c86a13d81d9adcc5185d9175",
+      "sourceSHA": "3d0af9edb4356d029a6ac2d8f993e21d3ba64ec1cade13fc661267d99bbb15f5",
+      "rows": 1,
+      "first": [
+        65.9375,
+        66
+      ],
+      "last": [
+        65.9375,
+        66
+      ],
+      "failed": 0,
+      "firstFailure": null
+    },
+    {
+      "name": "0430-p90-mid-refold70-fast2-grouped-self-2112-2240-4.json",
+      "sha256": "9ca0afc90f02d6732bd426ed799791d6c53c66d44704b76fe48a061e110e1b02",
+      "sourceSHA": "3d0af9edb4356d029a6ac2d8f993e21d3ba64ec1cade13fc661267d99bbb15f5",
+      "rows": 24,
+      "first": [
+        66,
+        66.125
+      ],
+      "last": [
+        68.875,
+        69
+      ],
+      "failed": 4,
+      "firstFailure": {
+        "angles": [
+          66.5,
+          66.625
+        ],
+        "intervals": 4,
+        "initialMaxDeviationMm": 0.00010319310406182949,
+        "candidates": 108102,
+        "nonadjTests": 108114,
+        "aabbSubintervalCertified": 0,
+        "sharedTests": 195314,
+        "nonadjUnresolved": [
+          [
+            16890,
+            16901
+          ]
+        ],
+        "sharedUnresolved": {
+          "1": [
+            [
+              16886,
+              16901
+            ],
+            [
+              16890,
+              16892
+            ]
+          ],
+          "2": [
+            [
+              16886,
+              16892
+            ]
+          ]
+        },
+        "allPassed": false,
+        "seconds": 5.958913803100586,
+        "exactLinearFallback": [
+          {
+            "pair": [
+              16886,
+              16892
+            ],
+            "shared": 2,
+            "st": 2130,
+            "en": 2131,
+            "allPassed": true,
+            "minimum": 0.0010732086457409242,
+            "depth": 1,
+            "tests": 3,
+            "marginThresholdMm": 1e-7
+          },
+          {
+            "pair": [
+              16886,
+              16901
+            ],
+            "shared": 1,
+            "st": 2131,
+            "en": 2132,
+            "allPassed": false,
+            "minimum": 2.4862597830521693e-7,
+            "depth": 12,
+            "tests": 44,
+            "marginThresholdMm": 1e-7
+          },
+          {
+            "pair": [
+              16890,
+              16892
+            ],
+            "shared": 1,
+            "st": 2131,
+            "en": 2132,
+            "allPassed": false,
+            "minimum": 1.5254041119128203e-7,
+            "depth": 12,
+            "tests": 19,
+            "marginThresholdMm": 1e-7
+          },
+          {
+            "pair": [
+              16886,
+              16892
+            ],
+            "shared": 2,
+            "st": 2131,
+            "en": 2132,
+            "allPassed": false,
+            "minimum": 7.695315842882716e-7,
+            "depth": 12,
+            "tests": 27,
+            "marginThresholdMm": 1e-7
+          }
+        ]
+      }
+    },
+    {
+      "name": "0430-p90-mid-refold70-grouped-continuous-2110-2112-3-clavicle.json",
+      "sha256": "a887d7653918e47aa9662d4db16b2faa2ed08093d2d7ca3d9e3ca2a8ce4ae808",
+      "sourceSHA": "3d0af9edb4356d029a6ac2d8f993e21d3ba64ec1cade13fc661267d99bbb15f5",
+      "rows": 1,
+      "first": [
+        65.9375,
+        66
+      ],
+      "last": [
+        65.9375,
+        66
+      ],
+      "failed": 0,
+      "firstFailure": null
+    },
+    {
+      "name": "0430-p90-mid-refold70-grouped-continuous-2112-2240-3-clavicle.json",
+      "sha256": "9514b0960345557873929c98861160aaa2d680d2dac239e0d3ab5ce64badde6c",
+      "sourceSHA": "3d0af9edb4356d029a6ac2d8f993e21d3ba64ec1cade13fc661267d99bbb15f5",
+      "rows": 32,
+      "first": [
+        66,
+        66.125
+      ],
+      "last": [
+        69.875,
+        70
+      ],
+      "failed": 0,
+      "firstFailure": null
+    },
+    {
+      "name": "0430-p90-mid-refold70-shape-volume.json",
+      "sha256": "3bc59ddc48353a89834d20603bc8534b493959f40193c78a87e4b4994f9615fe",
+      "sourceSHA": "3d0af9edb4356d029a6ac2d8f993e21d3ba64ec1cade13fc661267d99bbb15f5",
+      "rows": 140,
+      "first": [
+        65.625,
+        65.65625
+      ],
+      "last": [
+        69.96875,
+        70
+      ],
+      "failed": 20,
+      "firstFailure": {
+        "angles": [
+          66.25,
+          66.28125
+        ],
+        "area": [
+          0.4881393451171588,
+          1.999602517038785
+        ],
+        "edge": [
+          0.5000078971684457,
+          1.9003036585391797
+        ],
+        "areaBad": [
+          16892
+        ],
+        "edgeBad": [],
+        "volume": [
+          1.0419412677759086,
+          1.0434342269720944
+        ],
+        "passing": false
+      }
+    },
+    {
+      "name": "0430-p90-post-65-margin-fast2-grouped-self-1909-1960-4.json",
+      "sha256": "b82c1c5aec70bd5fb04c0a90bd05cd58f84e245b249612047077656b64a94c34",
+      "sourceSHA": "60c5673f8668c7b366c674733e41e95f134934b821998a2898e3399f5d9f6dda",
+      "rows": 13,
+      "first": [
+        59.65625,
+        59.78125
+      ],
+      "last": [
+        61.15625,
+        61.25
+      ],
+      "failed": 0,
+      "firstFailure": null
+    },
+    {
+      "name": "0430-p90-post-65-margin-grouped-continuous-1909-1960-13-clavicle.json",
+      "sha256": "1580be7915710ff15d56832b149eb16c9c2bf501d454785412cd9df4e6f76008",
+      "sourceSHA": "60c5673f8668c7b366c674733e41e95f134934b821998a2898e3399f5d9f6dda",
+      "rows": 10,
+      "first": [
+        59.65625,
+        59.78125
+      ],
+      "last": [
+        60.78125,
+        60.90625
+      ],
+      "failed": 0,
+      "firstFailure": null
+    },
+    {
+      "name": "0530-p90-mid-refold70-dense-shape-volume.json",
+      "sha256": "50819930abe268ad4118e78e9527bf869a7da21c14bc24df7fe69f7e5ce90b3a",
+      "sourceSHA": "595d9e51eea70d67e40d861e2c0126c650fc000c9ffc6430b6a98f48484104e3",
+      "rows": 140,
+      "first": [
+        65.625,
+        65.65625
+      ],
+      "last": [
+        69.96875,
+        70
+      ],
+      "failed": 12,
+      "firstFailure": {
+        "angles": [
+          66.25,
+          66.28125
+        ],
+        "area": [
+          0.4966604843039269,
+          1.9996025170387888
+        ],
+        "edge": [
+          0.5000078971684457,
+          1.9003036585391797
+        ],
+        "areaBad": [
+          16892
+        ],
+        "edgeBad": [],
+        "volume": [
+          1.0419412626396949,
+          1.0434342269726875
+        ],
+        "passing": false
+      }
+    },
+    {
+      "name": "0530-p90-post-65-dense-shape-volume.json",
+      "sha256": "60e4e764ba4de993194c6d8fcfc752ba59e06f52c20ec513b4ba4c347be903a0",
+      "sourceSHA": "b8c78bf3c12917a41baf860dfa0377e8a3fbebc21c3526a8af7439516182117d",
+      "rows": 171,
+      "first": [
+        59.65625,
+        59.6875
+      ],
+      "last": [
+        64.96875,
+        65
+      ],
+      "failed": 0,
+      "firstFailure": null
+    }
+  ],
+  "receipts": [
+    {
+      "name": "0230-post-extended65-denseB-screen.json",
+      "sha256": "cf883c8ea5df552eb9939918b9c2e81384d29c5942a4b5386ba351939c1064bb",
+      "result": {
+        "scope": "Densify local free transport from qualified 30-degree knot; no attachment\nclasses changed. Other free points sampled from original linear trajectories;\nrepair only residual area issues at new knots. Independent native guards\nrequired before qualification.",
+        "sourceSHA": "60c5673f8668c7b366c674733e41e95f134934b821998a2898e3399f5d9f6dda",
+        "candidateSHA": "b8c78bf3c12917a41baf860dfa0377e8a3fbebc21c3526a8af7439516182117d",
+        "rows": [
+          {
+            "angle": 60.3125,
+            "passed": true,
+            "bad": [],
+            "edges": [],
+            "volume": 1.0414895030708524,
+            "boneMax": 0.052996718574411156,
+            "history": [
+              {
+                "cost": 0,
+                "maxMove": 0.011606801336318017
+              }
+            ]
+          },
+          {
+            "angle": 61.5625,
+            "passed": true,
+            "bad": [],
+            "edges": [],
+            "volume": 1.0407117277015485,
+            "boneMax": 0.07006602337626651,
+            "history": [
+              {
+                "cost": 0,
+                "maxMove": 0.011708823567608679
+              }
+            ]
+          },
+          {
+            "angle": 63.4375,
+            "passed": true,
+            "bad": [],
+            "edges": [],
+            "volume": 1.0398701004985984,
+            "boneMax": 0.07425579608968245,
+            "history": [
+              {
+                "cost": 0,
+                "maxMove": 0.012173313719847636
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "0530-mid-66.25-coverage.json",
+      "sha256": "75c5f1bb9d4767447ebf1c7de6d87a1af682117c5a086243b4fea063b6b81278",
+      "result": {
+        "chartSHA": "fc654260f2c15559eaa2846eb153aaf26bdea86da4680be6fb853b166c754a2d",
+        "angles": [
+          65.9375,
+          66.25
+        ],
+        "intervals": 10,
+        "counts": {
+          "shape": 10,
+          "self": 10,
+          "bone": 10
+        },
+        "allPassed": true,
+        "proofs": [
+          {
+            "kind": "shape",
+            "chartSHA": "3d0af9edb4356d029a6ac2d8f993e21d3ba64ec1cade13fc661267d99bbb15f5",
+            "proofSHA": "3bc59ddc48353a89834d20603bc8534b493959f40193c78a87e4b4994f9615fe",
+            "proofName": "0430-p90-mid-refold70-shape-volume.json",
+            "covered": 10
+          },
+          {
+            "kind": "self",
+            "chartSHA": "3d0af9edb4356d029a6ac2d8f993e21d3ba64ec1cade13fc661267d99bbb15f5",
+            "proofSHA": "e5c4cf8392435dec7c17d7461a2095a890427df3c86a13d81d9adcc5185d9175",
+            "proofName": "0430-p90-mid-refold70-fast2-grouped-self-2110-2112-4.json",
+            "covered": 2
+          },
+          {
+            "kind": "self",
+            "chartSHA": "3d0af9edb4356d029a6ac2d8f993e21d3ba64ec1cade13fc661267d99bbb15f5",
+            "proofSHA": "9ca0afc90f02d6732bd426ed799791d6c53c66d44704b76fe48a061e110e1b02",
+            "proofName": "0430-p90-mid-refold70-fast2-grouped-self-2112-2240-4.json",
+            "covered": 8
+          },
+          {
+            "kind": "bone",
+            "chartSHA": "3d0af9edb4356d029a6ac2d8f993e21d3ba64ec1cade13fc661267d99bbb15f5",
+            "proofSHA": "a887d7653918e47aa9662d4db16b2faa2ed08093d2d7ca3d9e3ca2a8ce4ae808",
+            "proofName": "0430-p90-mid-refold70-grouped-continuous-2110-2112-3-clavicle.json",
+            "covered": 2
+          },
+          {
+            "kind": "bone",
+            "chartSHA": "3d0af9edb4356d029a6ac2d8f993e21d3ba64ec1cade13fc661267d99bbb15f5",
+            "proofSHA": "9514b0960345557873929c98861160aaa2d680d2dac239e0d3ab5ce64badde6c",
+            "proofName": "0430-p90-mid-refold70-grouped-continuous-2112-2240-3-clavicle.json",
+            "covered": 8
+          }
+        ],
+        "priorPrefixExact": true
+      }
+    },
+    {
+      "name": "0530-mid-trap-continuous-2110-2120.json",
+      "sha256": "04f3c7fa46783a3920c73f44df0a07cdffeb187361e9ee23f5d053e7043f6884",
+      "result": {
+        "scope": "Continuous exact native relative geometry separation for P90 mid against\nalready qualified trap and levator only. Existing other stock contacts\nremain unqualified. No clinical or physical-device claims.",
+        "rows": [
+          {
+            "pair": [
+              "mid",
+              "trap"
+            ],
+            "sourceCandidates": 0,
+            "sourceUnresolved": 0,
+            "midSHA": "fc654260f2c15559eaa2846eb153aaf26bdea86da4680be6fb853b166c754a2d",
+            "otherSHA": "a3121a4d636e7e1ae2ba484a77064b8ca378c48bde95fa369ad8e22b56fc8f12",
+            "intervals": 10,
+            "angles": [
+              65.9375,
+              66.25
+            ],
+            "allSeparated": true,
+            "unresolved": [],
+            "stats": {
+              "broadCandidates": 0,
+              "satTests": 0,
+              "subdivisions": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "0530-p90-mid-refold70-dense-screen.json",
+      "sha256": "32dbfd83ae7ed70b4357db756733fd655d31a4ac89c691fce1ce0d96b28e523b",
+      "result": {
+        "scope": "Research: insert exact intermediate native knots for curved free boundary\ntrajectory, without changing class or original knot values. Keep humerus-\nrelative trajectory of previously verified free node 8485. Local repair of\nother failing faces only, independent continuous verification required.",
+        "sourceSHA": "3d0af9edb4356d029a6ac2d8f993e21d3ba64ec1cade13fc661267d99bbb15f5",
+        "candidateSHA": "595d9e51eea70d67e40d861e2c0126c650fc000c9ffc6430b6a98f48484104e3",
+        "rows": [
+          {
+            "angle": 66.5625,
+            "passed": true,
+            "area": [
+              0.5012850142809687,
+              1.9994047482633006
+            ],
+            "bad": [],
+            "volume": 1.042347545412032,
+            "boneMax": 0.000008511073963029386,
+            "history": [
+              {
+                "cost": 0.000014704165583800943,
+                "maxMove": 0.021217710763836977
+              }
+            ]
+          },
+          {
+            "angle": 67.5625,
+            "passed": true,
+            "area": [
+              0.5008159965027726,
+              1.9986681965245767
+            ],
+            "bad": [],
+            "volume": 1.0416841090422826,
+            "boneMax": 0.000008618370309854129,
+            "history": [
+              {
+                "cost": 0,
+                "maxMove": 0.015354581578503205
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "0530-post-60-coverage.json",
+      "sha256": "08e269dfd405220372f7a9e2b0548fd2dfae586c1bf6dabb935cae8dfa07e29f",
+      "result": {
+        "chartSHA": "9dc78735d788a4bfb573beb21a62af7925d8aa07d3b9df123433da325af93ebd",
+        "angles": [
+          59.65625,
+          60
+        ],
+        "intervals": 11,
+        "counts": {
+          "shape": 11,
+          "self": 11,
+          "bone": 11
+        },
+        "allPassed": true,
+        "proofs": [
+          {
+            "kind": "shape",
+            "chartSHA": "60c5673f8668c7b366c674733e41e95f134934b821998a2898e3399f5d9f6dda",
+            "proofSHA": "7e8765550669114246a29fc34a547faa93737112f9183e75c6ad6dcdcad85a1d",
+            "proofName": "0430-p90-post-65-margin-shape-volume.json",
+            "covered": 11
+          },
+          {
+            "kind": "self",
+            "chartSHA": "60c5673f8668c7b366c674733e41e95f134934b821998a2898e3399f5d9f6dda",
+            "proofSHA": "b82c1c5aec70bd5fb04c0a90bd05cd58f84e245b249612047077656b64a94c34",
+            "proofName": "0430-p90-post-65-margin-fast2-grouped-self-1909-1960-4.json",
+            "covered": 11
+          },
+          {
+            "kind": "bone",
+            "chartSHA": "60c5673f8668c7b366c674733e41e95f134934b821998a2898e3399f5d9f6dda",
+            "proofSHA": "1580be7915710ff15d56832b149eb16c9c2bf501d454785412cd9df4e6f76008",
+            "proofName": "0430-p90-post-65-margin-grouped-continuous-1909-1960-13-clavicle.json",
+            "covered": 11
+          }
+        ],
+        "priorPrefixExact": true
+      }
+    },
+    {
+      "name": "0530-post-trap-continuous-1909-1920.json",
+      "sha256": "bd8a594723b8ab9097f82a646d487d632c2e3d8f7415a46bdc84b161d257a10f",
+      "result": {
+        "scope": "Continuous exact native relative geometry separation for P90 mid against\nalready qualified trap and levator only. Existing other stock contacts\nremain unqualified. No clinical or physical-device claims.",
+        "rows": [
+          {
+            "pair": [
+              "post",
+              "trap"
+            ],
+            "sourceCandidates": 0,
+            "sourceUnresolved": 0,
+            "midSHA": "9dc78735d788a4bfb573beb21a62af7925d8aa07d3b9df123433da325af93ebd",
+            "otherSHA": "a3121a4d636e7e1ae2ba484a77064b8ca378c48bde95fa369ad8e22b56fc8f12",
+            "intervals": 11,
+            "angles": [
+              59.65625,
+              60
+            ],
+            "allSeparated": true,
+            "unresolved": [],
+            "stats": {
+              "broadCandidates": 0,
+              "satTests": 0,
+              "subdivisions": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "charts": [
+    {
+      "name": "0530-p90-mid-66.25-prefix.npz",
+      "sha256": "fc654260f2c15559eaa2846eb153aaf26bdea86da4680be6fb853b166c754a2d",
+      "angles": [
+        0,
+        66.25
+      ],
+      "knots": 158
+    },
+    {
+      "name": "0530-p90-mid-refold70-dense.npz",
+      "sha256": "595d9e51eea70d67e40d861e2c0126c650fc000c9ffc6430b6a98f48484104e3",
+      "angles": [
+        0,
+        70
+      ],
+      "knots": 174
+    },
+    {
+      "name": "0530-p90-post-60-prefix.npz",
+      "sha256": "9dc78735d788a4bfb573beb21a62af7925d8aa07d3b9df123433da325af93ebd",
+      "angles": [
+        0,
+        60
+      ],
+      "knots": 93
+    },
+    {
+      "name": "0530-p90-post-65-dense.npz",
+      "sha256": "b8c78bf3c12917a41baf860dfa0377e8a3fbebc21c3526a8af7439516182117d",
+      "angles": [
+        0,
+        65
+      ],
+      "knots": 104
+    }
+  ]
+}
