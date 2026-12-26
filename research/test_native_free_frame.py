@@ -26,4 +26,21 @@ class TestNativeFreeFrame(unittest.TestCase):
         with self.assertRaises(ValueError):encode(self.x[:,:3],self.c)
         p,m=encode(self.x,self.c)
         with self.assertRaises(ValueError):decode(p,dict(m,count=6),self.c)
+    def test_delta_exact_full_uint_range(self):
+        rng=np.random.default_rng(124)
+        u=rng.integers(0,2**32,size=(19,12),dtype='<u4')
+        u[:2,3:6]=[[0,0x80000000,0xFFFFFFFF],[0x80000000,0,0x7FFFFFFF]]
+        x=u.view('<f4')
+        for mode in ('xor-shuffle-gzip','delta-spatial-shuffle-gzip','auto'):
+            p,m=encode(x,self.c,mode)
+            self.assertTrue(np.array_equal(decode(p,m,self.c).view('<u4'),u[:,free_components(self.c)]))
+        a,ma=encode(x,self.c,'auto')
+        self.assertLessEqual(len(a),min(len(encode(x,self.c,k)[0]) for k in ('xor-shuffle-gzip','delta-spatial-shuffle-gzip')))
+    def test_delta_single_frame_single_vertex(self):
+        c=np.array([0],dtype='u1')
+        x=np.array([[0x80000000,0xFFFFFFFF,0]],dtype='<u4').view('<f4')
+        p,m=encode(x,c,'delta-spatial-shuffle-gzip')
+        self.assertTrue(np.array_equal(decode(p,m,c).view('<u4'),x.view('<u4')))
+        with self.assertRaises(ValueError):decode(p,dict(m,encoding='unknown'),c)
+        with self.assertRaises(ValueError):decode(bytes([p[0]^1])+p[1:],m,c)
 if __name__=='__main__':unittest.main()
