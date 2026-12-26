@@ -1307,7 +1307,7 @@
     ],
     "interpretation": "Inclusive CPU timings: 216 / 353 draw calls single/both. JS CPU stable repeated render 148–150 / 198–226 ms, GL finish wait 2125–2230 / 2829–2982 ms. Headless software GL wait, not physical-device FPS. GPU draw/queued rendering dominates, not status updates or muscle-state construction."
   },
-  "pending": "Rigid-only shader pilot compares exact pixel equality, unchanged draw count, original skin path; run 51920077806. No production modifications.",
+  "pending": "Conservative wholly offscreen rigid mesh exclusion on ordinary actual views, preserving pixels; workflow commit 03372a578d3775c4abffa43ec9b846a0bce1ff8f.",
   "moving": {
     "run": 51919868243,
     "job": 160524346750,
@@ -1492,5 +1492,312 @@
     ],
     "adopted": false,
     "reason": "Lower moving resolution at 0.65/0.50 increased measured headless GL finish wait versus 0.85; no reason to sacrifice detail. All 353 draw calls and final stop pixels exact. No physical device timing claim."
+  },
+  "rigid": {
+    "run": 51920077806,
+    "job": 160525014321,
+    "artifact": 17901930192,
+    "digest": "sha256:fb22359d9a6cc8e23a9f4022febff62c6a05e1b09d23aec2ad1b6bad5ef46491",
+    "conclusion": "success",
+    "rows": [
+      {
+        "elev": 0,
+        "both": false,
+        "moving": false,
+        "pixelExact": true,
+        "drawExact": true,
+        "stats": [
+          {
+            "tag": "baseline-warm",
+            "use": false,
+            "renderMs": 346,
+            "waitMs": 3528,
+            "draws": 216,
+            "rigidCalls": 0,
+            "retainedCalls": 0,
+            "rigidIndices": 0,
+            "w": 780,
+            "h": 1328,
+            "sha256": "4acfe12586bfd3e0d5f0483b443dce1583fdbf3791df3b9378e12faf5208e6fc"
+          },
+          {
+            "tag": "pilot-warm",
+            "use": true,
+            "renderMs": 279,
+            "waitMs": 3562,
+            "draws": 216,
+            "rigidCalls": 203,
+            "retainedCalls": 0,
+            "rigidIndices": 4151046,
+            "w": 780,
+            "h": 1328,
+            "sha256": "4acfe12586bfd3e0d5f0483b443dce1583fdbf3791df3b9378e12faf5208e6fc"
+          },
+          {
+            "tag": "baseline",
+            "use": false,
+            "renderMs": 252,
+            "waitMs": 3575,
+            "draws": 216,
+            "rigidCalls": 0,
+            "retainedCalls": 0,
+            "rigidIndices": 0,
+            "w": 780,
+            "h": 1328,
+            "sha256": "4acfe12586bfd3e0d5f0483b443dce1583fdbf3791df3b9378e12faf5208e6fc"
+          },
+          {
+            "tag": "pilot",
+            "use": true,
+            "renderMs": 248,
+            "waitMs": 3575,
+            "draws": 216,
+            "rigidCalls": 203,
+            "retainedCalls": 0,
+            "rigidIndices": 4151046,
+            "w": 780,
+            "h": 1328,
+            "sha256": "4acfe12586bfd3e0d5f0483b443dce1583fdbf3791df3b9378e12faf5208e6fc"
+          },
+          {
+            "tag": "baseline-after",
+            "use": false,
+            "renderMs": 274,
+            "waitMs": 3576,
+            "draws": 216,
+            "rigidCalls": 0,
+            "retainedCalls": 0,
+            "rigidIndices": 0,
+            "w": 780,
+            "h": 1328,
+            "sha256": "4acfe12586bfd3e0d5f0483b443dce1583fdbf3791df3b9378e12faf5208e6fc"
+          }
+        ]
+      },
+      {
+        "elev": 45,
+        "both": true,
+        "moving": true,
+        "pixelExact": true,
+        "drawExact": true,
+        "stats": [
+          {
+            "tag": "baseline-warm",
+            "use": false,
+            "renderMs": 372,
+            "waitMs": 5095,
+            "draws": 353,
+            "rigidCalls": 0,
+            "retainedCalls": 0,
+            "rigidIndices": 0,
+            "w": 331,
+            "h": 564,
+            "sha256": "2f3d57c9e2975301d1779da5a568c24fb63b892e39908ee1c2475e7fec6552f1"
+          },
+          {
+            "tag": "pilot-warm",
+            "use": true,
+            "renderMs": 345,
+            "waitMs": 5098,
+            "draws": 353,
+            "rigidCalls": 327,
+            "retainedCalls": 0,
+            "rigidIndices": 4888968,
+            "w": 331,
+            "h": 564,
+            "sha256": "2f3d57c9e2975301d1779da5a568c24fb63b892e39908ee1c2475e7fec6552f1"
+          },
+          {
+            "tag": "baseline",
+            "use": false,
+            "renderMs": 337,
+            "waitMs": 5111,
+            "draws": 353,
+            "rigidCalls": 0,
+            "retainedCalls": 0,
+            "rigidIndices": 0,
+            "w": 331,
+            "h": 564,
+            "sha256": "2f3d57c9e2975301d1779da5a568c24fb63b892e39908ee1c2475e7fec6552f1"
+          },
+          {
+            "tag": "pilot",
+            "use": true,
+            "renderMs": 330,
+            "waitMs": 5050,
+            "draws": 353,
+            "rigidCalls": 327,
+            "retainedCalls": 0,
+            "rigidIndices": 4888968,
+            "w": 331,
+            "h": 564,
+            "sha256": "2f3d57c9e2975301d1779da5a568c24fb63b892e39908ee1c2475e7fec6552f1"
+          },
+          {
+            "tag": "baseline-after",
+            "use": false,
+            "renderMs": 355,
+            "waitMs": 5063,
+            "draws": 353,
+            "rigidCalls": 0,
+            "retainedCalls": 0,
+            "rigidIndices": 0,
+            "w": 331,
+            "h": 564,
+            "sha256": "2f3d57c9e2975301d1779da5a568c24fb63b892e39908ee1c2475e7fec6552f1"
+          }
+        ]
+      },
+      {
+        "elev": 90,
+        "both": true,
+        "moving": false,
+        "pixelExact": true,
+        "drawExact": true,
+        "stats": [
+          {
+            "tag": "baseline-warm",
+            "use": false,
+            "renderMs": 497,
+            "waitMs": 4438,
+            "draws": 353,
+            "rigidCalls": 0,
+            "retainedCalls": 0,
+            "rigidIndices": 0,
+            "w": 780,
+            "h": 1328,
+            "sha256": "15928a8cc485b89f4c1eb4e6ca3452316bf2bf66fd77a1c09e7d2e482069200a"
+          },
+          {
+            "tag": "pilot-warm",
+            "use": true,
+            "renderMs": 418,
+            "waitMs": 4543,
+            "draws": 353,
+            "rigidCalls": 327,
+            "retainedCalls": 0,
+            "rigidIndices": 4888968,
+            "w": 780,
+            "h": 1328,
+            "sha256": "15928a8cc485b89f4c1eb4e6ca3452316bf2bf66fd77a1c09e7d2e482069200a"
+          },
+          {
+            "tag": "baseline",
+            "use": false,
+            "renderMs": 393,
+            "waitMs": 4566,
+            "draws": 353,
+            "rigidCalls": 0,
+            "retainedCalls": 0,
+            "rigidIndices": 0,
+            "w": 780,
+            "h": 1328,
+            "sha256": "15928a8cc485b89f4c1eb4e6ca3452316bf2bf66fd77a1c09e7d2e482069200a"
+          },
+          {
+            "tag": "pilot",
+            "use": true,
+            "renderMs": 411,
+            "waitMs": 4549,
+            "draws": 353,
+            "rigidCalls": 327,
+            "retainedCalls": 0,
+            "rigidIndices": 4888968,
+            "w": 780,
+            "h": 1328,
+            "sha256": "15928a8cc485b89f4c1eb4e6ca3452316bf2bf66fd77a1c09e7d2e482069200a"
+          },
+          {
+            "tag": "baseline-after",
+            "use": false,
+            "renderMs": 347,
+            "waitMs": 4641,
+            "draws": 353,
+            "rigidCalls": 0,
+            "retainedCalls": 0,
+            "rigidIndices": 0,
+            "w": 780,
+            "h": 1328,
+            "sha256": "15928a8cc485b89f4c1eb4e6ca3452316bf2bf66fd77a1c09e7d2e482069200a"
+          }
+        ]
+      },
+      {
+        "elev": 90,
+        "both": true,
+        "moving": true,
+        "pixelExact": true,
+        "drawExact": true,
+        "stats": [
+          {
+            "tag": "baseline-warm",
+            "use": false,
+            "renderMs": 343,
+            "waitMs": 5204,
+            "draws": 353,
+            "rigidCalls": 0,
+            "retainedCalls": 0,
+            "rigidIndices": 0,
+            "w": 331,
+            "h": 564,
+            "sha256": "c6b4d71ff54524d9c840b4d802309a4758621fc1a4766e038580e91ebd0c0c55"
+          },
+          {
+            "tag": "pilot-warm",
+            "use": true,
+            "renderMs": 342,
+            "waitMs": 5187,
+            "draws": 353,
+            "rigidCalls": 327,
+            "retainedCalls": 0,
+            "rigidIndices": 4888968,
+            "w": 331,
+            "h": 564,
+            "sha256": "c6b4d71ff54524d9c840b4d802309a4758621fc1a4766e038580e91ebd0c0c55"
+          },
+          {
+            "tag": "baseline",
+            "use": false,
+            "renderMs": 381,
+            "waitMs": 5204,
+            "draws": 353,
+            "rigidCalls": 0,
+            "retainedCalls": 0,
+            "rigidIndices": 0,
+            "w": 331,
+            "h": 564,
+            "sha256": "c6b4d71ff54524d9c840b4d802309a4758621fc1a4766e038580e91ebd0c0c55"
+          },
+          {
+            "tag": "pilot",
+            "use": true,
+            "renderMs": 348,
+            "waitMs": 5215,
+            "draws": 353,
+            "rigidCalls": 327,
+            "retainedCalls": 0,
+            "rigidIndices": 4888968,
+            "w": 331,
+            "h": 564,
+            "sha256": "c6b4d71ff54524d9c840b4d802309a4758621fc1a4766e038580e91ebd0c0c55"
+          },
+          {
+            "tag": "baseline-after",
+            "use": false,
+            "renderMs": 354,
+            "waitMs": 5424,
+            "draws": 353,
+            "rigidCalls": 0,
+            "retainedCalls": 0,
+            "rigidIndices": 0,
+            "w": 331,
+            "h": 564,
+            "sha256": "c6b4d71ff54524d9c840b4d802309a4758621fc1a4766e038580e91ebd0c0c55"
+          }
+        ]
+      }
+    ],
+    "adopted": false,
+    "reason": "4 ordinary actual conditions pixel exact and draw identical, but synchronous GL finish wait unchanged within measurement variation. 4.15–4.89M rigid indices alone; reduction in work, not shader branch, is next focus."
   }
 }
