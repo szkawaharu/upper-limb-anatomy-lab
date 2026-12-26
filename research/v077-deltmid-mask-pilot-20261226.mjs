@@ -70,6 +70,23 @@ window.__qaDeltMidTest=function(elev,yaw){
  }finally{highlightColor=orig}
 };
 
+// Research-only immutable-seed regularizer. The original implementation
+// alternates its work buffers with the input copy, unintentionally changing
+// the alleged 1% original seed every second iteration. Keep it separate.
+function immutableRegularize0000(values,attachmentWeights,graph,passes=80){
+ const seed=Float64Array.from(values),a=Float64Array.from(seed),b=new Float64Array(a.length);
+ const {offsets,indices,weights}=graph,weightPass=values===attachmentWeights;
+ let cur=a,next=b;
+ for(let n=0;n<passes;n++){for(let i=0;i<a.length;i++){const w=attachmentWeights[i];if(w===0||w===1){next[i]=w;continue}
+  let x=0,sum=0;for(let k=offsets[i];k<offsets[i+1];k++){x+=cur[indices[k]]*weights[k];sum+=weights[k]}
+  next[i]=sum>0?.99*x/sum+.01*seed[i]:seed[i];
+ }[cur,next]=[next,cur]}
+ const out=Float32Array.from(cur);
+ // Only the bone-weight pass uses exact endpoint values as fixed labels.
+ // A genuinely free weight must not become a fixed label by rounding.
+ if(weightPass)for(let i=0;i<out.length;i++)if(attachmentWeights[i]>0&&attachmentWeights[i]<1){if(out[i]===0)out[i]=2**-24;if(out[i]===1)out[i]=1-2**-24}
+ return out;
+}
 window.__qaDeltMidPrepare=function(variants){
  const spec=V60_ALL.find(x=>x.id==='v60DeltMid'),m=v58Meshes.get(spec.id),orig=m.common;
  const verts=Array.from({length:orig.weights.length},(_,i)=>Array.from(orig.rest.subarray(3*i,3*i+3))),faces=Array.from(orig.faces);if(verts.length*3!==orig.rest.length||faces.length%3)throw Error('source mesh layout');
@@ -81,14 +98,17 @@ window.__qaDeltMidPrepare=function(variants){
   let clampCount=0,maxClamp=0;for(let i=0;i<w.length;i++){if(w[i]===0||w[i]===1)continue;const old=w[i];w[i]=Math.max(1e-4,Math.min(1-1e-4,old));if(w[i]!==old){clampCount++;maxClamp=Math.max(maxClamp,Math.abs(w[i]-old));}}
   const def=MuscleDefinitions.create(spec,verts,faces,w,[a,b]);def.attachmentFieldSource={research:true,restOnly:true,estimated:true};
   const exactPins=Array.from(w,x=>x===0?1:x===1?2:0);
-  const graph=MaterialCoordinates.adjacency(verts,faces),regularized=MaterialCoordinates.regularize(w,w,graph),before=Float32Array.from(w);
-  const candidate=MuscleDeformation.bind(def,w);if(candidate.rest.length!==orig.rest.length||candidate.faces.length!==orig.faces.length||candidate.rest.some((v,i)=>v!==orig.rest[i])||candidate.faces.some((v,i)=>v!==orig.faces[i]))throw Error('candidate source mesh changed');
+  const originalCoordinates=window.MaterialCoordinates,graph=originalCoordinates.adjacency(verts,faces),originalRegularized=originalCoordinates.regularize(w,w,graph),regularized=immutableRegularize0000(w,w,graph),before=Float32Array.from(w);
+  // Temporarily replace only the research bind, never the ordinary app initialization.
+  let candidate;try{window.MaterialCoordinates=Object.freeze({adjacency:originalCoordinates.adjacency,regularize:immutableRegularize0000});if(window.MaterialCoordinates.regularize!==immutableRegularize0000)throw Error('research override not active');candidate=MuscleDeformation.bind(def,w)}finally{window.MaterialCoordinates=originalCoordinates}
+  if(window.MaterialCoordinates!==originalCoordinates)throw Error('research override not restored');if(candidate.rest.length!==orig.rest.length||candidate.faces.length!==orig.faces.length||candidate.rest.some((v,i)=>v!==orig.rest[i])||candidate.faces.some((v,i)=>v!==orig.faces[i]))throw Error('candidate source mesh changed');
   const mismatches=[];for(let i=0;i<before.length;i++){const actual=candidate.weights[i],pin=exactPins[i];if((pin===1)!==(actual===0)||(pin===2)!==(actual===1)){
    const neighbors=[];let sum=0;for(let k=graph.offsets[i];k<graph.offsets[i+1];k++){sum+=graph.weights[k];neighbors.push([graph.indices[k],graph.weights[k],before[graph.indices[k]],regularized[graph.indices[k]]])}
    mismatches.push({i,input:before[i],inputAfterBind:w[i],pin,regularized:regularized[i],bound:actual,graphSum:sum,neighbors:neighbors.slice(0,32),degree:neighbors.length});
   }}
+  if(candidate.weights.some((x,i)=>x!==regularized[i]))throw Error('candidate bind not exact independent regularization');
   const mismatchBeforeBind=Array.from(regularized).filter((x,i)=>(x===0)!==(exactPins[i]===1)||(x===1)!==(exactPins[i]===2)).length;
-  summary[name]={qualifiedBinding:mismatches.length===0,changedInputs:Array.from(w).filter((x,i)=>x!==before[i]).length,regularizedMismatch:mismatchBeforeBind,boundMismatch:mismatches.length,mismatches:mismatches.slice(0,50),fixedA:Array.from(candidate.weights).filter(x=>x===0).length,fixedB:Array.from(candidate.weights).filter(x=>x===1).length,field:candidate.fieldMethod,clampCount,maxClamp};
+  summary[name]={qualifiedBinding:mismatches.length===0,changedInputs:Array.from(w).filter((x,i)=>x!==before[i]).length,originalRegularizedMismatch:Array.from(originalRegularized).filter((x,i)=>(x===0)!==(exactPins[i]===1)||(x===1)!==(exactPins[i]===2)).length,regularizedMismatch:mismatchBeforeBind,seedRetentionAt3389:[before[3389],originalRegularized[3389],regularized[3389]],boundMismatch:mismatches.length,mismatches:mismatches.slice(0,50),fixedA:Array.from(candidate.weights).filter(x=>x===0).length,fixedB:Array.from(candidate.weights).filter(x=>x===1).length,field:candidate.fieldMethod,clampCount,maxClamp};
   if(!mismatches.length)bindings[name]=candidate;
  }window.__qaDeltBindings=bindings;window.__qaDeltSelect=name=>{if(!bindings[name])throw Error('candidate missing');m.common=bindings[name];request()};return summary;
 };
