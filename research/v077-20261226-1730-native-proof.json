@@ -268,8 +268,88 @@
       "candidateSHA": "6cb763f6a8781804b215099e0adafbe0cffa3ba6809c7f804007c6edae8f9f97",
       "staticKnots": 154,
       "staticViolations": 0,
-      "fullNativePending": true,
-      "previousOwn70ExactJoin": true
+      "fullNativePending": false,
+      "previousOwn70ExactJoin": true,
+      "finalExtensionSHA": "3f1a5bf77a75720a6570a383929a63d9c9a89de072c932ab268c86550b4f391f"
+    },
+    "own80": {
+      "sha256": "bf1c5a38b4f4edbea0958081990b23c739a199ba7d46512c89d8bccbf4efa371",
+      "data": {
+        "scope": "Own P90 0–70 preserved + full 70–80 sequential self/bone and final\nsmallface full shape/local exact self/bone partition. No mutual or device\nrelease. The actual 75/80 samples are outside local repair interval.",
+        "candidateSHA": "c781e37261725e85bfe1e2dd94b0917ce78d8bfaa445b0d09bb216f0d5478841",
+        "extensionSHA": "3f1a5bf77a75720a6570a383929a63d9c9a89de072c932ab268c86550b4f391f",
+        "originalExtensionSHA": "6cb763f6a8781804b215099e0adafbe0cffa3ba6809c7f804007c6edae8f9f97",
+        "previousSHA": "d7e818cabbd6232b03dd3b10fba3fe047e14d96ff2acfba8d12cf5323ae132c1",
+        "rigSHA": "d5029586ae80a3b7bd0a2ac2cdee7221d3870c18cb9194651bd18a1c8d079818",
+        "proofSHAs": {
+          "recovery1226-1730/work/1730-p90-trap-0-70-own-proof.json": "035206743ed90dd6c7d619de31e57f43ef8f611d8dcb9fa4d37a57dba84fa8c7",
+          "recovery0100/work/1730-p90-trap-70-80-sequential-fast2-grouped-self-0-320-8.json": "5215209bc96501ff846e02cda3cfedc8609d4c80594eb0e1f7fe2af082ed158d",
+          "recovery0100/work/1730-p90-trap-70-80-sequential-grouped-continuous-0-320-23-clavicle.json": "3d24ff95d93e988229c8f4178df8e6bab1d15c8d3f0c02e7a78d28f269c1f336",
+          "recovery0100/work/1730-p90-trap-70-80-smallface-fast2-grouped-self-240-288-4.json": "05a736486179024afbbd8a21607217cdfc0f264d37ad33e0c3673b5fa8c83b59",
+          "recovery0100/work/1730-p90-trap-70-80-smallface-grouped-continuous-240-288-23-clavicle.json": "845a655f8f281afe3c26656df605df854a8e1cac474799bee8d4f1daf162a69b",
+          "recovery0100/work/1730-p90-trap-70-80-smallface-shape-volume.json": "b9f899d91fb9e12a3805509b3290f3dc9d0fef3e91a65ab391b69b10697bdb2d"
+        },
+        "range": [
+          0,
+          80
+        ],
+        "counts": {
+          "shapeVolume": 2560,
+          "self": 2560,
+          "bone23": 2560,
+          "total": 2560
+        },
+        "exact70Join": true,
+        "exact77_5and79": true,
+        "changedFaces": 5,
+        "releaseEligible": false
+      }
+    },
+    "actual80": {
+      "sha256": "c76fa22e5b2eb368846b5a6b899ad8b804f8cac92188e7e0340065ecbbf7581d",
+      "data": {
+        "scope": "Independent p90 ordinary WebKit position and analytical pin verification.\nOther muscles intentionally stock; real iPhone/iPad not tested.",
+        "receiptSHA": "35702c5167dfa2eb8656c5b57cac3e96ad754bf9f96729be22ae0d1f966d451d",
+        "sourceSHA": "a5ef68f1c15d1453fe66b70fb35c03ed7c5952391de8fbdee9fbbb7e3da73c00",
+        "rigSHA": "d5029586ae80a3b7bd0a2ac2cdee7221d3870c18cb9194651bd18a1c8d079818",
+        "rows": [
+          {
+            "elev": 75,
+            "yaw": 225,
+            "maxErrMm": 0.000015416691800620173,
+            "freeBitMismatch": 0,
+            "rigQError": 0,
+            "rigPError": 0
+          },
+          {
+            "elev": 80,
+            "yaw": 225,
+            "maxErrMm": 0.000015416691800620173,
+            "freeBitMismatch": 0,
+            "rigQError": 0,
+            "rigPError": 0
+          },
+          {
+            "elev": 80,
+            "yaw": 180,
+            "maxErrMm": 0.000015416691800620173,
+            "freeBitMismatch": 0,
+            "rigQError": 0,
+            "rigPError": 0
+          },
+          {
+            "elev": 75,
+            "yaw": 270,
+            "maxErrMm": 0.000015416691800620173,
+            "freeBitMismatch": 0,
+            "rigQError": 0,
+            "rigPError": 0
+          }
+        ],
+        "maxErrorMm": 0.000015416691800620173,
+        "allPassed": true
+      },
+      "scopeNote": "Final tiny apex repair interval 77.5–79; ordinary actual sample positions75/80 unchanged, visually reviewed at 225/270. Source partial preview not release."
     }
   },
   "levator": {
@@ -704,7 +784,68 @@
       }
     },
     "highReleaseEligible": false,
-    "notes": "High cap static shape and sampled cervical contact passes 45/55/60; triangle crossing still exceeds stock, lev-only static LP reduced 2014→1976 new pairs vs cap, remains worse than stock 1902. Candidate not adopted. At 15–17 fade produced new parent-relative unresolved pairs; not adopted."
+    "notes": "High cap static shape and sampled cervical contact passes 45/55/60; triangle crossing still exceeds stock, lev-only static LP reduced 2014→1976 new pairs vs cap, remains worse than stock 1902. Candidate not adopted. At 15–17 fade produced new parent-relative unresolved pairs; not adopted.",
+    "own25StaticMutual": {
+      "sha256": "ec0f9fc3be4ed970b44eadb84109d9a99965a735153ebd934659f42ca0acdd4e",
+      "data": {
+        "scope": "Static exact native p90 trap vs stock levator and two ARAP screens at\n20/25. Source-relative triangle-pair counts, no continuous/clinical claim.",
+        "trapSHA": "1b864d7568c3bb5641797f01524a4f1e58d201ce880cd4a9b925a6cf79f846d2",
+        "capSHA": "5ce8acf8e3c25e70a7abdd0cfcc081e01b00ff71deceac8da737631a73bc0536",
+        "oldSHA": "c7c25d7fcbe7a5a42ca14054203bbf2638350d57b14c39e03a5e1ff0d74b3e43",
+        "stockReceiptSHA": "7e28f8d077d2be5f9a91d222c9355af1f3f6a5ac02941eee46e17fdd16b3dc41",
+        "rows": [
+          {
+            "elev": 20,
+            "mode": "pre-self-repair",
+            "source": 1434,
+            "stockNew": 1622,
+            "candidateNew": 1572,
+            "stockActual": 1622,
+            "candidateActual": 1572,
+            "newVsStock": 698,
+            "removedVsStock": 748,
+            "unresolved": 0
+          },
+          {
+            "elev": 20,
+            "mode": "own-qualified",
+            "source": 1434,
+            "stockNew": 1622,
+            "candidateNew": 1572,
+            "stockActual": 1622,
+            "candidateActual": 1572,
+            "newVsStock": 698,
+            "removedVsStock": 748,
+            "unresolved": 0
+          },
+          {
+            "elev": 25,
+            "mode": "pre-self-repair",
+            "source": 1434,
+            "stockNew": 1544,
+            "candidateNew": 1542,
+            "stockActual": 1544,
+            "candidateActual": 1542,
+            "newVsStock": 808,
+            "removedVsStock": 810,
+            "unresolved": 0
+          },
+          {
+            "elev": 25,
+            "mode": "own-qualified",
+            "source": 1434,
+            "stockNew": 1544,
+            "candidateNew": 1542,
+            "stockActual": 1544,
+            "candidateActual": 1542,
+            "newVsStock": 808,
+            "removedVsStock": 810,
+            "unresolved": 0
+          }
+        ],
+        "originalFullPairLedgerSHA": "da71ef809e894cfdfaf4d505b1b364e8f831527102960f3c413dc8e301e7098d"
+      }
+    }
   },
   "nearbyStatic": {
     "sha256": "2f2435e5fcc9d39b8031efcef51fd797ad30574437c82f6d1cead13ce0b84d46",
@@ -1678,5 +1819,11 @@
       "summaryScope": "Exact counts and regenerate code; full pair lists not duplicated in compact archive."
     }
   },
-  "releaseEligible": false
+  "releaseEligible": false,
+  "recovery": {
+    "filename": "上肢3D解剖ラボ_1226_1730_70度と肩甲挙筋差分.zip",
+    "sha256": "0248c303beb738e511b2acfe4ca42bcd95f490f7238cf809c7c03ede44cd66d9",
+    "size": 382225,
+    "verifiedTarEntries": 126
+  }
 }
