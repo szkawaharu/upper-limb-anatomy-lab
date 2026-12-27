@@ -9,6 +9,7 @@ on:
       - research/test-lat-source-proximity-v077.mjs
       - research/derive-material-face-view-v077.mjs
       - research/render-lat-humerus-source-sections-v077.mjs
+      - research/read-pinned-lat-atlas-v077.mjs
       - .github/workflows/v077-source-seam-gate-research.yml
 permissions:
   contents: read
@@ -16,6 +17,8 @@ jobs:
   exact-source-test:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    env:
+      V077_ATLAS_CACHE: ${{ runner.temp }}/v077-pinned-atlas
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
