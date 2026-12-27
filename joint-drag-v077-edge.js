@@ -138,7 +138,7 @@ function lockDirection(opts){
   lambdaRange:range,
   polePlane:pole?.plane??null,strokePixels,minStrokePixels
  };
- lock.travelTable=makeTravelTable(lock,point,project,ranges,Math.max(Math.max(mode==='pole-plane-lock'?40:80,Math.min(120,minStrokePixels)),Math.min(420,strokePixels)));
+ lock.travelTable=makeTravelTable(lock,point,project,ranges,Math.max(Math.max(mode==='pole-plane-lock'?Math.max(16,Math.min(40,minStrokePixels)):80,Math.min(120,minStrokePixels)),Math.min(420,strokePixels)));
  return lock;
 }
 
@@ -190,7 +190,7 @@ function solve(opts){
  const end=table[table.length-1][1],raw=Math.abs(travel);
  // Preserve physical endpoint and remove the first-lock jump; fixed threshold
  // rather than the first event size keeps sparse/dense endpoints equivalent.
- const physicalEnd=Math.max(end,dead+Math.min(12,end));
+ const physicalEnd=lock.mode==='pole-plane-lock'&&lock.strokePixels<40?Math.max(end,dead+Math.min(5,end)):Math.max(end,dead+Math.min(12,end));
  const effective=end>0 ? end*Math.max(0,raw-dead)/Math.max(1e-9,physicalEnd-dead) : 0;
  const lambda=lambdaForTravel(table,effective);
  const next=poseAt(lock,lambda,ranges);
