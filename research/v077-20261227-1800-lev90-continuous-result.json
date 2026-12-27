@@ -1,0 +1,138 @@
+{
+  "chartSHA": "92296ba263e7ec587351209f490702892447187a134503b234ebd18c6f1db192",
+  "angles": [
+    89.5,
+    90.0
+  ],
+  "intervals": 16,
+  "counts": {
+    "shape": 16,
+    "self": 16,
+    "bone": 16
+  },
+  "allPassed": true,
+  "proofs": [
+    {
+      "kind": "shape",
+      "chartSHA": "92296ba263e7ec587351209f490702892447187a134503b234ebd18c6f1db192",
+      "proofSHA": "a7ec40d5b2c1ac247f2fc44385b444d213b86905b6f22624696d26c0efc3be49",
+      "proofName": "1800-p90-lev89.5-90-coherentJJ-shape-volume-localbound.json",
+      "covered": 16
+    },
+    {
+      "kind": "self",
+      "chartSHA": "92296ba263e7ec587351209f490702892447187a134503b234ebd18c6f1db192",
+      "proofSHA": "6d5159aa4a2b35416270de030b99fbf6ea39f92b47eff2d8cca0172e5c4d2a39",
+      "proofName": "1800-p90-lev89.5-90-coherentJJ-fast2-grouped-self-2864-2880-4.json",
+      "covered": 16
+    },
+    {
+      "kind": "bone",
+      "chartSHA": "92296ba263e7ec587351209f490702892447187a134503b234ebd18c6f1db192",
+      "proofSHA": "be794fcb82894abce144489be0208d025c1a3faa72684d68d16c64358ae5e84a",
+      "proofName": "1800-p90-lev89.5-90-coherentJJ-grouped-continuous-2864-2880-20-clavicle.json",
+      "covered": 16
+    }
+  ],
+  "priorPrefixExact": true,
+  "priorChartSHA": "5dcf5e5d15a9a4adb2c94f69d9b527748e1096652c42e2c68d2c55ef842f38cb",
+  "totalQualifiedIntervals": 2880,
+  "additionalSincePriorWake": 20,
+  "fullScopeAngles": [
+    0,
+    90
+  ],
+  "priorWakeChartSHA": "1aaf261d1cba1d067b1818cae9a11de975c89d48db2cf53429297ffe7594c41f",
+  "priorWakeExact": true,
+  "releaseReady": false,
+  "scope": "p90 levator individual 0\u201390\u00b0, 2880 contiguous native 1/32\u00b0 intervals; fixed source attachments, exact prior prefix. Area/edge and global volume conservative bounds, self-intersection and 20-bone guard. No local material-volume, intermuscle or real-device certification.",
+  "prefix89p5": {
+    "chartSHA": "5dcf5e5d15a9a4adb2c94f69d9b527748e1096652c42e2c68d2c55ef842f38cb",
+    "angles": [
+      89.375,
+      89.5
+    ],
+    "intervals": 4,
+    "counts": {
+      "shape": 4,
+      "self": 4,
+      "bone": 4
+    },
+    "allPassed": true,
+    "proofs": [
+      {
+        "kind": "shape",
+        "chartSHA": "4a472b67c6d630b1a4eda74bfede3a2d0c189fcbe4ee4632c93122c20cc0a6dc",
+        "proofSHA": "a7e7510532354a1c5beace0218b4f92dceb08952f3a178b1fd81ce11a270195c",
+        "proofName": "1800-p90-lev89.375-90-coherentII-shape-volume-localbound.json",
+        "covered": 4
+      },
+      {
+        "kind": "self",
+        "chartSHA": "4a472b67c6d630b1a4eda74bfede3a2d0c189fcbe4ee4632c93122c20cc0a6dc",
+        "proofSHA": "76a32c2f62ab7853aa24b275ec5f9a3771b46a83d5d0889555d9f3e46fcb0a2b",
+        "proofName": "1800-p90-lev89.375-90-coherentII-fast2-grouped-self-2860-2880-4.json",
+        "covered": 4
+      },
+      {
+        "kind": "bone",
+        "chartSHA": "4a472b67c6d630b1a4eda74bfede3a2d0c189fcbe4ee4632c93122c20cc0a6dc",
+        "proofSHA": "9c9fb0cda3cfa2422491f4d8fe800cd81c0bb1dfd7feeffe0f40cee9ed37d2f9",
+        "proofName": "1800-p90-lev89.375-90-coherentII-grouped-continuous-2860-2880-20-clavicle.json",
+        "covered": 4
+      }
+    ],
+    "priorPrefixExact": true
+  },
+  "rejectedCandidate": {
+    "sha": "4a472b67c6d630b1a4eda74bfede3a2d0c189fcbe4ee4632c93122c20cc0a6dc",
+    "firstFailedInterval": [
+      89.5,
+      89.625
+    ],
+    "unresolvedPairs": [
+      [
+        18757,
+        19977
+      ],
+      [
+        18757,
+        19978
+      ],
+      [
+        18784,
+        19977
+      ],
+      [
+        18784,
+        19978
+      ],
+      [
+        18790,
+        19977
+      ],
+      [
+        18791,
+        19977
+      ],
+      [
+        18792,
+        19977
+      ],
+      [
+        18792,
+        19978
+      ]
+    ],
+    "disposition": "retain prefix 89.5 only; subsequent trajectory rejected; freeze implicated all-free cohort at accepted 89.5 trajectory, not attachment ownership"
+  },
+  "screenSHA": "64c95a9a2b63bc537a9db802813ec39ce8e54906dc23bdb10eb984e1b7aa3319",
+  "build": {
+    "scope": "Same-body levator 0\u201390.0 chart; individual geometry verified, muscle interactions separate.\nPreserve all original packed positions, topology and attachment owners. No deployment.",
+    "chartSHA": "92296ba263e7ec587351209f490702892447187a134503b234ebd18c6f1db192",
+    "fixtureSHA": "cb1a0497688405bcd015311b535a26f6ad63a07ae2840327ee92f806261a33d3",
+    "manifestSHA": "3cc5a3f148948c42ede4a9e992738f16a34cbf72bff6c264d90eedbf5c7db315",
+    "packedBytes": 25252102,
+    "knots": 421
+  }
+}
