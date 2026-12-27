@@ -1,0 +1,20 @@
+name: v0.77 closed source depth sample research
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - research/closed-source-depth-sampler-v077.mjs
+      - research/test-closed-source-depth-sampler-v077.mjs
+      - .github/workflows/v077-closed-source-depth-sampler-research.yml
+permissions:
+  contents: read
+jobs:
+  sampler-and-topology:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --max-old-space-size=4096 research/test-closed-source-depth-sampler-v077.mjs
