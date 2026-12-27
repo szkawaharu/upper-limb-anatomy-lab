@@ -1,0 +1,88 @@
+{
+  "scope": "Isolated mock only: source common MuscleRenderer stable per-binding VAO, unlike prior all-mesh drawPart experiment. Program source still unchanged. Four modes exercise stable repeated draws, replacement buffer identity, absent VAO support, allocation failure and forced draw exception restoring default VAO. No physical or WebKit rendering/timing result; actual verification required.",
+  "sourceBlob": "4c9d98349e86929c2cff7b19060a2172119f386a",
+  "candidateCommit": "b828d8dc63389f79d4d0145cc9fe118f00afd5ae",
+  "testCommit": "a58ff4e9015e64e0b5285c80f2d25122cffafb5e",
+  "results": {
+    "baseline": {
+      "binds": 39,
+      "attribs": 30,
+      "createVAO": 0,
+      "deleteVAO": 0,
+      "draws": 5
+    },
+    "rows": [
+      {
+        "mode": "native",
+        "stats": {
+          "binds": 18,
+          "attribs": 12,
+          "createVAO": 2,
+          "deleteVAO": 1,
+          "draws": 5
+        },
+        "vaoStats": {
+          "hits": 3,
+          "misses": 2,
+          "replacements": 1,
+          "unavailable": 0
+        },
+        "identicalDraws": true
+      },
+      {
+        "mode": "extension",
+        "stats": {
+          "binds": 18,
+          "attribs": 12,
+          "createVAO": 2,
+          "deleteVAO": 1,
+          "draws": 5
+        },
+        "vaoStats": {
+          "hits": 3,
+          "misses": 2,
+          "replacements": 1,
+          "unavailable": 0
+        },
+        "identicalDraws": true
+      },
+      {
+        "mode": "unavailable",
+        "stats": {
+          "binds": 39,
+          "attribs": 30,
+          "createVAO": 0,
+          "deleteVAO": 0,
+          "draws": 5
+        },
+        "vaoStats": {
+          "hits": 0,
+          "misses": 0,
+          "replacements": 0,
+          "unavailable": 5
+        },
+        "identicalDraws": true
+      },
+      {
+        "mode": "allocation-failure",
+        "stats": {
+          "binds": 39,
+          "attribs": 30,
+          "createVAO": 5,
+          "deleteVAO": 0,
+          "draws": 5
+        },
+        "vaoStats": {
+          "hits": 0,
+          "misses": 0,
+          "replacements": 0,
+          "unavailable": 5
+        },
+        "identicalDraws": true
+      }
+    ],
+    "failureRestoresDefault": true
+  },
+  "disposition": "Opt-in diagnostic only, stableVAO false by default. Mock calls 39→18 binds,30→12 attrib pointers over five draws; two VAOs created, one retired, no draw-state mismatch; fallback identical. Real scene default binding assumptions, exact final frames and clean ABBA trusted pointer speed must be verified before adoption.",
+  "releaseReady": false
+}
