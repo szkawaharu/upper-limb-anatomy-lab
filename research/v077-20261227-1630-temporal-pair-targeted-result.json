@@ -1,0 +1,558 @@
+{
+  "scope": "Targeted separation at three native prior failure angles, original chart unchanged. Static center accepted for research only; local taper rejected on full 17 native sample audit. Individual shape/self/bone independent.",
+  "staticResultSHA": "33e0cf03beb90c8e0da9e2c2c23a9b776b8b7da2132352d8e1c1f72f978263a0",
+  "staticResult": {
+    "scope": "Actual native exact 69.5-degree source triangle component separation constraints for both muscles. Original fixed owners and separate shape/volume/bone sample gates unchanged; exact new source surface area checked globally. Adds targeted native angle separation constraints after previous taper rejection. Static candidate only, not release.",
+    "levSHA": "ccf159361d18627e953a63440eea030f8ab8f3291363188636df0e1a9219dfc6",
+    "trapSHA": "a3121a4d636e7e1ae2ba484a77064b8ca378c48bde95fa369ad8e22b56fc8f12",
+    "baseline": {
+      "newPairs": 2058,
+      "unresolved": 0,
+      "areaLev": 410.366042965249,
+      "areaTrap": 164.50230324307898,
+      "newBeyondBaseline": 0
+    },
+    "sampledBaseline": [
+      {
+        "maxMm": 4.925613888772256,
+        "over": 2227,
+        "deficit": 3308.0225572169966
+      },
+      {
+        "maxMm": 1.9793332228636271,
+        "over": 4951,
+        "deficit": 3301.820327605533
+      }
+    ],
+    "groups": 1583,
+    "trials": [
+      {
+        "trust": 0.0125,
+        "groups": 1,
+        "pairs": [
+          [
+            10577,
+            65598
+          ],
+          [
+            10577,
+            65614
+          ],
+          [
+            13536,
+            58225
+          ],
+          [
+            14069,
+            57448
+          ],
+          [
+            14069,
+            57460
+          ],
+          [
+            14182,
+            53706
+          ],
+          [
+            14182,
+            53708
+          ],
+          [
+            14183,
+            53706
+          ],
+          [
+            14183,
+            53708
+          ]
+        ],
+        "targetArea": 8.489244645922538,
+        "potentialArea": [
+          6.310854340211111,
+          0.9247557542014115
+        ],
+        "active": 136,
+        "keepout": {
+          "broad": 100736,
+          "considered": 10103,
+          "safeWithoutRows": 9947,
+          "hardRows": 497,
+          "unknown": 0
+        },
+        "temporalGuard": [
+          {
+            "step": 2219,
+            "weight": 0.375,
+            "oldRejectedPairs": [
+              [
+                10577,
+                65602
+              ]
+            ],
+            "rows": 4
+          },
+          {
+            "step": 2222,
+            "weight": 0.75,
+            "oldRejectedPairs": [
+              [
+                10604,
+                65613
+              ],
+              [
+                13979,
+                54389
+              ],
+              [
+                14428,
+                54389
+              ]
+            ],
+            "rows": 14
+          },
+          {
+            "step": 2223,
+            "weight": 0.875,
+            "oldRejectedPairs": [
+              [
+                13536,
+                58223
+              ]
+            ],
+            "rows": 6
+          }
+        ],
+        "sampleGuard": {
+          "potential": 835,
+          "hardRows": 823
+        },
+        "lp": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "shape": {
+          "badArea": 0,
+          "badEdge": 0,
+          "volume": [
+            1.0310445091172329,
+            1.04900004531876
+          ]
+        },
+        "boneAffectedSamples": 589,
+        "exact": {
+          "newPairs": 2052,
+          "unresolved": 0,
+          "areaLev": 406.2910442211254,
+          "areaTrap": 163.57754748887754,
+          "newBeyondBaseline": 0
+        },
+        "targetRemaining": 3,
+        "maxMoveMm": 0.019818367203674164,
+        "sampled": [
+          {
+            "maxMm": 4.925613888772256,
+            "over": 2227,
+            "deficit": 3307.9566384718973
+          },
+          {
+            "maxMm": 1.9793332228636271,
+            "over": 4951,
+            "deficit": 3301.5182387921814
+          }
+        ],
+        "outcome": "static candidate only",
+        "candidateSHA": "923f210832aa46a9ebf872f97eefe12532dcc2d1fd0f02564e3083d7ac2ac299"
+      }
+    ],
+    "accepted": 1
+  },
+  "bridge": {
+    "scope": "Research-only same-pose direct pair correction tapered to exactly zero\nat bounding native knots. Both accepted parent charts remain untouched.\nLocal slice only, no product integration before continuous checks.",
+    "staticCandidateSHA": "923f210832aa46a9ebf872f97eefe12532dcc2d1fd0f02564e3083d7ac2ac299",
+    "rows": [
+      {
+        "key": "lev",
+        "sourceSHA": "a941b2ae45125751ba2ba81e57426d63e661c55a06c11ce77c6c318592d8495f",
+        "parentSliceSHA": "15ad3034c27e8e0ed5207710e647009dbaebc69af5a64c7ff9e27f5294b5bbc3",
+        "candidateSHA": "6c3fef2504e6f59155112ea434988a487fde11c5630201ac9d9a1a9496094b2d",
+        "changedVertices": 13,
+        "changedFaces": 59,
+        "angles": [
+          69.25,
+          69.5,
+          69.75
+        ],
+        "exactEndpoints": true,
+        "exactTargetBits": true
+      },
+      {
+        "key": "trap",
+        "sourceSHA": "a3121a4d636e7e1ae2ba484a77064b8ca378c48bde95fa369ad8e22b56fc8f12",
+        "parentSliceSHA": "b8f7c03030e38091c252bc821a5d08c801af428128af29d8e3ae2df83a3819c2",
+        "candidateSHA": "5bcf60742a46201461886094b32748cb86689fda3de7c72709ab98556e0d1144",
+        "changedVertices": 14,
+        "changedFaces": 64,
+        "angles": [
+          69.25,
+          69.5,
+          69.75
+        ],
+        "exactEndpoints": true,
+        "exactTargetBits": true
+      }
+    ]
+  },
+  "guards": [
+    {
+      "name": "1630-pair-local-lev-69.25-69.75-fast2-grouped-self-0-16-4.json",
+      "sha": "9c61b469b088bb81cf7d4032bb3322d61737be53c13821fda4ca80c7c1a3b5d4",
+      "sourceSHA": "6c3fef2504e6f59155112ea434988a487fde11c5630201ac9d9a1a9496094b2d",
+      "passed": true,
+      "checkedIntervals": 16
+    },
+    {
+      "name": "1630-pair-local-lev-69.25-69.75-grouped-continuous-0-16-20-clavicle.json",
+      "sha": "cceeecd183553ee7e786f06ea0e4b44621a2d71418a98402c2e4562eca233b0d",
+      "sourceSHA": "6c3fef2504e6f59155112ea434988a487fde11c5630201ac9d9a1a9496094b2d",
+      "passed": true,
+      "checkedIntervals": 16
+    },
+    {
+      "name": "1630-pair-local-lev-69.25-69.75-shape-volume-localbound.json",
+      "sha": "a6621286fd084487524cb9eb7396730d9cc6894e4657e3dc782f0d2a0c325108",
+      "sourceSHA": "6c3fef2504e6f59155112ea434988a487fde11c5630201ac9d9a1a9496094b2d",
+      "passed": true,
+      "checkedIntervals": 16
+    },
+    {
+      "name": "1630-pair-local-trap-69.25-69.75-fast2-grouped-self-0-16-4.json",
+      "sha": "43f9300ac5daf256f11606bd14a21e58802a649fcfc29168a9579a3ef1580883",
+      "sourceSHA": "5bcf60742a46201461886094b32748cb86689fda3de7c72709ab98556e0d1144",
+      "passed": true,
+      "checkedIntervals": 16
+    },
+    {
+      "name": "1630-pair-local-trap-69.25-69.75-grouped-continuous-0-16-23-clavicle.json",
+      "sha": "7f6129e7f59401edb5cf9ee18ad7b13f1fd87bb49d99f6b79b016859aaf900c4",
+      "sourceSHA": "5bcf60742a46201461886094b32748cb86689fda3de7c72709ab98556e0d1144",
+      "passed": true,
+      "checkedIntervals": 16
+    },
+    {
+      "name": "1630-pair-local-trap-69.25-69.75-shape-volume-localbound.json",
+      "sha": "2295e5d681f10ea7919fe04694c87676768ff2df9435205bc9ced4b6e5482900",
+      "sourceSHA": "5bcf60742a46201461886094b32748cb86689fda3de7c72709ab98556e0d1144",
+      "passed": true,
+      "checkedIntervals": 16
+    }
+  ],
+  "crossSHA": "c003209a462c186eff8af10fe7029cb8a17436c79020e294a8379e52d7da0747",
+  "rows": [
+    {
+      "angle": 69.25,
+      "baselinePairs": 2126,
+      "candidatePairs": 2126,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        414.1143080499313,
+        164.35663733303252
+      ],
+      "areaAfter": [
+        414.1143080499313,
+        164.35663733303252
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.28125,
+      "baselinePairs": 2122,
+      "candidatePairs": 2122,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        412.68621151210425,
+        165.11332009660697
+      ],
+      "areaAfter": [
+        412.68621151210425,
+        165.11332009660697
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.3125,
+      "baselinePairs": 2113,
+      "candidatePairs": 2114,
+      "newBeyondBaseline": 3,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        412.45214664189814,
+        166.06585633165088
+      ],
+      "areaAfter": [
+        412.45214664189814,
+        166.23532204721653
+      ],
+      "passing": false
+    },
+    {
+      "angle": 69.34375,
+      "baselinePairs": 2102,
+      "candidatePairs": 2102,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        411.4631550481145,
+        165.74673563446885
+      ],
+      "areaAfter": [
+        411.4631550481145,
+        165.74673563446885
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.375,
+      "baselinePairs": 2091,
+      "candidatePairs": 2087,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        414.9244031920077,
+        165.9248027066114
+      ],
+      "areaAfter": [
+        413.37900971692204,
+        165.00004695240995
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.40625,
+      "baselinePairs": 2083,
+      "candidatePairs": 2079,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        411.659688278573,
+        165.25221555924452
+      ],
+      "areaAfter": [
+        410.11429480348727,
+        164.32745980504313
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.4375,
+      "baselinePairs": 2065,
+      "candidatePairs": 2061,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        410.25294093255263,
+        164.4042784394137
+      ],
+      "areaAfter": [
+        408.70754745746706,
+        163.47952268521232
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.46875,
+      "baselinePairs": 2067,
+      "candidatePairs": 2061,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        410.366042965249,
+        164.26684823594928
+      ],
+      "areaAfter": [
+        408.8206494901633,
+        163.25735962396504
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.5,
+      "baselinePairs": 2058,
+      "candidatePairs": 2052,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        410.366042965249,
+        164.50230324307898
+      ],
+      "areaAfter": [
+        406.2910442211254,
+        163.57754748887754
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.53125,
+      "baselinePairs": 2045,
+      "candidatePairs": 2033,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        407.99768515953235,
+        166.2571549028848
+      ],
+      "areaAfter": [
+        402.7116096070823,
+        165.21658212856886
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.5625,
+      "baselinePairs": 2030,
+      "candidatePairs": 2026,
+      "newBeyondBaseline": 1,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        405.229632397888,
+        166.92274736100023
+      ],
+      "areaAfter": [
+        403.68423892280236,
+        165.99799160679882
+      ],
+      "passing": false
+    },
+    {
+      "angle": 69.59375,
+      "baselinePairs": 2031,
+      "candidatePairs": 2031,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        406.5524141936545,
+        165.33638495857033
+      ],
+      "areaAfter": [
+        406.5524141936545,
+        165.33638495857033
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.625,
+      "baselinePairs": 2013,
+      "candidatePairs": 2013,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        405.7483161200649,
+        164.30217060423175
+      ],
+      "areaAfter": [
+        405.7483161200649,
+        164.30217060423175
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.65625,
+      "baselinePairs": 1984,
+      "candidatePairs": 1984,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        400.1224177079558,
+        163.08937493281104
+      ],
+      "areaAfter": [
+        400.1224177079558,
+        163.08937493281104
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.6875,
+      "baselinePairs": 1973,
+      "candidatePairs": 1973,
+      "newBeyondBaseline": 1,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        400.1843633032621,
+        162.6803140358383
+      ],
+      "areaAfter": [
+        400.1843633032621,
+        162.6803140358383
+      ],
+      "passing": false
+    },
+    {
+      "angle": 69.71875,
+      "baselinePairs": 1967,
+      "candidatePairs": 1967,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        399.2714445609447,
+        162.67750737088008
+      ],
+      "areaAfter": [
+        399.2714445609447,
+        162.67750737088008
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.75,
+      "baselinePairs": 1955,
+      "candidatePairs": 1955,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        396.9394533829899,
+        162.07972764307846
+      ],
+      "areaAfter": [
+        396.9394533829899,
+        162.07972764307846
+      ],
+      "passing": true
+    }
+  ],
+  "allSampledPassed": false,
+  "releaseReady": false
+}
