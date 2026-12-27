@@ -57,7 +57,7 @@ code=code.replace(readyEnd,()=>'{ timeout: 240000 },\n  ).catch(async error=>{co
 
 const block=String.raw`
  await page.evaluate(()=>window.__qa.skipRender(true));
- const cases=[{name:"p90-e90",plane:90,angle:90,yaw:0,highlight:false},{name:"p90-e180",plane:90,angle:180,yaw:0,highlight:false},{name:"p90-e180-chest",plane:90,angle:180,yaw:0,highlight:true},{name:"p45-e180-chest",plane:45,angle:180,yaw:Math.PI/4,highlight:true},{name:"p0-e180-chest",plane:0,angle:180,yaw:0,highlight:true}],rows=[];
+ const cases=[{name:"front-p90-e30-chest",plane:90,angle:30,yaw:Math.PI,highlight:true},{name:"front-p90-e90-chest",plane:90,angle:90,yaw:Math.PI,highlight:true},{name:"front-p90-e180",plane:90,angle:180,yaw:Math.PI,highlight:false},{name:"front-p90-e180-chest",plane:90,angle:180,yaw:Math.PI,highlight:true},{name:"front-p45-e180-chest",plane:45,angle:180,yaw:Math.PI*3/4,highlight:true}],rows=[];
  for(const x of cases){
   const state=await page.evaluate(x=>{
    const by=id=>document.getElementById(id);
