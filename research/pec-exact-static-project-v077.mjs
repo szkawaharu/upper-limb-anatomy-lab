@@ -42,7 +42,7 @@ function shape(M,Q,base=null){
 function project(M,Q,steps,tether){
  const {P,F,fixed,edges,fa,V,center}=M,X=Float64Array.from(Q),G=new Float64Array(Q.length);
  function move(i,g,lambda,cap=.7){if(fixed[i])return;const d=mul(g,lambda),n=len(d),k=n>cap?cap/n:1;for(let j=0;j<3;j++)X[3*i+j]+=d[j]*k}
- function constrainVolume(){G.fill(0);let cur=0;for(let f=0;f<F.length;f+=3){const ids=[F[f],F[f+1],F[f+2]],a=sub(at(X,ids[0]),center),b=sub(at(X,ids[1]),center),c=sub(at(X,ids[2]),gs=[cross(b,c),cross(c,a),cross(a,b)];cur+=dot(a,gs[0])/6;
+ function constrainVolume(){G.fill(0);let cur=0;for(let f=0;f<F.length;f+=3){const ids=[F[f],F[f+1],F[f+2]],a=sub(at(X,ids[0]),center),b=sub(at(X,ids[1]),center),c=sub(at(X,ids[2]),center),gs=[cross(b,c),cross(c,a),cross(a,b)];cur+=dot(a,gs[0])/6;
   for(let k=0;k<3;k++){if(fixed[ids[k]])continue;for(let j=0;j<3;j++)G[3*ids[k]+j]+=gs[k][j]/6}}
  const r=cur/V,target=Math.max(.975,Math.min(1.025,r))*V,d=cur-target;if(Math.abs(d)<1e-10)return;let sum=0;for(const x of G)sum+=x*x;if(sum<1e-12)return;const lambda=-.55*d/sum;for(let i=0;i<M.n;i++)if(!fixed[i])move(i,at(G,i),lambda,.45);
  }
