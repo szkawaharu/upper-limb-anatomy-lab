@@ -1,0 +1,677 @@
+{
+  "scope": "Same exact native p90 lev/trap pair. Static original 90\u00b0 2752 source-relative intersections, candidate 1 2744, no new static pairs, area both nonworse. One-sided bridge 89.75\u201390. All eight individual intervals and mid/post checks pass, but actual new intersections at intermediate pose and continuous strict witness; reject bridge. Anatomical fixed owners unchanged; parent retained.",
+  "static": {
+    "scope": "Actual native exact 90-degree source triangle component separation constraints for both muscles. Original fixed owners and separate shape/volume/bone sample gates unchanged; exact new source surface area checked globally. Adds vectorized native sample keepout. No temporal claim. Static candidate only, not release.",
+    "levSHA": "92296ba263e7ec587351209f490702892447187a134503b234ebd18c6f1db192",
+    "trapSHA": "a3121a4d636e7e1ae2ba484a77064b8ca378c48bde95fa369ad8e22b56fc8f12",
+    "baseline": {
+      "newPairs": 2752,
+      "unresolved": 0,
+      "areaLev": 519.8721061694333,
+      "areaTrap": 213.49318357631697,
+      "newBeyondBaseline": 0
+    },
+    "sampledBaseline": [
+      {
+        "maxMm": 2.8195036902890007,
+        "over": 2299,
+        "deficit": 1814.3558029396113
+      },
+      {
+        "maxMm": 1.8953203881993244,
+        "over": 6764,
+        "deficit": 4138.631614315855
+      }
+    ],
+    "groups": 2096,
+    "eventLocked": 0,
+    "trials": [
+      {
+        "trust": 0.0125,
+        "groups": 1,
+        "pairs": [
+          [
+            15506,
+            52317
+          ]
+        ],
+        "targetArea": 2.379802321632852,
+        "potentialArea": [
+          2.29688920604327,
+          0.0
+        ],
+        "active": 33,
+        "keepout": {
+          "broad": 132670,
+          "considered": 4875,
+          "safeWithoutRows": 4791,
+          "hardRows": 278,
+          "unknown": 0
+        },
+        "temporalGuard": "Not attempted: exact static 90-degree endpoints only.",
+        "sampleGuard": {
+          "potential": 68,
+          "hardRows": 66
+        },
+        "lp": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "shape": {
+          "badArea": 0,
+          "badEdge": 0,
+          "volume": [
+            1.033111539629658,
+            1.0468465468215677
+          ]
+        },
+        "boneAffectedSamples": 150,
+        "exact": {
+          "newPairs": 2746,
+          "unresolved": 0,
+          "areaLev": 519.8721061694333,
+          "areaTrap": 213.3880275698765,
+          "newBeyondBaseline": 0
+        },
+        "targetRemaining": 1,
+        "maxMoveMm": 0.01784525198915608,
+        "outcome": "reject exact surface"
+      },
+      {
+        "trust": 0.0125,
+        "groups": 2,
+        "pairs": [
+          [
+            13799,
+            53359
+          ],
+          [
+            13799,
+            53423
+          ],
+          [
+            15506,
+            52317
+          ]
+        ],
+        "targetArea": 3.8950923006358096,
+        "potentialArea": [
+          3.4761381318755427,
+          0.0
+        ],
+        "active": 67,
+        "keepout": {
+          "broad": 132756,
+          "considered": 6520,
+          "safeWithoutRows": 6383,
+          "hardRows": 479,
+          "unknown": 0
+        },
+        "temporalGuard": "Not attempted: exact static 90-degree endpoints only.",
+        "sampleGuard": {
+          "potential": 307,
+          "hardRows": 303
+        },
+        "lp": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "shape": {
+          "badArea": 0,
+          "badEdge": 0,
+          "volume": [
+            1.0331112375743017,
+            1.0468465291703815
+          ]
+        },
+        "boneAffectedSamples": 297,
+        "exact": {
+          "newPairs": 2744,
+          "unresolved": 0,
+          "areaLev": 518.692857243601,
+          "areaTrap": 213.3880275698765,
+          "newBeyondBaseline": 0
+        },
+        "targetRemaining": 1,
+        "maxMoveMm": 0.01784525198915608,
+        "sampled": [
+          {
+            "maxMm": 2.8195036902890007,
+            "over": 2299,
+            "deficit": 1814.2423504719454
+          },
+          {
+            "maxMm": 1.8953203881993244,
+            "over": 6764,
+            "deficit": 4138.566724519839
+          }
+        ],
+        "outcome": "static candidate only",
+        "candidateSHA": "25043a90ac6f10b75f2dce53fc6b056cd825d8a494ebf44d3f79839505522da1"
+      },
+      {
+        "trust": 0.0125,
+        "groups": 4,
+        "pairs": [
+          [
+            12860,
+            54978
+          ],
+          [
+            13799,
+            53359
+          ],
+          [
+            13799,
+            53423
+          ],
+          [
+            15049,
+            46993
+          ],
+          [
+            15049,
+            46994
+          ],
+          [
+            15506,
+            52317
+          ]
+        ],
+        "targetArea": 7.8310191501185065,
+        "potentialArea": [
+          6.88194062682499,
+          0.0
+        ],
+        "active": 132,
+        "keepout": {
+          "broad": 133319,
+          "considered": 21665,
+          "safeWithoutRows": 21469,
+          "hardRows": 669,
+          "unknown": 0
+        },
+        "temporalGuard": "Not attempted: exact static 90-degree endpoints only.",
+        "sampleGuard": {
+          "potential": 563,
+          "hardRows": 544
+        },
+        "lp": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "shape": {
+          "badArea": 0,
+          "badEdge": 0,
+          "volume": [
+            1.0331085343799487,
+            1.0468466811212431
+          ]
+        },
+        "boneAffectedSamples": 590,
+        "exact": {
+          "newPairs": 2744,
+          "unresolved": 0,
+          "areaLev": 518.692857243601,
+          "areaTrap": 213.3880275698765,
+          "newBeyondBaseline": 0
+        },
+        "targetRemaining": 4,
+        "maxMoveMm": 0.01943290099439804,
+        "sampled": [
+          {
+            "maxMm": 2.8195036902890007,
+            "over": 2299,
+            "deficit": 1814.2409762084983
+          },
+          {
+            "maxMm": 1.8953203881993244,
+            "over": 6764,
+            "deficit": 4138.519019814202
+          }
+        ],
+        "outcome": "static candidate only",
+        "candidateSHA": "10498ba4aaf3782cf5da9ea684a7c3a775f9a7f44ffef1973519d9a5e3105429"
+      },
+      {
+        "trust": 0.0125,
+        "groups": 8,
+        "pairs": [
+          [
+            10577,
+            73805
+          ],
+          [
+            12711,
+            65375
+          ],
+          [
+            12860,
+            54978
+          ],
+          [
+            13799,
+            53359
+          ],
+          [
+            13799,
+            53423
+          ],
+          [
+            13918,
+            51098
+          ],
+          [
+            13918,
+            51195
+          ],
+          [
+            13918,
+            51227
+          ],
+          [
+            13918,
+            51459
+          ],
+          [
+            15049,
+            46993
+          ],
+          [
+            15049,
+            46994
+          ],
+          [
+            15494,
+            52734
+          ],
+          [
+            15494,
+            52761
+          ],
+          [
+            15506,
+            52317
+          ]
+        ],
+        "targetArea": 14.941922853603113,
+        "potentialArea": [
+          13.270690552727878,
+          0.0
+        ],
+        "active": 282,
+        "keepout": {
+          "broad": 134225,
+          "considered": 40038,
+          "safeWithoutRows": 39699,
+          "hardRows": 1144,
+          "unknown": 0
+        },
+        "temporalGuard": "Not attempted: exact static 90-degree endpoints only.",
+        "sampleGuard": {
+          "potential": 1052,
+          "hardRows": 1026
+        },
+        "lp": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "shape": {
+          "badArea": 0,
+          "badEdge": 0,
+          "volume": [
+            1.033098680200892,
+            1.0468466488514914
+          ]
+        },
+        "boneAffectedSamples": 1271,
+        "exact": {
+          "newPairs": 2738,
+          "unresolved": 0,
+          "areaLev": 518.692857243601,
+          "areaTrap": 213.27870614216397,
+          "newBeyondBaseline": 0
+        },
+        "targetRemaining": 10,
+        "maxMoveMm": 0.021651360084450472,
+        "sampled": [
+          {
+            "maxMm": 2.8195036902890007,
+            "over": 2299,
+            "deficit": 1814.0227935114601
+          },
+          {
+            "maxMm": 1.8953203881993244,
+            "over": 6764,
+            "deficit": 4137.861034198632
+          }
+        ],
+        "outcome": "static candidate only",
+        "candidateSHA": "4cd713143af59e48f0eb3200e4173a24ac83ed54a19a8f91a04dfe71982bd124"
+      }
+    ],
+    "accepted": 3
+  },
+  "bridge": {
+    "scope": "Research-only same-pose direct pair correction tapered to exactly zero\nat bounding native knots. Both accepted parent charts remain untouched.\nLocal slice only, no product integration before continuous checks.",
+    "staticCandidateSHA": "25043a90ac6f10b75f2dce53fc6b056cd825d8a494ebf44d3f79839505522da1",
+    "rows": [
+      {
+        "key": "lev",
+        "sourceSHA": "92296ba263e7ec587351209f490702892447187a134503b234ebd18c6f1db192",
+        "parentSliceSHA": "6cdda9f84644c9154621ee4165e7381db4acdf2e4f2344c0f396fb28e7092604",
+        "candidateSHA": "d8714e06d2ca89f7059660b2c4c503cedd39ca5bc51592071cf4bcad170347e7",
+        "changedVertices": 11,
+        "changedFaces": 48,
+        "angles": [
+          89.75,
+          89.875,
+          90.0
+        ],
+        "exactStart": true,
+        "exactTargetBits": true
+      },
+      {
+        "key": "trap",
+        "sourceSHA": "a3121a4d636e7e1ae2ba484a77064b8ca378c48bde95fa369ad8e22b56fc8f12",
+        "parentSliceSHA": "a7dadda81159d4532d99e264013e87409c9ba070e5cfd5b4288853ad19a24481",
+        "candidateSHA": "e52303f303172bef1c14ed8608e2c2df786a0bb8491c4afb63ae5f23692ab71b",
+        "changedVertices": 8,
+        "changedFaces": 37,
+        "angles": [
+          89.75,
+          89.78125,
+          89.8125,
+          89.84375,
+          89.875,
+          89.90625,
+          89.9375,
+          89.96875,
+          90.0
+        ],
+        "exactStart": true,
+        "exactTargetBits": true
+      }
+    ]
+  },
+  "proofs": [
+    {
+      "kind": "lev-shape-volume-localbound.json",
+      "sourceSHA": "d8714e06d2ca89f7059660b2c4c503cedd39ca5bc51592071cf4bcad170347e7",
+      "proofSHA": "ba7f44ee453e38fadcd35ef16f7823f1efb182917cad47840d551d1dda4599c0",
+      "passing": true
+    },
+    {
+      "kind": "lev-fast2-grouped-self-0-8-4.json",
+      "sourceSHA": "d8714e06d2ca89f7059660b2c4c503cedd39ca5bc51592071cf4bcad170347e7",
+      "proofSHA": "1d179c6288eb339fd193ac7bd10c53aa02f0d41c47a6914407602a92b4de5623",
+      "passing": true
+    },
+    {
+      "kind": "lev-grouped-continuous-0-8-20-clavicle.json",
+      "sourceSHA": "d8714e06d2ca89f7059660b2c4c503cedd39ca5bc51592071cf4bcad170347e7",
+      "proofSHA": "e7c1384eb7f56fcde0506ceb143e04332bd0cc98da29eb464fae382f927c2d3e",
+      "passing": true
+    },
+    {
+      "kind": "trap-shape-volume-localbound.json",
+      "sourceSHA": "e52303f303172bef1c14ed8608e2c2df786a0bb8491c4afb63ae5f23692ab71b",
+      "proofSHA": "a3c18483b86d71f05aa5921fbcaf9e12ab5b0959bc1a37ee8bd7582d9c1c2ea9",
+      "passing": true
+    },
+    {
+      "kind": "trap-fast2-grouped-self-0-8-4.json",
+      "sourceSHA": "e52303f303172bef1c14ed8608e2c2df786a0bb8491c4afb63ae5f23692ab71b",
+      "proofSHA": "d4e1774f730b02da084461e16410ddaedb5816427bcaedd84a491810ab2175d7",
+      "passing": true
+    },
+    {
+      "kind": "trap-grouped-continuous-0-8-23-clavicle.json",
+      "sourceSHA": "e52303f303172bef1c14ed8608e2c2df786a0bb8491c4afb63ae5f23692ab71b",
+      "proofSHA": "05fc13cea7226c93ed4c10569cc2a4ee793dd77d92bdae01eb1864c88c6fb9ec",
+      "passing": true
+    }
+  ],
+  "neighborAllPassed": true,
+  "sampled": {
+    "scope": "Exact native same-pose source-relative whole surface static intersections, sampled every native 1/32 degree from89.75\u201390. Not continuous mutual proof.",
+    "parents": [
+      "6cdda9f84644c9154621ee4165e7381db4acdf2e4f2344c0f396fb28e7092604",
+      "a7dadda81159d4532d99e264013e87409c9ba070e5cfd5b4288853ad19a24481"
+    ],
+    "candidates": [
+      "d8714e06d2ca89f7059660b2c4c503cedd39ca5bc51592071cf4bcad170347e7",
+      "e52303f303172bef1c14ed8608e2c2df786a0bb8491c4afb63ae5f23692ab71b"
+    ],
+    "rows": [
+      {
+        "angle": 89.75,
+        "baselinePairs": 2740,
+        "candidatePairs": 2740,
+        "newBeyondBaseline": 0,
+        "sourceUnresolved": 0,
+        "beforeUnresolved": 0,
+        "afterUnresolved": 0,
+        "areaBefore": [
+          519.6566473710452,
+          213.2720530822778
+        ],
+        "areaAfter": [
+          519.6566473710452,
+          213.2720530822778
+        ],
+        "passing": true
+      },
+      {
+        "angle": 89.78125,
+        "baselinePairs": 2737,
+        "candidatePairs": 2737,
+        "newBeyondBaseline": 0,
+        "sourceUnresolved": 0,
+        "beforeUnresolved": 0,
+        "afterUnresolved": 0,
+        "areaBefore": [
+          518.2650826704862,
+          213.5225177157573
+        ],
+        "areaAfter": [
+          518.2650826704862,
+          213.5225177157573
+        ],
+        "passing": true
+      },
+      {
+        "angle": 89.8125,
+        "baselinePairs": 2744,
+        "candidatePairs": 2744,
+        "newBeyondBaseline": 0,
+        "sourceUnresolved": 0,
+        "beforeUnresolved": 0,
+        "afterUnresolved": 0,
+        "areaBefore": [
+          518.9978655998884,
+          213.54670072772305
+        ],
+        "areaAfter": [
+          518.9978655998884,
+          213.54670072772305
+        ],
+        "passing": true
+      },
+      {
+        "angle": 89.84375,
+        "baselinePairs": 2747,
+        "candidatePairs": 2747,
+        "newBeyondBaseline": 0,
+        "sourceUnresolved": 0,
+        "beforeUnresolved": 0,
+        "afterUnresolved": 0,
+        "areaBefore": [
+          518.9978655998884,
+          213.54670072772305
+        ],
+        "areaAfter": [
+          518.9978655998884,
+          213.54670072772305
+        ],
+        "passing": true
+      },
+      {
+        "angle": 89.875,
+        "baselinePairs": 2750,
+        "candidatePairs": 2750,
+        "newBeyondBaseline": 0,
+        "sourceUnresolved": 0,
+        "beforeUnresolved": 0,
+        "afterUnresolved": 0,
+        "areaBefore": [
+          517.857386273037,
+          213.8875661212412
+        ],
+        "areaAfter": [
+          517.857386273037,
+          213.8875661212412
+        ],
+        "passing": true
+      },
+      {
+        "angle": 89.90625,
+        "baselinePairs": 2755,
+        "candidatePairs": 2755,
+        "newBeyondBaseline": 2,
+        "sourceUnresolved": 0,
+        "beforeUnresolved": 0,
+        "afterUnresolved": 0,
+        "areaBefore": [
+          519.8721061694333,
+          213.31342543212742
+        ],
+        "areaAfter": [
+          518.692857243601,
+          213.31342543212742
+        ],
+        "passing": false
+      },
+      {
+        "angle": 89.9375,
+        "baselinePairs": 2755,
+        "candidatePairs": 2753,
+        "newBeyondBaseline": 0,
+        "sourceUnresolved": 0,
+        "beforeUnresolved": 0,
+        "afterUnresolved": 0,
+        "areaBefore": [
+          519.8721061694333,
+          213.31342543212742
+        ],
+        "areaAfter": [
+          518.692857243601,
+          213.31342543212742
+        ],
+        "passing": true
+      },
+      {
+        "angle": 89.96875,
+        "baselinePairs": 2754,
+        "candidatePairs": 2748,
+        "newBeyondBaseline": 2,
+        "sourceUnresolved": 0,
+        "beforeUnresolved": 0,
+        "afterUnresolved": 0,
+        "areaBefore": [
+          519.8721061694333,
+          213.45041438233307
+        ],
+        "areaAfter": [
+          518.692857243601,
+          213.34525837589257
+        ],
+        "passing": false
+      },
+      {
+        "angle": 90.0,
+        "baselinePairs": 2752,
+        "candidatePairs": 2744,
+        "newBeyondBaseline": 0,
+        "sourceUnresolved": 0,
+        "beforeUnresolved": 0,
+        "afterUnresolved": 0,
+        "areaBefore": [
+          519.8721061694333,
+          213.49318357631697
+        ],
+        "areaAfter": [
+          518.692857243601,
+          213.3880275698765
+        ],
+        "passing": true
+      }
+    ],
+    "allSampledPassed": false,
+    "releaseReady": false
+  },
+  "continuous": {
+    "intervals": 8,
+    "allPassed": false,
+    "unresolved": 4203,
+    "uniquePairs": 6,
+    "strictNewSampleWitnesses": 4194,
+    "strictNewUniquePairs": 4,
+    "proofSHA": "9c21dd68bfea2c706a5b41897d75b982895d5aad01d5514efe1ff32600f6d7e8",
+    "witnessSHA": "65f9370b6d806a09e80a71af4fdbc3fafec50aa66ddc677eb1ee6921fd76222c"
+  },
+  "lockDiagnostic": {
+    "shiftedCandidateSHA": [
+      "d8714e06d2ca89f7059660b2c4c503cedd39ca5bc51592071cf4bcad170347e7",
+      "e52303f303172bef1c14ed8608e2c2df786a0bb8491c4afb63ae5f23692ab71b"
+    ],
+    "unresolvedCount": 4203,
+    "pairIds": [
+      [
+        14360,
+        51547
+      ],
+      [
+        14372,
+        51957
+      ],
+      [
+        14932,
+        51892
+      ],
+      [
+        14932,
+        51945
+      ],
+      [
+        14956,
+        51891
+      ],
+      [
+        14977,
+        51891
+      ]
+    ],
+    "levLocked": [
+      7032,
+      7248,
+      7254,
+      7256,
+      7257,
+      7258,
+      7262,
+      7519,
+      7544,
+      7550
+    ],
+    "trapLocked": [
+      7313,
+      7314,
+      7756,
+      27363,
+      58626,
+      58629,
+      58643,
+      60874,
+      60875,
+      61211
+    ],
+    "levChangedLocked": [
+      7258,
+      7519,
+      7544,
+      7550
+    ],
+    "trapChangedLocked": [],
+    "scope": "Diagnostic event trajectory locking cohort; never redefine anatomical fixed classes, no adoption of failed bridge."
+  },
+  "releaseReady": false
+}
