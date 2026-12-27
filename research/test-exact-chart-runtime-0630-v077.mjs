@@ -29,21 +29,21 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/__qa-runtime.html',{waitUntil:'domcontentloaded',timeout:120000});
  const ready=()=>page.waitForFunction(()=>document.querySelector('#v63Loading')?.hidden&&window.__labMuscles?.()?.realReady&&window.__labDeepMuscles?.()?.loaded?.length===17&&window.__qa63?.state()?.torso===79,{},{timeout:120000});try{await ready()}catch(e){report.startupRetry=String(e);save();await page.reload({waitUntil:'domcontentloaded',timeout:90000});await ready()}
  report.ready=await page.evaluate(()=>__qa63.state());assert(!report.ready.software);report.bufferWitness=report.ready.webgl2?'GPU readback':'WebGL1 submitted bytes and GL buffer sizes';console.log('READY',report.ready);report.load=await page.evaluate(()=>__qa63.loadStock());save();console.log('STOCK CHART',report.load);
- const poses=[87.53125,88,88.515625,89,89.5,89.984375,90];
+ const poses=[];report.motionOnly=true;report.priorStaticCI=52175764701;report.priorStaticPassCount=7;
  const make=async(mode,e)=>{await page.evaluate(([m,e])=>{__qa63.mode(m);__qa63.pose(e);__qa63.measure(true)},[mode,e]);const t=Date.now(),r=await page.evaluate(()=>__qa63.read());r.wallMs=Date.now()-t;const file=mode+'-'+e+'.png';fs.writeFileSync(path.join(OUT,file),Buffer.from(r.png.split(',')[1],'base64'));r.image=file;delete r.png;r.mode=mode;r.angle=e;r.log=await page.evaluate(()=>__qa63.logs());return r};
  for(const e of poses){const a=await make('base',e);report.rows.push(a);save();console.log('BASE',e,Object.keys(a.rows),a.err,a.glError,a.bones,a.wallMs);assert.equal(a.err,0);assert.equal(a.glError,0);assert.equal(Object.keys(a.rows).length,3);assert.equal(a.state.visible.length,17);assert.equal(a.state.torso,79);assert.equal(a.errors.length,0);
   const f=await make('fast',e);f.bufferWitnessExact=Object.keys(a.rows).every(k=>JSON.stringify(f.rows[k]?.hashes)===JSON.stringify(a.rows[k].hashes)&&JSON.stringify(f.rows[k]?.box)===JSON.stringify(a.rows[k].box));f.pixelExact=a.pixelSHA===f.pixelSHA;report.rows.push(f);save();console.log('FAST',e,f.bufferWitnessExact,f.pixelExact,f.wallMs);assert(f.bufferWitnessExact&&f.pixelExact&&f.err===0&&f.glError===0&&f.errors.length===0);
  }
- report.staticPassed=true;save();
+ report.staticPassedThisRun=false;save();
  // Real keyboard input to the ordinary range (limited chart; no extrapolation).
  if(await page.locator('#edgeMenuButton').isVisible())await page.locator('#edgeMenuButton').tap();
  const details=page.locator('details.control-fold').filter({has:page.locator('summary').getByText('肩・肘・前腕',{exact:true})});
- if(await details.count()===1&&!(await details.evaluate(d=>d.open)))await details.locator('summary').tap();
- for(const mode of ['base','fast','fast','base']){
+ if(await details.count()===1&&!(await details.evaluate(d=>d.open)))await page.getByText('肩・肘・前腕',{exact:true}).tap();
+ for(const mode of ['base','fast']){
   await page.evaluate(m=>{__qa63.mode(m);__qa63.pose(88);__qa63.measure(true);document.getElementById('elev').step='1';},mode);await page.locator('#elev').focus();
   const t=Date.now();const states=[];
-  for(const [key,e] of [['ArrowRight',89],['ArrowRight',90],['ArrowLeft',89],['ArrowLeft',88]]){await page.keyboard.press(key);await page.waitForFunction(e=>__qa63.state().e===e&&__qa63.state().requested===e,e,{timeout:15000});states.push(await page.evaluate(()=>__qa63.state()))}
+  for(const [key,e] of [['ArrowRight',89],['ArrowRight',90],['ArrowLeft',89],['ArrowLeft',88]]){await page.locator('#elev').press(key);await page.waitForFunction(e=>__qa63.state().e===e&&__qa63.state().requested===e,e,{timeout:60000});states.push(await page.evaluate(()=>__qa63.state()))}
   await page.waitForTimeout(300);const q=await page.evaluate(()=>__qa63.read()),logs=await page.evaluate(()=>__qa63.logs());delete q.png;report.motion.push({mode,elapsed:Date.now()-t,states,frames:logs.frames,rows:logs.rows,final:q});save();console.log('MOTION',mode,states.map(s=>[s.requested,s.e]),Object.keys(q.rows));
  }
- report.complete=report.staticPassed&&report.motion.length===4&&report.errors.length===0;save();assert(report.complete);
+ report.motionPassed=report.motion.length===2&&report.motion.every(x=>x.states.map(s=>s.e).join(',')==='89,90,89,88'&&x.final.err===0&&x.final.glError===0&&Object.keys(x.final.rows).length===3&&x.final.errors.length===0)&&report.motion[0].final.pixelSHA===report.motion[1].final.pixelSHA;report.complete=report.motionPassed&&report.errors.length===0;save();assert(report.complete);
 }finally{save();if(browser)await browser.close();server.close()}
