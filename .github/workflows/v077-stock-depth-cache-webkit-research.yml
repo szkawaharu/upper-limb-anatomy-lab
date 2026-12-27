@@ -26,5 +26,5 @@ jobs:
           npm ci
           npx playwright install --with-deps webkit
           echo "CHROME_PATH=$(node --input-type=module -e "import {webkit} from 'playwright'; console.log(webkit.executablePath())")" >> "$GITHUB_ENV"
-      - run: node research/prefetch-atlas-git-v077.mjs
+      - run: node research/prefetch-depth-cache-atlas-git-v077.mjs
       - run: node research/test-stock-depth-cache-webkit-v077.mjs
