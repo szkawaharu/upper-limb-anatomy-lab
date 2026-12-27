@@ -12,6 +12,7 @@ qa63FastGeometry=function(d){qa63Record=true;try{return qa63FastImpl(d)}finally{
 `;
 const oldRead='gl.getBufferSubData(target,0,x);';assert(hook.includes(oldRead));
 hook=hook.replace(oldRead,"if(typeof gl.getBufferSubData==='function')gl.getBufferSubData(target,0,x);else{const bytes=qa63Uploads.get(buffer);if(!bytes||bytes.length!==x.length)throw Error('upload witness missing');x.set(bytes)}");
+hook=hook.replace("v56ChooseSide('left');$('v56Both').checked=true;","v56ChooseSide('left');$('v56Both').checked=true;$('v56Back').checked=true;for(const s of V60_ALL)$(s.id).checked=true;");
 hook+=track+'\n'+fs.readFileSync('research/stock-browser-hook-0630-v077.js','utf8');
 const html=original.slice(0,at)+hook+'\n'+original.slice(at);
 const atlasExpected=new Map();for(const m of original.matchAll(/"file":"([^"]+\.stl)".{0,180}?"sha":"([0-9a-f]{40})"/g))atlasExpected.set(m[1],m[2]);
