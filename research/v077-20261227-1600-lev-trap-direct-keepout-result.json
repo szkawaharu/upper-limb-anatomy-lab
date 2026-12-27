@@ -1,0 +1,180 @@
+{
+  "scope": "Actual native exact 69.5-degree source triangle component separation constraints for both muscles. Original fixed owners and separate shape/volume/bone sample gates unchanged; exact new source surface area checked globally. Static only, not release.",
+  "levSHA": "ccf159361d18627e953a63440eea030f8ab8f3291363188636df0e1a9219dfc6",
+  "trapSHA": "a3121a4d636e7e1ae2ba484a77064b8ca378c48bde95fa369ad8e22b56fc8f12",
+  "baseline": {
+    "newPairs": 2058,
+    "unresolved": 0,
+    "areaLev": 410.366042965249,
+    "areaTrap": 164.50230324307898,
+    "newBeyondBaseline": 0
+  },
+  "sampledBaseline": [
+    {
+      "maxMm": 4.925613888772256,
+      "over": 2227,
+      "deficit": 3308.0225572169966
+    },
+    {
+      "maxMm": 1.9793332228636271,
+      "over": 4951,
+      "deficit": 3301.820327605533
+    }
+  ],
+  "groups": 1583,
+  "trials": [
+    {
+      "trust": 0.0125,
+      "groups": 4,
+      "targetArea": 8.489244645922538,
+      "potentialArea": [
+        6.310854340211111,
+        0.9247557542014115
+      ],
+      "active": 136,
+      "keepout": {
+        "broad": 100736,
+        "considered": 10103,
+        "safeWithoutRows": 9947,
+        "hardRows": 497,
+        "unknown": 0
+      },
+      "lp": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "shape": {
+        "badArea": 0,
+        "badEdge": 0,
+        "volume": [
+          1.0310467814486717,
+          1.0490000058335487
+        ]
+      },
+      "boneAffectedSamples": 589,
+      "exact": {
+        "newPairs": 2050,
+        "unresolved": 0,
+        "areaLev": 406.2910442211254,
+        "areaTrap": 163.46173046876305,
+        "newBeyondBaseline": 0
+      },
+      "targetRemaining": 3,
+      "maxMoveMm": 0.011247020583969203,
+      "sampled": [
+        {
+          "maxMm": 4.925613888772256,
+          "over": 2227,
+          "deficit": 3308.0584054256956
+        },
+        {
+          "maxMm": 1.9793332228636271,
+          "over": 4951,
+          "deficit": 3302.0550884552595
+        }
+      ],
+      "outcome": "reject sample worst/total",
+      "pairCount": 9
+    },
+    {
+      "trust": 0.0125,
+      "groups": 8,
+      "targetArea": 13.722808884326932,
+      "potentialArea": [
+        10.063374881865379,
+        1.2603374203783675
+      ],
+      "active": 259,
+      "keepout": {
+        "broad": 101150,
+        "considered": 18319,
+        "safeWithoutRows": 18025,
+        "hardRows": 966,
+        "unknown": 0
+      },
+      "lp": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "shape": {
+        "badArea": 0,
+        "badEdge": 0,
+        "volume": [
+          1.0310431203691806,
+          1.048999911862736
+        ]
+      },
+      "boneAffectedSamples": 1133,
+      "exact": {
+        "newPairs": 2050,
+        "unresolved": 0,
+        "areaLev": 406.2910442211254,
+        "areaTrap": 163.46173046876305,
+        "newBeyondBaseline": 0
+      },
+      "targetRemaining": 8,
+      "maxMoveMm": 0.01685344413358902,
+      "sampled": [
+        {
+          "maxMm": 4.925613888772256,
+          "over": 2227,
+          "deficit": 3308.042286539479
+        },
+        {
+          "maxMm": 1.9793332228636271,
+          "over": 4951,
+          "deficit": 3302.0513909659794
+        }
+      ],
+      "outcome": "reject sample worst/total",
+      "pairCount": 14
+    },
+    {
+      "trust": 0.0125,
+      "groups": 16,
+      "targetArea": 24.53396030022622,
+      "potentialArea": [
+        16.09522371064042,
+        1.850078081503595
+      ],
+      "active": 492,
+      "keepout": {
+        "broad": 102108,
+        "considered": 38756,
+        "safeWithoutRows": 38232,
+        "hardRows": 1670,
+        "unknown": 0
+      },
+      "lp": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "shape": {
+        "badArea": 0,
+        "badEdge": 0,
+        "volume": [
+          1.031042692776245,
+          1.0489999307068472
+        ]
+      },
+      "boneAffectedSamples": 2180,
+      "exact": {
+        "newPairs": 2050,
+        "unresolved": 0,
+        "areaLev": 406.2910442211254,
+        "areaTrap": 163.46173046876305,
+        "newBeyondBaseline": 0
+      },
+      "targetRemaining": 18,
+      "maxMoveMm": 0.01797297502508706,
+      "sampled": [
+        {
+          "maxMm": 4.925613888772256,
+          "over": 2227,
+          "deficit": 3308.043627224243
+        },
+        {
+          "maxMm": 1.9793332228636271,
+          "over": 4952,
+          "deficit": 3302.1784275744017
+        }
+      ],
+      "outcome": "reject sample worst/total",
+      "pairCount": 24
+    }
+  ],
+  "accepted": 0,
+  "rawReceiptSHA": "85e521b8667919127211ba550ca56e78674d40225520feec0d80c1d958218352",
+  "result": "All 3 trust .0125 batch trials finished and rejected. Hard separation constraints on initially separated potential pairs eliminate new crossing pairs in tested candidates. Several improved exact crossing areas on both muscles but sampled mutual penetration total slightly worsened. Higher-trust work stopped to test direct nonworsening sample constraints; no acceptance or qualified chart change."
+}
