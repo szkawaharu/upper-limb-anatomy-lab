@@ -11,6 +11,8 @@ on:
       - research/derive-material-face-view-v077.mjs
       - research/render-lat-humerus-source-sections-v077.mjs
       - research/read-pinned-lat-atlas-v077.mjs
+      - research/exact-source-grid-ownership-v077.mjs
+      - research/test-lat-exact-grid-identity-v077.mjs
       - .github/workflows/v077-source-seam-gate-research.yml
 permissions:
   contents: read
@@ -29,3 +31,4 @@ jobs:
       - run: node --max-old-space-size=4096 research/test-lat-source-proximity-v077.mjs
       - run: node --max-old-space-size=4096 research/render-lat-humerus-source-sections-v077.mjs
       - run: node --max-old-space-size=4096 research/test-lat-source-bone-contact-v077.mjs
+      - run: node --max-old-space-size=4096 research/test-lat-exact-grid-identity-v077.mjs
