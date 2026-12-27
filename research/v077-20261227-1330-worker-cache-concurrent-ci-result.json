@@ -1,0 +1,120 @@
+{
+  "scope": "Actual normal mobile-emulated WebKit dedicated worker, one worker and nine overlapping requests, generated exact 64KiB raw payload; proves request identity, integrity, cancellation and fallback only. No app gesture or actual geometry performance.",
+  "rawBytes": 65536,
+  "packedBytes": 16480,
+  "requests": [
+    "/asset-slow-cancel",
+    "/asset-invalid",
+    "/asset-cold",
+    "/asset-cold-other",
+    "/asset-cache-corrupt",
+    "/asset-hang-recover"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "expected": "warm",
+      "exact": true,
+      "wallMs": 22,
+      "cacheFault": null,
+      "fromCache": true,
+      "cacheInvalid": false,
+      "cancelled": false,
+      "error": null
+    },
+    {
+      "id": 2,
+      "expected": "warm",
+      "exact": true,
+      "wallMs": 24,
+      "cacheFault": null,
+      "fromCache": true,
+      "cacheInvalid": false,
+      "cancelled": false,
+      "error": null
+    },
+    {
+      "id": 7,
+      "expected": "invalid",
+      "exact": false,
+      "wallMs": 24,
+      "cacheFault": null,
+      "fromCache": false,
+      "cacheInvalid": false,
+      "cancelled": false,
+      "error": "Error: packed asset integrity synthetic-concurrent-exact"
+    },
+    {
+      "id": 5,
+      "expected": "cancel",
+      "exact": false,
+      "wallMs": 29,
+      "cacheFault": null,
+      "fromCache": false,
+      "cacheInvalid": false,
+      "cancelled": true,
+      "error": null
+    },
+    {
+      "id": 6,
+      "expected": "cancel",
+      "exact": false,
+      "wallMs": 29,
+      "cacheFault": null,
+      "fromCache": false,
+      "cacheInvalid": false,
+      "cancelled": true,
+      "error": null
+    },
+    {
+      "id": 8,
+      "expected": "cold",
+      "exact": true,
+      "wallMs": 30,
+      "cacheFault": null,
+      "fromCache": false,
+      "cacheInvalid": false,
+      "cancelled": false,
+      "error": null
+    },
+    {
+      "id": 9,
+      "expected": "cold",
+      "exact": true,
+      "wallMs": 32,
+      "cacheFault": null,
+      "fromCache": false,
+      "cacheInvalid": false,
+      "cancelled": false,
+      "error": null
+    },
+    {
+      "id": 3,
+      "expected": "corrupt",
+      "exact": true,
+      "wallMs": 34,
+      "cacheFault": null,
+      "fromCache": false,
+      "cacheInvalid": true,
+      "cancelled": false,
+      "error": null
+    },
+    {
+      "id": 4,
+      "expected": "timeout",
+      "exact": true,
+      "wallMs": 314,
+      "cacheFault": "read-timeout",
+      "fromCache": false,
+      "cacheInvalid": false,
+      "cancelled": false,
+      "error": null
+    }
+  ],
+  "pass": true,
+  "physicalDevice": false,
+  "releaseReady": false,
+  "runId": 52058764094,
+  "head": "fd06b41175e90ceabc8d0e800b19afd2536779f3",
+  "conclusion": "success"
+}
