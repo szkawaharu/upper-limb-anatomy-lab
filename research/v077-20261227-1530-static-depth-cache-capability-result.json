@@ -1,0 +1,79 @@
+{
+  "caps": {
+    "webgl1": true,
+    "depthTexture": false,
+    "fragDepth": true,
+    "webgl1Antialias": true,
+    "webgl2": true,
+    "maxSamples": 4,
+    "colorSamples": {
+      "0": 4
+    },
+    "depthSamples": {
+      "0": 4
+    }
+  },
+  "available": true,
+  "rows": [
+    {
+      "samples": 0,
+      "copyErrors": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "comparisons": [
+        {
+          "pose": 0,
+          "different": 0,
+          "max": 0,
+          "bytes": 262144
+        },
+        {
+          "pose": 1,
+          "different": 0,
+          "max": 0,
+          "bytes": 262144
+        },
+        {
+          "pose": 2,
+          "different": 0,
+          "max": 0,
+          "bytes": 262144
+        },
+        {
+          "pose": 3,
+          "different": 0,
+          "max": 0,
+          "bytes": 262144
+        },
+        {
+          "pose": 4,
+          "different": 0,
+          "max": 0,
+          "bytes": 262144
+        }
+      ],
+      "allExact": true,
+      "depthOmissionMismatchBytes": 26751
+    },
+    {
+      "samples": 4,
+      "copyErrors": [
+        1282,
+        1282,
+        1282,
+        1282,
+        1282
+      ],
+      "comparisons": [],
+      "allExact": false,
+      "depthOmissionMismatchBytes": null
+    }
+  ],
+  "releaseReady": false,
+  "scope": "Synthetic overlapping polygons in actual iPhone-profile WebKit WebGL2 framebuffer. Not anatomy app, not physical device; exact within same framebuffer path only.",
+  "result": "Ordinary WebKit test has WebGL1 but no WEBGL_depth_texture; EXT_frag_depth available. WebGL2 single-sample color+depth blit reused static opaque triangles with exact all 5 output buffers; omitting depth changes 26,751 bytes. Four-sample color+depth copy returns GL_INVALID_OPERATION (1282) on all 5; no multisample reuse acceptance. This only establishes a constrained renderer capability, not anatomy performance or physical device."
+}
