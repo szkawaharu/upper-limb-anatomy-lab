@@ -1,0 +1,168 @@
+{
+  "scope": "Exact native p90 individual levator extension, no source topology or fixed owner changes. Shape/total volume, self and all swept-AABB-overlapping bones; no all-muscle/local material/device acceptance.",
+  "originalQualified": {
+    "angle": 65.5,
+    "SHA": "764ac301787be249d872ae102bd1a1bb8aabb7ef5cedfef2245e1c167721d44a"
+  },
+  "coverage": [
+    {
+      "chartSHA": "2e05d9b2a4bfe0fc1a4c7eee1a53121b23682ea9f93ed9426d1ed330deef8c78",
+      "angles": [
+        65.5,
+        67.75
+      ],
+      "intervals": 72,
+      "counts": {
+        "shape": 72,
+        "self": 72,
+        "bone": 72
+      },
+      "allPassed": true,
+      "proofs": [
+        {
+          "kind": "shape",
+          "chartSHA": "0b7e9a8c0a3ac350fbd6045f3f9b18b8c9e40a5b49983459d106594822fa6e54",
+          "proofSHA": "944120d90994ee8bf254e727de1b01ff351b5d7564d3957c568615a6e32ccf49",
+          "proofName": "1500-levK-first-snapshot-shape-volume.json",
+          "covered": 48
+        },
+        {
+          "kind": "self",
+          "chartSHA": "0b7e9a8c0a3ac350fbd6045f3f9b18b8c9e40a5b49983459d106594822fa6e54",
+          "proofSHA": "ecd05e974e2ea1a338cef14bd8caf4425e341f1400ef6cfe4d2df045c154b9ec",
+          "proofName": "1500-levK-first-snapshot-fast2-grouped-self-2096-2144-4.json",
+          "covered": 48
+        },
+        {
+          "kind": "bone",
+          "chartSHA": "0b7e9a8c0a3ac350fbd6045f3f9b18b8c9e40a5b49983459d106594822fa6e54",
+          "proofSHA": "ab290315313720ca58872193320960065fdd67882c5ee5e112285dd8df03077a",
+          "proofName": "1500-levK-first-snapshot-grouped-continuous-2096-2144-19-clavicle.json",
+          "covered": 48
+        },
+        {
+          "kind": "shape",
+          "chartSHA": "4378b50acdf08d5a0689cda1a903eec57395b09ecd0f2fd677be4691c35e40f1",
+          "proofSHA": "f5ae430c5452b465e1a04811b93cce673afa1df5c41a551ed93f0745482d6775",
+          "proofName": "1500-levK-final-snapshot-shape-volume.json",
+          "covered": 24
+        },
+        {
+          "kind": "self",
+          "chartSHA": "4378b50acdf08d5a0689cda1a903eec57395b09ecd0f2fd677be4691c35e40f1",
+          "proofSHA": "2ff3a3c918685599892e93223ebf6b8f74b190a7393e4eed71c487a95429ec70",
+          "proofName": "1500-levK-final-snapshot-fast2-grouped-self-2144-2224-4.json",
+          "covered": 24
+        },
+        {
+          "kind": "bone",
+          "chartSHA": "4378b50acdf08d5a0689cda1a903eec57395b09ecd0f2fd677be4691c35e40f1",
+          "proofSHA": "b6d42b65f1bb8cff640710e01d0cd6ea6bf4544a58fe05c4b32700ebb70fa9c2",
+          "proofName": "1500-levK-final-snapshot-grouped-continuous-2144-2224-20-clavicle.json",
+          "covered": 24
+        }
+      ],
+      "priorPrefixExact": true,
+      "totalIntervals": 2168
+    },
+    {
+      "chartSHA": "ccf159361d18627e953a63440eea030f8ab8f3291363188636df0e1a9219dfc6",
+      "angles": [
+        67.75,
+        69.5
+      ],
+      "intervals": 56,
+      "counts": {
+        "shape": 56,
+        "self": 56,
+        "bone": 56
+      },
+      "allPassed": true,
+      "proofs": [
+        {
+          "kind": "shape",
+          "chartSHA": "ccf159361d18627e953a63440eea030f8ab8f3291363188636df0e1a9219dfc6",
+          "proofSHA": "8ef1f87a78830e2c16ef460f8018859df527ba1f1fda53e6daccb0ec6e8f4f96",
+          "proofName": "1500-levL-snapshot-shape-volume.json",
+          "covered": 56
+        },
+        {
+          "kind": "self",
+          "chartSHA": "ccf159361d18627e953a63440eea030f8ab8f3291363188636df0e1a9219dfc6",
+          "proofSHA": "122c268b9a15c2d279494033b0941d5485270e17ab1d4ff87b6bb628f0bd677c",
+          "proofName": "1500-levL-snapshot-fast2-grouped-self-2168-2224-4.json",
+          "covered": 56
+        },
+        {
+          "kind": "bone",
+          "chartSHA": "ccf159361d18627e953a63440eea030f8ab8f3291363188636df0e1a9219dfc6",
+          "proofSHA": "cbe84990f2b47dd04e48128bf3716dba80067744daf0af1f157c5561f19f35f6",
+          "proofName": "1500-levL-snapshot-grouped-continuous-2168-2224-20-clavicle.json",
+          "covered": 56
+        }
+      ],
+      "priorPrefixExact": true,
+      "totalIntervals": 2224
+    }
+  ],
+  "rejectedK": {
+    "SHA": "4378b50acdf08d5a0689cda1a903eec57395b09ecd0f2fd677be4691c35e40f1",
+    "firstFailure": {
+      "angles": [
+        67.75,
+        67.875
+      ],
+      "nonadjUnresolved": [
+        [
+          13822,
+          13833
+        ]
+      ],
+      "sharedUnresolved": {
+        "1": [
+          [
+            13822,
+            13839
+          ],
+          [
+            13833,
+            13838
+          ]
+        ],
+        "2": [
+          [
+            13838,
+            13839
+          ]
+        ]
+      }
+    },
+    "failureRows": 14,
+    "proofSHA": "2ff3a3c918685599892e93223ebf6b8f74b190a7393e4eed71c487a95429ec70"
+  },
+  "LRepair": {
+    "allSixInvolvedVerticesFree": true,
+    "affectedVertexIDs": [
+      6756,
+      6989,
+      6990,
+      6991,
+      6995,
+      6996
+    ],
+    "alreadyProtectedVertex6756RetainedEarlierPose": true,
+    "freezeAdditionalAtExact67.75": true,
+    "staticStop": 69.75,
+    "staticStopFailFaces": [
+      13343,
+      13349,
+      13350
+    ],
+    "originalPinsUnchanged": true
+  },
+  "sourceScriptSHAs": {
+    "lev65_70_1500.py": "a1ccb0c624093e55abc2226e373cd22d693d1738445db57993d6a15e6bcce033",
+    "lev6775_70_1500.py": "d50d20058203b2a7bdf56af01fc76dabd6d03b711ec75039ae6912079a042e77"
+  },
+  "result": "69.5° individual proof total 2224 intervals. 65.5–67.75 +72, 67.75–69.5 +56. Different directional, mutual and physical gates remain. No production changes."
+}
