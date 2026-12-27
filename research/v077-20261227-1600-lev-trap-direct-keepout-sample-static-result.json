@@ -1,0 +1,122 @@
+{
+  "scope": "Actual native exact 69.5-degree source triangle component separation constraints for both muscles. Original fixed owners and separate shape/volume/bone sample gates unchanged; exact new source surface area checked globally. Static only, not release.",
+  "levSHA": "ccf159361d18627e953a63440eea030f8ab8f3291363188636df0e1a9219dfc6",
+  "trapSHA": "a3121a4d636e7e1ae2ba484a77064b8ca378c48bde95fa369ad8e22b56fc8f12",
+  "baseline": {
+    "newPairs": 2058,
+    "unresolved": 0,
+    "areaLev": 410.366042965249,
+    "areaTrap": 164.50230324307898,
+    "newBeyondBaseline": 0
+  },
+  "sampledBaseline": [
+    {
+      "maxMm": 4.925613888772256,
+      "over": 2227,
+      "deficit": 3308.0225572169966
+    },
+    {
+      "maxMm": 1.9793332228636271,
+      "over": 4951,
+      "deficit": 3301.820327605533
+    }
+  ],
+  "groups": 1583,
+  "trials": [
+    {
+      "trust": 0.0125,
+      "groups": 1,
+      "pairs": [
+        [
+          10577,
+          65598
+        ],
+        [
+          10577,
+          65614
+        ],
+        [
+          13536,
+          58225
+        ],
+        [
+          14069,
+          57448
+        ],
+        [
+          14069,
+          57460
+        ],
+        [
+          14182,
+          53706
+        ],
+        [
+          14182,
+          53708
+        ],
+        [
+          14183,
+          53706
+        ],
+        [
+          14183,
+          53708
+        ]
+      ],
+      "targetArea": 8.489244645922538,
+      "potentialArea": [
+        6.310854340211111,
+        0.9247557542014115
+      ],
+      "active": 136,
+      "keepout": {
+        "broad": 100736,
+        "considered": 10103,
+        "safeWithoutRows": 9947,
+        "hardRows": 497,
+        "unknown": 0
+      },
+      "sampleGuard": {
+        "potential": 835,
+        "hardRows": 823
+      },
+      "lp": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "shape": {
+        "badArea": 0,
+        "badEdge": 0,
+        "volume": [
+          1.0310443402498803,
+          1.0490000421256258
+        ]
+      },
+      "boneAffectedSamples": 589,
+      "exact": {
+        "newPairs": 2052,
+        "unresolved": 0,
+        "areaLev": 406.2910442211254,
+        "areaTrap": 163.57754748887754,
+        "newBeyondBaseline": 0
+      },
+      "targetRemaining": 3,
+      "maxMoveMm": 0.019818367203674164,
+      "sampled": [
+        {
+          "maxMm": 4.925613888772256,
+          "over": 2227,
+          "deficit": 3307.9782360418812
+        },
+        {
+          "maxMm": 1.9793332228636271,
+          "over": 4951,
+          "deficit": 3301.5679021034816
+        }
+      ],
+      "outcome": "static candidate only",
+      "candidateSHA": "3ecb02478b437aa8b09dd8865e3894a09b4cd6232c1946239be4e36946c45268"
+    }
+  ],
+  "accepted": 1,
+  "scriptSHA": "b99ea5ec07a2f194cc48f321f6491ea5e534576b60d1b470eb608cd67c751b7e",
+  "result": "At the same exact p90 69.5 degrees, direct triangle separation with positive-gap keepout and hard sample nonworsening constraints removed 6 pairs (2058\u21922052) with no new baseline-outside pairs and both source-area metrics improved (410.366\u2192406.291; 164.502\u2192163.578 mm\u00b2). Sampled max unchanged, totals 3308.023\u21923307.978 and 3301.820\u21923301.568. Static shape, individual total volume and 589 affected bone sample checks passed. Strict static candidate only, not continuous/all-body/device acceptance."
+}
