@@ -427,5 +427,11 @@
       "finalCanvasExact": true
     }
   ],
-  "errors": []
+  "errors": [],
+  "visualAudit": {
+    "canvasCaptureValidForVisualComparison": false,
+    "crossPoseIdentical": true,
+    "reason": "Different final body angles 43 and 35 produced identical canvas.toDataURL bytes. Likely a cleared non-preserved WebGL buffer; body angle and pointer gate receipts remain valid, but canvas hash is not evidence of drawn image equality. Use screenshot or explicit in-frame framebuffer capture next.",
+    "productAccepted": false
+  }
 }
