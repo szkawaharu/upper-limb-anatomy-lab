@@ -7,6 +7,8 @@ on:
       - research/test-source-seam-gate-v077.mjs
       - research/test-lat-source-seam-raw-v077.mjs
       - research/test-lat-source-proximity-v077.mjs
+      - research/derive-material-face-view-v077.mjs
+      - research/render-lat-humerus-source-sections-v077.mjs
       - .github/workflows/v077-source-seam-gate-research.yml
 permissions:
   contents: read
@@ -22,3 +24,4 @@ jobs:
       - run: node research/test-source-seam-gate-v077.mjs
       - run: node --max-old-space-size=4096 research/test-lat-source-seam-raw-v077.mjs
       - run: node --max-old-space-size=4096 research/test-lat-source-proximity-v077.mjs
+      - run: node --max-old-space-size=4096 research/render-lat-humerus-source-sections-v077.mjs
