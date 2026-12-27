@@ -1,0 +1,36 @@
+name: v0.77 moving torso depth cache diagnostic
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - .github/workflows/v077-torso-depth-cache-0300b.yml
+      - research/test-torso-depth-cache-0300b-v077.mjs
+permissions:
+  contents: read
+concurrency:
+  group: v077-torso-depth-cache-0300b
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      ATLAS_CACHE: /tmp/upper-limb-atlas
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-torso-depth-cache-0300b-v077.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: torso-depth-cache-0300b
+          path: test-results/v077-torso-depth-cache-0300b/
+          retention-days: 7
+          if-no-files-found: warn
