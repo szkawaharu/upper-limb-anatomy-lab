@@ -1,0 +1,31 @@
+name: v0.77 hybrid prewarm trusted pointer research
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - .github/workflows/v077-hybrid-prewarm-pointer-research.yml
+      - research/test-hybrid-prewarm-trusted-pointer-v077.mjs
+permissions:
+  contents: read
+concurrency:
+  group: v077-hybrid-prewarm-pointer-research
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install actual normal renderer test dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          echo "CHROME_PATH=$(node --input-type=module -e "import {chromium} from 'playwright'; console.log(chromium.executablePath())")" >> "$GITHUB_ENV"
+      - name: Trusted pointer near/spread/hybrid with synthetic readiness
+        run: node research/test-hybrid-prewarm-trusted-pointer-v077.mjs
