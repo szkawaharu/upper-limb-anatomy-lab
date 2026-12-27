@@ -1,0 +1,1702 @@
+{
+  "scope": "Native p90 local two-muscle correction, all interior native sample keepouts and original center constraints, no source changes. All 17 sample angles pass, but conservative continuous differential check and strict all-free fractional midpoint witnesses prove new intersections vs original parent. Reject taper, preserve parent.",
+  "staticResultSHA": "57c650419b31b18a014e6e4cec44b7c02c4de62871e8b135290862c04a7fad03",
+  "staticResult": {
+    "scope": "Actual native exact 69.5-degree source triangle component separation constraints for both muscles. Original fixed owners and separate shape/volume/bone sample gates unchanged; exact new source surface area checked globally. Adds all interior native sample positive-axis separation constraints, after previous taper rejection. Static candidate only, not release.",
+    "levSHA": "ccf159361d18627e953a63440eea030f8ab8f3291363188636df0e1a9219dfc6",
+    "trapSHA": "a3121a4d636e7e1ae2ba484a77064b8ca378c48bde95fa369ad8e22b56fc8f12",
+    "baseline": {
+      "newPairs": 2058,
+      "unresolved": 0,
+      "areaLev": 410.366042965249,
+      "areaTrap": 164.50230324307898,
+      "newBeyondBaseline": 0
+    },
+    "sampledBaseline": [
+      {
+        "maxMm": 4.925613888772256,
+        "over": 2227,
+        "deficit": 3308.0225572169966
+      },
+      {
+        "maxMm": 1.9793332228636271,
+        "over": 4951,
+        "deficit": 3301.820327605533
+      }
+    ],
+    "groups": 1583,
+    "trials": [
+      {
+        "trust": 0.0125,
+        "groups": 1,
+        "pairs": [
+          [
+            10577,
+            65598
+          ],
+          [
+            10577,
+            65614
+          ],
+          [
+            13536,
+            58225
+          ],
+          [
+            14069,
+            57448
+          ],
+          [
+            14069,
+            57460
+          ],
+          [
+            14182,
+            53706
+          ],
+          [
+            14182,
+            53708
+          ],
+          [
+            14183,
+            53706
+          ],
+          [
+            14183,
+            53708
+          ]
+        ],
+        "targetArea": 8.489244645922538,
+        "potentialArea": [
+          6.310854340211111,
+          0.9247557542014115
+        ],
+        "active": 136,
+        "keepout": {
+          "broad": 100736,
+          "considered": 10103,
+          "safeWithoutRows": 9947,
+          "hardRows": 497,
+          "unknown": 0
+        },
+        "temporalGuard": [
+          {
+            "step": 2217,
+            "weight": 0.125,
+            "broad": 100785,
+            "considered": 9902,
+            "initialOverlap": 208,
+            "rows": 155,
+            "unknown": 0
+          },
+          {
+            "step": 2218,
+            "weight": 0.25,
+            "broad": 100809,
+            "considered": 9966,
+            "initialOverlap": 204,
+            "rows": 194,
+            "unknown": 0
+          },
+          {
+            "step": 2219,
+            "weight": 0.375,
+            "broad": 100600,
+            "considered": 10020,
+            "initialOverlap": 204,
+            "rows": 239,
+            "unknown": 0
+          },
+          {
+            "step": 2220,
+            "weight": 0.5,
+            "broad": 100625,
+            "considered": 10061,
+            "initialOverlap": 210,
+            "rows": 262,
+            "unknown": 0
+          },
+          {
+            "step": 2221,
+            "weight": 0.625,
+            "broad": 100682,
+            "considered": 10091,
+            "initialOverlap": 208,
+            "rows": 306,
+            "unknown": 0
+          },
+          {
+            "step": 2222,
+            "weight": 0.75,
+            "broad": 100689,
+            "considered": 10173,
+            "initialOverlap": 203,
+            "rows": 369,
+            "unknown": 0
+          },
+          {
+            "step": 2223,
+            "weight": 0.875,
+            "broad": 100752,
+            "considered": 10257,
+            "initialOverlap": 204,
+            "rows": 394,
+            "unknown": 0
+          },
+          {
+            "step": 2225,
+            "weight": 0.875,
+            "broad": 100475,
+            "considered": 10211,
+            "initialOverlap": 198,
+            "rows": 456,
+            "unknown": 0
+          },
+          {
+            "step": 2226,
+            "weight": 0.75,
+            "broad": 100373,
+            "considered": 10159,
+            "initialOverlap": 187,
+            "rows": 426,
+            "unknown": 0
+          },
+          {
+            "step": 2227,
+            "weight": 0.625,
+            "broad": 100088,
+            "considered": 10031,
+            "initialOverlap": 188,
+            "rows": 309,
+            "unknown": 0
+          },
+          {
+            "step": 2228,
+            "weight": 0.5,
+            "broad": 99966,
+            "considered": 9944,
+            "initialOverlap": 185,
+            "rows": 225,
+            "unknown": 0
+          },
+          {
+            "step": 2229,
+            "weight": 0.375,
+            "broad": 99751,
+            "considered": 9871,
+            "initialOverlap": 183,
+            "rows": 121,
+            "unknown": 0
+          },
+          {
+            "step": 2230,
+            "weight": 0.25,
+            "broad": 99503,
+            "considered": 9813,
+            "initialOverlap": 184,
+            "rows": 80,
+            "unknown": 0
+          },
+          {
+            "step": 2231,
+            "weight": 0.125,
+            "broad": 99316,
+            "considered": 9689,
+            "initialOverlap": 184,
+            "rows": 44,
+            "unknown": 0
+          }
+        ],
+        "sampleGuard": {
+          "potential": 835,
+          "hardRows": 823
+        },
+        "lp": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "shape": {
+          "badArea": 0,
+          "badEdge": 0,
+          "volume": [
+            1.031045477797362,
+            1.0490000254980945
+          ]
+        },
+        "boneAffectedSamples": 589,
+        "exact": {
+          "newPairs": 2052,
+          "unresolved": 0,
+          "areaLev": 406.2910442211254,
+          "areaTrap": 163.57754748887754,
+          "newBeyondBaseline": 0
+        },
+        "targetRemaining": 3,
+        "maxMoveMm": 0.015179878483319779,
+        "sampled": [
+          {
+            "maxMm": 4.925613888772256,
+            "over": 2227,
+            "deficit": 3307.9922909373245
+          },
+          {
+            "maxMm": 1.9793332228636271,
+            "over": 4951,
+            "deficit": 3301.581462267063
+          }
+        ],
+        "outcome": "static candidate only",
+        "candidateSHA": "82f75622f5aa91f2e8483f93394f3f54291992352fa98781844bd6d2ea121824"
+      }
+    ],
+    "accepted": 1
+  },
+  "bridge": {
+    "scope": "Research-only same-pose direct pair correction tapered to exactly zero\nat bounding native knots. Both accepted parent charts remain untouched.\nLocal slice only, no product integration before continuous checks.",
+    "staticCandidateSHA": "82f75622f5aa91f2e8483f93394f3f54291992352fa98781844bd6d2ea121824",
+    "rows": [
+      {
+        "key": "lev",
+        "sourceSHA": "a941b2ae45125751ba2ba81e57426d63e661c55a06c11ce77c6c318592d8495f",
+        "parentSliceSHA": "15ad3034c27e8e0ed5207710e647009dbaebc69af5a64c7ff9e27f5294b5bbc3",
+        "candidateSHA": "47435804bf07b4269faf45d2c90baed648a929832e28e3aab4c508f265240ded",
+        "changedVertices": 13,
+        "changedFaces": 59,
+        "angles": [
+          69.25,
+          69.5,
+          69.75
+        ],
+        "exactEndpoints": true,
+        "exactTargetBits": true
+      },
+      {
+        "key": "trap",
+        "sourceSHA": "a3121a4d636e7e1ae2ba484a77064b8ca378c48bde95fa369ad8e22b56fc8f12",
+        "parentSliceSHA": "b8f7c03030e38091c252bc821a5d08c801af428128af29d8e3ae2df83a3819c2",
+        "candidateSHA": "83cf2d3452e2e25f408373fac78b6bf798f0774c791588d7aa9d31652a644e55",
+        "changedVertices": 19,
+        "changedFaces": 78,
+        "angles": [
+          69.25,
+          69.5,
+          69.75
+        ],
+        "exactEndpoints": true,
+        "exactTargetBits": true
+      }
+    ]
+  },
+  "guards": [
+    {
+      "name": "1630-allangle-pair-local-lev-69.25-69.75-fast2-grouped-self-0-16-4.json",
+      "sha": "f2c85c7a1c45999d2d5b7a2e268398db8ac7cae36e6fdfcf06b770a1cfc77fbf",
+      "sourceSHA": "47435804bf07b4269faf45d2c90baed648a929832e28e3aab4c508f265240ded",
+      "passed": true,
+      "checkedIntervals": 16
+    },
+    {
+      "name": "1630-allangle-pair-local-lev-69.25-69.75-grouped-continuous-0-16-20-clavicle.json",
+      "sha": "12c89ed0e912e1e54d67677f9a448df151e4457bb92482b4f6d1e1da4a932efb",
+      "sourceSHA": "47435804bf07b4269faf45d2c90baed648a929832e28e3aab4c508f265240ded",
+      "passed": true,
+      "checkedIntervals": 16
+    },
+    {
+      "name": "1630-allangle-pair-local-lev-69.25-69.75-shape-volume-localbound.json",
+      "sha": "59e5f92cf7e2ff30384d903b8549a2451501870bfc52ea4ecb10d66a3de63bce",
+      "sourceSHA": "47435804bf07b4269faf45d2c90baed648a929832e28e3aab4c508f265240ded",
+      "passed": true,
+      "checkedIntervals": 16
+    },
+    {
+      "name": "1630-allangle-pair-local-trap-69.25-69.75-fast2-grouped-self-0-16-4.json",
+      "sha": "785921746a6b014f755db81ecdf0140c6bda90f5cb1ecbc6842165215f9eb5c9",
+      "sourceSHA": "83cf2d3452e2e25f408373fac78b6bf798f0774c791588d7aa9d31652a644e55",
+      "passed": true,
+      "checkedIntervals": 16
+    },
+    {
+      "name": "1630-allangle-pair-local-trap-69.25-69.75-grouped-continuous-0-16-23-clavicle.json",
+      "sha": "1c53d9d7676ce253c4670c9a76b34c9ddebe94d9e48d361743b61270451c74db",
+      "sourceSHA": "83cf2d3452e2e25f408373fac78b6bf798f0774c791588d7aa9d31652a644e55",
+      "passed": true,
+      "checkedIntervals": 16
+    },
+    {
+      "name": "1630-allangle-pair-local-trap-69.25-69.75-shape-volume-localbound.json",
+      "sha": "86fb318db699fcf4be17fe9c694cf31e824d5be1f580d61aed5922b563e9607c",
+      "sourceSHA": "83cf2d3452e2e25f408373fac78b6bf798f0774c791588d7aa9d31652a644e55",
+      "passed": true,
+      "checkedIntervals": 16
+    }
+  ],
+  "sampledSHA": "af2797a44d201c505bfa469be2cedf264999a78b24cdcefec538ee2b65f9fea4",
+  "sampled": [
+    {
+      "angle": 69.25,
+      "baselinePairs": 2126,
+      "candidatePairs": 2126,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        414.1143080499313,
+        164.35663733303252
+      ],
+      "areaAfter": [
+        414.1143080499313,
+        164.35663733303252
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.28125,
+      "baselinePairs": 2122,
+      "candidatePairs": 2122,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        412.68621151210425,
+        165.11332009660697
+      ],
+      "areaAfter": [
+        412.68621151210425,
+        165.11332009660697
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.3125,
+      "baselinePairs": 2113,
+      "candidatePairs": 2113,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        412.45214664189814,
+        166.06585633165088
+      ],
+      "areaAfter": [
+        412.45214664189814,
+        166.06585633165088
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.34375,
+      "baselinePairs": 2102,
+      "candidatePairs": 2102,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        411.4631550481145,
+        165.74673563446885
+      ],
+      "areaAfter": [
+        411.4631550481145,
+        165.74673563446885
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.375,
+      "baselinePairs": 2091,
+      "candidatePairs": 2087,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        414.9244031920077,
+        165.9248027066114
+      ],
+      "areaAfter": [
+        413.37900971692204,
+        165.00004695240995
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.40625,
+      "baselinePairs": 2083,
+      "candidatePairs": 2079,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        411.659688278573,
+        165.25221555924452
+      ],
+      "areaAfter": [
+        410.11429480348727,
+        164.32745980504313
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.4375,
+      "baselinePairs": 2065,
+      "candidatePairs": 2061,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        410.25294093255263,
+        164.4042784394137
+      ],
+      "areaAfter": [
+        408.70754745746706,
+        163.47952268521232
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.46875,
+      "baselinePairs": 2067,
+      "candidatePairs": 2061,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        410.366042965249,
+        164.26684823594928
+      ],
+      "areaAfter": [
+        408.8206494901633,
+        163.25735962396504
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.5,
+      "baselinePairs": 2058,
+      "candidatePairs": 2052,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        410.366042965249,
+        164.50230324307898
+      ],
+      "areaAfter": [
+        406.2910442211254,
+        163.57754748887754
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.53125,
+      "baselinePairs": 2045,
+      "candidatePairs": 2033,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        407.99768515953235,
+        166.2571549028848
+      ],
+      "areaAfter": [
+        402.7116096070823,
+        165.21658212856886
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.5625,
+      "baselinePairs": 2030,
+      "candidatePairs": 2026,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        405.229632397888,
+        166.92274736100023
+      ],
+      "areaAfter": [
+        403.68423892280236,
+        165.99799160679882
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.59375,
+      "baselinePairs": 2031,
+      "candidatePairs": 2031,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        406.5524141936545,
+        165.33638495857033
+      ],
+      "areaAfter": [
+        406.5524141936545,
+        165.33638495857033
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.625,
+      "baselinePairs": 2013,
+      "candidatePairs": 2013,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        405.7483161200649,
+        164.30217060423175
+      ],
+      "areaAfter": [
+        405.7483161200649,
+        164.30217060423175
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.65625,
+      "baselinePairs": 1984,
+      "candidatePairs": 1984,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        400.1224177079558,
+        163.08937493281104
+      ],
+      "areaAfter": [
+        400.1224177079558,
+        163.08937493281104
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.6875,
+      "baselinePairs": 1973,
+      "candidatePairs": 1973,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        400.1843633032621,
+        162.6803140358383
+      ],
+      "areaAfter": [
+        400.1843633032621,
+        162.6803140358383
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.71875,
+      "baselinePairs": 1967,
+      "candidatePairs": 1967,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        399.2714445609447,
+        162.67750737088008
+      ],
+      "areaAfter": [
+        399.2714445609447,
+        162.67750737088008
+      ],
+      "passing": true
+    },
+    {
+      "angle": 69.75,
+      "baselinePairs": 1955,
+      "candidatePairs": 1955,
+      "newBeyondBaseline": 0,
+      "sourceUnresolved": 0,
+      "beforeUnresolved": 0,
+      "afterUnresolved": 0,
+      "areaBefore": [
+        396.9394533829899,
+        162.07972764307846
+      ],
+      "areaAfter": [
+        396.9394533829899,
+        162.07972764307846
+      ],
+      "passing": true
+    }
+  ],
+  "allSampledPassed": true,
+  "continuousSHA": "64cbac4cd0da6cb37475543036a5ea9133399ae5db836d7ff86c939547ad31df",
+  "continuousRows": [
+    {
+      "angle": [
+        69.25,
+        69.28125
+      ],
+      "pairs": 5737,
+      "unresolved": 42,
+      "parentWitness": 209,
+      "endpointChecks": 418
+    },
+    {
+      "angle": [
+        69.28125,
+        69.3125
+      ],
+      "pairs": 5742,
+      "unresolved": 23,
+      "parentWitness": 163,
+      "endpointChecks": 326
+    },
+    {
+      "angle": [
+        69.3125,
+        69.34375
+      ],
+      "pairs": 5734,
+      "unresolved": 4,
+      "parentWitness": 122,
+      "endpointChecks": 244
+    },
+    {
+      "angle": [
+        69.34375,
+        69.375
+      ],
+      "pairs": 5735,
+      "unresolved": 13,
+      "parentWitness": 130,
+      "endpointChecks": 260
+    },
+    {
+      "angle": [
+        69.375,
+        69.40625
+      ],
+      "pairs": 5754,
+      "unresolved": 5,
+      "parentWitness": 117,
+      "endpointChecks": 234
+    },
+    {
+      "angle": [
+        69.40625,
+        69.4375
+      ],
+      "pairs": 5761,
+      "unresolved": 8,
+      "parentWitness": 130,
+      "endpointChecks": 260
+    },
+    {
+      "angle": [
+        69.4375,
+        69.46875
+      ],
+      "pairs": 5752,
+      "unresolved": 18,
+      "parentWitness": 126,
+      "endpointChecks": 252
+    },
+    {
+      "angle": [
+        69.46875,
+        69.5
+      ],
+      "pairs": 5753,
+      "unresolved": 27,
+      "parentWitness": 124,
+      "endpointChecks": 248
+    },
+    {
+      "angle": [
+        69.5,
+        69.53125
+      ],
+      "pairs": 5751,
+      "unresolved": 4,
+      "parentWitness": 117,
+      "endpointChecks": 234
+    },
+    {
+      "angle": [
+        69.53125,
+        69.5625
+      ],
+      "pairs": 5766,
+      "unresolved": 7,
+      "parentWitness": 103,
+      "endpointChecks": 206
+    },
+    {
+      "angle": [
+        69.5625,
+        69.59375
+      ],
+      "pairs": 5740,
+      "unresolved": 19,
+      "parentWitness": 123,
+      "endpointChecks": 246
+    },
+    {
+      "angle": [
+        69.59375,
+        69.625
+      ],
+      "pairs": 5738,
+      "unresolved": 10,
+      "parentWitness": 108,
+      "endpointChecks": 216
+    },
+    {
+      "angle": [
+        69.625,
+        69.65625
+      ],
+      "pairs": 5728,
+      "unresolved": 4,
+      "parentWitness": 106,
+      "endpointChecks": 212
+    },
+    {
+      "angle": [
+        69.65625,
+        69.6875
+      ],
+      "pairs": 5752,
+      "unresolved": 12,
+      "parentWitness": 117,
+      "endpointChecks": 234
+    },
+    {
+      "angle": [
+        69.6875,
+        69.71875
+      ],
+      "pairs": 5727,
+      "unresolved": 0,
+      "parentWitness": 97,
+      "endpointChecks": 194
+    },
+    {
+      "angle": [
+        69.71875,
+        69.75
+      ],
+      "pairs": 5725,
+      "unresolved": 14,
+      "parentWitness": 134,
+      "endpointChecks": 268
+    }
+  ],
+  "continuousPassed": false,
+  "strictWitnessSHA": "1fec3df09b938f65612956e1363b3547331ed00bcf422291f56d36dfc27a60c3",
+  "strictWitnesses": [
+    {
+      "pair": [
+        13503,
+        54389
+      ],
+      "angle": 69.267333984375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13503,
+        54353
+      ],
+      "angle": 69.272216796875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13503,
+        54353
+      ],
+      "angle": 69.272705078125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13503,
+        54357
+      ],
+      "angle": 69.274169921875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13503,
+        54344
+      ],
+      "angle": 69.274169921875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13503,
+        54344
+      ],
+      "angle": 69.274658203125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        53335
+      ],
+      "angle": 69.280029296875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        53367
+      ],
+      "angle": 69.280029296875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        53411
+      ],
+      "angle": 69.280029296875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        57206
+      ],
+      "angle": 69.280029296875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        61527
+      ],
+      "angle": 69.280029296875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        65561
+      ],
+      "angle": 69.280029296875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        65585
+      ],
+      "angle": 69.280029296875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10601,
+        65613
+      ],
+      "angle": 69.280029296875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        69521
+      ],
+      "angle": 69.295166015625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10604,
+        65599
+      ],
+      "angle": 69.299560546875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10604,
+        65599
+      ],
+      "angle": 69.300048828125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10604,
+        65599
+      ],
+      "angle": 69.300537109375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10601,
+        65598
+      ],
+      "angle": 69.307373046875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10601,
+        65602
+      ],
+      "angle": 69.307373046875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10601,
+        65598
+      ],
+      "angle": 69.307861328125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10601,
+        65602
+      ],
+      "angle": 69.307861328125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10601,
+        65598
+      ],
+      "angle": 69.308349609375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10601,
+        65602
+      ],
+      "angle": 69.308349609375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10601,
+        77928
+      ],
+      "angle": 69.319580078125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65598
+      ],
+      "angle": 69.322998046875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65598
+      ],
+      "angle": 69.323486328125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65602
+      ],
+      "angle": 69.346435546875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65602
+      ],
+      "angle": 69.346923828125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65602
+      ],
+      "angle": 69.347412109375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65602
+      ],
+      "angle": 69.347900390625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        73796
+      ],
+      "angle": 69.364013671875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        73796
+      ],
+      "angle": 69.364501953125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        73796
+      ],
+      "angle": 69.364990234375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        73796
+      ],
+      "angle": 69.365478515625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        73796
+      ],
+      "angle": 69.365966796875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10604,
+        65597
+      ],
+      "angle": 69.393798828125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10604,
+        65597
+      ],
+      "angle": 69.394287109375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10604,
+        65597
+      ],
+      "angle": 69.394775390625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10604,
+        65597
+      ],
+      "angle": 69.395263671875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13979,
+        54389
+      ],
+      "angle": 69.435791015625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        14428,
+        54389
+      ],
+      "angle": 69.435791015625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10604,
+        65613
+      ],
+      "angle": 69.440185546875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10604,
+        65613
+      ],
+      "angle": 69.440673828125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65598
+      ],
+      "angle": 69.449951171875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65598
+      ],
+      "angle": 69.450439453125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65598
+      ],
+      "angle": 69.450927734375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65598
+      ],
+      "angle": 69.451416015625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65598
+      ],
+      "angle": 69.451904296875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65598
+      ],
+      "angle": 69.452392578125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65598
+      ],
+      "angle": 69.452880859375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10604,
+        65614
+      ],
+      "angle": 69.455322265625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10604,
+        65614
+      ],
+      "angle": 69.455810546875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10604,
+        65614
+      ],
+      "angle": 69.456298828125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13536,
+        58223
+      ],
+      "angle": 69.466064453125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13536,
+        58223
+      ],
+      "angle": 69.466552734375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13536,
+        58223
+      ],
+      "angle": 69.467041015625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65614
+      ],
+      "angle": 69.481201171875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65614
+      ],
+      "angle": 69.481689453125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65614
+      ],
+      "angle": 69.482177734375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65614
+      ],
+      "angle": 69.482666015625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65614
+      ],
+      "angle": 69.483154296875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65614
+      ],
+      "angle": 69.483642578125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65614
+      ],
+      "angle": 69.484130859375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65614
+      ],
+      "angle": 69.484619140625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65614
+      ],
+      "angle": 69.485107421875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65614
+      ],
+      "angle": 69.485595703125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65614
+      ],
+      "angle": 69.494384765625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65614
+      ],
+      "angle": 69.494873046875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65614
+      ],
+      "angle": 69.495361328125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65614
+      ],
+      "angle": 69.495849609375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65614
+      ],
+      "angle": 69.496337890625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65614
+      ],
+      "angle": 69.496826171875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65614
+      ],
+      "angle": 69.497314453125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65614
+      ],
+      "angle": 69.497802734375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65614
+      ],
+      "angle": 69.498291015625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65614
+      ],
+      "angle": 69.498779296875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65614
+      ],
+      "angle": 69.499267578125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13536,
+        58223
+      ],
+      "angle": 69.517333984375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13536,
+        58223
+      ],
+      "angle": 69.517822265625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        65613
+      ],
+      "angle": 69.557373046875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        65613
+      ],
+      "angle": 69.557861328125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        65613
+      ],
+      "angle": 69.558349609375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        65613
+      ],
+      "angle": 69.558837890625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        65613
+      ],
+      "angle": 69.559326171875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13979,
+        54389
+      ],
+      "angle": 69.580810546875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        14428,
+        54389
+      ],
+      "angle": 69.580810546875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13071,
+        61750
+      ],
+      "angle": 69.593017578125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13592,
+        61750
+      ],
+      "angle": 69.593017578125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13593,
+        61750
+      ],
+      "angle": 69.593017578125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13594,
+        61750
+      ],
+      "angle": 69.593017578125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13071,
+        61750
+      ],
+      "angle": 69.593505859375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13592,
+        61750
+      ],
+      "angle": 69.593505859375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13593,
+        61750
+      ],
+      "angle": 69.593505859375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        13594,
+        61750
+      ],
+      "angle": 69.593505859375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65613
+      ],
+      "angle": 69.606689453125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65613
+      ],
+      "angle": 69.607177734375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65613
+      ],
+      "angle": 69.607666015625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65613
+      ],
+      "angle": 69.608154296875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65613
+      ],
+      "angle": 69.608642578125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65613
+      ],
+      "angle": 69.609130859375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        65613
+      ],
+      "angle": 69.609619140625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        77928
+      ],
+      "angle": 69.640869140625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        77928
+      ],
+      "angle": 69.641357421875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        77928
+      ],
+      "angle": 69.641845703125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65613
+      ],
+      "angle": 69.665771484375,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65613
+      ],
+      "angle": 69.666259765625,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65613
+      ],
+      "angle": 69.666748046875,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10577,
+        65613
+      ],
+      "angle": 69.667236328125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        10605,
+        77929
+      ],
+      "angle": 69.682861328125,
+      "allFree": true
+    },
+    {
+      "pair": [
+        11307,
+        77928
+      ],
+      "angle": 69.718994140625,
+      "allFree": true
+    }
+  ],
+  "distinctStrictPairs": 39,
+  "allFree": true,
+  "releaseReady": false,
+  "scriptSHA": "df990a606525c9748089efaf1155265532c0bd65a8a3c9ab6a5789a37c0a59d8",
+  "witnessScriptSHA": "9364db08cc6655b62fccbcf6c1e903f20fe2a1ee923e63b1e9e05157370e48d1"
+}
