@@ -1,0 +1,41 @@
+name: v0.77 shoulder track visual and adaptive motion research
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - .github/workflows/v077-contour-track-motion-0200.yml
+      - research/test-contour-track-0200-v077.mjs
+      - research/test-adaptive-motion-0200-v077.mjs
+permissions:
+  contents: read
+concurrency:
+  group: v077-contour-track-motion-0200
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    env:
+      ATLAS_CACHE: /tmp/upper-limb-atlas
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-depth-cache-atlas-git-v077.mjs
+      - run: node research/test-contour-track-0200-v077.mjs
+      - run: node research/test-adaptive-motion-0200-v077.mjs
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shoulder-track-motion-0200
+          path: |
+            test-results/v077-contour-track-0200/
+            test-results/v077-adaptive-motion-0200/
+          retention-days: 7
+          if-no-files-found: warn
