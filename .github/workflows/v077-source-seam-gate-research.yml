@@ -5,16 +5,18 @@ on:
     paths:
       - research/source-seam-gate-v077.mjs
       - research/test-source-seam-gate-v077.mjs
+      - research/test-lat-source-seam-raw-v077.mjs
       - .github/workflows/v077-source-seam-gate-research.yml
 permissions:
   contents: read
 jobs:
   exact-source-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: node research/test-source-seam-gate-v077.mjs
+      - run: node --max-old-space-size=4096 research/test-lat-source-seam-raw-v077.mjs
