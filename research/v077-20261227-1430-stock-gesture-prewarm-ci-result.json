@@ -1,0 +1,892 @@
+{
+  "scope": "Actual normal stock WebKit body with 17 muscles visible and 3 exact decoded original fields, live native arm pointer; compare fixed cold/near/uniform spread prewarming before two distances, same 4MiB cap and 6 pairs for near/spread. All use latest-target cancellation and same coalesced draws; prewarm costs measured separately. No precise chart, physical device, clinical or production acceptance.",
+  "sourceAngles": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45
+  ],
+  "shards": 69,
+  "packedBytes": 12181037,
+  "delay": 300,
+  "plans": {
+    "cold": [
+      0
+    ],
+    "near": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "spread": [
+      0,
+      8,
+      18,
+      26,
+      36,
+      44
+    ]
+  },
+  "results": [
+    {
+      "distance": 58,
+      "trials": [
+        {
+          "policy": "cold",
+          "distance": 58,
+          "warmPairs": [
+            0
+          ],
+          "warmMs": 1095.043015999996,
+          "warmNetwork": {
+            "individual": 3,
+            "ranges": 0,
+            "bytes": 527963
+          },
+          "warmRawBytes": 851352,
+          "steps": [
+            {
+              "requested": 6,
+              "displayed": 1,
+              "elapsed": 813,
+              "ready": 2
+            },
+            {
+              "requested": 12,
+              "displayed": 1,
+              "elapsed": 967,
+              "ready": 2
+            },
+            {
+              "requested": 18,
+              "displayed": 1,
+              "elapsed": 1111,
+              "ready": 2
+            },
+            {
+              "requested": 24,
+              "displayed": 1,
+              "elapsed": 1254,
+              "ready": 2
+            }
+          ],
+          "meanLag": 14,
+          "release": {
+            "requested": 24,
+            "displayed": 1,
+            "elapsed": 1257,
+            "ready": 2
+          },
+          "final": {
+            "requested": 24,
+            "displayed": 24,
+            "elapsed": 1959,
+            "decoded": 6,
+            "cancelledTasks": 3,
+            "adaptiveTasks": 4,
+            "trace": [
+              {
+                "action": "intermediate",
+                "requested": 6,
+                "displayed": 1,
+                "generation": 1,
+                "live": true,
+                "ms": 417,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              },
+              {
+                "action": "final",
+                "requested": 24,
+                "displayed": 24,
+                "generation": 4,
+                "live": false,
+                "ms": 1958,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              }
+            ]
+          },
+          "targetMs": 1958,
+          "finalSHA": "182d4243f5d47ed475c400e81d41561633d193a175c09187dba29cbb66eeae8b",
+          "baselineSHA": "182d4243f5d47ed475c400e81d41561633d193a175c09187dba29cbb66eeae8b",
+          "initialSHA": "098c237db0795b0a3e0c61e64ba3f1eb743091d6da87f64411568e3d00941f3e",
+          "exact": [
+            {
+              "id": "v59TrapUpper",
+              "angle": 24,
+              "vertices": 13455,
+              "different": 0
+            },
+            {
+              "id": "v60DeltMid",
+              "angle": 24,
+              "vertices": 9016,
+              "different": 0
+            },
+            {
+              "id": "v60DeltPost",
+              "angle": 24,
+              "vertices": 13002,
+              "different": 0
+            }
+          ],
+          "gestureNetwork": {
+            "individual": 12,
+            "ranges": 0,
+            "bytes": 2117985
+          }
+        },
+        {
+          "policy": "near",
+          "distance": 58,
+          "warmPairs": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10
+          ],
+          "warmMs": 2678.3541930000065,
+          "warmNetwork": {
+            "individual": 18,
+            "ranges": 0,
+            "bytes": 3172130
+          },
+          "warmRawBytes": 5108112,
+          "steps": [
+            {
+              "requested": 6,
+              "displayed": 6,
+              "elapsed": 808,
+              "ready": 12
+            },
+            {
+              "requested": 12,
+              "displayed": 11,
+              "elapsed": 1653,
+              "ready": 12
+            },
+            {
+              "requested": 18,
+              "displayed": 11,
+              "elapsed": 1827,
+              "ready": 12
+            },
+            {
+              "requested": 24,
+              "displayed": 11,
+              "elapsed": 1970,
+              "ready": 12
+            }
+          ],
+          "meanLag": 5.25,
+          "release": {
+            "requested": 24,
+            "displayed": 11,
+            "elapsed": 1973,
+            "ready": 12
+          },
+          "final": {
+            "requested": 24,
+            "displayed": 24,
+            "elapsed": 2621,
+            "decoded": 21,
+            "cancelledTasks": 2,
+            "adaptiveTasks": 3,
+            "trace": [
+              {
+                "action": "final",
+                "requested": 6,
+                "displayed": 6,
+                "generation": 1,
+                "live": true,
+                "ms": 424,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              },
+              {
+                "action": "intermediate",
+                "requested": 12,
+                "displayed": 11,
+                "generation": 2,
+                "live": true,
+                "ms": 1264,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              },
+              {
+                "action": "final",
+                "requested": 24,
+                "displayed": 24,
+                "generation": 4,
+                "live": false,
+                "ms": 2621,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              }
+            ]
+          },
+          "targetMs": 2621,
+          "finalSHA": "182d4243f5d47ed475c400e81d41561633d193a175c09187dba29cbb66eeae8b",
+          "baselineSHA": "182d4243f5d47ed475c400e81d41561633d193a175c09187dba29cbb66eeae8b",
+          "initialSHA": "0a5ff18f4a78ff3b059302a12aa9276137e517724784948a6d9ffbee30b3b910",
+          "exact": [
+            {
+              "id": "v59TrapUpper",
+              "angle": 24,
+              "vertices": 13455,
+              "different": 0
+            },
+            {
+              "id": "v60DeltMid",
+              "angle": 24,
+              "vertices": 9016,
+              "different": 0
+            },
+            {
+              "id": "v60DeltPost",
+              "angle": 24,
+              "vertices": 13002,
+              "different": 0
+            }
+          ],
+          "gestureNetwork": {
+            "individual": 9,
+            "ranges": 0,
+            "bytes": 1589169
+          }
+        },
+        {
+          "policy": "spread",
+          "distance": 58,
+          "warmPairs": [
+            0,
+            8,
+            18,
+            26,
+            36,
+            44
+          ],
+          "warmMs": 2634.761928000007,
+          "warmNetwork": {
+            "individual": 18,
+            "ranges": 0,
+            "bytes": 3176708
+          },
+          "warmRawBytes": 5108112,
+          "steps": [
+            {
+              "requested": 6,
+              "displayed": 1,
+              "elapsed": 827,
+              "ready": 12
+            },
+            {
+              "requested": 12,
+              "displayed": 9,
+              "elapsed": 1631,
+              "ready": 12
+            },
+            {
+              "requested": 18,
+              "displayed": 18,
+              "elapsed": 2443,
+              "ready": 12
+            },
+            {
+              "requested": 24,
+              "displayed": 19,
+              "elapsed": 3245,
+              "ready": 12
+            }
+          ],
+          "meanLag": 3.25,
+          "release": {
+            "requested": 24,
+            "displayed": 19,
+            "elapsed": 3306,
+            "ready": 12
+          },
+          "final": {
+            "requested": 24,
+            "displayed": 24,
+            "elapsed": 4051,
+            "decoded": 21,
+            "cancelledTasks": 2,
+            "adaptiveTasks": 3,
+            "trace": [
+              {
+                "action": "intermediate",
+                "requested": 6,
+                "displayed": 1,
+                "generation": 1,
+                "live": true,
+                "ms": 420,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              },
+              {
+                "action": "intermediate",
+                "requested": 12,
+                "displayed": 9,
+                "generation": 2,
+                "live": true,
+                "ms": 1247,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              },
+              {
+                "action": "final",
+                "requested": 18,
+                "displayed": 18,
+                "generation": 3,
+                "live": true,
+                "ms": 2047,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              },
+              {
+                "action": "intermediate",
+                "requested": 24,
+                "displayed": 19,
+                "generation": 4,
+                "live": true,
+                "ms": 2857,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              },
+              {
+                "action": "final",
+                "requested": 24,
+                "displayed": 24,
+                "generation": 4,
+                "live": false,
+                "ms": 4051,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              }
+            ]
+          },
+          "targetMs": 4051,
+          "finalSHA": "182d4243f5d47ed475c400e81d41561633d193a175c09187dba29cbb66eeae8b",
+          "baselineSHA": "182d4243f5d47ed475c400e81d41561633d193a175c09187dba29cbb66eeae8b",
+          "initialSHA": "0a5ff18f4a78ff3b059302a12aa9276137e517724784948a6d9ffbee30b3b910",
+          "exact": [
+            {
+              "id": "v59TrapUpper",
+              "angle": 24,
+              "vertices": 13455,
+              "different": 0
+            },
+            {
+              "id": "v60DeltMid",
+              "angle": 24,
+              "vertices": 9016,
+              "different": 0
+            },
+            {
+              "id": "v60DeltPost",
+              "angle": 24,
+              "vertices": 13002,
+              "different": 0
+            }
+          ],
+          "gestureNetwork": {
+            "individual": 9,
+            "ranges": 0,
+            "bytes": 1588213
+          }
+        }
+      ],
+      "finalScreensExact": true
+    },
+    {
+      "distance": 96,
+      "trials": [
+        {
+          "policy": "cold",
+          "distance": 96,
+          "warmPairs": [
+            0
+          ],
+          "warmMs": 1146.7057179999974,
+          "warmNetwork": {
+            "individual": 3,
+            "ranges": 0,
+            "bytes": 527963
+          },
+          "warmRawBytes": 851352,
+          "steps": [
+            {
+              "requested": 10,
+              "displayed": 1,
+              "elapsed": 845,
+              "ready": 2
+            },
+            {
+              "requested": 20,
+              "displayed": 1,
+              "elapsed": 992,
+              "ready": 2
+            },
+            {
+              "requested": 30,
+              "displayed": 1,
+              "elapsed": 1135,
+              "ready": 2
+            },
+            {
+              "requested": 41,
+              "displayed": 1,
+              "elapsed": 1279,
+              "ready": 2
+            }
+          ],
+          "meanLag": 24.25,
+          "release": {
+            "requested": 41,
+            "displayed": 1,
+            "elapsed": 1281,
+            "ready": 2
+          },
+          "final": {
+            "requested": 41,
+            "displayed": 41,
+            "elapsed": 1943,
+            "decoded": 6,
+            "cancelledTasks": 3,
+            "adaptiveTasks": 4,
+            "trace": [
+              {
+                "action": "intermediate",
+                "requested": 10,
+                "displayed": 1,
+                "generation": 1,
+                "live": true,
+                "ms": 451,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              },
+              {
+                "action": "final",
+                "requested": 41,
+                "displayed": 41,
+                "generation": 4,
+                "live": false,
+                "ms": 1942,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              }
+            ]
+          },
+          "targetMs": 1942,
+          "finalSHA": "82f2b8f1fefb26186a7a507c17c78514d94d65eff7958964c483de953eb9e318",
+          "baselineSHA": "82f2b8f1fefb26186a7a507c17c78514d94d65eff7958964c483de953eb9e318",
+          "initialSHA": "0a5ff18f4a78ff3b059302a12aa9276137e517724784948a6d9ffbee30b3b910",
+          "exact": [
+            {
+              "id": "v59TrapUpper",
+              "angle": 41,
+              "vertices": 13455,
+              "different": 0
+            },
+            {
+              "id": "v60DeltMid",
+              "angle": 41,
+              "vertices": 9016,
+              "different": 0
+            },
+            {
+              "id": "v60DeltPost",
+              "angle": 41,
+              "vertices": 13002,
+              "different": 0
+            }
+          ],
+          "gestureNetwork": {
+            "individual": 12,
+            "ranges": 0,
+            "bytes": 2119451
+          }
+        },
+        {
+          "policy": "near",
+          "distance": 96,
+          "warmPairs": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10
+          ],
+          "warmMs": 2659.9534609999973,
+          "warmNetwork": {
+            "individual": 18,
+            "ranges": 0,
+            "bytes": 3172130
+          },
+          "warmRawBytes": 5108112,
+          "steps": [
+            {
+              "requested": 10,
+              "displayed": 10,
+              "elapsed": 848,
+              "ready": 12
+            },
+            {
+              "requested": 20,
+              "displayed": 11,
+              "elapsed": 1676,
+              "ready": 12
+            },
+            {
+              "requested": 30,
+              "displayed": 11,
+              "elapsed": 1829,
+              "ready": 12
+            },
+            {
+              "requested": 41,
+              "displayed": 11,
+              "elapsed": 1973,
+              "ready": 12
+            }
+          ],
+          "meanLag": 14.5,
+          "release": {
+            "requested": 41,
+            "displayed": 11,
+            "elapsed": 1976,
+            "ready": 12
+          },
+          "final": {
+            "requested": 41,
+            "displayed": 41,
+            "elapsed": 2730,
+            "decoded": 21,
+            "cancelledTasks": 2,
+            "adaptiveTasks": 3,
+            "trace": [
+              {
+                "action": "final",
+                "requested": 10,
+                "displayed": 10,
+                "generation": 1,
+                "live": true,
+                "ms": 435,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              },
+              {
+                "action": "intermediate",
+                "requested": 20,
+                "displayed": 11,
+                "generation": 2,
+                "live": true,
+                "ms": 1274,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              },
+              {
+                "action": "final",
+                "requested": 41,
+                "displayed": 41,
+                "generation": 4,
+                "live": false,
+                "ms": 2729,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              }
+            ]
+          },
+          "targetMs": 2729,
+          "finalSHA": "82f2b8f1fefb26186a7a507c17c78514d94d65eff7958964c483de953eb9e318",
+          "baselineSHA": "82f2b8f1fefb26186a7a507c17c78514d94d65eff7958964c483de953eb9e318",
+          "initialSHA": "0a5ff18f4a78ff3b059302a12aa9276137e517724784948a6d9ffbee30b3b910",
+          "exact": [
+            {
+              "id": "v59TrapUpper",
+              "angle": 41,
+              "vertices": 13455,
+              "different": 0
+            },
+            {
+              "id": "v60DeltMid",
+              "angle": 41,
+              "vertices": 9016,
+              "different": 0
+            },
+            {
+              "id": "v60DeltPost",
+              "angle": 41,
+              "vertices": 13002,
+              "different": 0
+            }
+          ],
+          "gestureNetwork": {
+            "individual": 9,
+            "ranges": 0,
+            "bytes": 1590155
+          }
+        },
+        {
+          "policy": "spread",
+          "distance": 96,
+          "warmPairs": [
+            0,
+            8,
+            18,
+            26,
+            36,
+            44
+          ],
+          "warmMs": 2683.2191759999987,
+          "warmNetwork": {
+            "individual": 18,
+            "ranges": 0,
+            "bytes": 3176708
+          },
+          "warmRawBytes": 5108112,
+          "steps": [
+            {
+              "requested": 10,
+              "displayed": 9,
+              "elapsed": 809,
+              "ready": 12
+            },
+            {
+              "requested": 20,
+              "displayed": 19,
+              "elapsed": 1670,
+              "ready": 12
+            },
+            {
+              "requested": 30,
+              "displayed": 27,
+              "elapsed": 2509,
+              "ready": 12
+            },
+            {
+              "requested": 41,
+              "displayed": 37,
+              "elapsed": 3345,
+              "ready": 12
+            }
+          ],
+          "meanLag": 2.25,
+          "release": {
+            "requested": 41,
+            "displayed": 37,
+            "elapsed": 3351,
+            "ready": 12
+          },
+          "final": {
+            "requested": 41,
+            "displayed": 41,
+            "elapsed": 4210,
+            "decoded": 21,
+            "cancelledTasks": 3,
+            "adaptiveTasks": 4,
+            "trace": [
+              {
+                "action": "intermediate",
+                "requested": 10,
+                "displayed": 9,
+                "generation": 1,
+                "live": true,
+                "ms": 416,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              },
+              {
+                "action": "intermediate",
+                "requested": 20,
+                "displayed": 19,
+                "generation": 2,
+                "live": true,
+                "ms": 1275,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              },
+              {
+                "action": "intermediate",
+                "requested": 30,
+                "displayed": 27,
+                "generation": 3,
+                "live": true,
+                "ms": 2118,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              },
+              {
+                "action": "intermediate",
+                "requested": 41,
+                "displayed": 37,
+                "generation": 4,
+                "live": true,
+                "ms": 2926,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              },
+              {
+                "action": "final",
+                "requested": 41,
+                "displayed": 41,
+                "generation": 4,
+                "live": false,
+                "ms": 4210,
+                "drawn": [
+                  "v59TrapUpper",
+                  "v60DeltMid",
+                  "v60DeltPost"
+                ]
+              }
+            ]
+          },
+          "targetMs": 4210,
+          "finalSHA": "82f2b8f1fefb26186a7a507c17c78514d94d65eff7958964c483de953eb9e318",
+          "baselineSHA": "82f2b8f1fefb26186a7a507c17c78514d94d65eff7958964c483de953eb9e318",
+          "initialSHA": "0a5ff18f4a78ff3b059302a12aa9276137e517724784948a6d9ffbee30b3b910",
+          "exact": [
+            {
+              "id": "v59TrapUpper",
+              "angle": 41,
+              "vertices": 13455,
+              "different": 0
+            },
+            {
+              "id": "v60DeltMid",
+              "angle": 41,
+              "vertices": 9016,
+              "different": 0
+            },
+            {
+              "id": "v60DeltPost",
+              "angle": 41,
+              "vertices": 13002,
+              "different": 0
+            }
+          ],
+          "gestureNetwork": {
+            "individual": 12,
+            "ranges": 0,
+            "bytes": 2119451
+          }
+        }
+      ],
+      "finalScreensExact": true
+    }
+  ],
+  "physicalDevice": false,
+  "releaseReady": false,
+  "runId": 52063146641,
+  "head": "10682cca84c17a6f50b39f2110592bd9130fca43",
+  "conclusion": "success",
+  "performanceAccepted": false,
+  "reason": "Uniform spread improves actual live geometry angle with same 6-pair raw budget: 24deg release1 cold/11 near/19 spread, 41deg release1/11/37. Final all exact. Additional startup 2.63–2.68s and slower final elapsed due rendering more actual frames (4.05/4.21s) mean not final speed acceptance; test precise data and physical device, and improve render/frame cadence."
+}
