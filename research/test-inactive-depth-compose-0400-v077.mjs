@@ -29,7 +29,7 @@ const server=http.createServer((req,res)=>{
  const f=path.resolve(ROOT,'.'+decodeURIComponent(url.pathname));if(!f.startsWith(ROOT+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){res.writeHead(404);return res.end()}
  res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream','Content-Length':fs.statSync(f).size});fs.createReadStream(f).pipe(res)
 });
-const report={scope:'Actual WebKit2 diagnostic incremental idle cache scheduling with exact CPU/geometry, partial cancellation, and actual rapid/paced movement. No source coordinate, normal, triangle order, materials or normal application source are intended to change. Final same pixels required. No adoption/physical device proof. Not physical device, clinical, full-body refitted or release approval.',sources:[],frames:[],cull:[],atlasFallback:[],errors:[],releaseReady:false};
+const report={scope:'Actual WebKit2 diagnostic inactive-arm color/depth composition with exact CPU/geometry, opaque arm and default neck visible, cache invalidation and actual rapid/paced movement. No source coordinate, normal, triangle order, materials or normal application source are intended to change. Final same pixels required. No adoption/physical device proof. Not physical device, clinical, full-body refitted or release approval.',sources:[],frames:[],cull:[],atlasFallback:[],errors:[],releaseReady:false};
 const save=()=>fs.writeFileSync(path.join(OUT,'receipt.json'),JSON.stringify(report,null,2));
 const rgbDiff=(a,b)=>{assert.equal(a.length,b.length);let pixels=0,over8=0,over16=0,maximum=0;for(let i=0;i<a.length;i+=4){let m=0;for(let k=0;k<3;k++)m=Math.max(m,Math.abs(a[i+k]-b[i+k]));pixels+=m>0;over8+=m>8;over16+=m>16;maximum=Math.max(maximum,m)}return {pixels,over8,over16,maximum,total:a.length/4,exact:pixels===0}};
 let browser;
@@ -61,23 +61,23 @@ try{
 
 
  report.static=[];report.motion=[];
- const shot=async()=>{const q=await page.evaluate(()=>__qaCPU.capture()),raw=Buffer.from(q.rgba,'base64'),png=Buffer.from(q.png.split(',')[1],'base64');delete q.rgba;delete q.png;assert.equal(q.glError,0);return {meta:q,raw,png}};
+ const shot=async(moving=false)=>{const q=await page.evaluate(m=>{if(m)__qaCombined.mode('cachefast',true);return __qaCPU.capture()},moving),raw=Buffer.from(q.rgba,'base64'),png=Buffer.from(q.png.split(',')[1],'base64');delete q.rgba;delete q.png;assert.equal(q.glError,0);return {meta:q,raw,png}};
  // Exact current entry point, full anatomy and default visible neck. Compare
  // direct and inactive composite at identical single-sample framebuffers.
  const start=await page.evaluate(()=>{__qaCPU.prepareGesture('fast');__qaCombined.mode('cachefast',true);__qaCombined.reset();__qaInactive.mode(false);return true});
  for(const [i,elev] of [0,20,45,90,135,180].entries()){
   await page.evaluate(e=>__qaInactive.pose({elev:e,plane:90,axial:0,elbow:0,pronation:0,wristFlex:0,fingerCurl:0}),elev);
   await page.evaluate(()=>{__qaCombined.mode('cachefast',true);__qaInactive.mode(false)});
-  const direct=await shot();await page.evaluate(()=>{__qaInactive.mode(true)});const first=await shot();const reuse=await shot();const stat=await page.evaluate(()=>__qaInactive.status());
+  const direct=await shot(true);await page.evaluate(()=>{__qaInactive.mode(true)});const first=await shot(true);const reuse=await shot(true);const stat=await page.evaluate(()=>__qaInactive.status());
   const row={elev,direct:direct.meta,first:first.meta,reuse:reuse.meta,firstDiff:rgbDiff(direct.raw,first.raw),reuseDiff:rgbDiff(direct.raw,reuse.raw),stat};report.static.push(row);save();
   if(!row.firstDiff.exact||!row.reuseDiff.exact){fs.writeFileSync(path.join(OUT,'static-'+i+'-direct.png'),direct.png);fs.writeFileSync(path.join(OUT,'static-'+i+'-cache.png'),first.png);throw Error('not exact inactive depth composition')}
   assert.equal(stat.hits,1);assert.equal(stat.misses,1);
  }
  report.invalidation=[];
  for(const which of ['camera','inactive','neck','highlight','translucent']){
-  await page.evaluate(()=>{__qaInactive.mode(true);__qaCombined.mode('cachefast',true)});await shot();await shot();
-  await page.evaluate(x=>__qaInactive.mutate(x),which);const candidate=await shot();const status=await page.evaluate(()=>__qaInactive.status());
-  await page.evaluate(()=>__qaInactive.mode(false));const direct=await shot();const diff=rgbDiff(candidate.raw,direct.raw);report.invalidation.push({which,diff,status});save();assert(diff.exact);if(which==='translucent')assert(status.fallback>0);else assert(status.misses>=2);
+  await page.evaluate(()=>{__qaInactive.mode(true);__qaCombined.mode('cachefast',true)});await shot(true);await shot(true);
+  await page.evaluate(x=>__qaInactive.mutate(x),which);const candidate=await shot(true);const status=await page.evaluate(()=>__qaInactive.status());
+  await page.evaluate(()=>__qaInactive.mode(false));const direct=await shot(true);assert.equal(candidate.meta.w,direct.meta.w,'same moving width');assert.equal(candidate.meta.h,direct.meta.h,'same moving height');const diff=rgbDiff(candidate.raw,direct.raw);report.invalidation.push({which,diff,status});save();assert(diff.exact);if(which==='translucent')assert(status.fallback>0);else assert(status.misses>=2);
  }
  await page.reload({waitUntil:'domcontentloaded',timeout:90000});await ready();await page.evaluate(()=>__qaCPU.enable());
  const trials=[{mode:'direct',delay:0},{mode:'reuse',delay:0},{mode:'reuse',delay:80},{mode:'direct',delay:80},{mode:'direct',delay:80},{mode:'reuse',delay:80}];let expected;
