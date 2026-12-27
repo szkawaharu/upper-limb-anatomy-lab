@@ -1,0 +1,34 @@
+name: v0.77 pec exact static project research
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - .github/workflows/v077-pec-exact-static-project-webkit-research.yml
+      - research/pec-exact-static-project-v077.mjs
+      - research/test-pec-exact-static-project-webkit-v077.mjs
+permissions:
+  contents: read
+concurrency:
+  group: v077-pec-exact-static-project-webkit-research
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install actual renderer test dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps webkit
+          echo "CHROME_PATH=$(node --input-type=module -e "import {webkit} from 'playwright'; console.log(webkit.executablePath())")" >> "$GITHUB_ENV"
+      - name: Prefetch exact upstream Git atlas blobs
+        run: node research/prefetch-atlas-git-v077.mjs
+      - name: Screen exact original pectoral material and separate free-only static candidate
+        run: node research/test-pec-exact-static-project-webkit-v077.mjs
