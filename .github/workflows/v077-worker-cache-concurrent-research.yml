@@ -1,0 +1,31 @@
+name: v0.77 worker cache concurrent research
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - .github/workflows/v077-worker-cache-concurrent-research.yml
+      - research/exact-worker-packed-cache-deadline-v077.js
+      - research/test-worker-cache-concurrent-webkit-v077.mjs
+permissions:
+  contents: read
+concurrency:
+  group: v077-worker-cache-concurrent
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install WebKit test dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps webkit
+      - name: Verify concurrent exact decoding and cancellation
+        run: node research/test-worker-cache-concurrent-webkit-v077.mjs
