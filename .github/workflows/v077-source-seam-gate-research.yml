@@ -17,13 +17,12 @@ jobs:
   exact-source-test:
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    env:
-      V077_ATLAS_CACHE: ${{ runner.temp }}/v077-pinned-atlas
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: echo "V077_ATLAS_CACHE=$RUNNER_TEMP/v077-pinned-atlas" >> "$GITHUB_ENV"
       - run: node research/test-source-seam-gate-v077.mjs
       - run: node --max-old-space-size=4096 research/test-lat-source-seam-raw-v077.mjs
       - run: node --max-old-space-size=4096 research/test-lat-source-proximity-v077.mjs
