@@ -1,0 +1,66 @@
+{
+  "scope": "Synthetic triangle separation constraint unit test; not native anatomy or whole mesh acceptance.",
+  "rows": [
+    {
+      "name": "cross_free",
+      "gapMm": 0.0010000000000000009,
+      "axis": [
+        0,
+        0,
+        -1
+      ],
+      "initialGapMm": -0.2,
+      "maxCoordinateMoveMm": 0.4,
+      "passed": true
+    },
+    {
+      "name": "cross_fixed",
+      "axisAvailable": false,
+      "passed": true
+    },
+    {
+      "name": "coplanar_free",
+      "gapMm": 0.0010000000000000009,
+      "axis": [
+        0,
+        0,
+        -1
+      ],
+      "initialGapMm": 0,
+      "maxCoordinateMoveMm": 0.05,
+      "passed": true
+    },
+    {
+      "name": "coplanar_a_fixed",
+      "gapMm": 0.001,
+      "axis": [
+        0,
+        0,
+        -1
+      ],
+      "initialGapMm": 0,
+      "maxCoordinateMoveMm": 0.05,
+      "passed": true
+    },
+    {
+      "name": "cross_tight",
+      "axisAvailable": false,
+      "passed": true
+    },
+    {
+      "name": "already_separated",
+      "gapMm": 0.1,
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "initialGapMm": 0.1,
+      "maxCoordinateMoveMm": 0,
+      "passed": true
+    }
+  ],
+  "degenerateRejected": true,
+  "allPassed": true,
+  "result": "All six synthetic cases met independently checked projection and fixed-point requirements; degenerate case explicitly rejected. Necessary axis feasibility does not establish simultaneous mesh separation. Next use actual exact levator/trap intersecting faces and original source topology; no product adoption."
+}
