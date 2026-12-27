@@ -1,0 +1,181 @@
+{
+  "scope": "Same exact native p90 levator chart, stricter locally correlated analytic error upper bound (not changed thresholds). Closed oriented manifold edge balance is checked. For same rigid owner, R(t)*(Xj-Xi) relative edge cancels translation; chord remainder <= source edge norm times rigid second derivative bound times dt^2/8. For closed oriented volume the vertex gradient is sum of local adjacent edge crosses/6: integrate gradient along chord-to-true-curve perturbation; bound by sum of per-vertex errors times conservative face cross bounds/6V0. Both valid upper bounds are available, choose the smaller. Original area ratio .5\u20132 & volume .95\u20131.05 still enforced.",
+  "chartSHA": "32677b2d34fd5738ce9e1194d9ca6af2b267a9c9dbc473f1082d2920a212061a",
+  "originalFailed": 45,
+  "improvedFailed": 3,
+  "remainingFailures": [
+    {
+      "determinantErr": 0.029036838528205985,
+      "localErr": 9.717188757794009e-07,
+      "angles": [
+        75.0625,
+        75.09375
+      ],
+      "area": [
+        0.501096775055558,
+        2.0000307413752934
+      ],
+      "edge": [
+        0.5019298185779917,
+        1.998846445760901
+      ],
+      "areaBad": [
+        818
+      ],
+      "edgeBad": [],
+      "volume": [
+        1.030214272014575,
+        1.030285600670739
+      ],
+      "passing": false
+    },
+    {
+      "determinantErr": 0.028596984018771348,
+      "localErr": 9.56782330031281e-07,
+      "angles": [
+        75.09375,
+        75.125
+      ],
+      "area": [
+        0.5010892401487641,
+        2.0001837584082147
+      ],
+      "edge": [
+        0.5019298185779917,
+        1.998846445760901
+      ],
+      "areaBad": [
+        818
+      ],
+      "edgeBad": [],
+      "volume": [
+        1.0302836721695205,
+        1.030356869283163
+      ],
+      "passing": false
+    },
+    {
+      "determinantErr": 0.028166326966917128,
+      "localErr": 9.422226489482178e-07,
+      "angles": [
+        75.125,
+        75.15625
+      ],
+      "area": [
+        0.5010815280831897,
+        2.0001791293811744
+      ],
+      "edge": [
+        0.5019298185779917,
+        1.998846445760901
+      ],
+      "areaBad": [
+        818
+      ],
+      "edgeBad": [],
+      "volume": [
+        1.0303549702781736,
+        1.0304300068060148
+      ],
+      "passing": false
+    }
+  ],
+  "localErrRange": [
+    3.6504320835448676e-07,
+    1.001736747521604e-06
+  ],
+  "determinantErrRange": [
+    0.010803660575414336,
+    0.029916115745644862
+  ],
+  "independentChecks": {
+    "scope": "Independent checks of the local volume error inequality on closed\noriented tetrahedra/convex hulls and actual native chart chord samples.\nThis is supporting numerical verification of the analytical identity,\nnot a substitute for the production continuous interval proof.",
+    "syntheticClosedHulls": 20,
+    "syntheticPerturbations": 1000,
+    "actualNativeChordSamples": [
+      {
+        "step": 2352,
+        "boundMm3": 0.0044979712853957955,
+        "maxRandomFraction": 0.03854244653969386,
+        "gradientError": 2.788407347503956e-13
+      },
+      {
+        "step": 2360,
+        "boundMm3": 0.005546772279234664,
+        "maxRandomFraction": 0.03448566305501361,
+        "gradientError": 3.0165870153555025e-13
+      },
+      {
+        "step": 2380,
+        "boundMm3": 0.008168805099538632,
+        "maxRandomFraction": 0.033033537503191754,
+        "gradientError": 2.833793332571949e-13
+      },
+      {
+        "step": 2399,
+        "boundMm3": 0.010665356296084165,
+        "maxRandomFraction": 0.05027978114789959,
+        "gradientError": 2.9832908728721696e-13
+      },
+      {
+        "step": 2402,
+        "boundMm3": 0.011976679158791437,
+        "maxRandomFraction": 0.0438108646955177,
+        "gradientError": 3.1062676506790023e-13
+      },
+      {
+        "step": 2407,
+        "boundMm3": 0.011080768604037346,
+        "maxRandomFraction": 0.03717980667803891,
+        "gradientError": 2.9991458142702877e-13
+      }
+    ],
+    "actualPerturbations": 72,
+    "syntheticMaxFraction": 0.280780723879816,
+    "rigidChecks": 1000,
+    "rigidMaxFraction": 0.9994100071395997,
+    "allPassed": true,
+    "sourceSHA": "32677b2d34fd5738ce9e1194d9ca6af2b267a9c9dbc473f1082d2920a212061a"
+  },
+  "coverage": {
+    "chartSHA": "b282f68e35dd12b8830ec7b4bf1968132bc911a1f09be23269119dd1bf09a6fb",
+    "angles": [
+      73.5,
+      75.0
+    ],
+    "intervals": 48,
+    "counts": {
+      "shape": 48,
+      "self": 48,
+      "bone": 48
+    },
+    "allPassed": true,
+    "proofs": [
+      {
+        "kind": "shape",
+        "chartSHA": "32677b2d34fd5738ce9e1194d9ca6af2b267a9c9dbc473f1082d2920a212061a",
+        "proofSHA": "6dfa4cff9bcbe5b79ef3109c6d9d6bf7741c6aea3cac01913841540f9de7b8ec",
+        "proofName": "1600-levQ-snapshot-shape-volume-localbound.json",
+        "covered": 48
+      },
+      {
+        "kind": "self",
+        "chartSHA": "32677b2d34fd5738ce9e1194d9ca6af2b267a9c9dbc473f1082d2920a212061a",
+        "proofSHA": "0fad1c68c45d279b594da3dbbaec19ae10d0660963a8943ae01fd89822b6dbd7",
+        "proofName": "1600-levQ-snapshot-fast2-grouped-self-2352-2408-4.json",
+        "covered": 48
+      },
+      {
+        "kind": "bone",
+        "chartSHA": "32677b2d34fd5738ce9e1194d9ca6af2b267a9c9dbc473f1082d2920a212061a",
+        "proofSHA": "483e5548f3ca17a945fce3273abe6897e0dd850f264b82af66975be7d75b8b39",
+        "proofName": "1600-levQ-snapshot-grouped-continuous-2352-2408-20-clavicle.json",
+        "covered": 48
+      }
+    ],
+    "priorPrefixExact": true,
+    "totalIntervals": 2400
+  },
+  "guardSHA": "60aeb0bd8cfeee91a9cddec9c0a3e2a27f19a13c882bee11fa5e1d8586a5eb18",
+  "result": "Exact same chart qualified only through 75.0 degree, 2400 intervals total. 75.0625\u201375.15625 area bound face818 remains beyond 2; no acceptance past 75.0. No threshold relaxation or shape change to obtain tighter proof; no full mutual/device acceptance."
+}
