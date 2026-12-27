@@ -1,0 +1,54 @@
+{
+  "scope": "Actual same-body two views at81.5 p90. Ray-only diagnostic on stock lat, same CPU path baseline and candidate. Visual hole partly reduced; source fixed unchanged; candidate fails collateral shape/bone, not product.",
+  "receiptSHA": "56c2f84b9cc2e98c86c89a60306ffde6c3169e7859b19e6a3ec475a9fd16421a",
+  "candidateSHA": "00793fb23dd62fb55f5264f58873426f66e4792e14e4742fc772130286dc1e35",
+  "contactSheetSHA": "418fb674bfc7f35520cb824dd1ea57162016b45abc25f6663c37c0b1d323eefb",
+  "rows": [
+    {
+      "yaw": 270,
+      "otherFourRawAndBonesExact": true,
+      "stockVsBaselineChanged": 131813,
+      "baselineVsRayChanged": 8013,
+      "baselineVsRayOver20": 1840,
+      "baselineVsRayMean": 0.08004775512305633,
+      "images": [
+        "39d229d23e038fdc4a5d97368c25db028ec86b1eddda778dce2b3131e06de6a5",
+        "39186d6769091453e76577e6deccbfb37a69d0c44a57df35ef6986c4cfaec141",
+        "02cd205d5e8e213a9c5432c8d5cd4fc55dfc68156a31cc880e566e9c1b6cc5b6"
+      ],
+      "openingPixels": [
+        {
+          "label": "stock",
+          "blue": 0,
+          "bone": 137
+        },
+        {
+          "label": "baseline",
+          "blue": 0,
+          "bone": 137
+        },
+        {
+          "label": "ray",
+          "blue": 294,
+          "bone": 0
+        }
+      ]
+    },
+    {
+      "yaw": 225,
+      "otherFourRawAndBonesExact": true,
+      "stockVsBaselineChanged": 88772,
+      "baselineVsRayChanged": 5182,
+      "baselineVsRayOver20": 960,
+      "baselineVsRayMean": 0.04794466326845845,
+      "images": [
+        "44282bd3188c3c637fe018387e008e65b59e2520147aa53486d37f2fb61636b8",
+        "59874da3534bb4f5c1b3fc6c5d2353ecfff409d7b3b28769617e6e6219e941a7",
+        "3a3ba3a16d4eabbeeb11509030a266d7f7710802d0cc992e63d81cb8e88176ff"
+      ]
+    }
+  ],
+  "renderPassed": true,
+  "manualReview": "The small beige bone-colored opening has disappeared in 270° view; some red remains. In 225° view red opening remains visible but no large new contour change in these two screenshots. The ray method is view-specific diagnostic and creates other numerical failures, not adopted.",
+  "releaseReady": false
+}
