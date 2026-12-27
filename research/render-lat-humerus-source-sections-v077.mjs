@@ -8,8 +8,7 @@
 import {deflateSync} from "node:zlib";
 import {createHash} from "node:crypto";
 import assert from "node:assert/strict";
-const root="https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/";
-async function get(name,sha){let e;for(let i=0;i<3;i++){try{const r=await fetch(root+name,{signal:AbortSignal.timeout(45000)});if(!r.ok)throw Error("HTTP "+r.status);const b=Buffer.from(await r.arrayBuffer());assert.equal(createHash("sha256").update(b).digest("hex"),sha);return b}catch(x){e=x;if(i<2)await new Promise(r=>setTimeout(r,1000*(i+1)))}}throw e}
+import {readPinnedSource as get} from "./read-pinned-lat-atlas-v077.mjs";
 function read(buf){const n=buf.readUInt32LE(80);assert.equal(buf.length,84+50*n);const T=[];let zmax=-Infinity;for(let i=0;i<n;i++){const t=[];for(let j=0;j<3;j++){const k=96+50*i+12*j,p=[buf.readFloatLE(k),buf.readFloatLE(k+4),buf.readFloatLE(k+8)];zmax=Math.max(zmax,p[2]);t.push(p)}T.push(t)}return {T,zmax}}
 const lat=read(await get("FMA13358.stl","46fbeb728109587f3bd0b99a3140c3e572e1ab28a2324f911d2ee4e4a07197d5")),bone=read(await get("FMA23130.stl","6e26ad2b9794b136000abe2cc0b54cade989b943214e2149732cc2db2e337dce"));
 function cuts(T,z){const rows=[];for(const t of T){if(t.every(p=>p[2]>z)||t.every(p=>p[2]<z))continue;const r=[];for(const [a,b] of [[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]]){const da=a[2]-z,db=b[2]-z;if(da===0)r.push([a[0],a[1]]);if(da*db<0){const q=-da/(db-da);r.push([a[0]+q*(b[0]-a[0]),a[1]+q*(b[1]-a[1])])}}const u=[...new Map(r.map(p=>[p.join(","),p])).values()];if(u.length===2)rows.push(u);else if(u.length>=3)for(let i=0;i<u.length;i++)rows.push([u[i],u[(i+1)%u.length]])}return rows}
