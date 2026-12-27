@@ -1,0 +1,290 @@
+{
+  "scope": "Original sternocostal closed source shells only. Recursive centroid distance greater than triangle radius certifies selected face cannot cross opposing surface, given closed-surface parity. BBox separation handles outside cells. Finite conservative floating-point sampling, not within-shell self or source anatomical/volume validation. No face/winding/coordinates changed.",
+  "sourceSHA": "50cec276c3919d5c8857e789852a0e7cfe2c3d789bfd52334e4dc37849079915",
+  "sourceExact": true,
+  "sourceMaterialReady": false,
+  "components": [
+    {
+      "id": 0,
+      "box": [
+        [
+          -187.84800720214844,
+          -3.7943599224090576
+        ],
+        [
+          -220.4409942626953,
+          -82.5
+        ],
+        [
+          1160.8800048828125,
+          1337.25
+        ]
+      ],
+      "volume": 406354.6240817651,
+      "faces": 33762
+    },
+    {
+      "id": 1,
+      "box": [
+        [
+          -134,
+          -36.5
+        ],
+        [
+          -190.20700073242188,
+          -133.62899780273438
+        ],
+        [
+          1261.4100341796875,
+          1288.8599853515625
+        ]
+      ],
+      "volume": -4181.41599044496,
+      "faces": 2234
+    },
+    {
+      "id": 2,
+      "box": [
+        [
+          -123.57499694824219,
+          -123.39700317382812
+        ],
+        [
+          -157.08799743652344,
+          -156.92599487304688
+        ],
+        [
+          1223.4000244140625,
+          1223.5899658203125
+        ]
+      ],
+      "volume": 0.0009128409155323425,
+      "faces": 8
+    },
+    {
+      "id": 3,
+      "box": [
+        [
+          -120.13099670410156,
+          -119.56900024414062
+        ],
+        [
+          -162.62100219726562,
+          -162.375
+        ],
+        [
+          1215.0699462890625,
+          1215.719970703125
+        ]
+      ],
+      "volume": 0.014977901984281061,
+      "faces": 8
+    }
+  ],
+  "outer": 0,
+  "cavity": 1,
+  "checks": [
+    {
+      "sourceComponent": 1,
+      "against": 0,
+      "relation": "inside",
+      "faces": 2234,
+      "facesOK": 2234,
+      "checkedCells": 2250,
+      "certifiedCells": 2246,
+      "subdividedCells": 4,
+      "failed": 0,
+      "unresolved": 0,
+      "maxDepth": 1,
+      "minClearanceBoundMm": 0.09817067469444929,
+      "failures": [],
+      "certifiedAll": true
+    },
+    {
+      "sourceComponent": 0,
+      "against": 1,
+      "relation": "outside",
+      "faces": 33762,
+      "facesOK": 33762,
+      "checkedCells": 33854,
+      "certifiedCells": 33831,
+      "subdividedCells": 23,
+      "failed": 0,
+      "unresolved": 0,
+      "maxDepth": 2,
+      "minClearanceBoundMm": 0.0200042724609375,
+      "failures": [],
+      "certifiedAll": true
+    },
+    {
+      "sourceComponent": 2,
+      "against": 0,
+      "relation": "outside",
+      "faces": 8,
+      "facesOK": 8,
+      "checkedCells": 8,
+      "certifiedCells": 8,
+      "subdividedCells": 0,
+      "failed": 0,
+      "unresolved": 0,
+      "maxDepth": 0,
+      "minClearanceBoundMm": 0.3652844838971655,
+      "failures": [],
+      "certifiedAll": true
+    },
+    {
+      "sourceComponent": 0,
+      "against": 2,
+      "relation": "outside",
+      "faces": 33762,
+      "facesOK": 33762,
+      "checkedCells": 33802,
+      "certifiedCells": 33792,
+      "subdividedCells": 10,
+      "failed": 0,
+      "unresolved": 0,
+      "maxDepth": 2,
+      "minClearanceBoundMm": 0.19130747862569236,
+      "failures": [],
+      "certifiedAll": true
+    },
+    {
+      "sourceComponent": 2,
+      "against": 1,
+      "relation": "outside",
+      "faces": 8,
+      "facesOK": 8,
+      "checkedCells": 8,
+      "certifiedCells": 8,
+      "subdividedCells": 0,
+      "failed": 0,
+      "unresolved": 0,
+      "maxDepth": 0,
+      "minClearanceBoundMm": 37.820068359375,
+      "failures": [],
+      "certifiedAll": true
+    },
+    {
+      "sourceComponent": 1,
+      "against": 2,
+      "relation": "outside",
+      "faces": 2234,
+      "facesOK": 2234,
+      "checkedCells": 2234,
+      "certifiedCells": 2234,
+      "subdividedCells": 0,
+      "failed": 0,
+      "unresolved": 0,
+      "maxDepth": 0,
+      "minClearanceBoundMm": 45.982931332884945,
+      "failures": [],
+      "certifiedAll": true
+    },
+    {
+      "sourceComponent": 3,
+      "against": 0,
+      "relation": "outside",
+      "faces": 8,
+      "facesOK": 8,
+      "checkedCells": 20,
+      "certifiedCells": 17,
+      "subdividedCells": 3,
+      "failed": 0,
+      "unresolved": 0,
+      "maxDepth": 1,
+      "minClearanceBoundMm": 0.02211567881746121,
+      "failures": [],
+      "certifiedAll": true
+    },
+    {
+      "sourceComponent": 0,
+      "against": 3,
+      "relation": "outside",
+      "faces": 33762,
+      "facesOK": 33762,
+      "checkedCells": 33806,
+      "certifiedCells": 33795,
+      "subdividedCells": 11,
+      "failed": 0,
+      "unresolved": 0,
+      "maxDepth": 2,
+      "minClearanceBoundMm": 0.017764263636339053,
+      "failures": [],
+      "certifiedAll": true
+    },
+    {
+      "sourceComponent": 3,
+      "against": 1,
+      "relation": "outside",
+      "faces": 8,
+      "facesOK": 8,
+      "checkedCells": 8,
+      "certifiedCells": 8,
+      "subdividedCells": 0,
+      "failed": 0,
+      "unresolved": 0,
+      "maxDepth": 0,
+      "minClearanceBoundMm": 45.6900634765625,
+      "failures": [],
+      "certifiedAll": true
+    },
+    {
+      "sourceComponent": 1,
+      "against": 3,
+      "relation": "outside",
+      "faces": 2234,
+      "facesOK": 2234,
+      "checkedCells": 2234,
+      "certifiedCells": 2234,
+      "subdividedCells": 0,
+      "failed": 0,
+      "unresolved": 0,
+      "maxDepth": 0,
+      "minClearanceBoundMm": 52.65678683377478,
+      "failures": [],
+      "certifiedAll": true
+    },
+    {
+      "sourceComponent": 2,
+      "against": 3,
+      "relation": "outside",
+      "faces": 8,
+      "facesOK": 8,
+      "checkedCells": 8,
+      "certifiedCells": 8,
+      "subdividedCells": 0,
+      "failed": 0,
+      "unresolved": 0,
+      "maxDepth": 0,
+      "minClearanceBoundMm": 9.879393674178004,
+      "failures": [],
+      "certifiedAll": true
+    },
+    {
+      "sourceComponent": 3,
+      "against": 2,
+      "relation": "outside",
+      "faces": 8,
+      "facesOK": 8,
+      "checkedCells": 8,
+      "certifiedCells": 8,
+      "subdividedCells": 0,
+      "failed": 0,
+      "unresolved": 0,
+      "maxDepth": 0,
+      "minClearanceBoundMm": 9.879393674178004,
+      "failures": [],
+      "certifiedAll": true
+    }
+  ],
+  "containerSeparation": true,
+  "signedNetVolumeHypothesisMm3": 402173.2239820631,
+  "sourceModified": false,
+  "selfVerified": false,
+  "releaseReady": false,
+  "runId": 52064869188,
+  "head": "3a7edd14788d7b68f4c5034ffa53cb7a91aa49dc",
+  "conclusion": "success",
+  "materialAcceptance": false,
+  "reason": "All original 2234 negative inner faces conservatively certified inside 33762-face outer shell, reciprocal outside, both isolated tiny positive shells checked with all pairs. Keep inward winding; signed net volume hypothesis 402173.224mm3, self and local material/clinical verification still required. Source immutable."
+}
