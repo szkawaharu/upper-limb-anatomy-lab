@@ -6,6 +6,7 @@ on:
       - .github/workflows/v077-lat-coherent-transport-webkit-research.yml
       - research/audit-lat-coherent-transport-pilot-v077.mjs
       - research/test-lat-coherent-transport-pilot-webkit-v077.mjs
+      - research/prefetch-atlas-git-v077.mjs
 permissions:
   contents: read
 concurrency:
@@ -14,7 +15,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,5 +29,7 @@ jobs:
           npm ci
           npx playwright install --with-deps webkit
           echo "CHROME_PATH=$(node --input-type=module -e "import {webkit} from 'playwright'; console.log(webkit.executablePath())")" >> "$GITHUB_ENV"
+      - name: Prefetch exact upstream Git atlas blobs
+        run: node research/prefetch-atlas-git-v077.mjs
       - name: Source-preserving coherent transport counterfactual
         run: node research/test-lat-coherent-transport-pilot-webkit-v077.mjs
