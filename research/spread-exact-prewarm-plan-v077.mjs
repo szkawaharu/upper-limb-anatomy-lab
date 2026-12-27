@@ -3,12 +3,12 @@
  * verified decoded frame. This module never decodes, renders, moves bones,
  * approves a pose or alters the latest request. Only the existing checked
  * exact-pose gate may display a ready frame. */
-function planSpreadPrewarm({sceneKey,lo,hi,currentAngle,candidates,requiredCharts,pinned=[],budgetBytes,reserveBytes=0,maxPoses=Infinity}) {
+function planSpreadPrewarm({sceneKey,lo,hi,currentAngle,candidates,requiredCharts,pinned=[],budgetBytes,reserveBytes=0,maxPoses=Infinity,nearRadius=0,localBudgetBytes=0}) {
  const n=Number.isFinite, validAngle=x=>n(x)&&x>=0&&x<=180, validBytes=x=>Number.isSafeInteger(x)&&x>0;
  if(typeof sceneKey!=="string"||!sceneKey||!validAngle(lo)||!validAngle(hi)||lo>hi||!validAngle(currentAngle)||currentAngle<lo||currentAngle>hi||
    !validBytes(budgetBytes)||!Number.isSafeInteger(reserveBytes)||reserveBytes<0||reserveBytes>budgetBytes||!Array.isArray(candidates)||!Array.isArray(pinned)||
    !Array.isArray(requiredCharts)||!requiredCharts.length||requiredCharts.some(x=>typeof x!=="string"||!x)||new Set(requiredCharts).size!==requiredCharts.length||
-   !(maxPoses===Infinity||Number.isSafeInteger(maxPoses)&&maxPoses>=0))throw Error("invalid plan configuration");
+   !(maxPoses===Infinity||Number.isSafeInteger(maxPoses)&&maxPoses>=0)||!n(nearRadius)||nearRadius<0||nearRadius>180||!Number.isSafeInteger(localBudgetBytes)||localBudgetBytes<0||localBudgetBytes>budgetBytes)throw Error("invalid plan configuration");
  const registry=new Map(),selectedKeys=new Set(),approved=[],angleSet=new Set([currentAngle]),available=[];
  function part(p){if(!p||typeof p.key!=="string"||!p.key||!validBytes(p.rawBytes))throw Error("invalid shard metadata");const prev=registry.get(p.key);if(prev!==undefined&&prev!==p.rawBytes)throw Error("conflicting shard size");registry.set(p.key,p.rawBytes);return p.key}
  for(const p of pinned)selectedKeys.add(part(p));
@@ -33,7 +33,13 @@ function planSpreadPrewarm({sceneKey,lo,hi,currentAngle,candidates,requiredChart
    for(let i=1;i<a.length;i++){const d=a[i]-a[i-1];worst=Math.max(worst,d);squares+=d*d}
    return {worst,squares};
  };
- const initial=score(angleSet);let currentBytes=pinnedBytes;
+ const initial=score(angleSet);let currentBytes=pinnedBytes,localAddedBytes=0;
+ const admit=(p,newKeys,cost)=>{for(const k of newKeys)selectedKeys.add(k);currentBytes+=cost;angleSet.add(p.angle);approved.push({angle:p.angle,requiredKeys:p.keys,incrementalBytes:cost})};
+ // Optional small, symmetric local reserve for short reversals. Never
+ // consume the separate latest-target reserve or exceed global budget.
+ const localCandidates=available.filter(p=>Math.abs(p.angle-currentAngle)<=nearRadius&&!angleSet.has(p.angle)).sort((a,b)=>Math.abs(a.angle-currentAngle)-Math.abs(b.angle-currentAngle)||a.angle-b.angle);
+ for(const p of localCandidates){if(approved.length>=maxPoses)break;const keys=p.keys.filter(k=>!selectedKeys.has(k)),cost=bytes(keys);if(cost>localBudgetBytes-localAddedBytes||cost>cap-currentBytes)continue;admit(p,keys,cost);localAddedBytes+=cost;}
+
  while(approved.length<maxPoses){
   const prior=score(angleSet);let best=null;
   for(const p of available){if(angleSet.has(p.angle))continue;const newKeys=p.keys.filter(k=>!selectedKeys.has(k)),cost=bytes(newKeys);if(cost>cap-currentBytes)continue;
@@ -46,13 +52,12 @@ function planSpreadPrewarm({sceneKey,lo,hi,currentAngle,candidates,requiredChart
    if(!best||rank>best.rank||rank===best.rank&&(next.worst<best.next.worst||next.worst===best.next.worst&&(benefit>best.benefit||benefit===best.benefit&&p.angle<best.p.angle)))best=cand;
   }
   if(!best)break;
-  for(const k of best.newKeys)selectedKeys.add(k);currentBytes+=best.cost;
-  angleSet.add(best.p.angle);approved.push({angle:best.p.angle,requiredKeys:best.p.keys,incrementalBytes:best.cost});
+  admit(best.p,best.newKeys,best.cost);
  }
  const final=score(angleSet),pinnedSet=new Set(pinned.map(x=>x.key));
  return {status:"planned",sceneKey,selectedAngles:approved.map(x=>x.angle),poses:approved,
   loadKeys:[...selectedKeys].filter(k=>!pinnedSet.has(k)),pinnedKeys:[...pinnedSet],plannedBytes:currentBytes,
-  reserveBytes,cacheBudget:budgetBytes,initialVirtualGap:initial.worst,finalVirtualGap:final.worst,initialGapSquareSum:initial.squares,finalGapSquareSum:final.squares,
+  reserveBytes,cacheBudget:budgetBytes,localAddedBytes,nearRadius,localBudgetBytes,initialVirtualGap:initial.worst,finalVirtualGap:final.worst,initialGapSquareSum:initial.squares,finalGapSquareSum:final.squares,
   notDecodedOrDisplayVerified:true};
 }
 export {planSpreadPrewarm};
