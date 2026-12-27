@@ -1,0 +1,115 @@
+{
+  "scope": "Diagnostic scalar motion along measured mean scapular normal, not view-ray. Removes same 599 contact samples but one new edge and three added bone threshold failures; strict scalar constraints yield no useful motion. Reject. Need coherent multiaxial sliding deformation, source pins unchanged.",
+  "diagnostic": {
+    "scope": "Local outward gradient direction diagnostic, NOT product or clinical anatomy candidate.\nPreserve exact source fixed points and move visible surface along same\nmeasured local mean scapular outward direction to test whether scapula penetration/occlusion\ncauses the observed apparent opening. Evaluate collateral failures.",
+    "sourceReceiptSHA": "96f24d2addc22f8643216e18f2cff96e8f943e1621ec9cacddf0d87b8c3453c6",
+    "candidateSHA": "bc019deb883d6abee06c571516992a6272d620ec02868f1fe5504d0bc56d36f0",
+    "direction": [
+      0.9615437281399416,
+      -0.1018781520076978,
+      0.25505783857438774
+    ],
+    "rayExitMm": [
+      0.1548309326171875,
+      1.8927459716796875
+    ],
+    "maxVertexMoveMm": 2.7095495205687237,
+    "changedVertices": 9,
+    "affectedFaces": 48,
+    "targetSamples": 599,
+    "insideBefore": 599,
+    "insideAfter": 0,
+    "overPoint1Before": 552,
+    "overPoint1After": 0,
+    "maxDepthBefore": 1.2963836130626105,
+    "maxDepthAfter": 0,
+    "newArea": 0,
+    "newEdge": 1,
+    "oldAreaBad": 6274,
+    "newAreaBad": 6273,
+    "oldEdgeBad": 7200,
+    "newEdgeBad": 7201,
+    "sampledBones": {
+      "scapula": {
+        "oldMax": 1.5624465050995762,
+        "newMax": 1.3388302248805546,
+        "newOverPoint1": 3,
+        "worse": 4
+      },
+      "clavicle": {
+        "oldMax": 0,
+        "newMax": 0,
+        "newOverPoint1": 0,
+        "worse": 0
+      },
+      "humerus": {
+        "oldMax": 0,
+        "newMax": 0,
+        "newOverPoint1": 0,
+        "worse": 0
+      }
+    },
+    "releaseReady": false
+  },
+  "diagnosticSHA": "84134c32deb674f68df9cb6627f1144180ac33ae99e3bb649ecd9aff6ca3a0c0",
+  "strictConstrained": {
+    "scope": "Local mean outward-gradient scalar deformation optimization research, NOT product or anatomy candidate.\nPreserve exact source fixed points and move visible surface along same\nmeasured local mean scapular outward direction to test whether scapula penetration/occlusion\ncauses the observed apparent opening. Evaluate collateral failures.",
+    "rows": [
+      {
+        "radius": 6,
+        "iteration": 0,
+        "changedVertices": 22,
+        "maxMove": 9.027327496635706e-13,
+        "targetCount": 552,
+        "targetMax": 1.2963836130626105,
+        "targetDeficit": 309.94073039927844,
+        "newArea": 0,
+        "newEdge": 0,
+        "worseArea": 0,
+        "worseEdge": 0,
+        "newBone": 0,
+        "worseBone": 0,
+        "areaCuts": 0,
+        "rows": 4741
+      },
+      {
+        "radius": 10,
+        "iteration": 0,
+        "changedVertices": 36,
+        "maxMove": 8.748661517454792e-13,
+        "targetCount": 552,
+        "targetMax": 1.2963836130626105,
+        "targetDeficit": 309.94073039927844,
+        "newArea": 0,
+        "newEdge": 0,
+        "worseArea": 0,
+        "worseEdge": 0,
+        "newBone": 0,
+        "worseBone": 0,
+        "areaCuts": 0,
+        "rows": 8204
+      },
+      {
+        "radius": 16,
+        "iteration": 0,
+        "changedVertices": 40,
+        "maxMove": 1.2291487272442225e-12,
+        "targetCount": 552,
+        "targetMax": 1.2963836130626105,
+        "targetDeficit": 309.94073039927844,
+        "newArea": 0,
+        "newEdge": 0,
+        "worseArea": 0,
+        "worseEdge": 0,
+        "newBone": 0,
+        "worseBone": 0,
+        "areaCuts": 0,
+        "rows": 14638
+      }
+    ],
+    "best": null,
+    "releaseReady": false
+  },
+  "strictConstrainedSHA": "461273c9918eb40e0e66da339a1f5a111d6a0c81cd6713cb6db7fda40cb4214b",
+  "releaseReady": false
+}
