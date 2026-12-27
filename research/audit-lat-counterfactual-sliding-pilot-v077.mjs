@@ -151,18 +151,18 @@ function auditLatSlidingPilot(records,buffers,poses){
  const bone=exactRawMaterialSource(buffers.scap);assert(bone.materialGate.topologyOK&&bone.materialGate.materialReady&&bone.gate.sourceExact);
  const bonePos=Array.from({length:bone.positions.length/3},(_,i)=>mul(toWorld(Array.from(bone.positions.subarray(3*i,3*i+3))),1/scale)),boneTriangles=Array.from({length:bone.faces.length/3},(_,i)=>[0,1,2].map(k=>bonePos[bone.faces[i*3+k]])),sampler=makeDepthSampler(boneTriangles);
  const seeds=Array.from(M.sourceIds.keys()).filter(i=>rawIds.has(M.sourceIds[i]));
- assert.equal(seeds.length,21,"unexpected material seam duplicate in sampled patch");assert(seeds.every(i=>graph.eligible[i]&&M.W[i]===0),"seed not purely inherited origin");
+ assert.equal(seeds.length,21,"unexpected material seam duplicate in sampled patch");assert(seeds.every(i=>M.W[i]===0),"seed itself not inherited origin");const eligibleSeeds=seeds.filter(i=>graph.eligible[i]),mixedBoundarySeeds=seeds.filter(i=>!graph.eligible[i]).map(i=>({materialVertex:i,rawVertex:M.sourceIds[i]}));
  const seedOffsets=new Map(),vertexBaseline=new Map(),unresolved=[];
- for(const i of seeds){
+ for(const i of eligibleSeeds){
   const sourceRaw=rawFailures.find(x=>x.rawVertex===M.sourceIds[i]);assert.deepEqual(sourceRaw.sourceAtlasMm,M.V[i]);
   const d=difference(sampler,source[i],base[i]);assert(d!==null&&Math.abs(d-sourceRaw.additionalDepthMm)<.0001);
   vertexBaseline.set(i,d);const c=correction(sampler,source[i],base[i]);if(c.resolved)seedOffsets.set(i,c.offset);else unresolved.push({vertex:i,...c});
  }
- const output={scope:"Counterfactual static local displacement feasibility in unsupported legacy-fixed lat patch. Existing original weight classes are unchanged and no precise geometry adopted. Bone-only source distance does not prove fascia is absent; no clinical/continuous/intermuscle/device acceptance.",sourceIdentity:identities,sourceVertices:M.V.length,sourceFaces:M.F.length,rawSeedCount:21,materialSeedCount:seeds.length,seedProjectionUnresolved:unresolved,pilots:[],releaseReady:false};
- if(unresolved.length)return output;
- const S=new Set(seeds),coordMap=new Map();for(let i=0;i<M.V.length;i++){const key=M.V[i].join(",");let a=coordMap.get(key);if(!a)coordMap.set(key,a=[]);a.push(i)}
+ const output={scope:"Counterfactual static local displacement feasibility in unsupported legacy-fixed lat patch. Existing original weight classes are unchanged and no precise geometry adopted. Bone-only source distance does not prove fascia is absent; no clinical/continuous/intermuscle/device acceptance.",sourceIdentity:identities,sourceVertices:M.V.length,sourceFaces:M.F.length,rawSeedCount:21,materialSeedCount:seeds.length,eligibleSeedCount:eligibleSeeds.length,unresolvedMixedBoundarySeeds:mixedBoundarySeeds,seedProjectionUnresolved:unresolved,pilots:[],releaseReady:false};
+ if(unresolved.length||!eligibleSeeds.length)return output;
+ const S=new Set(eligibleSeeds),coordMap=new Map();for(let i=0;i<M.V.length;i++){const key=M.V[i].join(",");let a=coordMap.get(key);if(!a)coordMap.set(key,a=[]);a.push(i)}
  for(const radius of [2,4,6,8]){
-  assert(radius<support.lat.closestRib.rangeMm[0]);const region=distances(seeds,graph.nei,graph.eligible,radius);
+  assert(radius<support.lat.closestRib.rangeMm[0]);const region=distances(eligibleSeeds,graph.nei,graph.eligible,radius);
   // If a paired source seam duplicate would move independently, reject the
   // patch instead of silently changing the seam or introducing a crack.
   const dup=[...region.keys()].filter(i=>coordMap.get(M.V[i].join(",")).length>1);
@@ -178,7 +178,7 @@ function auditLatSlidingPilot(records,buffers,poses){
    for(const [i,v] of next)field.set(i,v);
   }
   const r=evalPatch({M,source,base,field,region,sampler,seedSet:S,vertexBaseline});
-  output.pilots.push({radiusMm:radius,atLeastMmFromNearestActualRib:support.lat.closestRib.rangeMm[0]-radius,atLeastMmFromLowerRibs:support.lat.closestLowerRib.rangeMm[0]-radius,...r});
+  output.pilots.push({radiusMm:radius,atLeastMmFromNearestActualRib:support.lat.closestRib.rangeMm[0]-radius,atLeastMmFromLowerRibs:support.lat.closestLowerRib.rangeMm[0]-radius,...r,localSampleGate:r.localSampleGate&&mixedBoundarySeeds.length===0});
  }
  return output;
 }
