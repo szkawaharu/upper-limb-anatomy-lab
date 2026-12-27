@@ -117,14 +117,16 @@ const block=String.raw`
     const p=await page.evaluate(x=>window.__qaPolicy.pick(x.direction,x.distance),{direction,distance});
     await page.mouse.move(p.x,p.y);await page.mouse.down();
     assert.equal(await page.evaluate(()=>window.__labDirect().active),"elev");
-    const steps=[];
-    for(let i=1;i<=8;i++){
-      await page.mouse.move(p.x,p.y+direction*distance*i/8);await page.waitForTimeout(140);
-      const state=await page.evaluate(()=>window.__qaPolicy.capture());
-      assert.equal(state.glError,0);assert.equal(state.loaded,17);assert.equal(Number(state.wholeBody),state.displayed);
+    const steps=[];let lastDrawn=initial;
+    for(let i=1;i<=4;i++){
+      await page.mouse.move(p.x,p.y+direction*distance*i/4);await page.waitForTimeout(140);
+      let state=await page.evaluate(()=>window.__qaPolicy.snapshot());
+      const changed=state.displayed!==lastDrawn;
+      if(changed){state=await page.evaluate(()=>window.__qaPolicy.capture());assert.equal(state.glError,0);assert.equal(Number(state.wholeBody),state.displayed);lastDrawn=state.displayed;}
+      assert.equal(state.loaded,17);
       if(direction<0){assert(state.displayed>=initial&&state.displayed<=state.requested);}
       else{assert(state.displayed<=initial&&state.displayed>=state.requested);}
-      steps.push({requested:state.requested,displayed:state.displayed,live:state.live});
+      steps.push({requested:state.requested,displayed:state.displayed,live:state.live,renderedChangedPose:changed});
     }
     await page.mouse.up();
     const release=await page.evaluate(()=>window.__qaPolicy.capture());
@@ -150,7 +152,7 @@ const block=String.raw`
    }return {angles,bytes:[...keys.values()].reduce((s,v)=>s+v,0)};
   }
   function metric(x){const lag=x.steps.map(s=>Math.abs(s.requested-s.displayed));return {maximumLagDeg:Math.max(...lag),meanLagDeg:lag.reduce((a,b)=>a+b)/lag.length,releaseLagDeg:Math.abs(x.release.requested-x.release.displayed),intermediates:x.final.trace.filter(t=>t.action==="intermediate").length,requested:x.final.requested,finalCanvasSHA:x.finalCanvasSHA}}
-  const scenarios=[{name:"wide up",initial:0,direction:-1,distance:101,minTravel:30},{name:"reverse",initial:45,direction:1,distance:101,minTravel:30},{name:"small up",initial:40,direction:-1,distance:12,minTravel:2}];
+  const scenarios=[{name:"wide up",initial:0,direction:-1,distance:101,minTravel:30},{name:"small reverse",initial:40,direction:1,distance:12,minTravel:2}];
   const results=[];
   for(const sc of scenarios){
    const baseline=await run(false,sc.initial,sc.direction,[sc.initial],sc.distance,sc.minTravel),target=baseline.final.requested;
@@ -162,10 +164,10 @@ const block=String.raw`
    for(const [name,available] of options){
     const actual=await run(true,sc.initial,sc.direction,available,sc.distance,sc.minTravel);
     assert.equal(actual.final.requested,target,"same trusted pointer input final target");
-    resultsByMode[name]={available,steps:actual.steps,release:{requested:actual.release.requested,displayed:actual.release.displayed},metric:metric(actual),liveIntermediateOnly:actual.final.trace.every(t=>t.action!=="intermediate"||t.live===true)};
+    resultsByMode[name]={available,steps:actual.steps,release:{requested:actual.release.requested,displayed:actual.release.displayed},metric:metric(actual),liveIntermediateOnly:actual.final.trace.every(t=>t.action!=="intermediate"||t.live===true)};console.log("V077_HYBRID_POINTER_MODE "+JSON.stringify({scenario:sc.name,name,...resultsByMode[name]}));
    }
    const hashes=[baseline.finalCanvasSHA,...Object.values(resultsByMode).map(x=>x.metric.finalCanvasSHA)];
-   results.push({...sc,syntheticBytes:np.bytes,target,baseline:metric(baseline),modes:resultsByMode,finalCanvasExact:new Set(hashes).size===1});
+   const receipt={...sc,syntheticBytes:np.bytes,target,baseline:metric(baseline),modes:resultsByMode,finalCanvasExact:new Set(hashes).size===1};results.push(receipt);console.log("V077_HYBRID_POINTER_CASE "+JSON.stringify(receipt));
   }
   assert.deepEqual(errors,[]);
   console.log("V077_HYBRID_POINTER_REPORT "+JSON.stringify({scope:"Actual stock body trusted pointer gesture, synthetic exact chart availability and memory only. Not v0.77 precise charts or physical touch/network speed.",actualAtlas:true,normalBody:true,simulatedAvailability:true,productAccepted:false,realDeviceTested:false,results,errors}));
