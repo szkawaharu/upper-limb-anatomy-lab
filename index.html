@@ -2714,7 +2714,17 @@ function fitPose(){
  const pts=poseBoundingPoints(),w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
  const fit=CameraFraming.fit(pts,state,w,h,v64Insets(w,h,document.body.classList.contains('edge-ui')),{zoomScale});
  if(fit){state.target=fit.target;state.zoom=fit.zoom;v572ManualFraming=false}
-}let dirty=true;function request(){dirty=true}function frame(){v572FlushPose();if(dirty){dirty=false;render()}requestAnimationFrame(frame)}
+}let dirty=true,initialDrawDone=false;
+function request(){dirty=true}
+function frame(){
+ v572FlushPose();
+ const loading=$('v63Loading'),covered=initialDrawDone&&!SOFTWARE&&loading&&!loading.hidden;
+ if(dirty&&!covered){
+  dirty=false;
+  render();initialDrawDone=true;
+ }
+ requestAnimationFrame(frame)
+}
 // The front/back check does not depend on how the user rotates the camera.
 function updateAnteriorStatus(){
  const sign=settings.reverseElbow?-1:1;
