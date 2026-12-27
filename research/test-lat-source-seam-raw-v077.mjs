@@ -5,6 +5,7 @@
  */
 import {createHash} from "node:crypto";
 import {auditSourceSeamCandidate} from "./source-seam-gate-v077.mjs";
+import {deriveMaterialFaceView} from "./derive-material-face-view-v077.mjs";
 import assert from "node:assert/strict";
 const url="https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13358.stl";
 const expected="46fbeb728109587f3bd0b99a3140c3e572e1ab28a2324f911d2ee4e4a07197d5";
@@ -41,4 +42,7 @@ for(let k=0;k<F.length;k++){const root=corner.root(k);let i=remap.get(root);if(i
 // sentinel for unassigned/free, not a clinically valid attachment map.
 const gate=auditSourceSeamCandidate({sourcePositions:V,sourceFaces:F,candidatePositions:C,candidateFaces:CF,sourceOwner:new Uint8Array(V.length/3),candidateOwner:new Uint8Array(C.length/3)});
 assert(gate.topologyOK&&gate.sourceExact&&gate.ownersExact);assert.equal(gate.faces,n);assert(!gate.releaseReady);assert(!gate.materialReady,"zero-volume component must not be accepted");
+const material=deriveMaterialFaceView({positions:C,faces:CF,owners:new Uint8Array(C.length/3)});
+assert(material.ok && material.sourceRetained && !material.releaseReady);assert.equal(material.omittedPairs.length,1);assert.equal(material.sourceFaceCount,n);assert.equal(material.derivedFaceCount,n-2);assert(material.material.topologyOK);assert.equal(material.sourceFaceIds.length,n-2);assert.equal(material.material.components.length,9);
+console.log("V077_DERIVED_MATERIAL_REPORT "+JSON.stringify({scope:"Derived view only; original retained; one disconnected exact coincident opposite face pair omitted, all other source faces and positions preserved. Tiny positive components retained, no anatomical ownership or production acceptance.",sourceFaces:material.sourceFaceCount,derivedFaces:material.derivedFaceCount,omittedPairs:material.omittedPairs.length,gate:material.material,releaseReady:false}));
 console.log("V077_RAW_SEAM_REPORT "+JSON.stringify({scope:"Independent actual public source seam audit; no anatomical owner registry, no geometry moved or removed, no deformation, no physical device or release approval.",rawSHA:expected,sourceEdgeTwo:two,sourceEdgeFour:four,gate}));
