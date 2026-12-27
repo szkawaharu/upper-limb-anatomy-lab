@@ -1,0 +1,146 @@
+{
+  "scope": "Exact native levator p90 75\u201376.75 degree continuous individual extension, original fixed owners and prior exact raw prefix unchanged; local rigid edge/closed volume guard, self and relevant bone. No whole-body/device acceptance.",
+  "coverage": {
+    "chartSHA": "fb2cdda508c1a06942380065f45518a24fb21a07f9ba39bb8a4e15635beb8917",
+    "angles": [
+      75.0,
+      76.75
+    ],
+    "intervals": 56,
+    "counts": {
+      "shape": 56,
+      "self": 56,
+      "bone": 56
+    },
+    "allPassed": true,
+    "proofs": [
+      {
+        "kind": "shape",
+        "chartSHA": "e8d668fa0b495aa9457aa011494e3030fbd372a9fbcc493c46f1e49de9d0cc4a",
+        "proofSHA": "f35aaaa8efb38e654d358c676f7b22b03dda4097f51078963fc0313f4a1145e1",
+        "proofName": "1600-levR-snapshot-shape-volume-localbound.json",
+        "covered": 56
+      },
+      {
+        "kind": "self",
+        "chartSHA": "e8d668fa0b495aa9457aa011494e3030fbd372a9fbcc493c46f1e49de9d0cc4a",
+        "proofSHA": "54d5477ad526d83f3114f805f431369ad72b5e4f6f84c9a6eaab4c35b0574f91",
+        "proofName": "1600-levR-snapshot-fast2-grouped-self-2400-2496-4.json",
+        "covered": 56
+      },
+      {
+        "kind": "bone",
+        "chartSHA": "e8d668fa0b495aa9457aa011494e3030fbd372a9fbcc493c46f1e49de9d0cc4a",
+        "proofSHA": "6fb5dfb76875eea1a067a8d047feccf8e4e1e6edc4b8fef0312e57c958c27c7e",
+        "proofName": "1600-levR-snapshot-grouped-continuous-2400-2496-20-clavicle.json",
+        "covered": 56
+      }
+    ],
+    "priorPrefixExact": true,
+    "totalIntervals": 2456
+  },
+  "rejectedR": {
+    "staticEnd": 78,
+    "shapeIntervalsPassed": 96,
+    "boneIntervalsPassed": 96,
+    "selfFirstFailure": {
+      "angles": [
+        76.75,
+        76.875
+      ],
+      "intervals": 4,
+      "initialMaxDeviationMm": 0.0001123024120328369,
+      "candidates": 172977,
+      "nonadjTests": 173003,
+      "aabbSubintervalCertified": 0,
+      "sharedTests": 208692,
+      "nonadjUnresolved": [
+        [
+          17480,
+          17482
+        ]
+      ],
+      "sharedUnresolved": {
+        "1": [
+          [
+            17480,
+            17490
+          ],
+          [
+            17482,
+            17488
+          ]
+        ],
+        "2": [
+          [
+            17488,
+            17490
+          ]
+        ]
+      },
+      "allPassed": false,
+      "seconds": 2.410426616668701,
+      "exactLinearFallback": [
+        {
+          "pair": [
+            17482,
+            17488
+          ],
+          "shared": 1,
+          "st": 2458,
+          "en": 2459,
+          "allPassed": true,
+          "minimum": 2.484791185475288e-06,
+          "depth": 2,
+          "tests": 5,
+          "marginThresholdMm": 1e-07
+        },
+        {
+          "pair": [
+            17480,
+            17490
+          ],
+          "shared": 1,
+          "st": 2459,
+          "en": 2460,
+          "allPassed": false,
+          "minimum": 1.0076250367418993e-07,
+          "depth": 12,
+          "tests": 30,
+          "marginThresholdMm": 1e-07
+        },
+        {
+          "pair": [
+            17482,
+            17488
+          ],
+          "shared": 1,
+          "st": 2459,
+          "en": 2460,
+          "allPassed": false,
+          "minimum": 1.0249915544102706e-07,
+          "depth": 12,
+          "tests": 43,
+          "marginThresholdMm": 1e-07
+        },
+        {
+          "pair": [
+            17488,
+            17490
+          ],
+          "shared": 2,
+          "st": 2459,
+          "en": 2460,
+          "allPassed": false,
+          "minimum": 1.0097816525577032e-07,
+          "depth": 12,
+          "tests": 21,
+          "marginThresholdMm": 1e-07
+        }
+      ]
+    },
+    "selfFailedGroups": 10
+  },
+  "sourceScriptSHA": "69875ac511a82849e90d16f4a93b1a7fb8680f9c86b1dfa8466166d9ba5c86f3",
+  "result": "Additional 56 intervals, total 2456 through 76.75\u00b0. 78\u00b0 static shape and new bound pass but local self intersection beyond 76.75\u00b0 not adopted."
+}
