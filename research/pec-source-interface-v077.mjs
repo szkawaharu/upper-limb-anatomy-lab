@@ -4,7 +4,24 @@
  * attachment evidence. No changes to source. */
 import assert from "node:assert/strict";
 import {makeDepthSampler} from "./closed-source-depth-sampler-v077.mjs";
+import {exactRawMaterialSource} from "./exact-raw-material-source-v077.mjs";
+import {reproduceStockGrid,transferExactGridWeights} from "./exact-source-grid-ownership-v077.mjs";
+import {createHash} from "node:crypto";
 const scale=.00555,at=(P,i)=>[P[3*i],P[3*i+1],P[3*i+2]],sub=(a,b)=>a.map((x,i)=>x-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a);
+// Unsigned nearest geometry does not require a material volume. Preserve
+// all original source faces even when the material/volume hypothesis failed.
+function mapSourceSurface(record,buf){
+ const z=exactRawMaterialSource(buf);assert(z.gate.sourceExact,"exact original source required");
+ const world=([x,y,z])=>[-(x+14)*scale,1.70+(z-1341)*scale,(y+72)*scale+.08],H=b=>createHash("sha256").update(b).digest("hex"),bytes=x=>Buffer.from(x.buffer,x.byteOffset,x.byteLength);
+ const corners=new Float64Array(z.rawCorners.length),points=new Float64Array(z.sourcePositions.length);
+ for(let i=0;i<corners.length;i+=3)corners.set(world(z.rawCorners.subarray(i,i+3)),i);
+ for(let i=0;i<points.length;i+=3)points.set(world(z.sourcePositions.subarray(i,i+3)),i);
+ const stockRest=Float32Array.from(record.rest),stockWeights=Float32Array.from(record.weights),grid=reproduceStockGrid({rawWorldCorners:corners,gridWorld:scale});
+ assert.equal(H(bytes(grid.vertices)),H(bytes(stockRest)),"stock original grid identity");
+ const m=transferExactGridWeights({rawWorldCorners:corners,gridWorld:scale,stockRest,stockWeights,candidateRawPositions:points});assert(m.stockRestExact&&m.sourceOwnersInherited);
+ const fixed=Uint8Array.from(m.weights,w=>Number(w===0||w===1));
+ return {points:Array.from(points),owners:Array.from(m.owner),fixed,F:z.sourceFaces,stats:{sourceHash:H(buf),sourceVertices:points.length/3,sourceFaces:z.sourceFaces.length/3,sourceExact:true,stockGridExact:true,materialReady:z.materialGate.materialReady,sourceEdgeFour:z.sourceEdgeFour,origin:m.weights.filter(w=>w===0).length,insertion:m.weights.filter(w=>w===1).length}};
+}
 function surface(P,F){
  const triangles=[];let degenerate=0;
  for(let i=0;i<F.length;i+=3){const t=[at(P,F[i]),at(P,F[i+1]),at(P,F[i+2])];if(len(cross(sub(t[1],t[0]),sub(t[2],t[0])))<=1e-9){degenerate++;continue}triangles.push(t)}
@@ -30,6 +47,6 @@ function auditInterface(A,B,poses){
   const x=row(a,X,sy,neutralA,A),y=row(b,Y,sx,neutralB,B);if(p.angle===0){neutralA=x.distances;neutralB=y.distances}
   const {distances:dx,...xa}=x,{distances:dy,...ya}=y;rows.push({angle:p.angle,plane:p.plane,posedDegenerateAbd:sx.degenerate,posedDegenerateStern:sy.degenerate,abdToStern:xa,sternToAbd:ya});
  }
- return {scope:"Actual original exact material point fields of pectoralis abdominal and sternal parts, source vertices within 2 model mm of other original source surface tracked through p90 static poses. Unsigned nearest distances only; no intersection, clinical attachment, continuous, visual or precise candidate acceptance. No source/ownership changes.",sourceAbd:A.stats,sourceStern:B.stats,originalInterface:{abdToStern:a.stats,sternToAbd:b.stats},rows,releaseReady:false,physicalDevice:false};
+ return {scope:"Actual original exact source surface point fields of pectoralis abdominal and sternal parts, source vertices within 2 model mm of other original source surface tracked through p90 static poses. Unsigned nearest distances only; no intersection, clinical attachment, continuous, visual or precise candidate acceptance. No source/ownership changes.",sourceAbd:A.stats,sourceStern:B.stats,originalInterface:{abdToStern:a.stats,sternToAbd:b.stats},rows,releaseReady:false,physicalDevice:false};
 }
-export {auditInterface};
+export {mapSourceSurface,auditInterface};
