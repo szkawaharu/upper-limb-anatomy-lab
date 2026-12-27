@@ -1,0 +1,36 @@
+name: v0.77 sampled two-degree shoulder fade visual
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - .github/workflows/v077-contour-wide-fade-0230.yml
+      - research/test-contour-wide-fade-0230-v077.mjs
+permissions:
+  contents: read
+concurrency:
+  group: v077-contour-wide-fade-0230
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      ATLAS_CACHE: /tmp/upper-limb-atlas
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-depth-cache-atlas-git-v077.mjs
+      - run: node research/test-contour-wide-fade-0230-v077.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shoulder-wide-fade-0230
+          path: test-results/v077-contour-wide-fade-0230/
+          retention-days: 7
+          if-no-files-found: warn
