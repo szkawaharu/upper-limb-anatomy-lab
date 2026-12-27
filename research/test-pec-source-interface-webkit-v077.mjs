@@ -76,7 +76,7 @@ code=code.replace(rawMarker,()=>rawMarker+String.raw`
 const block=String.raw`
  await page.evaluate(()=>window.__qa.skipRender(true));
  const records=await page.evaluate(()=>window.__qa.exportBindings().filter(x=>["v60PecAbd","v60PecStern"].includes(x.spec.id)).map(({spec,rest,weights,lane,material})=>({spec,rest,weights,lane,material})));assert.equal(records.length,2);
- const A=mappedMaterial(records.find(x=>x.spec.id==="v60PecAbd"),readFileSync(join(cache,"FMA45874.stl"))),B=mappedMaterial(records.find(x=>x.spec.id==="v60PecStern"),readFileSync(join(cache,"FMA79979.stl")));
+ const A=mapSourceSurface(records.find(x=>x.spec.id==="v60PecAbd"),readFileSync(join(cache,"FMA45874.stl"))),B=mapSourceSurface(records.find(x=>x.spec.id==="v60PecStern"),readFileSync(join(cache,"FMA79979.stl")));
  console.log("V077_PEC_INTERFACE_MAP "+JSON.stringify({abd:A.stats,stern:B.stats}));
  const poses=[];
  for(const angle of [0,30,45,90,135,180]){
@@ -91,7 +91,7 @@ const block=String.raw`
  console.log("V077_PEC_INTERFACE "+JSON.stringify(result));
  await browser.close();if(server)await server.close();process.exit(0);
 `;
-code='import {mappedMaterial} from "../research/pec-exact-static-project-v077.mjs";\nimport {auditInterface} from "../research/pec-source-interface-v077.mjs";\n'+code.replace(marker,marker+"\n"+block);
+code='import {mapSourceSurface,auditInterface} from "../research/pec-source-interface-v077.mjs";\n'+code.replace(marker,marker+"\n"+block);
 writeFileSync(out,code,{flag:"wx"});
 try{
  const r=spawnSync(process.execPath,[out],{encoding:"utf8",timeout:12*60*1000,maxBuffer:16*1024*1024,env:{...process.env,QA_OUTPUT:"test-results/v077-pec-source-interface-webkit"}});
