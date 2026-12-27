@@ -1,0 +1,16 @@
+/* Pose-independent exact stock lat source field and native p90 rig
+   sampled through 80.5–82.5 degrees. No adoption or continuous claim. */
+const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto'),assert=require('assert');
+const O=path.resolve('recovery1227-2000/work'),D=path.resolve('recovery1227-1930/work/dynamic-p90-raw-lat1930'),engine=path.resolve('user-review-1222/2300/v7-code-fixture/dist/engine'),rigPath=path.resolve('recovery1226-1830/work/next90/1830-rig-plane90-90-dense.json');
+const H=b=>crypto.createHash('sha256').update(b).digest('hex'),rigRaw=fs.readFileSync(rigPath),rig=JSON.parse(rigRaw),R=new Map(rig.rows.filter(x=>x.plane===90).map(x=>[x.elev,x.bones]));assert.equal(R.size,2881);
+const rec=JSON.parse(fs.readFileSync(path.join(D,'lat-81.5-state.json'),'utf8')),m=rec.meta,get=(rec,k,T)=>{const b=fs.readFileSync(path.join(D,rec.files[k].name));assert.equal(H(b),rec.files[k].SHA);return new T(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength))};
+for(const f of ['math.js','fiber-path.js','volume-constraint.js','contact-constraint.js','tendon-deformation.js','muscle-deformation.js'])vm.runInThisContext(fs.readFileSync(path.join(engine,f),'utf8'),{filename:f});
+const B={rest:get(rec,'rest',Float32Array),faces:get(rec,'faces',Uint32Array),weights:get(rec,'weights',Float32Array),lane:get(rec,'lane',globalThis[rec.laneType]),material:get(rec,'material',globalThis[rec.materialType]),field:{controls:m.field},definition:{id:'v59Lat',tissues:m.definition},reference:m.reference,blendRange:m.blendRange,sheet:m.sheet,cache:new Map()};
+const angles=[0,45,...Array.from({length:65},(_,i)=>80.5+i/32)],rows=[],reference=[];
+for(const e of angles){let z=R.get(e);assert(z);let actual=[0,45,81.5].includes(e)?JSON.parse(fs.readFileSync(path.join(D,'lat-'+e+'-state.json'),'utf8')):null;if(actual){assert.deepEqual(actual.meta.contact,m.contact);assert.deepEqual(actual.meta.field,m.field);assert.deepEqual(actual.meta.a,m.a);}
+ let b=actual?.meta.b||z.humerus,rigDiff=Math.max(...['q','p','rest'].flatMap(k=>b[k].map((x,i)=>Math.abs(x-z.humerus[k][i]))));assert(rigDiff<1e-12);
+ let state=MuscleDeformation.pose(B,m.a,b,m.contact,null),p=MuscleDeformation.deform(state);assert(p.every(Number.isFinite));
+ if(actual){let old=get(actual,'positions',Float32Array),changed=0,max=0;for(let i=0;i<p.length;i++){if(!Object.is(p[i],old[i]))changed++;max=Math.max(max,Math.abs(p[i]-old[i]))}reference.push({angle:e,rigDiff,bitMismatch:changed,maxAbsWorld:max,actualSHA:actual.files.positions.SHA,generatedSHA:H(Buffer.from(p.buffer))});assert.equal(changed,0,'stock CPU reproduction');}
+ let fn='2000-lat-stock-'+e+'.f32',buf=Buffer.from(p.buffer);fs.writeFileSync(path.join(O,fn),buf);rows.push({angle:e,file:fn,sha:H(buf),bone:z.humerus});
+}
+fs.writeFileSync(path.join(O,'2000-lat-stock-near815-samples.json'),JSON.stringify({scope:'Exact source CPU and p90 rig; three actual native pose bit checks. 65 samples 80.5–82.5, not a continuous certificate.',rigSHA:H(rigRaw),sourceArrays:Object.fromEntries(['rest','faces','weights','lane','material'].map(k=>[k,rec.files[k].SHA])),reference,rows,releaseReady:false},null,2));console.log(reference,rows.length);
