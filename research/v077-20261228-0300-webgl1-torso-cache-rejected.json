@@ -1,0 +1,29 @@
+{
+  "scope": "WebGL1 research-only moving torso color+depth cache compatibility; no production change.",
+  "initial": {
+    "run": 52149518362,
+    "artifact": 17991464291,
+    "sha256": "4a94b07b6c5bfef32f1ab2df0cec23678970d7a3e5e602565262d6dde82f51c3",
+    "result": "Startup guard was initialized after early frame; corrected with explicit pre-hook original path."
+  },
+  "retry": {
+    "run": 52150325591,
+    "artifact": 17992386661,
+    "sha256": "cf765c2b8be99da3f3ad8437ea68c48bd2ff11af3e9391836d1225127d815e67",
+    "actualWebKit": true,
+    "visibleMuscles": 17,
+    "torsoParts": 79,
+    "antialias": true,
+    "depthBits": 24,
+    "supported": false,
+    "staticComparisons": 0,
+    "motionComparisons": 0,
+    "atlasFallback": 0,
+    "errors": []
+  },
+  "decision": "Do not use WebGL1 extension solution. Earlier 2026-12-27 15:30 capability report already found unsupported; use separately tested WebGL2 cache, not duplicate extension probes.",
+  "priorEvidence": "research/v077-20261227-1530-static-depth-cache-capability-result.json",
+  "combinedResearchRun": "6d63e4ce3e6139900b642593233723b06a50e4f7",
+  "releaseReady": false,
+  "physicalDevice": false
+}
