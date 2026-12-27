@@ -1,0 +1,97 @@
+{
+  "scope": "Exact p90 levator individual continuous extension from 71\u00b0 with original source, original owners and existing qualified prefix unchanged. 71.75\u201372.5 static valid not adopted because continuous area bound failed. No all-body or device release.",
+  "coverage": {
+    "chartSHA": "ae3086f6417c56943f7cb4596c026938e34f3d2b8174bb132639067c87a98a1e",
+    "angles": [
+      71.0,
+      71.75
+    ],
+    "intervals": 24,
+    "counts": {
+      "shape": 24,
+      "self": 24,
+      "bone": 24
+    },
+    "allPassed": true,
+    "proofs": [
+      {
+        "kind": "shape",
+        "chartSHA": "270bff45a41af1a8814e2d8819e286025bf5b0b4a5e6adeedcac3d4c2e829f98",
+        "proofSHA": "d361d4ee06bdf2653a75fbd676d476538c037cec4d381d7d0ea7f6e8621852ba",
+        "proofName": "1500-levO-snapshot-shape-volume.json",
+        "covered": 24
+      },
+      {
+        "kind": "self",
+        "chartSHA": "270bff45a41af1a8814e2d8819e286025bf5b0b4a5e6adeedcac3d4c2e829f98",
+        "proofSHA": "77fe096fef8391266936107a0cca067cf553c3a29cfa149304ac6df13c020ceb",
+        "proofName": "1500-levO-snapshot-fast2-grouped-self-2272-2320-4.json",
+        "covered": 24
+      },
+      {
+        "kind": "bone",
+        "chartSHA": "270bff45a41af1a8814e2d8819e286025bf5b0b4a5e6adeedcac3d4c2e829f98",
+        "proofSHA": "998a31eeb48e7b2327d8197d30386426b0c8df4c679f640b496b77ea9f0185e1",
+        "proofName": "1500-levO-snapshot-grouped-continuous-2272-2320-20-clavicle.json",
+        "covered": 24
+      }
+    ],
+    "priorPrefixExact": true,
+    "totalIntervals": 2296
+  },
+  "rejectedO": {
+    "staticEndDeg": 72.5,
+    "sourceSHA": "270bff45a41af1a8814e2d8819e286025bf5b0b4a5e6adeedcac3d4c2e829f98",
+    "shapeProofSHA": "d361d4ee06bdf2653a75fbd676d476538c037cec4d381d7d0ea7f6e8621852ba",
+    "failedRows": [
+      {
+        "angles": [
+          71.84375,
+          71.875
+        ],
+        "area": [
+          0.4998970553442515,
+          1.9993353846001862
+        ],
+        "edge": [
+          0.5019298185779917,
+          1.998846445760901
+        ],
+        "areaBad": [
+          12797
+        ],
+        "edgeBad": [],
+        "volume": [
+          1.0194144791588058,
+          1.0393092443866916
+        ],
+        "passing": false
+      },
+      {
+        "angles": [
+          71.875,
+          71.90625
+        ],
+        "area": [
+          0.49991404951069224,
+          1.9993593486936803
+        ],
+        "edge": [
+          0.5019298185779917,
+          1.998846445760901
+        ],
+        "areaBad": [
+          12797
+        ],
+        "edgeBad": [],
+        "volume": [
+          1.0192414672297934,
+          1.0394637448167576
+        ],
+        "passing": false
+      }
+    ]
+  },
+  "sourceScriptSHA": "fee691298e9fc088c9a531a7b18f928c6fdc224f6cdc294ffe37751c78c1647b",
+  "result": "Qualified 2296 subintervals through exact 71.75\u00b0. New 24 intervals; no acceptance beyond. First unresolved face12797, 0.499897 area lower bound crosses original 0.5 threshold. New 200 intervals total vs 65.5\u00b0."
+}
