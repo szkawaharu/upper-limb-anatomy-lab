@@ -1,0 +1,242 @@
+{
+  "scope": "Actual 599 scapular visible sample points. Targeted shape/contact LP and exact nonlinear trial failed full local no-worsening. Unconstrained view-ray diagnostic gets all 599 samples out but causes two new edge and one new bone sample failures; NOT anatomy/product candidate. Scalar exact edge/area constraints did not produce useful motion. No release.",
+  "contactLPSHA": "c6773b75223cd3b80ddfb5c0fc3ed0823d0ceabaad65090a66badf79abdc69d9",
+  "contactLPCount": 24,
+  "contactLPBest": null,
+  "contactLPBestTarget": {
+    "targetBadBefore": 18,
+    "targetBadAfter": 17,
+    "targetRatioBefore": [
+      1.348585579024702,
+      49.99745288142472
+    ],
+    "targetRatioAfter": [
+      1.2374308616551026,
+      47.30810273577819
+    ],
+    "targetDeficitBefore": 95.028578828939,
+    "targetDeficitAfter": 68.31014051392482,
+    "areaBadBefore": 6274,
+    "areaBadAfter": 6284,
+    "edgeBadBefore": 7200,
+    "edgeBadAfter": 7191,
+    "newArea": 51,
+    "newEdge": 4,
+    "affectedFaces": 1907,
+    "changedVertices": 647,
+    "sampledBone": {
+      "humerus": {
+        "beforeMax": 0,
+        "afterMax": 0,
+        "beforeDeficit": 0,
+        "afterDeficit": 0,
+        "new": 0
+      },
+      "scapula": {
+        "beforeMax": 3.3949465156144014,
+        "afterMax": 3.3949465156144014,
+        "beforeDeficit": 155.6868531957488,
+        "afterDeficit": 153.22122640475212,
+        "new": 0
+      },
+      "clavicle": {
+        "beforeMax": 0,
+        "afterMax": 0,
+        "beforeDeficit": 0,
+        "afterDeficit": 0,
+        "new": 0
+      }
+    },
+    "newBone": 0,
+    "worseBone": 1,
+    "worseArea": 360,
+    "worseEdge": 269,
+    "radiusMm": 16,
+    "it": 7,
+    "mode": "contact-target-599-samples-LP",
+    "maxMove": 1.363747344882547,
+    "targetDepthBeforeMax": 1.2963836130626105,
+    "targetDepthAfterMax": 1.232951630315485,
+    "targetDepthBeforeCount": 552,
+    "targetDepthAfterCount": 388,
+    "targetDepthBeforeDeficit": 309.94073039927844,
+    "targetDepthAfterDeficit": 176.48316450739878,
+    "targetDepthNew": 0,
+    "targetDepthWorse": 0
+  },
+  "slsqpSHA": "0180fafdb67728486c76ce8740cea469ddee8406c58a72fbf2d4d5a4b8688574",
+  "slsqpCompletedRadii": [
+    3.5,
+    5.5
+  ],
+  "slsqpCount": 12,
+  "slsqpBest": null,
+  "slsqpBestTarget": {
+    "targetBadBefore": 18,
+    "targetBadAfter": 18,
+    "targetRatioBefore": [
+      1.348585579024702,
+      49.99745288142472
+    ],
+    "targetRatioAfter": [
+      1.348585579024702,
+      49.99745288142472
+    ],
+    "targetDeficitBefore": 95.028578828939,
+    "targetDeficitAfter": 95.02262101185593,
+    "areaBadBefore": 6274,
+    "areaBadAfter": 6274,
+    "edgeBadBefore": 7200,
+    "edgeBadAfter": 7200,
+    "newArea": 0,
+    "newEdge": 0,
+    "affectedFaces": 520,
+    "changedVertices": 142,
+    "sampledBone": {
+      "humerus": {
+        "beforeMax": 0,
+        "afterMax": 0,
+        "beforeDeficit": 0,
+        "afterDeficit": 0,
+        "new": 0
+      },
+      "scapula": {
+        "beforeMax": 3.168910911976753,
+        "afterMax": 3.168910911976753,
+        "beforeDeficit": 67.75882922193112,
+        "afterDeficit": 67.75828986735722,
+        "new": 0
+      },
+      "clavicle": {
+        "beforeMax": 0,
+        "afterMax": 0,
+        "beforeDeficit": 0,
+        "afterDeficit": 0,
+        "new": 0
+      }
+    },
+    "newBone": 0,
+    "worseBone": 0,
+    "worseArea": 17,
+    "worseEdge": 1,
+    "radiusMm": 5.5,
+    "mode": "final",
+    "gain": 1,
+    "solver": "Inequality constraints incompatible",
+    "maxMove": 0.00027955148387554153,
+    "targetDepthBeforeMax": 1.2963836130626105,
+    "targetDepthAfterMax": 1.2963836130626105,
+    "targetDepthBeforeCount": 552,
+    "targetDepthAfterCount": 552,
+    "targetDepthBeforeDeficit": 309.94073039927844,
+    "targetDepthAfterDeficit": 309.9262233376718,
+    "targetDepthNew": 0,
+    "targetDepthWorse": 0
+  },
+  "ray": {
+    "scope": "View-ray diagnostic only, NOT an anatomy deformation or product candidate.\nPreserve exact source fixed points and move visible surface along same\northographic view direction to test whether scapula penetration/occlusion\ncauses the observed apparent opening. Evaluate collateral failures.",
+    "sourceReceiptSHA": "96f24d2addc22f8643216e18f2cff96e8f943e1621ec9cacddf0d87b8c3453c6",
+    "candidateSHA": "00793fb23dd62fb55f5264f58873426f66e4792e14e4742fc772130286dc1e35",
+    "direction": [
+      0.9992001066609779,
+      0.03998933418663416,
+      -1.8355008184950907e-16
+    ],
+    "rayExitMm": [
+      0.1620025634765625,
+      1.8714141845703125
+    ],
+    "maxVertexMoveMm": 2.8936391891060333,
+    "changedVertices": 9,
+    "affectedFaces": 48,
+    "targetSamples": 599,
+    "insideBefore": 599,
+    "insideAfter": 0,
+    "overPoint1Before": 552,
+    "overPoint1After": 0,
+    "maxDepthBefore": 1.2963836130626105,
+    "maxDepthAfter": 0,
+    "newArea": 0,
+    "newEdge": 2,
+    "oldAreaBad": 6274,
+    "newAreaBad": 6273,
+    "oldEdgeBad": 7200,
+    "newEdgeBad": 7202,
+    "sampledBones": {
+      "scapula": {
+        "oldMax": 1.5624465050995762,
+        "newMax": 1.333305403131187,
+        "newOverPoint1": 1,
+        "worse": 2
+      },
+      "clavicle": {
+        "oldMax": 0,
+        "newMax": 0,
+        "newOverPoint1": 0,
+        "worse": 0
+      },
+      "humerus": {
+        "oldMax": 0,
+        "newMax": 0,
+        "newOverPoint1": 0,
+        "worse": 0
+      }
+    },
+    "releaseReady": false
+  },
+  "rayConstrainedSHA": "78c34efe4c862da3a6bc310448f56ab74819ad3fe516cf46e5575b1564361193",
+  "rayConstrainedRows": [
+    {
+      "radius": 6,
+      "iteration": 0,
+      "changedVertices": 0,
+      "maxMove": 0,
+      "targetCount": 552,
+      "targetMax": 1.2963836130626105,
+      "targetDeficit": 309.94073039927844,
+      "newArea": 0,
+      "newEdge": 0,
+      "worseArea": 0,
+      "worseEdge": 0,
+      "newBone": 0,
+      "worseBone": 0,
+      "areaCuts": 0,
+      "rows": 4743
+    },
+    {
+      "radius": 10,
+      "iteration": 0,
+      "changedVertices": 7,
+      "maxMove": 6.494696392958878e-14,
+      "targetCount": 552,
+      "targetMax": 1.2963836130626105,
+      "targetDeficit": 309.94073039927844,
+      "newArea": 0,
+      "newEdge": 0,
+      "worseArea": 0,
+      "worseEdge": 0,
+      "newBone": 0,
+      "worseBone": 0,
+      "areaCuts": 0,
+      "rows": 8207
+    },
+    {
+      "radius": 16,
+      "iteration": 0,
+      "changedVertices": 30,
+      "maxMove": 2.159680241279909e-12,
+      "targetCount": 552,
+      "targetMax": 1.2963836130626105,
+      "targetDeficit": 309.94073039927844,
+      "newArea": 0,
+      "newEdge": 0,
+      "worseArea": 0,
+      "worseEdge": 0,
+      "newBone": 0,
+      "worseBone": 0,
+      "areaCuts": 0,
+      "rows": 14640
+    }
+  ],
+  "releaseReady": false
+}
