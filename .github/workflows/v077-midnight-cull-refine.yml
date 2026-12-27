@@ -1,0 +1,37 @@
+name: v0.77 rigid cull refinement and shoulder-centered visual check
+on:
+  push:
+    branches:
+      - redesign/v077-muscle
+    paths:
+      - .github/workflows/v077-midnight-cull-refine.yml
+      - research/test-midnight-cull-refine-v077.mjs
+permissions:
+  contents: read
+concurrency:
+  group: v077-midnight-cull-refine
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ATLAS_CACHE: /tmp/upper-limb-atlas
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-depth-cache-atlas-git-v077.mjs
+      - run: node research/test-midnight-cull-refine-v077.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: midnight-cull-refine
+          path: test-results/v077-midnight-cull-refine/
+          if-no-files-found: warn
+          retention-days: 7
