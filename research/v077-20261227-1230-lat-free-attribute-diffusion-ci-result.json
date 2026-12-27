@@ -1,0 +1,185 @@
+{
+  "scope": "Static actual normal WebKit 17-muscle raw lat free-field diffusion. Fixed ownership exactly preserved; strict shape and sampled contact gates explicitly not met.",
+  "run": 52052971786,
+  "head": "860707aedabbbaa5a4956db3e12d3f6e02d36914",
+  "result": {
+    "scope": "Actual raw source point field with separately diffused free attributes (weight only, lane/material only, combined), exact original rigid vertices and source topology. Static global shape at 84.0625 and deterministic sampled free vertex scapula contact only; fixed 21 legacy origin problem unchanged. No clinical/anatomical/full continuous/real-device acceptance.",
+    "sourceHash": "46fbeb728109587f3bd0b99a3140c3e572e1ab28a2324f911d2ee4e4a07197d5",
+    "sourceVertices": 113996,
+    "sourceFaces": 227976,
+    "baseline": {
+      "area": {
+        "bad": 15012,
+        "newBad": 0,
+        "corrected": 0,
+        "min": 0.035578251352962005,
+        "max": 150.2384631801703
+      },
+      "edge": {
+        "bad": 15353,
+        "newBad": 0,
+        "corrected": 0,
+        "min": 0.06389835506097648,
+        "max": 26.834923907287493
+      },
+      "volumeRatio": 1.1584010952620343,
+      "baselineVolumeRatio": 1.1584010952620343,
+      "maxFixedErrorMm": 0,
+      "strictShapeGate": false,
+      "releaseReady": false
+    },
+    "rows": [
+      {
+        "name": "weight-only",
+        "mask": [
+          1,
+          0,
+          0
+        ],
+        "steps": 24,
+        "moves": 482471,
+        "changed": 20125,
+        "freeClassChanged": 0,
+        "fixedChange": 0,
+        "maxDelta": [
+          0.10159182909469311,
+          0,
+          0
+        ],
+        "shape": {
+          "area": {
+            "bad": 16459,
+            "newBad": 1997,
+            "corrected": 550,
+            "min": 0.04271342186844452,
+            "max": 100.53451334098433
+          },
+          "edge": {
+            "bad": 16258,
+            "newBad": 1614,
+            "corrected": 709,
+            "min": 0.06389835506097648,
+            "max": 13.04425803498883
+          },
+          "volumeRatio": 1.1580932366263024,
+          "baselineVolumeRatio": 1.1584010952620343,
+          "maxFixedErrorMm": 0,
+          "strictShapeGate": false,
+          "releaseReady": false
+        },
+        "contact": {
+          "sampled": 2048,
+          "badBefore": 45,
+          "badAfter": 47,
+          "newBad": 3,
+          "unresolved": 0,
+          "maxBefore": 4.021990083535555,
+          "maxAfter": 3.6065913058747223
+        },
+        "releaseReady": false
+      },
+      {
+        "name": "lane-material",
+        "mask": [
+          0,
+          1,
+          1
+        ],
+        "steps": 24,
+        "moves": 964885,
+        "changed": 20125,
+        "freeClassChanged": 0,
+        "fixedChange": 0,
+        "maxDelta": [
+          0,
+          0.04951439872455521,
+          0.14305405845762653
+        ],
+        "shape": {
+          "area": {
+            "bad": 14061,
+            "newBad": 1689,
+            "corrected": 2640,
+            "min": 0.0336889788286482,
+            "max": 128.4105693353686
+          },
+          "edge": {
+            "bad": 14842,
+            "newBad": 914,
+            "corrected": 1425,
+            "min": 0.16278784338693036,
+            "max": 28.475018939185436
+          },
+          "volumeRatio": 1.158543939453339,
+          "baselineVolumeRatio": 1.1584010952620343,
+          "maxFixedErrorMm": 0,
+          "strictShapeGate": false,
+          "releaseReady": false
+        },
+        "contact": {
+          "sampled": 2048,
+          "badBefore": 45,
+          "badAfter": 47,
+          "newBad": 2,
+          "unresolved": 0,
+          "maxBefore": 4.021990083535555,
+          "maxAfter": 4.026982691026553
+        },
+        "releaseReady": false
+      },
+      {
+        "name": "combined",
+        "mask": [
+          1,
+          1,
+          1
+        ],
+        "steps": 24,
+        "moves": 1447356,
+        "changed": 20125,
+        "freeClassChanged": 0,
+        "fixedChange": 0,
+        "maxDelta": [
+          0.10159182909469311,
+          0.04951439872455521,
+          0.14305405845762653
+        ],
+        "shape": {
+          "area": {
+            "bad": 15345,
+            "newBad": 3237,
+            "corrected": 2904,
+            "min": 0.13426729430075324,
+            "max": 99.93914347832239
+          },
+          "edge": {
+            "bad": 15695,
+            "newBad": 2362,
+            "corrected": 2020,
+            "min": 0.308237893321407,
+            "max": 11.738457588851423
+          },
+          "volumeRatio": 1.1582709622530232,
+          "baselineVolumeRatio": 1.1584010952620343,
+          "maxFixedErrorMm": 0,
+          "strictShapeGate": false,
+          "releaseReady": false
+        },
+        "contact": {
+          "sampled": 2048,
+          "badBefore": 45,
+          "badAfter": 49,
+          "newBad": 5,
+          "unresolved": 0,
+          "maxBefore": 4.021990083535555,
+          "maxAfter": 3.61254631750217
+        },
+        "releaseReady": false
+      }
+    ],
+    "releaseReady": false,
+    "normalViewer": true,
+    "atlasLoaded": 17,
+    "physicalDevice": false
+  }
+}
