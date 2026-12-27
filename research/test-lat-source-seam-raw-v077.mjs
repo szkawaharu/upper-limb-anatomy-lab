@@ -7,11 +7,9 @@ import {createHash} from "node:crypto";
 import {auditSourceSeamCandidate} from "./source-seam-gate-v077.mjs";
 import {deriveMaterialFaceView} from "./derive-material-face-view-v077.mjs";
 import assert from "node:assert/strict";
-const url="https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/FMA13358.stl";
+import {readPinnedSource} from "./read-pinned-lat-atlas-v077.mjs";
 const expected="46fbeb728109587f3bd0b99a3140c3e572e1ab28a2324f911d2ee4e4a07197d5";
-let buf,error;
-for(let i=0;i<3;i++){try{const r=await fetch(url,{signal:AbortSignal.timeout(45000)});if(!r.ok)throw Error("HTTP "+r.status);buf=Buffer.from(await r.arrayBuffer());break}catch(e){error=e;if(i<2)await new Promise(r=>setTimeout(r,1000*(i+1)))}}
-if(!buf)throw error;assert.equal(createHash("sha256").update(buf).digest("hex"),expected);
+const buf=await readPinnedSource("FMA13358.stl");assert.equal(createHash("sha256").update(buf).digest("hex"),expected);
 const n=buf.readUInt32LE(80);assert.equal(buf.length,84+50*n);assert.equal(n,227978);
 const V=[],F=new Uint32Array(3*n),map=new Map(),edges=new Map(),normals=new Float64Array(3*n);
 const edgeKey=(a,b)=>a<b?a+":"+b:b+":"+a;
