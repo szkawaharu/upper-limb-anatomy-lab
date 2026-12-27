@@ -6,6 +6,7 @@ on:
       - research/source-seam-gate-v077.mjs
       - research/test-source-seam-gate-v077.mjs
       - research/test-lat-source-seam-raw-v077.mjs
+      - research/test-lat-source-proximity-v077.mjs
       - .github/workflows/v077-source-seam-gate-research.yml
 permissions:
   contents: read
@@ -20,3 +21,4 @@ jobs:
           node-version: '22'
       - run: node research/test-source-seam-gate-v077.mjs
       - run: node --max-old-space-size=4096 research/test-lat-source-seam-raw-v077.mjs
+      - run: node --max-old-space-size=4096 research/test-lat-source-proximity-v077.mjs
