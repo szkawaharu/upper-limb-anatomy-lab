@@ -1,0 +1,20 @@
+name: v0.77 source origin support research
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - research/test-source-origin-support-v077.mjs
+      - .github/workflows/v077-source-origin-support-research.yml
+permissions:
+  contents: read
+jobs:
+  source-support:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: echo "V077_ATLAS_CACHE=$RUNNER_TEMP/v077-pinned-atlas" >> "$GITHUB_ENV"
+      - run: node --max-old-space-size=4096 research/test-source-origin-support-v077.mjs
