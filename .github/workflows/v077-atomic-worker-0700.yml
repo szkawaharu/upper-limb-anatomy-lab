@@ -1,0 +1,33 @@
+name: v077 atomic chart worker 0700 (research)
+on:
+  push:
+    branches:
+      - redesign/v077-muscle
+    paths:
+      - .github/workflows/v077-atomic-worker-0700.yml
+      - research/test-atomic-worker-0700-v077.mjs
+      - research/atomic-browser-hook-0700-v077.js
+      - research/atomic-chart-cache-worker-0700-v077.mjs
+      - research/atomic-shard-decoder-0700-v077.mjs
+      - research/atomic-decode-worker-0700-v077.mjs
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-atomic-worker-0700-v077.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-atomic-worker-0700
+          path: test-results/v077-atomic-worker-0700
+          retention-days: 7
