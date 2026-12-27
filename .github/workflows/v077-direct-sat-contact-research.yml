@@ -1,0 +1,27 @@
+name: v0.77 direct triangle contact constraint unit
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - .github/workflows/v077-direct-sat-contact-research.yml
+      - research/direct_sat_contact_v077.py
+      - research/test_direct_sat_contact_v077.py
+permissions:
+  contents: read
+concurrency:
+  group: v077-direct-sat-contact-research
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy scipy
+      - run: python -m research.test_direct_sat_contact_v077
