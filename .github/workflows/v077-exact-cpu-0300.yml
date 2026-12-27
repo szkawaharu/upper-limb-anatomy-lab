@@ -25,7 +25,7 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npx playwright install --with-deps webkit
-      - run: node research/prefetch-depth-cache-atlas-git-v077.mjs
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
       - run: node research/test-exact-cpu-0300-v077.mjs
       - uses: actions/upload-artifact@v4
         if: always()
