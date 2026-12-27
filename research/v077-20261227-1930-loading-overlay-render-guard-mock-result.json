@@ -1,0 +1,15 @@
+{
+  "scope": "Isolated exact guard mock only; not simulated network failure or actual device test.",
+  "source": "let dirty=true,initialDrawDone=false;\nfunction request(){dirty=true}\nfunction frame(){\n v572FlushPose();\n const loading=$('v63Loading'),covered=initialDrawDone&&!SOFTWARE&&loading&&!loading.hidden;\n if(dirty&&!covered){\n  dirty=false;\n  render();initialDrawDone=true;\n }\n requestAnimationFrame(frame)\n}",
+  "tests": [
+    "initial validation render occurs",
+    "covered frame leaves dirty pending",
+    "first visible frame consumes queued update",
+    "visible clean frame does not redraw",
+    "visible request renders normally",
+    "software fallback remains original",
+    "initial error still propagates to original try catch"
+  ],
+  "allPassed": true,
+  "releaseReady": false
+}
