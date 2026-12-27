@@ -1,0 +1,21 @@
+# Research-only v0.77 startup frame gate (no production change).
+# Original index.html git blob: 188af9bb19d17badb17c0adb7ca22d3acb68af39
+# Initial render remains synchronous in existing startup try/catch; software
+# fallback unchanged. On real WebGL do not render behind the opaque loading
+# overlay after first successful draw. Keep dirty set so first visible frame
+# renders. All asset loads, checks, camera state and input updates unchanged.
+--- a/index.html
++++ b/index.html
+@@ -2717,1 +2717,11 @@
+-}let dirty=true;function request(){dirty=true}function frame(){v572FlushPose();if(dirty){dirty=false;render()}requestAnimationFrame(frame)}
++}let dirty=true,initialDrawDone=false;
++function request(){dirty=true}
++function frame(){
++ v572FlushPose();
++ const loading=$('v63Loading'),covered=initialDrawDone&&!SOFTWARE&&loading&&!loading.hidden;
++ if(dirty&&!covered){
++  dirty=false;
++  render();initialDrawDone=true;
++ }
++ requestAnimationFrame(frame)
++}
