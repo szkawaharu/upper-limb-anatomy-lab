@@ -1,0 +1,484 @@
+{
+  "scope": "Source code root audit and isolated seed-anchor regularizer comparison, no production adoption. Original function reuses array a as ping-pong output, while also referencing a as supposed 1% original seed. Free values next to fixed zeros/ones can become exact 0/1. Separate research variant retains immutable Float64 seed and does not mutate input. Legacy explicit and clamped common masks remain as supplied; it is NOT a correction of anatomical attachments.",
+  "originalSourceBlob": "b1e81177fb20854329740f10074d856f40e50d60",
+  "candidateCommit": "940352848976edd9f239fdd3fd1e4964215fb177",
+  "trapExplicitSaturation": [
+    {
+      "id": "v59TrapUpper",
+      "vertices": 13455,
+      "faces": 27213,
+      "minimumGuideDistancesMm": [
+        0.2625353355628808,
+        21.749644647357556
+      ],
+      "counts": {
+        "explicitOrigin0": 1024,
+        "ratioOrigin0": 4232,
+        "explicitInsertion1": 0,
+        "ratioInsertion1": 0,
+        "free": 8199
+      },
+      "ratioOriginDistance": [
+        9.001311475268212,
+        26.52567158836664
+      ],
+      "ratioInsertionDistance": null,
+      "actual": {
+        "zero": 5258,
+        "one": 0,
+        "min": 0,
+        "max": 0.9186276197433472
+      },
+      "countsMatch": false
+    },
+    {
+      "id": "v59TrapMiddle",
+      "vertices": 8792,
+      "faces": 17811,
+      "minimumGuideDistancesMm": [
+        19.970383111646047,
+        13.490535646385608
+      ],
+      "counts": {
+        "explicitOrigin0": 0,
+        "ratioOrigin0": 0,
+        "explicitInsertion1": 0,
+        "ratioInsertion1": 161,
+        "free": 8631
+      },
+      "ratioOriginDistance": null,
+      "ratioInsertionDistance": [
+        13.490535646385608,
+        18.586142711699463
+      ],
+      "actual": {
+        "zero": 0,
+        "one": 163,
+        "min": 0.034201472997665405,
+        "max": 1
+      },
+      "countsMatch": false
+    },
+    {
+      "id": "v59TrapLower",
+      "vertices": 19919,
+      "faces": 40443,
+      "minimumGuideDistancesMm": [
+        16.43209569408903,
+        21.83014142197125
+      ],
+      "counts": {
+        "explicitOrigin0": 0,
+        "ratioOrigin0": 1042,
+        "explicitInsertion1": 0,
+        "ratioInsertion1": 0,
+        "free": 18877
+      },
+      "ratioOriginDistance": [
+        16.43209569408903,
+        29.42820459297266
+      ],
+      "ratioInsertionDistance": null,
+      "actual": {
+        "zero": 1042,
+        "one": 0,
+        "min": 0,
+        "max": 0.9993268251419067
+      },
+      "countsMatch": true
+    }
+  ],
+  "trapStages": [
+    {
+      "id": "v59TrapUpper",
+      "vertices": 13455,
+      "faces": 27213,
+      "stages": {
+        "old": {
+          "zero": 5256,
+          "one": 0
+        },
+        "refined": {
+          "zero": 5256,
+          "one": 0
+        },
+        "refinedFloat32": {
+          "zero": 5256,
+          "one": 0
+        },
+        "smoothedRefined": {
+          "zero": 5256,
+          "one": 0
+        },
+        "common": {
+          "zero": 5256,
+          "one": 0
+        },
+        "final": {
+          "zero": 5258,
+          "one": 0
+        }
+      },
+      "exactFinal": {
+        "explicit0": 1024,
+        "explicit1": 0,
+        "ratio0": 4232,
+        "ratio1": 0,
+        "additional0": 2,
+        "additional1": 0
+      },
+      "extras": [
+        {
+          "vertex": 12958,
+          "old": 0.0000012051340235497462,
+          "refined": 7.893005714642841e-8,
+          "smoothedRefined": 7.513541078196795e-8,
+          "common": 0.0000012051340263496968,
+          "final": 0,
+          "originGuideMm": 18.860850648722995,
+          "insertionGuideMm": 137.68438196572743
+        },
+        {
+          "vertex": 12961,
+          "old": 0.000005543084542997777,
+          "refined": 4.926083884287372e-7,
+          "smoothedRefined": 2.1702044250559993e-7,
+          "common": 0.000005543084625969641,
+          "final": 0,
+          "originGuideMm": 19.04686164184714,
+          "insertionGuideMm": 138.32160206662505
+        }
+      ]
+    },
+    {
+      "id": "v59TrapMiddle",
+      "vertices": 8792,
+      "faces": 17811,
+      "stages": {
+        "old": {
+          "zero": 0,
+          "one": 161
+        },
+        "refined": {
+          "zero": 0,
+          "one": 161
+        },
+        "refinedFloat32": {
+          "zero": 0,
+          "one": 163
+        },
+        "smoothedRefined": {
+          "zero": 0,
+          "one": 163
+        },
+        "common": {
+          "zero": 0,
+          "one": 163
+        },
+        "final": {
+          "zero": 0,
+          "one": 163
+        }
+      },
+      "exactFinal": {
+        "explicit0": 0,
+        "explicit1": 0,
+        "ratio0": 0,
+        "ratio1": 161,
+        "additional0": 0,
+        "additional1": 2
+      },
+      "extras": [
+        {
+          "vertex": 841,
+          "old": 0.9999999980420318,
+          "refined": 0.9999999976504381,
+          "smoothedRefined": 1,
+          "common": 1,
+          "final": 1,
+          "originGuideMm": 127.63483926427014,
+          "insertionGuideMm": 17.407950978063365
+        },
+        {
+          "vertex": 843,
+          "old": 0.9999999989055876,
+          "refined": 0.9999999986867051,
+          "smoothedRefined": 1,
+          "common": 1,
+          "final": 1,
+          "originGuideMm": 126.57904904282418,
+          "insertionGuideMm": 17.263152153425665
+        }
+      ]
+    },
+    {
+      "id": "v59TrapLower",
+      "vertices": 19919,
+      "faces": 40443,
+      "stages": {
+        "old": {
+          "zero": 1042,
+          "one": 0
+        },
+        "refined": {
+          "zero": 1042,
+          "one": 0
+        },
+        "refinedFloat32": {
+          "zero": 1042,
+          "one": 0
+        },
+        "smoothedRefined": {
+          "zero": 1042,
+          "one": 0
+        },
+        "common": {
+          "zero": 1042,
+          "one": 0
+        },
+        "final": {
+          "zero": 1042,
+          "one": 0
+        }
+      },
+      "exactFinal": {
+        "explicit0": 0,
+        "explicit1": 0,
+        "ratio0": 1042,
+        "ratio1": 0,
+        "additional0": 0,
+        "additional1": 0
+      },
+      "extras": []
+    }
+  ],
+  "synthetic": [
+    {
+      "name": "free_between_zeros",
+      "legacy": [
+        0,
+        0,
+        0
+      ],
+      "seed": [
+        0,
+        0.000010000000656873453,
+        0
+      ],
+      "originalInput": [
+        0,
+        0.0010000000474974513,
+        0
+      ],
+      "unchangedInput": true,
+      "fixedPreserved": true
+    },
+    {
+      "name": "free_between_ones",
+      "legacy": [
+        1,
+        1,
+        1
+      ],
+      "seed": [
+        1,
+        0.9999899864196777,
+        1
+      ],
+      "originalInput": [
+        1,
+        0.9990000128746033,
+        1
+      ],
+      "unchangedInput": true,
+      "fixedPreserved": true
+    },
+    {
+      "name": "free_between_ends",
+      "legacy": [
+        0,
+        0.5,
+        1
+      ],
+      "seed": [
+        0,
+        0.4970000088214874,
+        1
+      ],
+      "originalInput": [
+        0,
+        0.20000000298023224,
+        1
+      ],
+      "unchangedInput": true,
+      "fixedPreserved": true
+    }
+  ],
+  "actualSixMuscles": [
+    {
+      "id": "v59TrapUpper",
+      "vertices": 13455,
+      "faces": 27213,
+      "common": {
+        "zero": 5256,
+        "one": 0
+      },
+      "legacy": {
+        "zero": 5258,
+        "one": 0
+      },
+      "seed": {
+        "zero": 5256,
+        "one": 0
+      },
+      "commonFixed": 5256,
+      "commonFixedMismatch": 0,
+      "legacyFixedLost": 2,
+      "legacyFixedAdded": 0,
+      "changedVertices": 8199,
+      "maxAbsWeightDelta": 0.021202504634857178,
+      "meanAbsWeightDelta": 0.0033895972008817256,
+      "legacyExtraPinsChanged": [
+        {
+          "vertex": 12958,
+          "common": 0.0000012051340263496968,
+          "legacy": 0,
+          "seed": 2.2227700569033004e-8
+        },
+        {
+          "vertex": 12961,
+          "common": 0.000005543084625969641,
+          "legacy": 0,
+          "seed": 5.958831295060918e-8
+        }
+      ]
+    },
+    {
+      "id": "v59TrapMiddle",
+      "vertices": 8792,
+      "faces": 17811,
+      "common": {
+        "zero": 0,
+        "one": 163
+      },
+      "legacy": {
+        "zero": 0,
+        "one": 163
+      },
+      "seed": {
+        "zero": 0,
+        "one": 163
+      },
+      "commonFixed": 163,
+      "commonFixedMismatch": 0,
+      "legacyFixedLost": 0,
+      "legacyFixedAdded": 0,
+      "changedVertices": 8616,
+      "maxAbsWeightDelta": 0.014138221740722656,
+      "meanAbsWeightDelta": 0.003458474218265727,
+      "legacyExtraPinsChanged": []
+    },
+    {
+      "id": "v59TrapLower",
+      "vertices": 19919,
+      "faces": 40443,
+      "common": {
+        "zero": 1042,
+        "one": 0
+      },
+      "legacy": {
+        "zero": 1042,
+        "one": 0
+      },
+      "seed": {
+        "zero": 1042,
+        "one": 0
+      },
+      "commonFixed": 1042,
+      "commonFixedMismatch": 0,
+      "legacyFixedLost": 0,
+      "legacyFixedAdded": 0,
+      "changedVertices": 18866,
+      "maxAbsWeightDelta": 0.010952591896057129,
+      "meanAbsWeightDelta": 0.002130515961221479,
+      "legacyExtraPinsChanged": []
+    },
+    {
+      "id": "v60DeltAnt",
+      "vertices": 8776,
+      "faces": 17708,
+      "common": {
+        "zero": 2508,
+        "one": 0
+      },
+      "legacy": {
+        "zero": 2508,
+        "one": 0
+      },
+      "seed": {
+        "zero": 2508,
+        "one": 0
+      },
+      "commonFixed": 2508,
+      "commonFixedMismatch": 0,
+      "legacyFixedLost": 0,
+      "legacyFixedAdded": 0,
+      "changedVertices": 6268,
+      "maxAbsWeightDelta": 0.012881040573120117,
+      "meanAbsWeightDelta": 0.0022783972930127405,
+      "legacyExtraPinsChanged": []
+    },
+    {
+      "id": "v60DeltMid",
+      "vertices": 9016,
+      "faces": 18267,
+      "common": {
+        "zero": 220,
+        "one": 0
+      },
+      "legacy": {
+        "zero": 220,
+        "one": 0
+      },
+      "seed": {
+        "zero": 220,
+        "one": 0
+      },
+      "commonFixed": 220,
+      "commonFixedMismatch": 0,
+      "legacyFixedLost": 0,
+      "legacyFixedAdded": 0,
+      "changedVertices": 8795,
+      "maxAbsWeightDelta": 0.01653522253036499,
+      "meanAbsWeightDelta": 0.0035501823879405432,
+      "legacyExtraPinsChanged": []
+    },
+    {
+      "id": "v60DeltPost",
+      "vertices": 13002,
+      "faces": 26250,
+      "common": {
+        "zero": 0,
+        "one": 235
+      },
+      "legacy": {
+        "zero": 0,
+        "one": 235
+      },
+      "seed": {
+        "zero": 0,
+        "one": 235
+      },
+      "commonFixed": 235,
+      "commonFixedMismatch": 0,
+      "legacyFixedLost": 0,
+      "legacyFixedAdded": 0,
+      "changedVertices": 12762,
+      "maxAbsWeightDelta": 0.010139167308807373,
+      "meanAbsWeightDelta": 0.002705201090592418,
+      "legacyExtraPinsChanged": []
+    }
+  ],
+  "interpretation": "Actual upper trap legacy common5256 exact0 -> final5258, two previously positive free values become exact0. Seed-anchor candidate prevents these two added pins and retains common endpoints but changes 8199 values (max .02120). Middle trap 2 additional exact1 introduced by Float32 rounding BEFORE regularizer. Lower all1042 exact0 caused by interpolation saturation (not explicit proximity). All six fields change significantly under corrected seed. Existing accepted legacy fixed nodes/trajectories must not be altered by this variant; validate future source revision independently with anatomy mapping and entire shape/attachment/volume/contact/device gates.",
+  "releaseReady": false
+}
