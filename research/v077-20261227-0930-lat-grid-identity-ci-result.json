@@ -1,0 +1,23 @@
+{
+  "ci": {
+    "runId": 52033170953,
+    "jobId": 160884242715,
+    "commit": "927cf338c2d6905ae270e35462bed384282d63bb",
+    "conclusion": "success"
+  },
+  "actual": {
+    "scope": "Actual pinned public raw lat; normal incremental cluster rest exactly matches earlier real app stock CPU data. Transfer tested with synthetic weights only; no actual pin assignment or final geometry approval.",
+    "rawVertices": 113929,
+    "rawTriangles": 227978,
+    "stockVertices": 41914,
+    "stockRestSHA": "1000ac0f0144b5f3dae57fc3a27aa85087fc276cc254662c5e43255d9cf00de0",
+    "expectedStockRestSHA": "1000ac0f0144b5f3dae57fc3a27aa85087fc276cc254662c5e43255d9cf00de0",
+    "matched": true,
+    "syntheticWeightTransfer": true,
+    "sourceMovedRejected": true,
+    "wrongStockRejected": true,
+    "releaseReady": false
+  },
+  "interpretation": "Old grid registration was independently reproduced byte-for-byte; a raw source-derived surface can inherit the existing stock grid weights without guessing nearest vertices. Actual old weights not accessed in this CI, and source-based deformation/bone/clinical validation remains incomplete.",
+  "releaseReady": false
+}
