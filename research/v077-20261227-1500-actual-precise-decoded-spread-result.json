@@ -1,0 +1,300 @@
+{
+  "scope": "Actual same verified packed cache in dedicated worker, compare compressed only versus same 12MiB exact decoded near and spread prewarm budget, controlled1200ms fallback delay, actual 17-muscle WebKit trusted pointer, no physical device acceptance.",
+  "fixtureSHA": "b4fe06da47b0bf63ff9db8c68df572ea778c83d4ab43a790a60cb431aa3617de",
+  "cacheWarm": {
+    "count": 182,
+    "bytes": 36651399,
+    "loaded": 182,
+    "reused": 0,
+    "verifiedReadback": 182,
+    "ms": 4658,
+    "budget": 67108864
+  },
+  "allPassed": true,
+  "crossPoseDistinct": true,
+  "zeroSHA": "ee504de3b6f43f7eae55e0d0d969c6cba159ecf2975d81769384c07432278c9d",
+  "errors": [],
+  "bad": [],
+  "rawReceiptSHA": "93e9ade79e9f3a78ed1626ae5517837984b22d41e1303acf14bb48d523db788d",
+  "testScriptSHA": "c2af1b490f3cda25a3cfe424ce000d56f21a579c0f0932c7c80ff8e5e1d14d7a",
+  "gestures": [
+    {
+      "name": "warm-compressed",
+      "initial": 0,
+      "final": 44,
+      "elapsedMs": 18897,
+      "settleMs": 120,
+      "drawnAngles": [
+        0,
+        0,
+        11,
+        17,
+        44
+      ],
+      "distinctDrawn": 4,
+      "missing": 0,
+      "positions": {
+        "mid": "f97b03908a0934f336dfcf6fd3c97e30de363e049d3bd4b31fe3ef15433b99a0",
+        "post": "f0ab6b808921c7702dbe8ec8bc2a30d14c1f69ccba8edfc626d257647bf89dee",
+        "trap": "01db2a397d2c5c91a0aba8389601dc771c62c99e601b259c352ae572b8c50945"
+      },
+      "finalScreenSHA": "f8e559821ff3750ab9827a4206e9397ab2cea280361f1ef88dab27bd1748f2b4",
+      "finalActualCapture": true,
+      "release": {
+        "requested": 44,
+        "body": 44
+      },
+      "prewarm": {
+        "full": false,
+        "bytes": 0
+      },
+      "workerCache": {
+        "requests": 25,
+        "hit": 25,
+        "miss": 0,
+        "invalid": 0,
+        "cacheAvailable": true
+      },
+      "events": [
+        {
+          "requested": 5,
+          "body": 0
+        },
+        {
+          "requested": 11,
+          "body": 0
+        },
+        {
+          "requested": 17,
+          "body": 11
+        },
+        {
+          "requested": 22,
+          "body": 17
+        },
+        {
+          "requested": 28,
+          "body": 17
+        },
+        {
+          "requested": 34,
+          "body": 17
+        },
+        {
+          "requested": 39,
+          "body": 17
+        },
+        {
+          "requested": 44,
+          "body": 44
+        }
+      ],
+      "meanAbsoluteEventAngleLagDeg": 9.625
+    },
+    {
+      "name": "warm-near",
+      "initial": 0,
+      "final": 44,
+      "elapsedMs": 30875,
+      "settleMs": 7532,
+      "drawnAngles": [
+        0,
+        9,
+        11,
+        17,
+        22,
+        28,
+        39,
+        39,
+        44
+      ],
+      "distinctDrawn": 8,
+      "missing": 0,
+      "positions": {
+        "mid": "f97b03908a0934f336dfcf6fd3c97e30de363e049d3bd4b31fe3ef15433b99a0",
+        "post": "f0ab6b808921c7702dbe8ec8bc2a30d14c1f69ccba8edfc626d257647bf89dee",
+        "trap": "01db2a397d2c5c91a0aba8389601dc771c62c99e601b259c352ae572b8c50945"
+      },
+      "finalScreenSHA": "f8e559821ff3750ab9827a4206e9397ab2cea280361f1ef88dab27bd1748f2b4",
+      "finalActualCapture": true,
+      "release": {
+        "requested": 44,
+        "body": 39
+      },
+      "prewarm": {
+        "full": true,
+        "angles": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "present": 39,
+        "needs": 39,
+        "bytes": 11926716,
+        "ms": 512,
+        "wallMs": 584,
+        "worker": {
+          "requests": 36,
+          "hit": 36,
+          "miss": 0
+        }
+      },
+      "workerCache": {
+        "requests": 35,
+        "hit": 35,
+        "miss": 0,
+        "invalid": 0,
+        "cacheAvailable": true
+      },
+      "events": [
+        {
+          "requested": 5,
+          "body": 0
+        },
+        {
+          "requested": 11,
+          "body": 9
+        },
+        {
+          "requested": 17,
+          "body": 11
+        },
+        {
+          "requested": 22,
+          "body": 17
+        },
+        {
+          "requested": 28,
+          "body": 22
+        },
+        {
+          "requested": 34,
+          "body": 28
+        },
+        {
+          "requested": 39,
+          "body": 39
+        },
+        {
+          "requested": 44,
+          "body": 39
+        }
+      ],
+      "meanAbsoluteEventAngleLagDeg": 4.375
+    },
+    {
+      "name": "warm-spread",
+      "initial": 0,
+      "final": 44,
+      "elapsedMs": 36698,
+      "settleMs": 7832,
+      "drawnAngles": [
+        0,
+        5,
+        10,
+        11,
+        22,
+        30,
+        35,
+        39,
+        39,
+        44
+      ],
+      "distinctDrawn": 9,
+      "missing": 0,
+      "positions": {
+        "mid": "f97b03908a0934f336dfcf6fd3c97e30de363e049d3bd4b31fe3ef15433b99a0",
+        "post": "f0ab6b808921c7702dbe8ec8bc2a30d14c1f69ccba8edfc626d257647bf89dee",
+        "trap": "01db2a397d2c5c91a0aba8389601dc771c62c99e601b259c352ae572b8c50945"
+      },
+      "finalScreenSHA": "f8e559821ff3750ab9827a4206e9397ab2cea280361f1ef88dab27bd1748f2b4",
+      "finalActualCapture": true,
+      "release": {
+        "requested": 44,
+        "body": 39
+      },
+      "prewarm": {
+        "full": true,
+        "angles": [
+          0,
+          20,
+          30,
+          10,
+          35,
+          5,
+          15,
+          25,
+          40,
+          18,
+          22,
+          19
+        ],
+        "present": 38,
+        "needs": 38,
+        "bytes": 12538728,
+        "ms": 1353,
+        "wallMs": 1368,
+        "worker": {
+          "requests": 35,
+          "hit": 35,
+          "miss": 0
+        }
+      },
+      "workerCache": {
+        "requests": 20,
+        "hit": 20,
+        "miss": 0,
+        "invalid": 0,
+        "cacheAvailable": true
+      },
+      "events": [
+        {
+          "requested": 5,
+          "body": 5
+        },
+        {
+          "requested": 11,
+          "body": 10
+        },
+        {
+          "requested": 17,
+          "body": 11
+        },
+        {
+          "requested": 22,
+          "body": 22
+        },
+        {
+          "requested": 28,
+          "body": 22
+        },
+        {
+          "requested": 34,
+          "body": 30
+        },
+        {
+          "requested": 39,
+          "body": 35
+        },
+        {
+          "requested": 44,
+          "body": 39
+        }
+      ],
+      "meanAbsoluteEventAngleLagDeg": 3.25
+    }
+  ],
+  "corruptRecovery": {
+    "invalid": 1,
+    "hit": 2,
+    "miss": 1
+  },
+  "result": "Integrity pass only. With all 182 packed shards exact, decoded near/spread prewarm improved sampled event lag but made operation overall slower in this run. Compressed-only displayed target already at release; near/spread 39/44. No adoption, no real-device or public acceptance. Timing of one sequence with different draw counts is not a controlled repeated speed proof."
+}
