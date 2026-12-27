@@ -5,9 +5,8 @@
  */
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
-const root="https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/";
+import {readPinnedSource as get} from "./read-pinned-lat-atlas-v077.mjs";
 const sha=b=>createHash("sha256").update(b).digest("hex");
-async function get(name){let err;for(let i=0;i<3;i++){try{const r=await fetch(root+name,{signal:AbortSignal.timeout(45000)});if(!r.ok)throw Error("HTTP "+r.status+" "+name);return Buffer.from(await r.arrayBuffer())}catch(e){err=e;if(i<2)await new Promise(r=>setTimeout(r,1000*(i+1)))}}throw err}
 function read(buf){const n=buf.readUInt32LE(80);assert.equal(buf.length,84+50*n);const V=[],F=new Uint32Array(n*3),map=new Map();for(let f=0;f<n;f++)for(let j=0;j<3;j++){const k=96+50*f+12*j,p=[buf.readFloatLE(k),buf.readFloatLE(k+4),buf.readFloatLE(k+8)];assert(p.every(Number.isFinite));let i=map.get(p.join(","));if(i===undefined){i=V.length;V.push(p);map.set(p.join(","),i)}F[3*f+j]=i}return {V,F,n}}
 const [latBuf,humBuf]=await Promise.all([get("FMA13358.stl"),get("FMA23130.stl")]);
 assert.equal(sha(latBuf),"46fbeb728109587f3bd0b99a3140c3e572e1ab28a2324f911d2ee4e4a07197d5");
