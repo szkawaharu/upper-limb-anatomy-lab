@@ -1,0 +1,110 @@
+{
+  "scope": "Same exact source and posed native 69.5-degree joint LP candidate, only free vertices moved, static mutual intersection compared. No continuous/self/whole-body/clinical or physical-device acceptance.",
+  "candidateSHA": "638c8b2b870e1472e0034ff7ce5e9b6fd8fc5fa69d9a74ffc3a7c08070279875",
+  "levSHA": "ccf159361d18627e953a63440eea030f8ab8f3291363188636df0e1a9219dfc6",
+  "trapSHA": "a3121a4d636e7e1ae2ba484a77064b8ca378c48bde95fa369ad8e22b56fc8f12",
+  "before": {
+    "sourcePairs": 1434,
+    "posePairs": 2058,
+    "newPairs": 2058,
+    "removedPairs": 1434,
+    "sourceUnresolved": 0,
+    "poseUnresolved": 0,
+    "broadSource": 71382,
+    "broadPose": 100262,
+    "targetNewAreaMm2": 410.366042965249,
+    "targetNewAreaFraction": 0.05106276061560346,
+    "opponentNewAreaMm2": 164.50230324307898,
+    "opponentNewAreaFraction": 0.006024585095958505
+  },
+  "after": {
+    "sourcePairs": 1434,
+    "posePairs": 2069,
+    "newPairs": 2069,
+    "removedPairs": 1434,
+    "sourceUnresolved": 0,
+    "poseUnresolved": 0,
+    "broadSource": 71382,
+    "broadPose": 100468,
+    "targetNewAreaMm2": 410.393722453101,
+    "targetNewAreaFraction": 0.05106620483591939,
+    "opponentNewAreaMm2": 166.9408742185702,
+    "opponentNewAreaFraction": 0.006113893136422063
+  },
+  "releaseReady": false,
+  "rawCrossSHA": "ae78eab6f9571adcc1a6d3145bc63caa5d89bea4535f62365526e37ccaca5fa8",
+  "sampledScreen": {
+    "scope": "Static dual-muscle free-point contact LP at one exact p90 pose. Original\nfixed vertices, shape bands, separate signed volumes and sampled bone margins\nheld; exact source-relative intersections afterward. Research only.",
+    "levSHA": "ccf159361d18627e953a63440eea030f8ab8f3291363188636df0e1a9219dfc6",
+    "trapSHA": "a3121a4d636e7e1ae2ba484a77064b8ca378c48bde95fa369ad8e22b56fc8f12",
+    "candidateSHA": "638c8b2b870e1472e0034ff7ce5e9b6fd8fc5fa69d9a74ffc3a7c08070279875",
+    "initial": [
+      {
+        "maxMm": 4.925613888772256,
+        "over": 2227,
+        "deficit": 3308.0225572169966
+      },
+      {
+        "maxMm": 1.9793332228636271,
+        "over": 4951,
+        "deficit": 3301.820327605533
+      }
+    ],
+    "history": [
+      {
+        "iteration": 0,
+        "after": [
+          {
+            "maxMm": 4.896091374518164,
+            "over": 2225,
+            "deficit": 3293.013714059734
+          },
+          {
+            "maxMm": 1.971570105915572,
+            "over": 4946,
+            "deficit": 3269.5419601624358
+          }
+        ],
+        "shape": {
+          "badArea": 0,
+          "badEdge": 0,
+          "volume": [
+            1.0306893726250557,
+            1.0489954865399627
+          ]
+        },
+        "maxMoveMm": 0.017327289790338145,
+        "step": 0.04,
+        "damp": 0.25
+      },
+      {
+        "iteration": 1,
+        "after": [
+          {
+            "maxMm": 4.866633853453332,
+            "over": 2225,
+            "deficit": 3277.428079003494
+          },
+          {
+            "maxMm": 1.9601480537197298,
+            "over": 4932,
+            "deficit": 3235.3807172169054
+          }
+        ],
+        "shape": {
+          "badArea": 0,
+          "badEdge": 0,
+          "volume": [
+            1.0303249218967891,
+            1.0489915500975506
+          ]
+        },
+        "maxMoveMm": 0.03465457958067629,
+        "step": 0.04,
+        "damp": 0.25
+      }
+    ]
+  },
+  "sourceScriptSHA": "7e3384b999d9135b9ac114624fed3376c29368b03d789816b108a9910f004b35",
+  "result": "Rejected. Dual free-point sampled deficit 6609.843\u21926512.809, separate volume and static sampled bone/shape passed, but exact new intersection pairs and both source area metrics worsened. Do not use it as a qualified chart or next accepted base."
+}
