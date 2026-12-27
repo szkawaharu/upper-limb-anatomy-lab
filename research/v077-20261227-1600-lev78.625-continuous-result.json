@@ -1,0 +1,138 @@
+{
+  "scope": "Exact native p90 levator 76.75\u201378.625 degree extension; earlier accepted free raw positions and original pins unchanged; local conservative shape and volume, self and relevant bones. Static 80.5\u00b0 trial not accepted beyond 78.625 due self-contact.",
+  "coverage": {
+    "chartSHA": "a941b2ae45125751ba2ba81e57426d63e661c55a06c11ce77c6c318592d8495f",
+    "angles": [
+      76.75,
+      78.625
+    ],
+    "intervals": 60,
+    "counts": {
+      "shape": 60,
+      "self": 60,
+      "bone": 60
+    },
+    "allPassed": true,
+    "proofs": [
+      {
+        "kind": "shape",
+        "chartSHA": "ba04244f8fcfbf3c2dd77f12f9576dd42720dfdc0e8fc8ba8ccaccd4a9514ef6",
+        "proofSHA": "4b5c9d363f45ff9214b9d0bafebb2d97dcba3175bec5e493997b14217afb019f",
+        "proofName": "1600-levS-snapshot-shape-volume-localbound.json",
+        "covered": 60
+      },
+      {
+        "kind": "self",
+        "chartSHA": "ba04244f8fcfbf3c2dd77f12f9576dd42720dfdc0e8fc8ba8ccaccd4a9514ef6",
+        "proofSHA": "cead058b9140c9308aa031fc00872dc7d5d288de8acd3eaebeb67ab875d35b65",
+        "proofName": "1600-levS-snapshot-fast2-grouped-self-2456-2576-4.json",
+        "covered": 60
+      },
+      {
+        "kind": "bone",
+        "chartSHA": "ba04244f8fcfbf3c2dd77f12f9576dd42720dfdc0e8fc8ba8ccaccd4a9514ef6",
+        "proofSHA": "c6d5d2c2480bc84d25a4d0e80a092debd4be7e7e340830ed1b800af790d76b3d",
+        "proofName": "1600-levS-snapshot-grouped-continuous-2456-2576-20-clavicle.json",
+        "covered": 60
+      }
+    ],
+    "priorPrefixExact": true,
+    "totalIntervals": 2516
+  },
+  "rejectedLater": {
+    "staticEnd": 80.5,
+    "firstSelfFailure": {
+      "angles": [
+        78.625,
+        78.75
+      ],
+      "intervals": 4,
+      "initialMaxDeviationMm": 0.00013141918387670043,
+      "candidates": 175765,
+      "nonadjTests": 175791,
+      "aabbSubintervalCertified": 0,
+      "sharedTests": 208692,
+      "nonadjUnresolved": [
+        [
+          12608,
+          13080
+        ]
+      ],
+      "sharedUnresolved": {
+        "1": [
+          [
+            12608,
+            13078
+          ],
+          [
+            12608,
+            13079
+          ]
+        ],
+        "2": [
+          [
+            12608,
+            13077
+          ]
+        ]
+      },
+      "allPassed": false,
+      "seconds": 5.240211486816406,
+      "exactLinearFallback": [
+        {
+          "pair": [
+            12608,
+            13078
+          ],
+          "shared": 1,
+          "st": 2519,
+          "en": 2520,
+          "allPassed": false,
+          "minimum": 1.3517139896279673e-07,
+          "depth": 12,
+          "tests": 23,
+          "marginThresholdMm": 1e-07
+        },
+        {
+          "pair": [
+            12608,
+            13079
+          ],
+          "shared": 1,
+          "st": 2519,
+          "en": 2520,
+          "allPassed": false,
+          "minimum": 1.0904672831379969e-07,
+          "depth": 12,
+          "tests": 100,
+          "marginThresholdMm": 1e-07
+        },
+        {
+          "pair": [
+            12608,
+            13077
+          ],
+          "shared": 2,
+          "st": 2519,
+          "en": 2520,
+          "allPassed": false,
+          "minimum": 1.4815466122766396e-07,
+          "depth": 12,
+          "tests": 21,
+          "marginThresholdMm": 1e-07
+        }
+      ]
+    },
+    "failedGroups": 15,
+    "freeCore": [
+      6066,
+      6067,
+      6392,
+      6398,
+      6621,
+      6622
+    ]
+  },
+  "sourceScriptSHA": "ece2a8d86f8a68cda57f7f56dfdaaf067a98a9eb00c208730a07257c5eb29451",
+  "result": "60 added continuous intervals, total 2516. No all-body/device or clinical acceptance."
+}
