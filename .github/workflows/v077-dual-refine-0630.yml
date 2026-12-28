@@ -1,0 +1,41 @@
+name: v077 dual tetra exact continuation with near muscle contacts and surface constraints (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths:
+      - 'research/dual-refine-0630.py'
+      - '.github/workflows/v077-dual-refine-0630.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install numpy scipy vtk
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - name: Download exact source and tetra artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18080408614/zip > /tmp/p53-source.zip
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18087421008/zip > /tmp/tetra.zip
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18088483779/zip > /tmp/dual-seed.zip
+          echo '1e9f1428ceca1c16591de6025a7ef885616d397394ade9de1fb23d0b8fb569da  /tmp/dual-seed.zip' | sha256sum -c
+          echo '1130c607a8446bd8e138d6a38eb9972b952d7f7ee9948fa523fc7ac23fe38e30  /tmp/p53-source.zip' | sha256sum -c
+          echo '135518ba25cc636f83b0b141118ea4cd0e384ab1683b371c254fc80b6184d24b  /tmp/tetra.zip' | sha256sum -c
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python research/dual-refine-0630.py /tmp/p53-source.zip /tmp/tetra.zip /tmp/dual-seed.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-dual-refine-0630
+          path: test-results/v077-dual-refine-0630
+          retention-days: 7
