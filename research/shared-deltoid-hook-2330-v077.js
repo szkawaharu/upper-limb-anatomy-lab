@@ -30,5 +30,5 @@ window.__qa2330.compareDelt=async function(view,mode,tint){
  this.setup(55,view);qa2330DeltMode=mode;
  if(view==='oblique315'){state.yaw=315*Math.PI/180;state.target=[.67,1.48,.10];state.zoom=2.20}
  if(view==='front'){state.yaw=Math.PI;state.target=[.67,1.48,.10];state.zoom=2.20}
- qa2330DeltDraw=[];const c=await this.capture(tint);c.deltoidDraw=qa2330DeltDraw.slice();return c
+ qa2330DeltDraw=[];const pending=this.capture(tint);const exactDraws=qa2330DeltDraw.slice();const c=await pending;c.deltoidDraw=exactDraws;return c
 };
