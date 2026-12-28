@@ -1,0 +1,22 @@
+name: v077 healthy in-vivo shoulder kinematic source inspection (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths:
+      - 'research/inspect-active-shoulder-0330.py'
+      - '.github/workflows/v077-active-shoulder-inspect-0330.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: python research/inspect-active-shoulder-0330.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-active-shoulder-inspect-0330
+          path: test-results/v077-active-shoulder-inspect-0330
+          retention-days: 7
