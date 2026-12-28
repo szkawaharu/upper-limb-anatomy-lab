@@ -1,0 +1,71 @@
+name: v077 actual posterior contact candidate independent audit and ordinary body views (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths:
+      - 'research/post_contact_independent0800.py'
+      - 'research/test-post-contact-render-0800-v077.mjs'
+      - '.github/workflows/v077-post-contact-independent-0800.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  independent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy scipy vtk
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/body0800/p53 /tmp/body0800/procedural /tmp/post0800 /tmp/bones0800
+          gh api repos/${{ github.repository }}/actions/artifacts/18080408614/zip > /tmp/body0800/p53.zip
+          echo "1130c607a8446bd8e138d6a38eb9972b952d7f7ee9948fa523fc7ac23fe38e30  /tmp/body0800/p53.zip" | sha256sum -c -
+          unzip -q /tmp/body0800/p53.zip -d /tmp/body0800/p53
+          gh api repos/${{ github.repository }}/actions/artifacts/18092496696/zip > /tmp/body0800/procedural.zip
+          echo "e01bb347bab0103c265edcd9dc611fb6bbb1f1acdffbe266393a7da779ebb57b  /tmp/body0800/procedural.zip" | sha256sum -c -
+          unzip -q /tmp/body0800/procedural.zip -d /tmp/body0800/procedural
+          gh api repos/${{ github.repository }}/actions/artifacts/18096172546/zip > /tmp/post0800.zip
+          echo "64832979fa9af68ee719f4c6fe4a8bc8837471a70cc0083a58f7bc1da6f8034c  /tmp/post0800.zip" | sha256sum -c -
+          unzip -q /tmp/post0800.zip -d /tmp/post0800
+          for id in FMA13395 FMA23130 FMA13322; do
+            curl --fail --location --retry 3 --max-time 90 "https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/stl/${id}.stl" -o "/tmp/bones0800/${id}.stl"
+          done
+          python research/post_contact_independent0800.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-post-contact-independent-0800
+          path: test-results/v077-post-contact-independent-0800
+          if-no-files-found: error
+          retention-days: 7
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/post0800
+          gh api repos/${{ github.repository }}/actions/artifacts/18096172546/zip > /tmp/post0800.zip
+          echo "64832979fa9af68ee719f4c6fe4a8bc8837471a70cc0083a58f7bc1da6f8034c  /tmp/post0800.zip" | sha256sum -c -
+          unzip -q /tmp/post0800.zip -d /tmp/post0800
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-post-contact-render-0800-v077.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-post-contact-render-0800
+          path: test-results/v077-post-contact-render-0800
+          if-no-files-found: error
+          retention-days: 7
