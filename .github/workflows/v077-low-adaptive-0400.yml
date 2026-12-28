@@ -1,0 +1,28 @@
+name: v077 bounded adaptive group after stable touch vs fixed cancellable chunks ABBA (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths:
+      - 'research/test-low-adaptive-0400-v077.mjs'
+      - '.github/workflows/v077-low-adaptive-0400.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-low-adaptive-0400-v077.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-low-adaptive-0400
+          path: test-results/v077-low-adaptive-0400
+          retention-days: 7
