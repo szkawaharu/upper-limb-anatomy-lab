@@ -1,0 +1,29 @@
+name: v077 full-body exact mesh-path comparison (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths:
+      - 'research/mesh-pack-0830-v077.js'
+      - 'research/test-mesh-fast-fullframe-2200-v077.mjs'
+      - '.github/workflows/v077-mesh-fast-fullframe-2200.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-mesh-fast-fullframe-2200-v077.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-mesh-fast-fullframe-2200
+          path: test-results/v077-mesh-fast-fullframe-2200
+          retention-days: 7
