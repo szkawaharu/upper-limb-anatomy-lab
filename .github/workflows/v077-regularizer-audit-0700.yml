@@ -1,0 +1,30 @@
+name: v077 actual 17 real mesh input masks and immutable graph regularizer control (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths:
+      - 'research/procedural-core-hook-0700-v077.js'
+      - 'research/test-regularizer-audit-0700-v077.mjs'
+      - '.github/workflows/v077-regularizer-audit-0700.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  actual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-regularizer-audit-0700-v077.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-regularizer-audit-0700
+          path: test-results/v077-regularizer-audit-0700
+          retention-days: 7
