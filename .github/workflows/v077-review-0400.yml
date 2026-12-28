@@ -1,0 +1,34 @@
+name: v077 independent idle prewarm screenshot and footprint receipt review (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths:
+      - 'research/review-prewarm-footprint-0400.py'
+      - '.github/workflows/v077-review-0400.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy pillow
+      - run: |
+          mkdir -p /tmp/v077-review-0400
+          for id in 18078883062 18080525063 18077414573; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "/tmp/v077-review-0400/$id.zip"
+          done
+          python research/review-prewarm-footprint-0400.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-review-0400
+          path: test-results/v077-review-0400
+          retention-days: 7
