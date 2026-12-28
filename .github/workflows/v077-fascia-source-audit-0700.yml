@@ -20,6 +20,9 @@ jobs:
           git -c protocol.version=2 fetch --depth=1 --filter=blob:none --no-tags origin 2c83c698788cff57f6317bddcf712e7acfbea7d8
           test "$(git rev-parse FETCH_HEAD)" = 2c83c698788cff57f6317bddcf712e7acfbea7d8
           git ls-tree -r FETCH_HEAD > /tmp/atlas-tree.txt
+          git show FETCH_HEAD:assets/BodyParts3D_data/parts_list_e.txt > /tmp/parts_list_e.txt
+          test "$(git hash-object /tmp/parts_list_e.txt)" = c2edb8766059c5d9b935114fd7d42af2b2771d33
+          grep -Ei 'fascia.*(infra|spin)|(infra|spin).*fascia|infraspinatus|spinal part of deltoid|teres minor' /tmp/parts_list_e.txt | head -40 || true
           grep -E '/(FMA38530|FMA38531|FMA38532|FMA32546|FMA32547|FMA32548|FMA32550|FMA34684|FMA13395)\.stl$' /tmp/atlas-tree.txt || true
           grep -Ei 'fascia|parts_list|fma.*(csv|tsv|txt|json)' /tmp/atlas-tree.txt | head -80 || true
           python - <<'PY'
@@ -27,6 +30,8 @@ jobs:
           rows=open('/tmp/atlas-tree.txt').read().splitlines()
           ids=['FMA38530','FMA38531','FMA38532','FMA32546','FMA32547','FMA32548','FMA32550','FMA34684','FMA13395']
           out={'commit':'2c83c698788cff57f6317bddcf712e7acfbea7d8','scope':'Pinned tree diagnostic only; absence of these IDs does not prove all variants absent','rows':{k:[r for r in rows if r.endswith('/'+k+'.stl')]for k in ids},'metadataPaths':[r for r in rows if any(s in r.lower() for s in ['parts_list','fascia'])][:100]}
+          parts=open('/tmp/parts_list_e.txt',errors='replace').read().splitlines();import re
+          out['partsMetadataMatches']=[r for r in parts if re.search(r'fascia.*(?:infra|spin)|(?:infra|spin).*fascia|infraspinatus|spinal part of deltoid|teres minor',r,re.I)][:100]
           print(json.dumps(out));open('/tmp/fascia-source-receipt.json','w').write(json.dumps(out,indent=2))
           PY
       - uses: actions/upload-artifact@v4
