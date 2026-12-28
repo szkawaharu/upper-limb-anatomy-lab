@@ -26,6 +26,8 @@ def stats(x):
  a=np.array(x,float);return {'n':int(a.size),'min':float(a.min()),'median':float(np.median(a)),'p95':float(np.quantile(a,.95)),'max':float(a.max())}
 def get_rotation_calibration(b):
  a=parse(b);hdr=[x.strip().lower()for x in a[0]]
+ if all('q_'+k in hdr for k in 'xyzw'):
+  assert len(a)==2;v=np.array([float(a[1][hdr.index('q_'+k)])for k in 'xyzw']);assert np.isfinite(v).all() and abs(np.linalg.norm(v)-1)<.01;return R.from_quat(v),'documented q_wxyz F_T_V header'
  if all('quat_'+k in hdr for k in 'xyzw'):
   q,_=quat(b);assert len(q)==1;return q[0],'quaternion header'
  # Permit a declared 4x4 homogeneous matrix only, not arbitrary ordering.
