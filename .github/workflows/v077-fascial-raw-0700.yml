@@ -1,0 +1,43 @@
+name: v077 actual closed-source bone-linear virtual fascia coupling comparison (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths:
+      - 'research/fascial-raw-hook-0700-v077.js'
+      - 'research/test-fascial-raw-0700-v077.mjs'
+      - '.github/workflows/v077-fascial-raw-0700.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  actual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: python research/prepare-restsafe-0530.py
+      - name: Restore exact rest-only hypotheses
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18089579939/zip > /tmp/field.zip
+          echo 'd687a96528e51b6a0b9e0e35399178e18e75bd7e51b4851dd2e8dae3cbccb668  /tmp/field.zip' | sha256sum -c
+          mkdir -p /tmp/fascial-field
+          unzip -q /tmp/field.zip -d /tmp/fascial-field
+      - run: node research/test-fascial-raw-0700-v077.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-fascial-raw-0700
+          path: test-results/v077-fascial-raw-0700
+          retention-days: 7
