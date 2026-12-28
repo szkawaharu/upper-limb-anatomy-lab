@@ -1,0 +1,29 @@
+name: v077 full-body settled-input timing (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths:
+      - 'research/fullframe-pointer-timing-2200-v077.js'
+      - 'research/test-fullframe-pointer-timing-2200-v077.mjs'
+      - '.github/workflows/v077-fullframe-timing-2200.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-fullframe-pointer-timing-2200-v077.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-fullframe-timing-2200
+          path: test-results/v077-fullframe-timing-2200
+          retention-days: 7
