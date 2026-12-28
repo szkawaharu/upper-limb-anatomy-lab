@@ -74,7 +74,7 @@ def details(x,y):
 rows=[]
 for p in pose['rows']:
  if p['id']=='v60DeltPost':continue
- Z=arr(p,'positions','<f4').astype(float)/s;G=arr(p,'faces','<u4').astype(int);r=details(enumerate_pairs(Y[F],Z[G]),enumerate_pairs(C[F],Z[G]));r['id']=p['id'];rows.append(r);print(json.dumps({k:v for k,v in r.items()if not k.endswith('Pairs')}),flush=True)
+ Vb=arr(p,'positions','<f4').astype(float)/s;G=arr(p,'faces','<u4').astype(int);r=details(enumerate_pairs(Y[F],Vb[G]),enumerate_pairs(C[F],Vb[G]));r['id']=p['id'];rows.append(r);print(json.dumps({k:v for k,v in r.items()if not k.endswith('Pairs')}),flush=True)
  (O/'receipt.json').write_text(json.dumps({'candidateSha':H(Cbytes),'rows':rows,'complete':False,'releaseReady':False},indent=2))
 r=details(enumerate_pairs(Y[F],Y[F],F,F,True),enumerate_pairs(C[F],C[F],F,F,True));r['id']='self-nonshared';rows.append(r);print(json.dumps({k:v for k,v in r.items()if not k.endswith('Pairs')}),flush=True)
 (O/'receipt.json').write_text(json.dumps({'candidateSha':H(Cbytes),'scope':'Static nonshared triangle diagnostic on actual stock muscles; VTK/SAT disagreement unresolved, shared and continuous checks remain','rows':rows,'complete':True,'releaseReady':False},indent=2))
