@@ -1,0 +1,1196 @@
+{
+  "scope": "Original pinned BodyParts3D v3 static source anatomy research. These are geometric virtual fascia-coupling hypotheses, not measured attachment footprints, not release-ready.",
+  "sources": [
+    {
+      "title": "Sakoma et al., Anatomical and functional segments of the deltoid muscle (2011)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3042752/",
+      "evidence": "60 embalmed shoulders: seven tendon-based segments; spinal portion P2/P3, with P1 assigned to classical acromial portion. Deltoid posterior region spans scapular spine and posterior acromion depending on segment definition. Does not identify atlas vertex-level attachments."
+    },
+    {
+      "title": "Ward et al., Fascial bundles of the infraspinatus fascia: anatomy, function, and clinical considerations (2016)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4694164/",
+      "evidence": "Detailed dissection of 11 shoulders and variation survey 70 shoulders: posterior deltoid fuses with infraspinatus fascia below spine, transmitting to scapula; additional lateral fascial connection; fascia not equivalent to directly fixing all posterior muscle vertices on bone."
+    },
+    {
+      "title": "Mitsuhashi et al., BodyParts3D (2009)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2686534/",
+      "evidence": "Static source built from 2 mm MR interval human male with atlas/illustrator refinement; source geometry cannot establish individual attachment histology."
+    },
+    {
+      "title": "IFAA TA98 fascia infraspinata, FMA38530",
+      "url": "https://ifaa.unifr.ch/Public/EntryPage/TA98%20Tree/Entity%20TA98%20EN/04.6.02.009%20Entity%20TA98%20EN.htm",
+      "evidence": "Terminology identifies infraspinatus fascia separately from muscle."
+    }
+  ],
+  "geometry": {
+    "artifact": {
+      "artifacts": [
+        {
+          "id": 18091697608,
+          "name": "v077-origin-geometry-0700",
+          "size_in_bytes": 2439509,
+          "url": "https://api.github.com/repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18091697608",
+          "archive_download_url": "https://api.github.com/repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18091697608/zip",
+          "expired": false,
+          "created_at": "2026-12-28T22:01:49Z",
+          "expires_at": "2027-01-04T22:01:48Z",
+          "updated_at": "2026-12-28T22:01:49Z",
+          "digest": "sha256:14af42a86a9067a5205054fa5e6b59094c38213f0fcddd5e3405ab31bb30366c",
+          "workflow_run": {
+            "id": 52394707712,
+            "repository_id": 1465337660,
+            "head_repository_id": 1465337660,
+            "head_branch": "redesign/v077-muscle",
+            "head_sha": "cc8318b9f7c05678c79615869c9ba25831980be5"
+          }
+        }
+      ]
+    },
+    "lines": [
+      "2026-12-28T22:01:41.5963523Z source bounds bone [ 45.31779861 166.80630631 -12.66188716] [154.68499756 325.15628189  97.76611424] muscle [ 74.10350037 163.30630631  10.8126154 ] [206.477005   314.84634537  88.34160436] span 105.1369790291965 basis [[0.8702627833218545, -0.2772409311995846, 0.40716109101004], [0.24539453423742963, 0.9607135471386681, 0.1296572516700594], [-0.42711147319089166, -0.01292077442823559, 0.9041066546911825]]",
+      "2026-12-28T22:01:43.3699918Z ridge 8.0 bins 25 max jump 28.66271879671113",
+      "2026-12-28T22:01:43.3733250Z ridge 12.0 bins 25 max jump 17.760593439250517",
+      "2026-12-28T22:01:43.3767999Z ridge 18.0 bins 25 max jump 5.836866926525664",
+      "2026-12-28T22:01:48.0252685Z {\"legacyDeltoid\": {\"pathBoneAbs\": {\"min\": 0.020389934977521687, \"p10\": 1.1145102333954444, \"p50\": 5.172679119841635, \"p90\": 14.916731842659521, \"max\": 18.064900811623136, \"le1\": 5, \"le2\": 10, \"le5\": 26, \"le8\": 41}, \"muscleToPath\": {\"min\": 34.23777971579378, \"p10\": 45.68959311702031, \"p50\": 76.98741344610414, \"p90\": 133.50725592354576, \"max\": 157.12530374920345, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"clusterToPath\": {\"min\": 34.32749276856817, \"p10\": 46.071676197175826, \"p50\": 76.32939982913902, \"p90\": 128.80254513174677, \"max\": 157.06169316398595, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}}, \"legacyTrapeziusSpine\": {\"pathBoneAbs\": {\"min\": 0.5514205838997066, \"p10\": 2.5147907778236687, \"p50\": 5.826063503415332, \"p90\": 23.300507734285837, \"max\": 30.52199568823778, \"le1\": 5, \"le2\": 7, \"le5\": 39, \"le8\": 83}, \"muscleToPath\": {\"min\": 28.145575417263448, \"p10\": 39.48336635643158, \"p50\": 78.87668857464281, \"p90\": 139.0097081195713, \"max\": 161.71204926804768, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"clusterToPath\": {\"min\": 28.145574983313885, \"p10\": 39.82837132676007, \"p50\": 78.27998625849726, \"p90\": 134.0041303249553, \"max\": 161.6651829327853, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}}, \"rigTS_AA\": {\"pathBoneAbs\": {\"min\": 2.893882758058328e-06, \"p10\": 0.38858354097760606, \"p50\": 7.489604504525567, \"p90\": 14.666647385619134, \"max\": 15.427901720563295, \"le1\": 21, \"le2\": 27, \"le5\": 42, \"le8\": 55}, \"muscleToPath\": {\"min\": 16.309348398324175, \"p10\": 25.77353477614732, \"p50\": 73.50578369534769, \"p90\": 140.03072641669212, \"max\": 167.17744512236055, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"clusterToPath\": {\"min\": 16.453225126969528, \"p10\": 26.576811224021533, \"p50\": 72.84609233327103, \"p90\": 134.8341040227601, \"max\": 167.09305569859347, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}}, \"ridge8.0\": {\"pathBoneAbs\": {\"min\": 0.0, \"p10\": 0.00590765256583962, \"p50\": 0.0508373918385077, \"p90\": 5.482456440076613, \"max\": 10.995142565103817, \"le1\": 119, \"le2\": 121, \"le5\": 128, \"le8\": 135}, \"muscleToPath\": {\"min\": 1.3644318073377923, \"p10\": 13.557306514526028, \"p50\": 63.023901788830905, \"p90\": 132.68429339792752, \"max\": 161.0115161446342, \"le1\": 0, \"le2\": 19, \"le5\": 211, \"le8\": 559}, \"clusterToPath\": {\"min\": 1.4198263442415113, \"p10\": 14.226222016766302, \"p50\": 62.579562319382916, \"p90\": 127.33639718280806, \"max\": 160.91147258727395, \"le1\": 0, \"le2\": 17, \"le5\": 190, \"le8\": 508}}, \"ridge12.0\": {\"pathBoneAbs\": {\"min\": 0.0, \"p10\": 0.012032159329367192, \"p50\": 0.1303780368847478, \"p90\": 0.7455385038878485, \"max\": 3.3336000430310158, \"le1\": 115, \"le2\": 119, \"le5\": 127, \"le8\": 127}, \"muscleToPath\": {\"min\": 0.1509061748464511, \"p10\": 9.52633030910735, \"p50\": 59.74765783199717, \"p90\": 129.49140476536877, \"max\": 158.11132399178837, \"le1\": 55, \"le2\": 158, \"le5\": 543, \"le8\": 1055}, \"clusterToPath\": {\"min\": 0.150903164782366, \"p10\": 10.238264236921777, \"p50\": 59.26654504372665, \"p90\": 124.06897695384578, \"max\": 158.00701623283908, \"le1\": 44, \"le2\": 122, \"le5\": 474, \"le8\": 938}}, \"ridge18.0\": {\"pathBoneAbs\": {\"min\": 0.006467708858139637, \"p10\": 0.035690086411175166, \"p50\": 0.17439289578474335, \"p90\": 0.34230429789183975, \"max\": 0.46243231752120223, \"le1\": 120, \"le2\": 120, \"le5\": 120, \"le8\": 120}, \"muscleToPath\": {\"min\": 0.20777558276331368, \"p10\": 7.520773953537614, \"p50\": 57.06521094720592, \"p90\": 126.15362782217261, \"max\": 154.4048828546769, \"le1\": 78, \"le2\": 255, \"le5\": 818, \"le8\": 1402}, \"clusterToPath\": {\"min\": 0.20777691102052892, \"p10\": 8.333029311105141, \"p50\": 56.427729646016545, \"p90\": 120.77950176708659, \"max\": 154.29690263412633, \"le1\": 63, \"le2\": 189, \"le5\": 689, \"le8\": 1239}}}",
+      "2026-12-28T22:01:48.0336701Z region summary [{\"id\": \"all\", \"count\": 13145, \"sourceDistanceAbs\": {\"min\": 0.00011076277673121036, \"p10\": 4.388295601489298, \"p50\": 44.41871605306076, \"p90\": 96.17383444848117, \"max\": 109.99601955576364, \"le1\": 565, \"le2\": 801, \"le5\": 1427, \"le8\": 1901}, \"localProjectionBounds\": [[17.370094995708474, -83.50919135547875, -20.24390322453636], [109.29877259709025, -8.111405518196177, 18.44705751260458]], \"projectionPathDist\": {\"legacyDeltoid\": {\"min\": 32.149403898882944, \"p10\": 35.80833727123092, \"p50\": 39.867247188230294, \"p90\": 67.8378868833346, \"max\": 72.64472506355236, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"legacyTrapeziusSpine\": {\"min\": 25.21675862560375, \"p10\": 30.92139081861371, \"p50\": 41.04665249723847, \"p90\": 74.95271696849424, \"max\": 79.92956789840078, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"rigTS_AA\": {\"min\": 17.49109689803017, \"p10\": 20.12222752916128, \"p50\": 46.487655020801, \"p90\": 79.24858623216123, \"max\": 83.53241897222608, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"ridge8.0\": {\"min\": 1.3125954988666508, \"p10\": 7.42326906576152, \"p50\": 44.81603566869955, \"p90\": 72.18014636316008, \"max\": 76.45372546426651, \"le1\": 0, \"le2\": 25, \"le5\": 680, \"le8\": 1520}, \"ridge12.0\": {\"min\": 0.14219575571941415, \"p10\": 4.482030625557789, \"p50\": 43.590510703103945, \"p90\": 71.09284593623335, \"max\": 74.00921732408165, \"le1\": 95, \"le2\": 412, \"le5\": 1463, \"le8\": 4541}, \"ridge18.0\": {\"min\": 0.1508917234449126, \"p10\": 2.2667086375490166, \"p50\": 41.35649771647621, \"p90\": 68.00335570501277, \"max\": 71.23684694441948, \"le1\": 357, \"le2\": 1079, \"le5\": 3862, \"le8\": 5241}}}, {\"id\": \"lowest1pct\", \"count\": 132, \"sourceDistanceAbs\": {\"min\": 0.004935180550272757, \"p10\": 0.06772131528192749, \"p50\": 0.9227881210314564, \"p90\": 2.1143504000518516, \"max\": 4.103548575474367, \"le1\": 70, \"le2\": 113, \"le5\": 132, \"le8\": 132}, \"localProjectionBounds\": [[85.13561523456855, -17.19976142350364, 11.410752955817104], [109.29877259709025, -9.445654627011375, 18.398581044708283]], \"projectionPathDist\": {\"legacyDeltoid\": {\"min\": 34.372531843151776, \"p10\": 35.09803902191766, \"p50\": 37.03060269465796, \"p90\": 39.35013692041648, \"max\": 40.18630045101889, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"legacyTrapeziusSpine\": {\"min\": 28.836162008807392, \"p10\": 33.99152964289654, \"p50\": 35.75910918117827, \"p90\": 36.3932248412138, \"max\": 36.56675468351671, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"rigTS_AA\": {\"min\": 17.49109689803017, \"p10\": 17.951132050046372, \"p50\": 19.66182971588868, \"p90\": 22.70588026240495, \"max\": 24.543351041549364, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"ridge8.0\": {\"min\": 2.3260346000707055, \"p10\": 5.3151258450608525, \"p50\": 6.327554281394787, \"p90\": 9.051336165252307, \"max\": 10.14882958510711, \"le1\": 0, \"le2\": 0, \"le5\": 11, \"le8\": 94}, \"ridge12.0\": {\"min\": 0.14219575571941415, \"p10\": 1.6619676360833922, \"p50\": 5.238215423424999, \"p90\": 6.608172811946881, \"max\": 7.008142548717287, \"le1\": 9, \"le2\": 16, \"le5\": 58, \"le8\": 132}, \"ridge18.0\": {\"min\": 0.2832283131332997, \"p10\": 1.1644808713371249, \"p50\": 5.440384666857005, \"p90\": 7.329329635885721, \"max\": 7.831072136807352, \"le1\": 12, \"le2\": 22, \"le5\": 52, \"le8\": 132}}}, {\"id\": \"lowest5pct\", \"count\": 658, \"sourceDistanceAbs\": {\"min\": 0.00021602722476231776, \"p10\": 0.08099101014081762, \"p50\": 1.6718918179006814, \"p90\": 4.15271210848718, \"max\": 6.884620016508936, \"le1\": 239, \"le2\": 379, \"le5\": 627, \"le8\": 658}, \"localProjectionBounds\": [[22.025455340456116, -19.35955951781402, 5.958571585407958], [109.29877259709025, -8.111405518196177, 18.429092021808696]], \"projectionPathDist\": {\"legacyDeltoid\": {\"min\": 34.372531843151776, \"p10\": 36.53005355468856, \"p50\": 39.03853581991504, \"p90\": 43.461981937432476, \"max\": 47.41751239694441, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"legacyTrapeziusSpine\": {\"min\": 27.587566802972454, \"p10\": 28.66486503465618, \"p50\": 34.01216316528997, \"p90\": 36.50816863518083, \"max\": 40.09214538552305, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"rigTS_AA\": {\"min\": 17.49109689803017, \"p10\": 18.515484089112963, \"p50\": 20.14400230234208, \"p90\": 23.27431600357154, \"max\": 24.875334383474005, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"ridge8.0\": {\"min\": 1.3125954988666508, \"p10\": 2.8048693182322806, \"p50\": 6.387071316006465, \"p90\": 10.804028551574074, \"max\": 19.81838274944079, \"le1\": 0, \"le2\": 25, \"le5\": 193, \"le8\": 459}, \"ridge12.0\": {\"min\": 0.14219575571941415, \"p10\": 1.2719076522012194, \"p50\": 3.5492365443749967, \"p90\": 6.9308722523743835, \"max\": 9.054734444566853, \"le1\": 44, \"le2\": 146, \"le5\": 446, \"le8\": 647}, \"ridge18.0\": {\"min\": 0.1508917234449126, \"p10\": 0.8273748697079021, \"p50\": 2.6012164038922894, \"p90\": 7.339716994882186, \"max\": 9.768220743708705, \"le1\": 84, \"le2\": 258, \"le5\": 484, \"le8\": 611}}}, {\"id\": \"insertion\", \"count\": 561, \"sourceDistanceAbs\": {\"min\": 101.00089945992949, \"p10\": 103.17574982747452, \"p50\": 106.37782620815369, \"p90\": 109.1761528635684, \"max\": 109.99601955576364, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"localProjectionBounds\": [[44.026529155703116, -83.50919135547875, -5.287080235603141], [49.660579381382135, -78.07587155981518, -1.9697661042740748]], \"projectionPathDist\": {\"legacyDeltoid\": {\"min\": 66.38504655755749, \"p10\": 68.02702977581978, \"p50\": 69.58404085101671, \"p90\": 72.64472506355236, \"max\": 72.64472506355236, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"legacyTrapeziusSpine\": {\"min\": 73.53527459495268, \"p10\": 75.24625738466418, \"p50\": 76.86720415112632, \"p90\": 79.92956789840078, \"max\": 79.92956789840078, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"rigTS_AA\": {\"min\": 78.24847009058126, \"p10\": 79.69567190911259, \"p50\": 81.05387981767713, \"p90\": 83.53241897222608, \"max\": 83.53241897222608, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"ridge8.0\": {\"min\": 71.24708342023004, \"p10\": 72.63413891444895, \"p50\": 73.96330929114784, \"p90\": 76.45372546426651, \"max\": 76.45372546426651, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"ridge12.0\": {\"min\": 70.72220865056644, \"p10\": 71.57989388297752, \"p50\": 72.40579899074922, \"p90\": 74.00921732408165, \"max\": 74.00921732408165, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"ridge18.0\": {\"min\": 67.62889145065051, \"p10\": 68.60074509899594, \"p50\": 69.54114822501677, \"p90\": 71.23684694441948, \"max\": 71.23684694441948, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}}}, {\"id\": \"boneWithin2\", \"count\": 801, \"sourceDistanceAbs\": {\"min\": 0.00011076277673121036, \"p10\": 0.003913855075013624, \"p50\": 0.30995091183401813, \"p90\": 1.7212689390331704, \"max\": 1.9960498330287406, \"le1\": 565, \"le2\": 801, \"le5\": 801, \"le8\": 801}, \"localProjectionBounds\": [[17.370094995708474, -23.442908721950104, 5.958571585407958], [109.29877259709025, -8.111405518196177, 18.429092021808696]], \"projectionPathDist\": {\"legacyDeltoid\": {\"min\": 34.372531843151776, \"p10\": 38.107436371652106, \"p50\": 44.56772054732778, \"p90\": 53.904905873444385, \"max\": 55.666358939878606, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"legacyTrapeziusSpine\": {\"min\": 28.05969941184928, \"p10\": 29.750696003285228, \"p50\": 36.50558189718306, \"p90\": 47.64465731674276, \"max\": 48.912693060105624, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"rigTS_AA\": {\"min\": 17.49109689803017, \"p10\": 18.5370588645071, \"p50\": 21.01070110908299, \"p90\": 26.034370152642882, \"max\": 27.59000324791747, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"ridge8.0\": {\"min\": 1.3125954988666508, \"p10\": 2.8949193272418112, \"p50\": 8.791788212183933, \"p90\": 23.13795461236999, \"max\": 24.828018495876666, \"le1\": 0, \"le2\": 25, \"le5\": 197, \"le8\": 363}, \"ridge12.0\": {\"min\": 0.14219575571941415, \"p10\": 0.9778217266252802, \"p50\": 4.973518737735624, \"p90\": 12.504592357635195, \"max\": 15.079385268613873, \"le1\": 83, \"le2\": 192, \"le5\": 402, \"le8\": 599}, \"ridge18.0\": {\"min\": 0.1508917234449126, \"p10\": 0.6646502738520342, \"p50\": 2.595655417394257, \"p90\": 6.862364105722611, \"max\": 9.768220743708705, \"le1\": 132, \"le2\": 318, \"le5\": 559, \"le8\": 765}}}, {\"id\": \"boneWithin5\", \"count\": 1427, \"sourceDistanceAbs\": {\"min\": 0.00011076277673121036, \"p10\": 0.008702306101590212, \"p50\": 1.6810916845150587, \"p90\": 4.2202166104638055, \"max\": 4.9976415402009815, \"le1\": 565, \"le2\": 801, \"le5\": 1427, \"le8\": 1427}, \"localProjectionBounds\": [[17.370094995708474, -23.4529944803641, 5.958571585407958], [109.29877259709025, -8.111405518196177, 18.44705751260458]], \"projectionPathDist\": {\"legacyDeltoid\": {\"min\": 34.372531843151776, \"p10\": 38.13644604193326, \"p50\": 44.188608646195064, \"p90\": 53.45071136567615, \"max\": 55.666358939878606, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"legacyTrapeziusSpine\": {\"min\": 27.63496832613208, \"p10\": 29.51603181777349, \"p50\": 36.26714852911898, \"p90\": 46.89658855459432, \"max\": 48.912693060105624, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"rigTS_AA\": {\"min\": 17.49109689803017, \"p10\": 18.556594047628913, \"p50\": 20.928248287034283, \"p90\": 25.49752939717054, \"max\": 27.595675698826334, \"le1\": 0, \"le2\": 0, \"le5\": 0, \"le8\": 0}, \"ridge8.0\": {\"min\": 1.3125954988666508, \"p10\": 3.0384054857329565, \"p50\": 8.260861302523255, \"p90\": 22.910602081388237, \"max\": 24.828018495876666, \"le1\": 0, \"le2\": 25, \"le5\": 354, \"le8\": 692}, \"ridge12.0\": {\"min\": 0.14219575571941415, \"p10\": 1.2603607320887023, \"p50\": 4.562409458620814, \"p90\": 11.665112350694288, \"max\": 15.079385268613873, \"le1\": 95, \"le2\": 284, \"le5\": 759, \"le8\": 1097}, \"ridge18.0\": {\"min\": 0.1508917234449126, \"p10\": 0.6394430253695651, \"p50\": 2.80854601444759, \"p90\": 6.9079702535676555, \"max\": 9.768220743708705, \"le1\": 248, \"le2\": 556, \"le5\": 999, \"le8\": 1369}}}]"
+    ]
+  },
+  "allActualOrigin": {
+    "artifact": {
+      "artifacts": [
+        {
+          "id": 18091941234,
+          "name": "v077-all-origin-audit-0700",
+          "size_in_bytes": 2865,
+          "url": "https://api.github.com/repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18091941234",
+          "archive_download_url": "https://api.github.com/repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18091941234/zip",
+          "expired": false,
+          "created_at": "2026-12-28T22:02:22Z",
+          "expires_at": "2027-01-04T22:02:22Z",
+          "updated_at": "2026-12-28T22:02:22Z",
+          "digest": "sha256:df9160c93d11c2709792e09b3c9c557cca3512675fe25a86c071ce65417c3db3",
+          "workflow_run": {
+            "id": 52394814580,
+            "repository_id": 1465337660,
+            "head_repository_id": 1465337660,
+            "head_branch": "redesign/v077-muscle",
+            "head_sha": "9546d34b9bfaa37df29af5d3d6c893e21c1ab764"
+          }
+        }
+      ]
+    },
+    "rows": [
+      {
+        "id": "v58RhomboidMajor",
+        "vertices": 9507,
+        "originBones": [
+          "trunk"
+        ],
+        "insertionBones": [
+          "scapula"
+        ],
+        "exactOriginCount": 0,
+        "exactInsertionCount": 0,
+        "weightExtrema": [
+          0.14279617369174957,
+          0.6607328653335571
+        ],
+        "attachmentDefinitions": [
+          {
+            "bone": "trunk",
+            "kind": "surface-region",
+            "count": 0,
+            "confidence": "estimated"
+          },
+          {
+            "bone": "scapula",
+            "kind": "surface-region",
+            "count": 0,
+            "confidence": "estimated"
+          }
+        ],
+        "directBoneGroups": [
+          {
+            "kind": "insertion",
+            "bone": "scapula",
+            "count": 0,
+            "restDistanceAbs": null,
+            "posedDistanceAbs": null,
+            "rigidPositionErrorMm": null
+          }
+        ]
+      },
+      {
+        "id": "v58RhomboidMinor",
+        "vertices": 3032,
+        "originBones": [
+          "trunk"
+        ],
+        "insertionBones": [
+          "scapula"
+        ],
+        "exactOriginCount": 0,
+        "exactInsertionCount": 0,
+        "weightExtrema": [
+          0.045298945158720016,
+          0.586257815361023
+        ],
+        "attachmentDefinitions": [
+          {
+            "bone": "trunk",
+            "kind": "surface-region",
+            "count": 0,
+            "confidence": "estimated"
+          },
+          {
+            "bone": "scapula",
+            "kind": "surface-region",
+            "count": 0,
+            "confidence": "estimated"
+          }
+        ],
+        "directBoneGroups": [
+          {
+            "kind": "insertion",
+            "bone": "scapula",
+            "count": 0,
+            "restDistanceAbs": null,
+            "posedDistanceAbs": null,
+            "rigidPositionErrorMm": null
+          }
+        ]
+      },
+      {
+        "id": "v58Levator",
+        "vertices": 6250,
+        "originBones": [
+          "C1",
+          "C2",
+          "C3",
+          "C4"
+        ],
+        "insertionBones": [
+          "scapula"
+        ],
+        "exactOriginCount": 1436,
+        "exactInsertionCount": 0,
+        "weightExtrema": [
+          0,
+          0.9246312379837036
+        ],
+        "attachmentDefinitions": [
+          {
+            "bone": "trunk",
+            "kind": "surface-region",
+            "count": 1436,
+            "confidence": "estimated"
+          },
+          {
+            "bone": "scapula",
+            "kind": "surface-region",
+            "count": 0,
+            "confidence": "estimated"
+          }
+        ],
+        "directBoneGroups": [
+          {
+            "kind": "insertion",
+            "bone": "scapula",
+            "count": 0,
+            "restDistanceAbs": null,
+            "posedDistanceAbs": null,
+            "rigidPositionErrorMm": null
+          }
+        ]
+      },
+      {
+        "id": "v58Serratus",
+        "vertices": 29353,
+        "originBones": [
+          "trunk"
+        ],
+        "insertionBones": [
+          "scapula"
+        ],
+        "exactOriginCount": 12257,
+        "exactInsertionCount": 0,
+        "weightExtrema": [
+          0,
+          0.34070608019828796
+        ],
+        "attachmentDefinitions": [
+          {
+            "bone": "trunk",
+            "kind": "surface-region",
+            "count": 12237,
+            "confidence": "estimated"
+          },
+          {
+            "bone": "scapula",
+            "kind": "surface-region",
+            "count": 0,
+            "confidence": "estimated"
+          }
+        ],
+        "directBoneGroups": [
+          {
+            "kind": "insertion",
+            "bone": "scapula",
+            "count": 0,
+            "restDistanceAbs": null,
+            "posedDistanceAbs": null,
+            "rigidPositionErrorMm": null
+          }
+        ]
+      },
+      {
+        "id": "v58Subscap",
+        "vertices": 7000,
+        "originBones": [
+          "scapula"
+        ],
+        "insertionBones": [
+          "humerus"
+        ],
+        "exactOriginCount": 5739,
+        "exactInsertionCount": 0,
+        "weightExtrema": [
+          0,
+          0.7647109627723694
+        ],
+        "attachmentDefinitions": [
+          {
+            "bone": "scapula",
+            "kind": "surface-region",
+            "count": 5739,
+            "confidence": "estimated"
+          },
+          {
+            "bone": "humerus",
+            "kind": "surface-region",
+            "count": 0,
+            "confidence": "estimated"
+          }
+        ],
+        "directBoneGroups": [
+          {
+            "kind": "origin",
+            "bone": "scapula",
+            "count": 5739,
+            "restDistanceAbs": {
+              "min": 0.000004375380213690157,
+              "median": 3.6627931594669745,
+              "p95": 11.200883473440541,
+              "max": 14.50365635519573,
+              "le1": 1362,
+              "le5": 3762,
+              "gt10": 503
+            },
+            "posedDistanceAbs": {
+              "min": 0.0000036626428693212473,
+              "median": 3.66279161378689,
+              "p95": 11.200886644940779,
+              "max": 14.50364896501601,
+              "le1": 1362,
+              "le5": 3762,
+              "gt10": 503
+            },
+            "rigidPositionErrorMm": {
+              "min": 2.7704283461504487e-7,
+              "median": 0.000006269018641206974,
+              "p95": 0.000010640306875285784,
+              "max": 0.000012093749891953552,
+              "le1": 5739,
+              "le5": 5739,
+              "gt10": 0
+            }
+          },
+          {
+            "kind": "insertion",
+            "bone": "humerus",
+            "count": 0,
+            "restDistanceAbs": null,
+            "posedDistanceAbs": null,
+            "rigidPositionErrorMm": null
+          }
+        ]
+      },
+      {
+        "id": "v59TrapUpper",
+        "vertices": 13455,
+        "originBones": [
+          "C0",
+          "C2",
+          "C4",
+          "C7",
+          "T1"
+        ],
+        "insertionBones": [
+          "clavicle"
+        ],
+        "exactOriginCount": 5258,
+        "exactInsertionCount": 0,
+        "weightExtrema": [
+          0,
+          0.9186276197433472
+        ],
+        "attachmentDefinitions": [
+          {
+            "bone": "trunk",
+            "kind": "surface-region",
+            "count": 5256,
+            "confidence": "estimated"
+          },
+          {
+            "bone": "clavicle",
+            "kind": "surface-region",
+            "count": 0,
+            "confidence": "estimated"
+          }
+        ],
+        "directBoneGroups": [
+          {
+            "kind": "insertion",
+            "bone": "clavicle",
+            "count": 0,
+            "restDistanceAbs": null,
+            "posedDistanceAbs": null,
+            "rigidPositionErrorMm": null
+          }
+        ]
+      },
+      {
+        "id": "v59TrapMiddle",
+        "vertices": 8792,
+        "originBones": [
+          "trunk"
+        ],
+        "insertionBones": [
+          "scapula"
+        ],
+        "exactOriginCount": 0,
+        "exactInsertionCount": 163,
+        "weightExtrema": [
+          0.034201472997665405,
+          1
+        ],
+        "attachmentDefinitions": [
+          {
+            "bone": "trunk",
+            "kind": "surface-region",
+            "count": 0,
+            "confidence": "estimated"
+          },
+          {
+            "bone": "scapula",
+            "kind": "surface-region",
+            "count": 163,
+            "confidence": "estimated"
+          }
+        ],
+        "directBoneGroups": [
+          {
+            "kind": "insertion",
+            "bone": "scapula",
+            "count": 163,
+            "restDistanceAbs": {
+              "min": 0.0011651897116468756,
+              "median": 5.453221699865097,
+              "p95": 14.519109580413064,
+              "max": 17.026680687804873,
+              "le1": 32,
+              "le5": 79,
+              "gt10": 39
+            },
+            "posedDistanceAbs": {
+              "min": 0.0011641048793997434,
+              "median": 5.453226245946885,
+              "p95": 14.519108561706945,
+              "max": 17.02668281836437,
+              "le1": 32,
+              "le5": 79,
+              "gt10": 39
+            },
+            "rigidPositionErrorMm": {
+              "min": 0.000001221458028583639,
+              "median": 0.0000061203239019560705,
+              "p95": 0.000011178030816766201,
+              "max": 0.000011862811244767447,
+              "le1": 163,
+              "le5": 163,
+              "gt10": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "v59TrapLower",
+        "vertices": 19919,
+        "originBones": [
+          "trunk"
+        ],
+        "insertionBones": [
+          "scapula"
+        ],
+        "exactOriginCount": 1042,
+        "exactInsertionCount": 0,
+        "weightExtrema": [
+          0,
+          0.9993268251419067
+        ],
+        "attachmentDefinitions": [
+          {
+            "bone": "trunk",
+            "kind": "surface-region",
+            "count": 1042,
+            "confidence": "estimated"
+          },
+          {
+            "bone": "scapula",
+            "kind": "surface-region",
+            "count": 0,
+            "confidence": "estimated"
+          }
+        ],
+        "directBoneGroups": [
+          {
+            "kind": "insertion",
+            "bone": "scapula",
+            "count": 0,
+            "restDistanceAbs": null,
+            "posedDistanceAbs": null,
+            "rigidPositionErrorMm": null
+          }
+        ]
+      },
+      {
+        "id": "v59Lat",
+        "vertices": 41914,
+        "originBones": [
+          "trunk"
+        ],
+        "insertionBones": [
+          "humerus"
+        ],
+        "exactOriginCount": 35642,
+        "exactInsertionCount": 0,
+        "weightExtrema": [
+          0,
+          0.8817541599273682
+        ],
+        "attachmentDefinitions": [
+          {
+            "bone": "trunk",
+            "kind": "surface-region",
+            "count": 35642,
+            "confidence": "estimated"
+          },
+          {
+            "bone": "humerus",
+            "kind": "surface-region",
+            "count": 0,
+            "confidence": "estimated"
+          }
+        ],
+        "directBoneGroups": [
+          {
+            "kind": "insertion",
+            "bone": "humerus",
+            "count": 0,
+            "restDistanceAbs": null,
+            "posedDistanceAbs": null,
+            "rigidPositionErrorMm": null
+          }
+        ]
+      },
+      {
+        "id": "v60PecClav",
+        "vertices": 3660,
+        "originBones": [
+          "clavicle"
+        ],
+        "insertionBones": [
+          "humerus"
+        ],
+        "exactOriginCount": 0,
+        "exactInsertionCount": 355,
+        "weightExtrema": [
+          0.0400603748857975,
+          1
+        ],
+        "attachmentDefinitions": [
+          {
+            "bone": "clavicle",
+            "kind": "surface-region",
+            "count": 0,
+            "confidence": "estimated"
+          },
+          {
+            "bone": "humerus",
+            "kind": "surface-region",
+            "count": 355,
+            "confidence": "estimated"
+          }
+        ],
+        "directBoneGroups": [
+          {
+            "kind": "origin",
+            "bone": "clavicle",
+            "count": 0,
+            "restDistanceAbs": null,
+            "posedDistanceAbs": null,
+            "rigidPositionErrorMm": null
+          },
+          {
+            "kind": "insertion",
+            "bone": "humerus",
+            "count": 355,
+            "restDistanceAbs": {
+              "min": 0.01818249276293297,
+              "median": 7.900142866688,
+              "p95": 16.8995148913724,
+              "max": 19.672390795375254,
+              "le1": 19,
+              "le5": 85,
+              "gt10": 116
+            },
+            "posedDistanceAbs": {
+              "min": 0.01819100920329361,
+              "median": 7.900154760284011,
+              "p95": 16.899511714457933,
+              "max": 19.672385912370153,
+              "le1": 19,
+              "le5": 85,
+              "gt10": 116
+            },
+            "rigidPositionErrorMm": {
+              "min": 8.493765686087909e-7,
+              "median": 0.000010520735009316976,
+              "p95": 0.00002057634884020459,
+              "max": 0.000021953459331023027,
+              "le1": 355,
+              "le5": 355,
+              "gt10": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "v60PecStern",
+        "vertices": 14232,
+        "originBones": [
+          "trunk"
+        ],
+        "insertionBones": [
+          "humerus"
+        ],
+        "exactOriginCount": 1603,
+        "exactInsertionCount": 514,
+        "weightExtrema": [
+          0,
+          1
+        ],
+        "attachmentDefinitions": [
+          {
+            "bone": "trunk",
+            "kind": "surface-region",
+            "count": 1602,
+            "confidence": "estimated"
+          },
+          {
+            "bone": "humerus",
+            "kind": "surface-region",
+            "count": 514,
+            "confidence": "estimated"
+          }
+        ],
+        "directBoneGroups": [
+          {
+            "kind": "insertion",
+            "bone": "humerus",
+            "count": 514,
+            "restDistanceAbs": {
+              "min": 0.0045678882707221825,
+              "median": 6.297147940387356,
+              "p95": 17.38720312444476,
+              "max": 22.711158761947907,
+              "le1": 63,
+              "le5": 204,
+              "gt10": 131
+            },
+            "posedDistanceAbs": {
+              "min": 0.004565532404350577,
+              "median": 6.2971390620836285,
+              "p95": 17.38720236190935,
+              "max": 22.71115796618925,
+              "le1": 63,
+              "le5": 204,
+              "gt10": 131
+            },
+            "rigidPositionErrorMm": {
+              "min": 4.675831539375501e-7,
+              "median": 0.000007931076219434334,
+              "p95": 0.000019671252228246222,
+              "max": 0.000021687820779545933,
+              "le1": 514,
+              "le5": 514,
+              "gt10": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "v60PecAbd",
+        "vertices": 3066,
+        "originBones": [
+          "trunk"
+        ],
+        "insertionBones": [
+          "humerus"
+        ],
+        "exactOriginCount": 0,
+        "exactInsertionCount": 297,
+        "weightExtrema": [
+          0.030695946887135506,
+          1
+        ],
+        "attachmentDefinitions": [
+          {
+            "bone": "trunk",
+            "kind": "surface-region",
+            "count": 0,
+            "confidence": "estimated"
+          },
+          {
+            "bone": "humerus",
+            "kind": "surface-region",
+            "count": 297,
+            "confidence": "estimated"
+          }
+        ],
+        "directBoneGroups": [
+          {
+            "kind": "insertion",
+            "bone": "humerus",
+            "count": 297,
+            "restDistanceAbs": {
+              "min": 0.0008182016128628413,
+              "median": 4.388643229304222,
+              "p95": 13.667274952810729,
+              "max": 16.75704873808067,
+              "le1": 82,
+              "le5": 166,
+              "gt10": 45
+            },
+            "posedDistanceAbs": {
+              "min": 0.0008199704776909042,
+              "median": 4.388649216276681,
+              "p95": 13.667277209233553,
+              "max": 16.75705226225668,
+              "le1": 82,
+              "le5": 166,
+              "gt10": 45
+            },
+            "rigidPositionErrorMm": {
+              "min": 5.657245404562331e-7,
+              "median": 0.000006284814143068897,
+              "p95": 0.000010742331463523593,
+              "max": 0.000011936269745493126,
+              "le1": 297,
+              "le5": 297,
+              "gt10": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "v60PecMinor",
+        "vertices": 8253,
+        "originBones": [
+          "trunk"
+        ],
+        "insertionBones": [
+          "scapula"
+        ],
+        "exactOriginCount": 3818,
+        "exactInsertionCount": 0,
+        "weightExtrema": [
+          0,
+          0.9559558033943176
+        ],
+        "attachmentDefinitions": [
+          {
+            "bone": "trunk",
+            "kind": "surface-region",
+            "count": 3816,
+            "confidence": "estimated"
+          },
+          {
+            "bone": "scapula",
+            "kind": "surface-region",
+            "count": 0,
+            "confidence": "estimated"
+          }
+        ],
+        "directBoneGroups": [
+          {
+            "kind": "insertion",
+            "bone": "scapula",
+            "count": 0,
+            "restDistanceAbs": null,
+            "posedDistanceAbs": null,
+            "rigidPositionErrorMm": null
+          }
+        ]
+      },
+      {
+        "id": "v60Subclavius",
+        "vertices": 1532,
+        "originBones": [
+          "trunk"
+        ],
+        "insertionBones": [
+          "clavicle"
+        ],
+        "exactOriginCount": 700,
+        "exactInsertionCount": 0,
+        "weightExtrema": [
+          0,
+          0.8037644028663635
+        ],
+        "attachmentDefinitions": [
+          {
+            "bone": "trunk",
+            "kind": "surface-region",
+            "count": 700,
+            "confidence": "estimated"
+          },
+          {
+            "bone": "clavicle",
+            "kind": "surface-region",
+            "count": 0,
+            "confidence": "estimated"
+          }
+        ],
+        "directBoneGroups": [
+          {
+            "kind": "insertion",
+            "bone": "clavicle",
+            "count": 0,
+            "restDistanceAbs": null,
+            "posedDistanceAbs": null,
+            "rigidPositionErrorMm": null
+          }
+        ]
+      },
+      {
+        "id": "v60DeltAnt",
+        "vertices": 8776,
+        "originBones": [
+          "clavicle"
+        ],
+        "insertionBones": [
+          "humerus"
+        ],
+        "exactOriginCount": 2508,
+        "exactInsertionCount": 0,
+        "weightExtrema": [
+          0,
+          0.9647097587585449
+        ],
+        "attachmentDefinitions": [
+          {
+            "bone": "clavicle",
+            "kind": "surface-region",
+            "count": 2508,
+            "confidence": "estimated"
+          },
+          {
+            "bone": "humerus",
+            "kind": "surface-region",
+            "count": 0,
+            "confidence": "estimated"
+          }
+        ],
+        "directBoneGroups": [
+          {
+            "kind": "origin",
+            "bone": "clavicle",
+            "count": 2508,
+            "restDistanceAbs": {
+              "min": 0.01266781938588156,
+              "median": 13.173372357980439,
+              "p95": 33.812111552227904,
+              "max": 39.221761586700445,
+              "le1": 167,
+              "le5": 630,
+              "gt10": 1494
+            },
+            "posedDistanceAbs": {
+              "min": 0.012670614626569779,
+              "median": 13.173373387263185,
+              "p95": 33.81211236119717,
+              "max": 39.22175984796754,
+              "le1": 167,
+              "le5": 630,
+              "gt10": 1494
+            },
+            "rigidPositionErrorMm": {
+              "min": 2.813158115675811e-7,
+              "median": 0.000006119777107884497,
+              "p95": 0.000010508938302554193,
+              "max": 0.000011936126054429518,
+              "le1": 2508,
+              "le5": 2508,
+              "gt10": 0
+            }
+          },
+          {
+            "kind": "insertion",
+            "bone": "humerus",
+            "count": 0,
+            "restDistanceAbs": null,
+            "posedDistanceAbs": null,
+            "rigidPositionErrorMm": null
+          }
+        ]
+      },
+      {
+        "id": "v60DeltMid",
+        "vertices": 9016,
+        "originBones": [
+          "scapula"
+        ],
+        "insertionBones": [
+          "humerus"
+        ],
+        "exactOriginCount": 220,
+        "exactInsertionCount": 0,
+        "weightExtrema": [
+          0,
+          0.9521628618240356
+        ],
+        "attachmentDefinitions": [
+          {
+            "bone": "scapula",
+            "kind": "surface-region",
+            "count": 220,
+            "confidence": "estimated"
+          },
+          {
+            "bone": "humerus",
+            "kind": "surface-region",
+            "count": 0,
+            "confidence": "estimated"
+          }
+        ],
+        "directBoneGroups": [
+          {
+            "kind": "origin",
+            "bone": "scapula",
+            "count": 220,
+            "restDistanceAbs": {
+              "min": 0.000772064900940343,
+              "median": 7.344821583824874,
+              "p95": 15.647837110853967,
+              "max": 19.723554426347125,
+              "le1": 28,
+              "le5": 83,
+              "gt10": 71
+            },
+            "posedDistanceAbs": {
+              "min": 0.0007688182993665253,
+              "median": 7.344820912714369,
+              "p95": 15.647837950232944,
+              "max": 19.723550440947168,
+              "le1": 28,
+              "le5": 83,
+              "gt10": 71
+            },
+            "rigidPositionErrorMm": {
+              "min": 4.922427746122723e-7,
+              "median": 0.000006052497341403201,
+              "p95": 0.000010570616189193906,
+              "max": 0.000017264375032143005,
+              "le1": 220,
+              "le5": 220,
+              "gt10": 0
+            }
+          },
+          {
+            "kind": "insertion",
+            "bone": "humerus",
+            "count": 0,
+            "restDistanceAbs": null,
+            "posedDistanceAbs": null,
+            "rigidPositionErrorMm": null
+          }
+        ]
+      },
+      {
+        "id": "v60DeltPost",
+        "vertices": 13002,
+        "originBones": [
+          "scapula"
+        ],
+        "insertionBones": [
+          "humerus"
+        ],
+        "exactOriginCount": 0,
+        "exactInsertionCount": 235,
+        "weightExtrema": [
+          0.03688738867640495,
+          1
+        ],
+        "attachmentDefinitions": [
+          {
+            "bone": "scapula",
+            "kind": "surface-region",
+            "count": 0,
+            "confidence": "estimated"
+          },
+          {
+            "bone": "humerus",
+            "kind": "surface-region",
+            "count": 235,
+            "confidence": "estimated"
+          }
+        ],
+        "directBoneGroups": [
+          {
+            "kind": "origin",
+            "bone": "scapula",
+            "count": 0,
+            "restDistanceAbs": null,
+            "posedDistanceAbs": null,
+            "rigidPositionErrorMm": null
+          },
+          {
+            "kind": "insertion",
+            "bone": "humerus",
+            "count": 235,
+            "restDistanceAbs": {
+              "min": 0.003826606497460623,
+              "median": 4.365816802520932,
+              "p95": 12.04149314430452,
+              "max": 13.81821408565011,
+              "le1": 51,
+              "le5": 129,
+              "gt10": 32
+            },
+            "posedDistanceAbs": {
+              "min": 0.0038242934219795276,
+              "median": 4.365822944469246,
+              "p95": 12.04148962337952,
+              "max": 13.818225859237733,
+              "le1": 51,
+              "le5": 129,
+              "gt10": 32
+            },
+            "rigidPositionErrorMm": {
+              "min": 0.0000021507203496360735,
+              "median": 0.000012756580761344251,
+              "p95": 0.000021166654346054063,
+              "max": 0.000023798849976806524,
+              "le1": 235,
+              "le5": 235,
+              "gt10": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "exactSections": {
+    "artifact": {
+      "artifacts": [
+        {
+          "id": 18091881652,
+          "name": "v077-origin-section-0700",
+          "size_in_bytes": 1697717,
+          "url": "https://api.github.com/repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18091881652",
+          "archive_download_url": "https://api.github.com/repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18091881652/zip",
+          "expired": false,
+          "created_at": "2026-12-28T22:04:54Z",
+          "expires_at": "2027-01-04T22:04:54Z",
+          "updated_at": "2026-12-28T22:04:54Z",
+          "digest": "sha256:f02bce1e6079d7fb4a8d34471e794312071f061033e13d9977d2661d735251f2",
+          "workflow_run": {
+            "id": 52395152643,
+            "repository_id": 1465337660,
+            "head_repository_id": 1465337660,
+            "head_branch": "redesign/v077-muscle",
+            "head_sha": "96bdfdf0fa71921bc54cacf29906254b5e7411af"
+          }
+        }
+      ]
+    },
+    "lines": [
+      "2026-12-28T22:04:54.1993560Z section summary {\"8\": {\"clipped\": 66, \"maxJumpMm\": 29.458013439334287, \"maxSurfaceDistance\": 5.503381875735806e-11, \"muscleToPath\": {\"min\": 0.3195207258628106, \"p10\": 12.85477996235672, \"p50\": 62.64206136463303, \"p90\": 132.59156308874864, \"max\": 160.870133021067, \"le1\": 21, \"le2\": 68, \"le5\": 290, \"le8\": 655}}, \"12\": {\"clipped\": 40, \"maxJumpMm\": 19.735139692513407, \"maxSurfaceDistance\": 4.6760588006089e-11, \"muscleToPath\": {\"min\": 0.03178012935104857, \"p10\": 8.971966818186706, \"p50\": 59.120270148322994, \"p90\": 128.99705079244413, \"max\": 157.54425181332604, \"le1\": 110, \"le2\": 221, \"le5\": 639, \"le8\": 1153}}, \"18\": {\"clipped\": 15, \"maxJumpMm\": 2.8234932980475804, \"maxSurfaceDistance\": 5.4027967063728136e-11, \"muscleToPath\": {\"min\": 0.015389219996826436, \"p10\": 7.229309143986336, \"p50\": 56.65875599874106, \"p90\": 125.80796223511304, \"max\": 154.1118001068912, \"le1\": 147, \"le2\": 320, \"le5\": 905, \"le8\": 1456}}, \"24\": {\"clipped\": 0, \"maxJumpMm\": 2.8234932980475804, \"maxSurfaceDistance\": 5.446888623670783e-11, \"muscleToPath\": {\"min\": 0.015389219996826436, \"p10\": 7.1687926741605, \"p50\": 56.65875599874106, \"p90\": 125.80796223511304, \"max\": 154.1118001068912, \"le1\": 172, \"le2\": 348, \"le5\": 967, \"le8\": 1471}}, \"30\": {\"clipped\": 0, \"maxJumpMm\": 2.8234932980475804, \"maxSurfaceDistance\": 5.446888623670783e-11, \"muscleToPath\": {\"min\": 0.015389219996826436, \"p10\": 7.1687926741605, \"p50\": 56.65875599874106, \"p90\": 125.80796223511304, \"max\": 154.1118001068912, \"le1\": 172, \"le2\": 348, \"le5\": 967, \"le8\": 1471}}}",
+      "2026-12-28T22:04:54.1997566Z stable 63 68 [[1.5237243338, 13.7135190038], [22.8558650063, 103.6132546954]]",
+      "2026-12-28T22:04:54.2005117Z regions {\"core2\": {\"count\": 352, \"clusters\": 233, \"componentSizes\": [333, 6, 4, 3, 3, 1, 1, 1], \"weightRange\": [0.04194734990596771, 0.07176537811756134], \"uBounds\": [21.12195946304588, 103.44873975176081], \"vOffsetBounds\": [-1.9379804369608458, 1.9717162996053705], \"boneAbs\": {\"min\": 0.00012044894794194024, \"p10\": 0.004686689348697904, \"p50\": 0.2070907947136803, \"p90\": 1.5584067771849497, \"max\": 1.9935374801161945, \"le1\": 273, \"le2\": 352, \"le5\": 352, \"le8\": 352}, \"projectionStableDistance\": {\"min\": 0.0027801097696668908, \"p10\": 0.14971976445693083, \"p50\": 0.7396291409144427, \"p90\": 1.7420285181118356, \"max\": 1.9943079425316292, \"le1\": 217, \"le2\": 352, \"le5\": 352, \"le8\": 352}}, \"core5\": {\"count\": 580, \"clusters\": 394, \"componentSizes\": [545, 6, 4, 4, 4, 4, 3, 3, 3, 3, 1], \"weightRange\": [0.04194734990596771, 0.07176537811756134], \"uBounds\": [17.370094995708474, 103.50254360622567], \"vOffsetBounds\": [-4.97985422649254, 4.238608858525033], \"boneAbs\": {\"min\": 0.00012044894794194024, \"p10\": 0.0030719349617016048, \"p50\": 0.21904788849968687, \"p90\": 1.6155070684304322, \"max\": 1.9960498330287406, \"le1\": 436, \"le2\": 580, \"le5\": 580, \"le8\": 580}, \"projectionStableDistance\": {\"min\": 0.0027801097696668908, \"p10\": 0.2260628528802071, \"p50\": 1.6189745017851473, \"p90\": 3.3596626632856053, \"max\": 4.994795092186853, \"le1\": 217, \"le2\": 357, \"le5\": 580, \"le8\": 580}}, \"fascia2_5\": {\"count\": 582, \"clusters\": 396, \"componentSizes\": [547, 6, 4, 4, 4, 4, 3, 3, 3, 3, 1], \"weightRange\": [0.04194734990596771, 0.07176537811756134], \"uBounds\": [17.370094995708474, 103.50254360622567], \"vOffsetBounds\": [-5.2739105290293224, 4.238608858525033], \"boneAbs\": {\"min\": 0.00012044894794194024, \"p10\": 0.003019264416600417, \"p50\": 0.21823540071063613, \"p90\": 1.6132858366649083, \"max\": 1.9960498330287406, \"le1\": 438, \"le2\": 582, \"le5\": 582, \"le8\": 582}, \"projectionStableDistance\": {\"min\": 0.0027801097696668908, \"p10\": 0.22674405767507785, \"p50\": 1.6225460707737267, \"p90\": 3.371093530617495, \"max\": 4.994795092186853, \"le1\": 217, \"le2\": 357, \"le5\": 582, \"le8\": 582}}, \"fascia5_8\": {\"count\": 1157, \"clusters\": 824, \"componentSizes\": [1122, 6, 4, 4, 4, 4, 4, 3, 3, 3], \"weightRange\": [0.04194734990596771, 0.0774354487657547], \"uBounds\": [17.370094995708474, 103.53673718933831], \"vOffsetBounds\": [-5.2739105290293224, 4.257540997974349], \"boneAbs\": {\"min\": 0.00011076277673121036, \"p10\": 0.006454653593360895, \"p50\": 1.6192076318097852, \"p90\": 4.245552235987401, \"max\": 4.9976415402009815, \"le1\": 484, \"le2\": 643, \"le5\": 1157, \"le8\": 1157}, \"projectionStableDistance\": {\"min\": 3.1063459380775664e-11, \"p10\": 0.2670248661617844, \"p50\": 1.8775691768658547, \"p90\": 5.519457221263255, \"max\": 7.986430993899571, \"le1\": 361, \"le2\": 596, \"le5\": 1011, \"le8\": 1157}}}"
+    ]
+  },
+  "fasciaTree": {
+    "artifact": {
+      "artifacts": [
+        {
+          "id": 18092855119,
+          "name": "v077-fascia-source-audit-0700",
+          "size_in_bytes": 582,
+          "url": "https://api.github.com/repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18092855119",
+          "archive_download_url": "https://api.github.com/repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18092855119/zip",
+          "expired": false,
+          "created_at": "2026-12-28T22:04:57Z",
+          "expires_at": "2027-01-04T22:04:56Z",
+          "updated_at": "2026-12-28T22:04:57Z",
+          "digest": "sha256:5a14c1ef7ff8faf96b85649950e109768a30b6c5f21042cb2e504a99492165af",
+          "workflow_run": {
+            "id": 52395322173,
+            "repository_id": 1465337660,
+            "head_repository_id": 1465337660,
+            "head_branch": "redesign/v077-muscle",
+            "head_sha": "5c096a987d97ec984e31df2d196f35666bac773c"
+          }
+        }
+      ]
+    },
+    "lines": [
+      "2026-12-28T22:04:56.0324168Z {\"commit\": \"2c83c698788cff57f6317bddcf712e7acfbea7d8\", \"scope\": \"Pinned tree diagnostic only; absence of these IDs does not prove all variants absent\", \"rows\": {\"FMA38530\": [], \"FMA38531\": [], \"FMA38532\": [], \"FMA32546\": [], \"FMA32547\": [\"100644 blob 02dc631cc6312511db9824eee7f7667ec23f1f8c\\tassets/BodyParts3D_data/stl/FMA32547.stl\"], \"FMA32548\": [\"100644 blob 675f7be407a0dae44c76c30f45ca1c2bbace6ae5\\tassets/BodyParts3D_data/stl/FMA32548.stl\"], \"FMA32550\": [], \"FMA34684\": [\"100644 blob c83b8831ee7355be09be6b7f4be8a12ac3c54090\\tassets/BodyParts3D_data/stl/FMA34684.stl\"], \"FMA13395\": [\"100644 blob 0f8acdbc40243cd51c32b74b88c07ff943d874ea\\tassets/BodyParts3D_data/stl/FMA13395.stl\"]}, \"metadataPaths\": [\"100644 blob c2edb8766059c5d9b935114fd7d42af2b2771d33\\tassets/BodyParts3D_data/parts_list_e.txt\"]}"
+    ]
+  },
+  "fieldMasks": {
+    "artifact": {
+      "artifacts": [
+        {
+          "id": 18089579939,
+          "name": "v077-fascial-field-0700",
+          "size_in_bytes": 13138,
+          "url": "https://api.github.com/repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18089579939",
+          "archive_download_url": "https://api.github.com/repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18089579939/zip",
+          "expired": false,
+          "created_at": "2026-12-28T22:07:26Z",
+          "expires_at": "2027-01-04T22:07:25Z",
+          "updated_at": "2026-12-28T22:07:26Z",
+          "digest": "sha256:d687a96528e51b6a0b9e0e35399178e18e75bd7e51b4851dd2e8dae3cbccb668",
+          "workflow_run": {
+            "id": 52395656596,
+            "repository_id": 1465337660,
+            "head_repository_id": 1465337660,
+            "head_branch": "redesign/v077-muscle",
+            "head_sha": "51a5f7d55f6aff7dc2d7b9799e16cfe481ffb3da"
+          }
+        }
+      ]
+    },
+    "rows": [
+      {
+        "tag": "core2",
+        "boneGapThresholdMm": 2,
+        "stableCrestProjectionThresholdMm": 2,
+        "rawCoverageFractionAtLeast": 0.5,
+        "directCount": 274,
+        "rawRetainedClusterCount": 233,
+        "intersectionCount": 219,
+        "componentSizes": [
+          216,
+          1,
+          1,
+          1
+        ],
+        "virtualAnchorCount": 216,
+        "removedTinyOrNoTriangle": 3,
+        "insertionRetained": 235,
+        "sourceWeightsMinMax": [
+          0.04194734990596771,
+          0.07176537811756134
+        ],
+        "sourceBoneAbsoluteDistanceMm": {
+          "min": 0.00012302574587664755,
+          "p10": 0.006876342672863252,
+          "p50": 0.20225324399546124,
+          "p90": 1.5264143785965507,
+          "max": 1.9230746025497534,
+          "le1": 168,
+          "le2": 216,
+          "le5": 216,
+          "le8": 216
+        },
+        "sourceStableCrestProjectionMm": {
+          "min": 0.003704694686166692,
+          "p10": 0.1303688079175218,
+          "p50": 0.7068211913474804,
+          "p90": 1.7309559600324786,
+          "max": 1.9943052650054935,
+          "le1": 138,
+          "le2": 216,
+          "le5": 216,
+          "le8": 216
+        },
+        "sourceUextent": [
+          22.168241751810033,
+          103.44873840287099
+        ],
+        "fadeTransitionMm": 8,
+        "nontrivialMultiplierCount": 1205,
+        "multiplierSHA": "df066135fd096b3871ab789269d77b3593f484c61beef7d56f083a61f2df1a2c"
+      },
+      {
+        "tag": "core5",
+        "boneGapThresholdMm": 2,
+        "stableCrestProjectionThresholdMm": 5,
+        "rawCoverageFractionAtLeast": 0.5,
+        "directCount": 473,
+        "rawRetainedClusterCount": 394,
+        "intersectionCount": 384,
+        "componentSizes": [
+          378,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "virtualAnchorCount": 378,
+        "removedTinyOrNoTriangle": 6,
+        "insertionRetained": 235,
+        "sourceWeightsMinMax": [
+          0.04194734990596771,
+          0.07176537811756134
+        ],
+        "sourceBoneAbsoluteDistanceMm": {
+          "min": 0.00012302574587664755,
+          "p10": 0.004720949239655774,
+          "p50": 0.2257714085293056,
+          "p90": 1.6911527538999682,
+          "max": 1.997993750249592,
+          "le1": 282,
+          "le2": 378,
+          "le5": 378,
+          "le8": 378
+        },
+        "sourceStableCrestProjectionMm": {
+          "min": 0.003704694686166692,
+          "p10": 0.24694719901834528,
+          "p50": 1.654089037605889,
+          "p90": 3.3945225268221826,
+          "max": 4.946328765979233,
+          "le1": 138,
+          "le2": 227,
+          "le5": 378,
+          "le8": 378
+        },
+        "sourceUextent": [
+          20.4044177634517,
+          103.49688785574914
+        ],
+        "fadeTransitionMm": 8,
+        "nontrivialMultiplierCount": 1469,
+        "multiplierSHA": "efac1d593505b8347342338a7c1be94a4195a41939b7fce7899896e3655ab42d"
+      }
+    ]
+  },
+  "pendingActualWorkflow": "275d138a2c99443bf50d88f5c2685e3179552400",
+  "releaseReady": false
+}
