@@ -8,7 +8,7 @@ function qaGuardTip(){
  const point=v56Side==='left'?v56Reflect(b):b,z=[Math.sin(state.yaw)*Math.cos(state.pitch),Math.sin(state.pitch),Math.cos(state.yaw)*Math.cos(state.pitch)],x=norm(cross([0,1,0],z)),y=cross(z,x),d=sub(point,state.target),r=canvas.getBoundingClientRect(),s=Math.max(1,r.height)/Math.max(.01,state.zoom),px=r.left+r.width/2+dot(d,x)*s,py=r.top+r.height/2-dot(d,y)*s;
  return {px,py,outside:px<Math.max(0,r.left)||px>Math.min(innerWidth,r.right)||py<Math.max(0,r.top)||py>Math.min(innerHeight,r.bottom),hand:handReady&&settings.hand};
 }
-let qaGuardLastSide=null;
+var qaGuardLastSide=null; // render() also runs during initial synchronous startup
 function qaGuardPersistent(){
  const btn=$('edgeQuickFit'),tip=qaGuardLastSide===v56Side?qaGuardTip():null;
  const status=tip?.outside?(v56Side==='right'?'右':'左')+'肩 '+settings.elev+'°・'+(tip.hand?'手先':'腕先')+'が画面外':'';
