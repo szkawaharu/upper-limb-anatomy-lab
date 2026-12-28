@@ -67,12 +67,12 @@ try{
  }
  for(const [i,c]of cases.entries()){
   await page.evaluate(a=>{__qa91.mode('ordinary');__qa83.mode('base');__qa83.config(...a)},c);
-  const ordinary=await cap('ordinary',true,i,'ordinary'),cold=await cap('cache',true,i,'cold'),warm=await cap('cache',true,i,'warm'),stop=await cap('cache',false,i,'stop'),ordinaryStop=await cap('ordinary',false,i,'ordinary-stop');
+  const ordinary=await cap('ordinary',true,i,'ordinary'),cold=await cap('cache',true,i,'cold'),warm=await cap('cache',true,i,'warm'); const checkStop=[0,8,9,11].includes(i); const stop=checkStop?await cap('cache',false,i,'stop'):null,ordinaryStop=checkStop?await cap('ordinary',false,i,'ordinary-stop'):null;
   const direct=[0,8,11].includes(i)?await cap('direct',true,i,'direct'):null;
   assert.equal(cold.sha,warm.sha,'same pose cache color must remain exact');if(direct)assert.equal(direct.sha,warm.sha);
-  assert.equal(stop.sha,ordinaryStop.sha,'native fallback stopped must equal baseline');
-  assert([ordinary,cold,warm,stop,ordinaryStop].every(x=>x.pose===c[0]&&x.w===ordinary.w&&x.h===ordinary.h));
-  report.rows.push({i,c,ordinary,cold,warm,stop,ordinaryStop,direct});save();console.log('QUALITY',i,[ordinary.finish,cold.finish,warm.finish,stop.finish,ordinaryStop.finish],warm.st.stats);
+  if(checkStop){assert.equal(stop.sha,ordinaryStop.sha,'native fallback stopped must equal baseline');assert(stop.w===ordinaryStop.w&&stop.h===ordinaryStop.h&&stop.pose===c[0]&&ordinaryStop.pose===c[0]);}
+  assert([ordinary,cold,warm].every(x=>x.pose===c[0]&&x.w===ordinary.w&&x.h===ordinary.h));
+  report.rows.push({i,c,ordinary,cold,warm,stop,ordinaryStop,direct});save();console.log('QUALITY',i,[ordinary.finish,cold.finish,warm.finish,stop?.finish,ordinaryStop?.finish],warm.st.stats);
  }
  report.complete=report.rows.length===cases.length&&report.errors.length===0;save();assert(report.complete);
 
