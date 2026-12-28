@@ -62,7 +62,7 @@ reports=[]
 for name,v,f in [('restsafe',V,F),('original',Vr,Fr)]:
  comps,lab=components(v,f);print('COMPONENTS',name,[(len(c),int((lab[f[:,0]]==k).sum()))for k,c in enumerate(comps)],flush=True)
  for variant,flags in [('boundary','-pYQ'),('volume20','-pYa20Q')]:
-  t=time.monotonic();parts=[];Wlist=[];Tlist=[];blist=[];ilist=[];ofs=0;partsMeta=[]
+  t=time.monotonic();parts=[];Wlist=[];Tlist=[];blist=[];ilist=[];ofs=0;partsMeta=[];surfaceOnly=[];surfaceOnlyFaces=[]
   for k,idx in enumerate(comps):
    sel=lab[f[:,0]]==k;F0=f[sel];assert np.all(lab[F0]==k)
    mp=np.full(len(v),-1,int);mp[idx]=np.arange(len(idx));vv=v[idx];ff=mp[F0];sv=surfacevol(vv,ff)
@@ -73,13 +73,27 @@ for name,v,f in [('restsafe',V,F),('original',Vr,Fr)]:
     j=jd(W,T);assert abs(j).min()>0;vol=abs(j).sum()/6;assert abs(vol/abs(sv)-1)<1e-8
     Wlist.append(W);Tlist.append(T+ofs);blist.append(Bi+ofs);ilist.append(idx[ix]);ofs+=len(W)
     pm={'component':k,'sourceVertices':len(idx),'sourceFaces':len(ff),'tetNodes':len(W),'tetra':len(T),'interior':len(W)-len(Bi),'boundaryExact':True,'signedSurfaceVolumeMm3':sv,'volumeRatio':vol/abs(sv),'method':method}
-   except Exception as exc:pm={'component':k,'sourceVertices':len(idx),'sourceFaces':len(ff),'error':str(exc),'signedSurfaceVolumeMm3':sv,'boundaryExact':False}
+   except Exception as exc:
+    # Retain these surfaces in outputs. Do NOT represent zero/net-zero or invalid
+    # source components as volumetric material. Distinguish planar sheet and
+    # duplicate reverse faces, including all vertices and every original face.
+    uf,uc=np.unique(np.sort(ff,axis=1),axis=0,return_counts=True)
+    parity=np.array([(-1)**sum(int(t[i]>t[j])for i in range(3)for j in range(i+1,3))for t in ff])
+    rev=True
+    for face in uf:
+     use=(np.sort(ff,axis=1)==face).all(1)
+     rev=rev and int(use.sum())==2 and parity[use].sum()==0
+    rank=int(np.linalg.matrix_rank(vv-vv.mean(0),tol=1e-8));vvf=vv[ff];ar=np.linalg.norm(np.cross(vvf[:,1]-vvf[:,0],vvf[:,2]-vvf[:,0]),axis=1)/2
+    sourceOnly=bool(abs(sv)<1e-8 and (rank<=2 or rev))
+    pm={'component':k,'sourceVertices':len(idx),'sourceFaces':len(ff),'error':str(exc),'signedSurfaceVolumeMm3':sv,'boundaryExact':False,'rank':rank,'reverseDuplicateSurface':bool(rev),'sourceFaceAreaMm2':float(ar.sum()),'verifiedSurfaceOnly':sourceOnly}
+    surfaceOnly.extend(idx.tolist());surfaceOnlyFaces.extend(np.flatnonzero(sel).tolist())
    partsMeta.append(pm)
   row={'name':name,'variant':variant,'components':partsMeta,'allComponentsExact':all(p['boundaryExact']for p in partsMeta),'seconds':time.monotonic()-t}
-  if row['allComponentsExact']:
-   W=np.concatenate(Wlist);T=np.concatenate(Tlist);Bi=np.concatenate(blist);ix=np.concatenate(ilist);assert len(Bi)==len(v) and len(np.unique(ix))==len(v) and np.max(abs(W[Bi]-v[ix]))<1e-8
-   np.savez_compressed(OUT/f'{name}-{variant}-tets.npz',nodesMm=W,elements=T,tetBoundaryIndices=Bi,sourceBoundaryIndices=ix)
-   row.update({'tetNodes':len(W),'tetra':len(T),'interior':len(W)-len(Bi),'boundaryFaces':len(f),'sourceVertices':len(v),'minTetVolume':float(abs(jd(W,T)).min()/6)})
+  if Wlist:
+   W=np.concatenate(Wlist);T=np.concatenate(Tlist);Bi=np.concatenate(blist);ix=np.concatenate(ilist);so=np.asarray(surfaceOnly,int);sf=np.asarray(surfaceOnlyFaces,int)
+   assert len(Bi)+len(so)==len(v) and len(np.unique(np.r_[ix,so]))==len(v) and np.max(abs(W[Bi]-v[ix]))<1e-8
+   np.savez_compressed(OUT/f'{name}-{variant}-tets.npz',nodesMm=W,elements=T,tetBoundaryIndices=Bi,sourceBoundaryIndices=ix,surfaceOnlyIndices=so,surfaceOnlyFaces=sf)
+   row.update({'tetNodes':len(W),'tetra':len(T),'interior':len(W)-len(Bi),'boundaryFaces':len(f)-len(sf),'sourceVertices':len(v),'sourceFaces':len(f),'surfaceOnlyIndices':so.tolist(),'surfaceOnlyFaces':sf.tolist(),'positiveComponentsExact':all(p['boundaryExact'] or p.get('verifiedSurfaceOnly',False) for p in partsMeta),'minTetVolume':float(abs(jd(W,T)).min()/6)})
    if name=='restsafe':
     mp=np.full(len(W),-1,int);mp[Bi]=ix;mask=np.zeros(len(W),bool);mask[Bi]=pin[ix];Omask=np.zeros(len(W),bool);Omask[Bi]=w[ix]==0;Imask=np.zeros(len(W),bool);Imask[Bi]=w[ix]==1
     row['fixedOnlyTets']=int(mask[T].all(1).sum());row['mixedFixedTets']=int((mask[T].all(1)&Omask[T].any(1)&Imask[T].any(1)).sum())

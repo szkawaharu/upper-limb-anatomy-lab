@@ -7,7 +7,7 @@ from vtk.util.numpy_support import vtk_to_numpy
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 R=P('research');O=P('test-results/v077-posterior-raw-map-0830');O.mkdir(parents=True,exist_ok=True);s=.00555;H=lambda b:hashlib.sha256(b).hexdigest()
-p=P('/tmp/post0830/FMA34684.stl');raw=p.read_bytes();assert hashlib.sha1(f'blob {len(raw)}\0'.encode()+raw).hexdigest()=='c83b8831ee7355be09be6b7f4be8a12ac3c54090'
+rawPath=P('/tmp/post0830/FMA34684.stl');raw=rawPath.read_bytes();assert hashlib.sha1(f'blob {len(raw)}\0'.encode()+raw).hexdigest()=='c83b8831ee7355be09be6b7f4be8a12ac3c54090'
 m=json.load(open(R/'v077-20261229-0530-restsafe-topology-manifest.json'));parts=[(R/x['name']).read_bytes()for x in m['parts']];assert all(H(z)==x['sha256']for z,x in zip(parts,m['parts']));b=b''.join(parts);assert H(b)==m['sha256'];red=np.load(io.BytesIO(b))
 b=(R/'v077-20261229-0700-raw-core2-weights.f32').read_bytes();assert hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()=='9d808a3c4fdbfea3eeea9d71f92b1c767b99c274';rw=np.frombuffer(b,'<f4')
 def world(a):
@@ -36,7 +36,7 @@ x=np.asarray(verts,'<f4');f=np.asarray(faces,'<u4')
 assert x.tobytes()==dat('rest') and f.tobytes()==dat('faces'),'cluster reproduction mismatch'
 print('EXACT_NATIVE_CLUSTER',len(x),len(f),H(x.tobytes()),H(f.tobytes()),flush=True)
 # Original VTK full source geometry vertex order is distinct; lookup exact native grid.
-r=vtk.vtkSTLReader();r.SetFileName(str(p));r.Update();a0=vtk_to_numpy(r.GetOutput().GetPoints().GetData()).astype(float);vp=np.asarray([world(a)for a in a0]);V=np.c_[-(a0[:,0]+14),1.70/s+a0[:,2]-1341,a0[:,1]+72+.08/s];F=vtk_to_numpy(r.GetOutput().GetPolys().GetData()).reshape(-1,4)[:,1:].astype(int)
+r=vtk.vtkSTLReader();r.SetFileName(str(rawPath));r.Update();a0=vtk_to_numpy(r.GetOutput().GetPoints().GetData()).astype(float);vp=np.asarray([world(a)for a in a0]);V=np.c_[-(a0[:,0]+14),1.70/s+a0[:,2]-1341,a0[:,1]+72+.08/s];F=vtk_to_numpy(r.GetOutput().GetPolys().GetData()).reshape(-1,4)[:,1:].astype(int)
 mp=np.array([lookup[key(p)]for p in vp],int)
 dd,nn=cKDTree(V).query(red['positionsMm']);assert dd.max()==0 and np.array_equal(mp[nn],red['clusterIndices'])
 cw=np.full(len(x),np.nan,dtype='<f4')
@@ -72,5 +72,5 @@ for e in [0,101]:
    fix=(rw==0)|(rw==1);er=np.linalg.norm(A[nn][fix]-old101[fix],axis=1);row['priorReducedFixedMaxMm']=float(er.max());assert er.max()<.0001
   rows.append(row)
 np.savez_compressed(O/'posterior-full-source.npz',positionsMm=V,faces=F,clusterIndices=mp,origin=o,insertion=i,weights=w,reducedToOriginal=nn)
-out={'scope':__doc__,'clusterRestSha':H(x.tobytes()),'clusterFacesSha':H(faces and f.tobytes() if False else np.asarray(faces,'<u4').tobytes()),'rawVertices':len(V),'rawFaces':len(F),'sourceOrigins':int(o.sum()),'sourceInsertions':int(i.sum()),'clusterOrigins':int((cw==0).sum()),'clusterInsertions':int((cw==1).sum()),'allClusterWeightsCovered':True,'originalInsertionMaskExact':True,'rows':rows,'releaseReady':False}
+out={'scope':__doc__,'clusterRestSha':H(x.tobytes()),'clusterFacesSha':H(np.asarray(faces,'<u4').tobytes()),'rawVertices':len(V),'rawFaces':len(F),'sourceOrigins':int(o.sum()),'sourceInsertions':int(i.sum()),'clusterOrigins':int((cw==0).sum()),'clusterInsertions':int((cw==1).sum()),'allClusterWeightsCovered':True,'originalInsertionMaskExact':True,'rows':rows,'releaseReady':False}
 (O/'receipt.json').write_text(json.dumps(out,indent=2));print('RESULT',json.dumps(out),flush=True)
