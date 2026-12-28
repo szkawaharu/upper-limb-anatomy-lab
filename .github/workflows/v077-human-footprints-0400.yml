@@ -1,0 +1,29 @@
+name: v077 independent human shoulder footprint archive inventory (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths:
+      - 'research/inspect-human-footprints-0400.py'
+      - '.github/workflows/v077-human-footprints-0400.yml'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          mkdir -p /tmp/v077-shoulder-36
+          curl --fail --location --retry 3 --retry-delay 2 --max-time 240 -A 'upper-limb-anatomy-lab-research/1.0' 'https://zenodo.org/records/14063538/files/MeshFiles.zip?download=1' -o /tmp/v077-shoulder-36/MeshFiles.zip
+          echo '33d585f34d76ece5bd90cd36f7f2a237  /tmp/v077-shoulder-36/MeshFiles.zip' | md5sum -c
+          python research/inspect-human-footprints-0400.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-human-footprints-0400
+          path: test-results/v077-human-footprints-0400
+          retention-days: 7
