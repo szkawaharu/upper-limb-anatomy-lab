@@ -63,12 +63,12 @@ p=fr['meta']['bones']
 def rigid(a):
  rows=[]
  for d in data:
-  T=d['V'].copy();so=d['surfaceOnly'];T[so]+=(d['Y'][so]-T[so])*a
+  T=d['V'].copy();so=d['surfaceOnly']&~d['anatomyPin'];T[so]+=(d['Y'][so]-T[so])*a
   for mask,k in [(d['origin'],'scapula'),(d['ins'],'humerus')]:
    q=p[k];rest=np.array(q['rest'])/s;pos=np.array(q['p'])/s;rot=Slerp([0,1],Rotation.from_quat([[0,0,0,1],q['q']]))([a]);T[mask]=rot.apply(T[mask]-rest)+rest+a*(pos-rest)
   rows.append(T[d['pin']])
  return np.concatenate(rows)
-assert norm(rigid(1)-goal[P0]).max()<.0001
+err=norm(rigid(1)-goal[P0]);print('EXACT_RIGID_ANCHOR_MAX_MM',float(err.max()),flush=True);assert err.max()<.0001
 a=next(x for x in qa['rows']if x['id']=='v60DeltPost');Br=np.frombuffer(file(S,a['rest']),'<f4').reshape(-1,3).astype(float)/s;Bp=np.frombuffer(file(S,a['positions']),'<f4').reshape(-1,3).astype(float)/s;BF=np.frombuffer(file(S,a['faces']),'<u4').reshape(-1,3).astype(int)
 def frame(T):
  x=T[:,1]-T[:,0];x/=np.maximum(norm(x)[:,None],1e-24);z=np.cross(x,T[:,2]-T[:,0]);z/=np.maximum(norm(z)[:,None],1e-24);y=np.cross(z,x);return np.stack((x,y,z),axis=2)
