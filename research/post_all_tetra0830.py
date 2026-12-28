@@ -28,7 +28,7 @@ def pose(e):
  for k in ['scapula','humerus']:
   x=p[k];rot=Rotation.from_quat(x['q']);rest=np.array(x['rest'])/s;pos=np.array(x['p'])/s;rows.append(rot.apply(V-rest)+pos)
  return (1-w[:,None])*rows[0]+w[:,None]*rows[1]
-Y0=pose(0);Y101=pose(101);arch=(R/'v077-20261229-0700-raw-core2.f32').read_bytes();assert hashlib.sha1(f'blob {len(arch)}\0'.encode()+arch).hexdigest()=='fd9c2de03e843b8a3e786e3e7e857a059c76f5';old=np.frombuffer(arch,'<f4').reshape(-1,3).astype(float)/s
+Y0=pose(0);Y101=pose(101);arch=(R/'v077-20261229-0700-raw-core2.f32').read_bytes();assert hashlib.sha1(f'blob {len(arch)}\0'.encode()+arch).hexdigest()=='fd9c2de03e843b8a3e780e391d883729238eebac';old=np.frombuffer(arch,'<f4').reshape(-1,3).astype(float)/s
 pin=(w==0)|(w==1);err=np.linalg.norm(Y101[pin]-old[pin],axis=1);print('RIGID_ANCHOR_MATCH',int(pin.sum()),float(err.max()),float(np.sqrt(np.mean(err*err))),flush=True);assert err.max()<.0001
 np.savez_compressed(OUT/'restsafe-source.npz',positionsMm=V,faces=F,rawIndices=rawidx,clusterIndices=cluster,origin=w==0,insertion=w==1,weights=w,sourceNearestRaw=nn)
 np.savez_compressed(OUT/'original-source.npz',positionsMm=Vr,faces=Fr)
