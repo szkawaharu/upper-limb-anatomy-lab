@@ -42,7 +42,7 @@ jobs:
           unzip -q /tmp/18098740438.zip -d /tmp/post0830/map
       - name: Solve three mutual surfaces
         run: |
-          pip install numpy scipy trimesh rtree
+          pip install numpy scipy trimesh rtree vtk
           OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 python research/coupled_three0830.py
       - uses: actions/upload-artifact@v4
         if: always()
