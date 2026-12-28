@@ -1,0 +1,5283 @@
+{
+  "scope": "Independent healthy active-motion comparison from Aliaj et al.,\nCC BY 4.0 v6 https://doi.org/10.5281/zenodo.7542486.\nRight humerus/scapula and synchronized torso orientations. Compute\ncoordinate-invariant relative rotation magnitudes in exact consecutive-frame Slerp humerothoracic elevation crossings. Not a patient-specific fit or medical validation.\nNo individual demographic data or source imagery is retained.",
+  "sources": [
+    {
+      "name": "code.zip",
+      "MD5": "bf6619aa8c7df175b1a102c0a997df8b",
+      "SHA256": "e87cb6e855c74daefcc8d7cddf4877a7377f4bb6691e8783e68b7b59ce5d6ba0",
+      "bytes": 9674
+    },
+    {
+      "name": "README.pdf",
+      "MD5": "844fee963e57f866389d3d520b111e26",
+      "SHA256": "f977251d6ef893ef3c5ba976f2a118670ca77a1c4ea408d732501b3107fa3c9a",
+      "bytes": 62775
+    },
+    {
+      "name": "database.zip",
+      "MD5": "75788589583bdbab5834faee328db247",
+      "SHA256": "0678d9b6eb2bc2656bf5609587bb160bf5701def38e037c9da0180e1c10d8af8",
+      "bytes": 47087791
+    }
+  ],
+  "modelNominalRelativeRotationDegrees": {
+    "50-55": {
+      "HT": 4.999999999999987,
+      "ST": 2.557886484360744,
+      "GH": 3.9750296554141125
+    },
+    "55-90": {
+      "HT": 35.000000000000014,
+      "ST": 12.784785861960005,
+      "GH": 27.82267346558856
+    },
+    "50-90": {
+      "HT": 40.00000000000001,
+      "ST": 15.33353387825455,
+      "GH": 31.706511744885034
+    }
+  },
+  "participants": [
+    {
+      "subjectIndex": 1,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 123,
+          "rangeHTDegrees": [
+            4.294943494990179,
+            162.13299526842962
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "a84a3cf72b6eac2ee5fc58ee83c310ef8127fdb2228af24e773578de7005d97b",
+            "S": "3d22246cf009740001df64619a565f4b73f96b5cd178406e80a672a1a64beaf4",
+            "T": "4b8b09bd7ff168912599ccdd88615912e5b7e2955fb7c21e6fecf3347182ca56",
+            "endpts": "a3f8dc39456e098b185fac6bb9027b8bcca17431d16f961df8c3278da2e55b9e",
+            "F_T_V": "71f90538122514d0cb27c516e70f6d8a67429026f83e2af8043f1de88ccdc76e",
+            "landmarks": "503ba4ae8765554eb6364cb18ed8c8c777d30ae36b31597a32b8b236001c3c90"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.718998686910375,
+                51.568100312341485
+              ],
+              "frameNumbers": [
+                61,
+                62
+              ],
+              "alpha": 0.4495970904827118,
+              "actualHTDegrees": 50.000000020541876,
+              "closureMaxDeg": 3.935735620595577e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.45243931138827,
+                57.375129451297056
+              ],
+              "frameNumbers": [
+                63,
+                64
+              ],
+              "alpha": 0.18734535574913025,
+              "actualHTDegrees": 55.00000000004961,
+              "closureMaxDeg": 1.8218915724690903e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                87.04632545792727,
+                90.02035417225837
+              ],
+              "frameNumbers": [
+                74,
+                75
+              ],
+              "alpha": 0.9931539595127106,
+              "actualHTDegrees": 89.99999994704798,
+              "closureMaxDeg": 1.107500013505988e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.04552332976412,
+              "ST": 1.4504112373088567,
+              "GH": 3.6077692166121014
+            },
+            "55-90": {
+              "HT": 35.26011001323854,
+              "ST": 8.87168087085345,
+              "GH": 26.622800142621657
+            },
+            "50-90": {
+              "HT": 40.28822730757297,
+              "ST": 10.311969514647537,
+              "GH": 30.21215745367144
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 107,
+          "rangeHTDegrees": [
+            6.074865825153043,
+            159.60281700199224
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "8a4da8659d95a076b8f079feb7939b3b0be0333b0cb62aae3476aae997747f56",
+            "S": "a68668ec7f413b234ad59020f66ddc0f55dab24b184607c2d7a1029ab452998d",
+            "T": "db01f79942e348aa04428f43647cb5afa4f13465a1cc933a8dacdf8fdee05120",
+            "endpts": "9d73f54f6561b1ac9582627f1e0df9b24da21d1da656c6b6febd9dcf26adedc2",
+            "F_T_V": "71f90538122514d0cb27c516e70f6d8a67429026f83e2af8043f1de88ccdc76e",
+            "landmarks": "503ba4ae8765554eb6364cb18ed8c8c777d30ae36b31597a32b8b236001c3c90"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.41968585351635,
+                51.86498100110455
+              ],
+              "frameNumbers": [
+                46,
+                47
+              ],
+              "alpha": 0.23731252551078796,
+              "actualHTDegrees": 50.000000037518596,
+              "closureMaxDeg": 1.3305214820931721e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.36157578819951,
+                56.88076706663116
+              ],
+              "frameNumbers": [
+                48,
+                49
+              ],
+              "alpha": 0.2534206807613373,
+              "actualHTDegrees": 55.000000073131325,
+              "closureMaxDeg": 7.951386703658793e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                87.28434012004493,
+                90.1833226471831
+              ],
+              "frameNumbers": [
+                60,
+                61
+              ],
+              "alpha": 0.9367776811122894,
+              "actualHTDegrees": 90.00000005643568,
+              "closureMaxDeg": 1.5002646427200557e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.016353871964252,
+              "ST": 1.6258975815455488,
+              "GH": 3.5403195957585796
+            },
+            "55-90": {
+              "HT": 35.5193876123873,
+              "ST": 11.689508203151465,
+              "GH": 24.75484381181142
+            },
+            "50-90": {
+              "HT": 40.45540561729313,
+              "ST": 13.31088467748153,
+              "GH": 28.165769097084713
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 150,
+          "rangeHTDegrees": [
+            11.730641961940838,
+            158.2503730566372
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "e872a3f9de421ce0b44ac9bb4e0ef9676cd4047f18cee281c11dc304a44ea7cf",
+            "S": "0b5afc27bd23fd11759a1c18b9d86cecfd04eeb94fd9c8476482a027aa20187c",
+            "T": "5b5b280e70533973abf865e7ff78f8966718dddd8c4173eb9dc10e9c3cce8464",
+            "endpts": "32fe68b391c903e58c9f0b54b8e9aa74d9ae950fb5e9b15ac05016310ee99233",
+            "F_T_V": "71f90538122514d0cb27c516e70f6d8a67429026f83e2af8043f1de88ccdc76e",
+            "landmarks": "503ba4ae8765554eb6364cb18ed8c8c777d30ae36b31597a32b8b236001c3c90"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.539620438723254,
+                50.95143662374179
+              ],
+              "frameNumbers": [
+                62,
+                63
+              ],
+              "alpha": 0.3260907232761383,
+              "actualHTDegrees": 49.99999998244158,
+              "closureMaxDeg": 1.124495891598736e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.84459729790984,
+                55.31789418279152
+              ],
+              "frameNumbers": [
+                65,
+                66
+              ],
+              "alpha": 0.784231036901474,
+              "actualHTDegrees": 54.99999995824825,
+              "closureMaxDeg": 8.710307722081132e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.81507508223282,
+                91.65892499903218
+              ],
+              "frameNumbers": [
+                86,
+                87
+              ],
+              "alpha": 0.10028496384620667,
+              "actualHTDegrees": 90.00000003582122,
+              "closureMaxDeg": 3.0641223459420787e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.000784522141532,
+              "ST": 1.5959342481651786,
+              "GH": 3.5658273086555115
+            },
+            "55-90": {
+              "HT": 35.20998028205392,
+              "ST": 9.271715210312486,
+              "GH": 26.986310536484304
+            },
+            "50-90": {
+              "HT": 40.1816967895925,
+              "ST": 10.865192620904748,
+              "GH": 30.504918955047817
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subjectIndex": 2,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 140,
+          "rangeHTDegrees": [
+            13.291003755739334,
+            152.52219555840966
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "b1c2baeabf610c20f3d437cc5a76957069573db95826c8848c7b50676a8342db",
+            "S": "07b76d05bc454f743f9b4a6a2ef83b54ffeac8cb64b6090de7554db2235e5ff3",
+            "T": "481638929b2efe5913491c452abc19ca1f0155dbcdd99b52208df474e25a6316",
+            "endpts": "85adba01f4f4ad73ef711d02f89a668506bd2ceab9b56790d98984a8945852c1",
+            "F_T_V": "71f90538122514d0cb27c516e70f6d8a67429026f83e2af8043f1de88ccdc76e",
+            "landmarks": "7b1c026cf88b263378b53b51cb046c823df1480cfef0785504f03385ec6960b2"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.57385569965846,
+                50.09711465465908
+              ],
+              "frameNumbers": [
+                26,
+                27
+              ],
+              "alpha": 0.9362628161907196,
+              "actualHTDegrees": 50.0000000280653,
+              "closureMaxDeg": 8.147746807349742e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.65655855427637,
+                56.203765223250954
+              ],
+              "frameNumbers": [
+                30,
+                31
+              ],
+              "alpha": 0.2219938337802887,
+              "actualHTDegrees": 55.00000004589581,
+              "closureMaxDeg": 7.330816321150978e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.04682119868369,
+                90.56209825022107
+              ],
+              "frameNumbers": [
+                51,
+                52
+              ],
+              "alpha": 0.6289879977703094,
+              "actualHTDegrees": 90.00000003281681,
+              "closureMaxDeg": 1.3703171713805233e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.149429466667997,
+              "ST": 1.201654822562394,
+              "GH": 3.9925876942382863
+            },
+            "55-90": {
+              "HT": 35.101951954996274,
+              "ST": 7.545906772685038,
+              "GH": 27.94686696643042
+            },
+            "50-90": {
+              "HT": 40.19263710789218,
+              "ST": 8.655208389080352,
+              "GH": 31.91003109238341
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 100,
+          "rangeHTDegrees": [
+            11.736675658016997,
+            153.2784434605504
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "794f6406bacf123cd0cb92b8cd6cb2cea87acbbb918015ae1b19cc0d995d80c4",
+            "S": "ba3e4a19136e198d79a6cfd738f5d78ba55d318d4878cb1f37628779a4b6fc1c",
+            "T": "a59d66eebc6acf6968e9852fc301af5921934b2ee86113460be53ee0efb94e9e",
+            "endpts": "1a41f2a223f4be2ef0b4cf3423f176f6152fd29f43249f405c25c59f660b97e2",
+            "F_T_V": "71f90538122514d0cb27c516e70f6d8a67429026f83e2af8043f1de88ccdc76e",
+            "landmarks": "7b1c026cf88b263378b53b51cb046c823df1480cfef0785504f03385ec6960b2"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.966836657876485,
+                51.10201528157682
+              ],
+              "frameNumbers": [
+                27,
+                28
+              ],
+              "alpha": 0.48406651616096497,
+              "actualHTDegrees": 50.000000036034,
+              "closureMaxDeg": 2.1394993472785215e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.265785874217656,
+                55.46831651918376
+              ],
+              "frameNumbers": [
+                29,
+                30
+              ],
+              "alpha": 0.787464052438736,
+              "actualHTDegrees": 54.999999987333474,
+              "closureMaxDeg": 1.242046308505191e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.7707665440915,
+                91.78758111908213
+              ],
+              "frameNumbers": [
+                46,
+                47
+              ],
+              "alpha": 0.11369714140892029,
+              "actualHTDegrees": 89.99999995699157,
+              "closureMaxDeg": 1.320983570718032e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.089088510804163,
+              "ST": 1.569962321659352,
+              "GH": 3.8993025381373716
+            },
+            "55-90": {
+              "HT": 35.18304149276908,
+              "ST": 12.034204177340037,
+              "GH": 24.24796125142729
+            },
+            "50-90": {
+              "HT": 40.226875722638255,
+              "ST": 13.570825835413142,
+              "GH": 28.0724264902512
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 151,
+          "rangeHTDegrees": [
+            4.6473806462721345,
+            151.6734815107199
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "c32d885258ab1adab8243fb30f4050290c93fc23ec42cfe518be5070505aebc4",
+            "S": "c0bc414d8acb2798db855988bb712fd926bd6a89dcb5bbd4377136f5a41ca80a",
+            "T": "2f81e7531bff80f75bca06b6a70db17ad87510f6520160b337f537e2338b79b0",
+            "endpts": "dd31fd4f1bac6a19d7076d49ca5e49326520a6eab29725f72c12641cff6f8478",
+            "F_T_V": "71f90538122514d0cb27c516e70f6d8a67429026f83e2af8043f1de88ccdc76e",
+            "landmarks": "7b1c026cf88b263378b53b51cb046c823df1480cfef0785504f03385ec6960b2"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.88641080586865,
+                51.523157909172625
+              ],
+              "frameNumbers": [
+                47,
+                48
+              ],
+              "alpha": 0.0693572461605072,
+              "actualHTDegrees": 49.99999995785613,
+              "closureMaxDeg": 8.196101812329257e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.86066805307727,
+                56.571027598761034
+              ],
+              "frameNumbers": [
+                50,
+                51
+              ],
+              "alpha": 0.08143267035484314,
+              "actualHTDegrees": 55.00000003767327,
+              "closureMaxDeg": 9.135447809203487e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.82852979328764,
+                90.44508417992678
+              ],
+              "frameNumbers": [
+                70,
+                71
+              ],
+              "alpha": 0.7246423661708832,
+              "actualHTDegrees": 89.99999998761291,
+              "closureMaxDeg": 7.156248033292912e-15
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.629830054506869,
+              "ST": 1.2684268399512137,
+              "GH": 4.390050889942104
+            },
+            "55-90": {
+              "HT": 35.19376165595277,
+              "ST": 8.933638038718325,
+              "GH": 27.08087500368
+            },
+            "50-90": {
+              "HT": 40.258020444909825,
+              "ST": 10.201040773985525,
+              "GH": 30.677613921123285
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subjectIndex": 3,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 201,
+          "rangeHTDegrees": [
+            23.87867006322943,
+            143.1832857326254
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "364d5d8f6d4748aa152f53cd109a69d2a4806397f2b89ded72cfcea8a233fc8e",
+            "S": "62560ffe85bf45c607f0d146c5d92f270b7be91a869f8f142417cf9441407af9",
+            "T": "74aa53dd8a491fa61a58a00ce7d087182a25b44b89965ac18f1aa19e731d4470",
+            "endpts": "9635835b3bafadfd19ea50004d3cb5fdd92d5394b90853a60f8cc87e6ae87f76",
+            "F_T_V": "a39c8c58782aa1df2328501a44ddde8edd5180197dd03ee831f54c2868c88267",
+            "landmarks": "b2fc89927b0a117ce943e634c94bcfc10f454337129972c76ef8b8938626934d"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.43820451861733,
+                50.315783393072266
+              ],
+              "frameNumbers": [
+                75,
+                76
+              ],
+              "alpha": 0.6410051882266998,
+              "actualHTDegrees": 49.999999986877555,
+              "closureMaxDeg": 1.296831925731257e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.744256337562476,
+                55.61058327671855
+              ],
+              "frameNumbers": [
+                81,
+                82
+              ],
+              "alpha": 0.29588958621025085,
+              "actualHTDegrees": 55.00000002510964,
+              "closureMaxDeg": 6.840041474891081e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.59779075482548,
+                90.76774641608124
+              ],
+              "frameNumbers": [
+                115,
+                116
+              ],
+              "alpha": 0.3442075550556183,
+              "actualHTDegrees": 89.99999997944433,
+              "closureMaxDeg": 8.995967132789887e-15
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 6.536557281548107,
+              "ST": 1.267915952557585,
+              "GH": 5.3208334589469946
+            },
+            "55-90": {
+              "HT": 40.39016441836094,
+              "ST": 15.37250812566787,
+              "GH": 25.141106787623873
+            },
+            "50-90": {
+              "HT": 46.81351536665766,
+              "ST": 16.631250864271127,
+              "GH": 30.32794139944403
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 159,
+          "rangeHTDegrees": [
+            18.817897254735943,
+            150.1030977931066
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "136dbb48016af620a2e03aed1174b66b89cba9434587c2c3f5d279b70ca7536e",
+            "S": "e09d88749531b232d30d68ae95266854e1b3950bfc402dec32b3ecf7ef7fc434",
+            "T": "b04afbff3f4c740b001cef44d52dc5a9f46d8393f6b05b07bbf2994b0e44fa23",
+            "endpts": "da9c997c9f01ff2db0bb04de4b3ba11457b0f2d6cf54668c1704222458a24d71",
+            "F_T_V": "a39c8c58782aa1df2328501a44ddde8edd5180197dd03ee831f54c2868c88267",
+            "landmarks": "b2fc89927b0a117ce943e634c94bcfc10f454337129972c76ef8b8938626934d"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.7033864205129,
+                51.29641922309795
+              ],
+              "frameNumbers": [
+                45,
+                46
+              ],
+              "alpha": 0.18661096692085266,
+              "actualHTDegrees": 49.99999999166966,
+              "closureMaxDeg": 2.3426248065717596e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.46485364095299,
+                56.04375332056339
+              ],
+              "frameNumbers": [
+                48,
+                49
+              ],
+              "alpha": 0.3392258584499359,
+              "actualHTDegrees": 55.000000003076046,
+              "closureMaxDeg": 1.960625581562224e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.83661881587281,
+                90.35111210424836
+              ],
+              "frameNumbers": [
+                70,
+                71
+              ],
+              "alpha": 0.7681910693645477,
+              "actualHTDegrees": 89.99999999639567,
+              "closureMaxDeg": 2.504371260556886e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.362678467826952,
+              "ST": 1.8607042408690129,
+              "GH": 3.634798913060842
+            },
+            "55-90": {
+              "HT": 35.82430470704841,
+              "ST": 13.739545814665185,
+              "GH": 24.094338395457314
+            },
+            "50-90": {
+              "HT": 41.123610707295676,
+              "ST": 15.527678632042386,
+              "GH": 27.69862585922457
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 122,
+          "rangeHTDegrees": [
+            17.3554163491811,
+            147.50798134702382
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "25d0dac7f339c4d1822d7cd1b7b34a2bdecc062ca0808c6481be5bcd9deab7eb",
+            "S": "5bdedbb8cd26c664f9ccddd0b24009822ef357456212f5f856d707f05103a574",
+            "T": "272dab0f647bda65c1598cf31e0ee9da41a4bd46e9060728ce1db891b2f7879d",
+            "endpts": "fb96f5f80212e96c355d387f7c4566d77504109e07fb2c8e78d09023f66a24ef",
+            "F_T_V": "a39c8c58782aa1df2328501a44ddde8edd5180197dd03ee831f54c2868c88267",
+            "landmarks": "b2fc89927b0a117ce943e634c94bcfc10f454337129972c76ef8b8938626934d"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.778064842181585,
+                51.67459436726585
+              ],
+              "frameNumbers": [
+                28,
+                29
+              ],
+              "alpha": 0.11714103817939758,
+              "actualHTDegrees": 49.99999998607086,
+              "closureMaxDeg": 1.6057322941672706e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.55972641760925,
+                55.46757544325086
+              ],
+              "frameNumbers": [
+                30,
+                31
+              ],
+              "alpha": 0.7550635039806366,
+              "actualHTDegrees": 54.99999995663091,
+              "closureMaxDeg": 1.4898244448192786e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.99576641542845,
+                90.52873764950932
+              ],
+              "frameNumbers": [
+                50,
+                51
+              ],
+              "alpha": 0.6553501188755035,
+              "actualHTDegrees": 89.99999996211193,
+              "closureMaxDeg": 1.0435721740991722e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.272116883347282,
+              "ST": 1.8939759408353303,
+              "GH": 3.445270900350174
+            },
+            "55-90": {
+              "HT": 36.3751416678463,
+              "ST": 15.036137200401784,
+              "GH": 21.907836791477784
+            },
+            "50-90": {
+              "HT": 41.61952640106254,
+              "ST": 16.916408702369964,
+              "GH": 25.325545821112446
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subjectIndex": 4,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 211,
+          "rangeHTDegrees": [
+            17.852408841486714,
+            152.04265611721553
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "e7fc4c939c5de3c5d0826c9f39d14e41d47c0483348f701f0a064536452df19f",
+            "S": "46e5303cf358c0959b8707eb36b02e2738f15d7a674c603ab6bf5e7cddc5d025",
+            "T": "31899a7af8025a360fd709bc6247eab5915a3120675542114ba43ccbb95f8a49",
+            "endpts": "7e068116b07e0dce1c05a352671200416c3f03164a6ef1cee5ab103b6da506eb",
+            "F_T_V": "d68b781859223ddb14d645eae5d4bc3f622bd055776f62dc9192b8bd1c01de44",
+            "landmarks": "6a89d4312f4d6b5fa45c3933f6ac1bcb8427eb9f6d7af8ce1ca0bdf64a0515a2"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.6680573126686,
+                50.49214628470109
+              ],
+              "frameNumbers": [
+                61,
+                62
+              ],
+              "alpha": 0.4027802646160126,
+              "actualHTDegrees": 49.999999987093666,
+              "closureMaxDeg": 8.74652537402467e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.66389621923801,
+                55.51035026816042
+              ],
+              "frameNumbers": [
+                67,
+                68
+              ],
+              "alpha": 0.39705440402030945,
+              "actualHTDegrees": 54.99999997566896,
+              "closureMaxDeg": 5.733826494216874e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.53289405998558,
+                90.4656206830564
+              ],
+              "frameNumbers": [
+                104,
+                105
+              ],
+              "alpha": 0.5007888972759247,
+              "actualHTDegrees": 89.99999998921201,
+              "closureMaxDeg": 1.4223872947815224e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.132278320911813,
+              "ST": 2.368576991590492,
+              "GH": 3.614100130649695
+            },
+            "55-90": {
+              "HT": 35.45449953679549,
+              "ST": 16.887441462700053,
+              "GH": 22.147960741269696
+            },
+            "50-90": {
+              "HT": 40.56987217273096,
+              "ST": 19.19686903065629,
+              "GH": 25.588600807231654
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 111,
+          "rangeHTDegrees": [
+            25.180317163592765,
+            148.61360053505473
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "f2f0527f6b9a5abbc1927c65ae1a9c7fd4e76a02001a2a853bd329e55c6c76f0",
+            "S": "1a310d3104f099cd684c9d09b27910bf9ad82786b8e8f8485d5ee60e742d4027",
+            "T": "4376999c2e4113be9c65a235fddd0d45a192f1d188c91d0e2b1ea0b2662ad8f5",
+            "endpts": "d53149c52b7b0fb514f7b5fbc544823bbaab62693aaeab59308001c30cd4e99a",
+            "F_T_V": "d68b781859223ddb14d645eae5d4bc3f622bd055776f62dc9192b8bd1c01de44",
+            "landmarks": "6a89d4312f4d6b5fa45c3933f6ac1bcb8427eb9f6d7af8ce1ca0bdf64a0515a2"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.56750981638295,
+                51.15782015068988
+              ],
+              "frameNumbers": [
+                28,
+                29
+              ],
+              "alpha": 0.2719446122646332,
+              "actualHTDegrees": 49.9999999547063,
+              "closureMaxDeg": 3.555968236953807e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.4564553521821,
+                56.17110328264731
+              ],
+              "frameNumbers": [
+                31,
+                32
+              ],
+              "alpha": 0.31701532006263733,
+              "actualHTDegrees": 54.99999996937525,
+              "closureMaxDeg": 7.287566289876363e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.62288849019505,
+                91.35364303750572
+              ],
+              "frameNumbers": [
+                51,
+                52
+              ],
+              "alpha": 0.21788522601127625,
+              "actualHTDegrees": 90.00000002980411,
+              "closureMaxDeg": 1.3863716440904666e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.011194799736337,
+              "ST": 1.8504314317355757,
+              "GH": 3.281695615263152
+            },
+            "55-90": {
+              "HT": 35.076358904019855,
+              "ST": 10.631846388717932,
+              "GH": 25.253338957082413
+            },
+            "50-90": {
+              "HT": 40.0732570065912,
+              "ST": 12.473124720340143,
+              "GH": 28.51748580719871
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 175,
+          "rangeHTDegrees": [
+            13.873116594252643,
+            148.29669486573846
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "91fb55c3a98fa1a669137f869b30cff204d3ceffd0265603910b05d683521d0c",
+            "S": "6d60ecd401570d5cbba9643f4efdd976b7a6a5b9fd98481d396b98e82e199ebd",
+            "T": "1231fb5d434691e38d6bce77e46b345c0acb1f594f2c35654b11b6e67e1ec26c",
+            "endpts": "a865f06621e480195f2bbb43d3bea2bd5219b8a4678f6edaa2350de94a4df348",
+            "F_T_V": "d68b781859223ddb14d645eae5d4bc3f622bd055776f62dc9192b8bd1c01de44",
+            "landmarks": "6a89d4312f4d6b5fa45c3933f6ac1bcb8427eb9f6d7af8ce1ca0bdf64a0515a2"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.64462741584464,
+                50.817309510264685
+              ],
+              "frameNumbers": [
+                54,
+                55
+              ],
+              "alpha": 0.30311891436576843,
+              "actualHTDegrees": 50.00000003082832,
+              "closureMaxDeg": 7.568189428698877e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.26708289780597,
+                55.42694065182417
+              ],
+              "frameNumbers": [
+                58,
+                59
+              ],
+              "alpha": 0.6318987309932709,
+              "actualHTDegrees": 54.999999977633976,
+              "closureMaxDeg": 1.2425631900042866e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.92538523539709,
+                90.09715875754728
+              ],
+              "frameNumbers": [
+                86,
+                87
+              ],
+              "alpha": 0.9170859754085541,
+              "actualHTDegrees": 90.0000000269641,
+              "closureMaxDeg": 9.483507953393133e-15
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.198991386788172,
+              "ST": 2.1759071860783155,
+              "GH": 3.1552525150185184
+            },
+            "55-90": {
+              "HT": 35.174611256400404,
+              "ST": 16.27274747456363,
+              "GH": 20.23590146643716
+            },
+            "50-90": {
+              "HT": 40.30293085119051,
+              "ST": 18.4396043211529,
+              "GH": 23.192460431382436
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subjectIndex": 5,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 155,
+          "rangeHTDegrees": [
+            13.33054110849087,
+            137.29460169531464
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "a6c8aba99dba0ab3bd1f6446f741474a12494ef0c3dfe4b1bbf2584bdc937cfa",
+            "S": "af4ff00e5fc76844b5f5e5cb49ae9484dcf6fb097bf4473fe96e20dc38ad7171",
+            "T": "bbd4ff5df6a861cbbdf54e673830415b3d74fdd7f3c4b3691afd3f61b1cc2ec2",
+            "endpts": "41fe0c96bce3451172a6b84c5f16b058d6b9e1eac235f50ee77e49ec0fdd883c",
+            "F_T_V": "34de514bb3ef8e8ad20d253c9f1c3ca02b8d03c9bdcce489030e42ddb8fefeb9",
+            "landmarks": "74574f564eb24bf011ad6f06727998651e3ca89751bd931bfb61a8eef10d7622"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.743884101872204,
+                50.37338850943135
+              ],
+              "frameNumbers": [
+                61,
+                62
+              ],
+              "alpha": 0.40682849287986755,
+              "actualHTDegrees": 50.00000000332685,
+              "closureMaxDeg": 2.3008412906987676e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.817321519973156,
+                55.48345113314547
+              ],
+              "frameNumbers": [
+                69,
+                70
+              ],
+              "alpha": 0.27426502108573914,
+              "actualHTDegrees": 55.000000003508994,
+              "closureMaxDeg": 7.002752458154498e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.86638602729414,
+                90.42867442051406
+              ],
+              "frameNumbers": [
+                102,
+                103
+              ],
+              "alpha": 0.7255652248859406,
+              "actualHTDegrees": 89.99999997200852,
+              "closureMaxDeg": 8.461784885817264e-15
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.044273636188637,
+              "ST": 1.414387763068082,
+              "GH": 3.8701013657336865
+            },
+            "55-90": {
+              "HT": 35.10829873176909,
+              "ST": 12.160529185648123,
+              "GH": 24.049577066959376
+            },
+            "50-90": {
+              "HT": 40.1410160740457,
+              "ST": 13.562768363087685,
+              "GH": 27.91075142621789
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "error": ""
+        },
+        {
+          "motion": "SA",
+          "frames": 168,
+          "rangeHTDegrees": [
+            10.580279767594558,
+            143.0302954695224
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "3d8f958217495efaab48cbbb52c0c5d3784c7139b8f30a03af40f743b8a58c80",
+            "S": "42e996f4355d18fba0b6bc190decd2da41f45aae45ef7aa5db25392065138861",
+            "T": "bd88e0dd1830aede66f1fd510bf8af79736e06f1e7c604b2ba5a4175111c1a34",
+            "endpts": "da0929ed03bdd32aaae5d91dce49279ea389000c9036d057f398ad73f65adad7",
+            "F_T_V": "34de514bb3ef8e8ad20d253c9f1c3ca02b8d03c9bdcce489030e42ddb8fefeb9",
+            "landmarks": "74574f564eb24bf011ad6f06727998651e3ca89751bd931bfb61a8eef10d7622"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.24399362930122,
+                50.6270385261512
+              ],
+              "frameNumbers": [
+                57,
+                58
+              ],
+              "alpha": 0.5466994345188141,
+              "actualHTDegrees": 49.99999999623784,
+              "closureMaxDeg": 1.0853351586999929e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.83476012734671,
+                56.25289735173719
+              ],
+              "frameNumbers": [
+                61,
+                62
+              ],
+              "alpha": 0.1165367066860199,
+              "actualHTDegrees": 55.00000003097642,
+              "closureMaxDeg": 1.1951592349308643e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.93825608474957,
+                91.20244916830748
+              ],
+              "frameNumbers": [
+                86,
+                87
+              ],
+              "alpha": 0.048855870962142944,
+              "actualHTDegrees": 90.00000001328712,
+              "closureMaxDeg": 6.980144643030919e-15
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.070868151472338,
+              "ST": 1.8075822546860691,
+              "GH": 3.6000596523474706
+            },
+            "55-90": {
+              "HT": 35.3700158097416,
+              "ST": 12.679905761342166,
+              "GH": 23.73818095976183
+            },
+            "50-90": {
+              "HT": 40.416173514065626,
+              "ST": 14.480375624413117,
+              "GH": 27.29444606121165
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subjectIndex": 6,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 244,
+          "rangeHTDegrees": [
+            16.231657531959847,
+            155.1568568889657
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "7a62913315f44256b32afee8392baac11c483a3272b5702dc915ca33102c9a75",
+            "S": "f152472a307c87d0ce91253e998c161c6a840b36fb4c42abaac0739e68d7492c",
+            "T": "ab979bbde0ec1731e789e80a6df19b0b8b100c1f089cf20bebdbab23a1e40590",
+            "endpts": "87c7d37f43f24e112b7713766925f09697463e2ecc0734ca4e74a67349b281df",
+            "F_T_V": "7dd01f62029c61c27624a140289978ec1a043fa093ca98a950431cd738034c93",
+            "landmarks": "b9f2b7861cbf6e691ef91859a682d8fd9fbb013a3ab56d01fe550df0c57ff5ec"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.47018993787716,
+                50.13380644606106
+              ],
+              "frameNumbers": [
+                94,
+                95
+              ],
+              "alpha": 0.7983579933643341,
+              "actualHTDegrees": 50.000000003552564,
+              "closureMaxDeg": 8.263323456818786e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.31788527739694,
+                55.05397893881569
+              ],
+              "frameNumbers": [
+                101,
+                102
+              ],
+              "alpha": 0.9266572892665863,
+              "actualHTDegrees": 54.999999988799864,
+              "closureMaxDeg": 5.028898508068018e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.04494181761632,
+                90.04982031818903
+              ],
+              "frameNumbers": [
+                143,
+                144
+              ],
+              "alpha": 0.9504017531871796,
+              "actualHTDegrees": 89.99999997550898,
+              "closureMaxDeg": 1.4312496066585827e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.736914832273685,
+              "ST": 2.5841489945615987,
+              "GH": 4.283364958580058
+            },
+            "55-90": {
+              "HT": 36.625924208615444,
+              "ST": 15.361260158676789,
+              "GH": 27.744419697183478
+            },
+            "50-90": {
+              "HT": 42.1879040725134,
+              "ST": 17.94154834992965,
+              "GH": 31.520663563651965
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 204,
+          "rangeHTDegrees": [
+            16.071723283272824,
+            159.97191980010246
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "4ad0e97f9d517f204f506fc1f5889f7c4c76923069d0dec59ee67e2313a4d6ea",
+            "S": "18fbbc5b12ec8b7e91b4c3581d8b570f1b04b99d3d849e86e55fb21a18d0a500",
+            "T": "7be83ac3ac09dfbface09eb400707b928faaf98358c2a9f152878068adc58674",
+            "endpts": "c49c423a52b33bfd2ae43e5f8b6cd20c346797128715c263336d5315aaa5d2b1",
+            "F_T_V": "7dd01f62029c61c27624a140289978ec1a043fa093ca98a950431cd738034c93",
+            "landmarks": "b9f2b7861cbf6e691ef91859a682d8fd9fbb013a3ab56d01fe550df0c57ff5ec"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.982907446621944,
+                50.20110833313924
+              ],
+              "frameNumbers": [
+                78,
+                79
+              ],
+              "alpha": 0.8352002203464508,
+              "actualHTDegrees": 49.9999999714987,
+              "closureMaxDeg": 1.349395069918483e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.84287362278949,
+                56.00750431453771
+              ],
+              "frameNumbers": [
+                83,
+                84
+              ],
+              "alpha": 0.13511863350868225,
+              "actualHTDegrees": 54.99999999759935,
+              "closureMaxDeg": 1.448811608515491e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.2599170010674,
+                90.59294626347507
+              ],
+              "frameNumbers": [
+                108,
+                109
+              ],
+              "alpha": 0.555230587720871,
+              "actualHTDegrees": 89.99999997755693,
+              "closureMaxDeg": 2.1394993472785215e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.504876981380054,
+              "ST": 1.8987904805440192,
+              "GH": 3.7779879490410195
+            },
+            "55-90": {
+              "HT": 36.136425758312484,
+              "ST": 10.290929496325349,
+              "GH": 26.470747873037368
+            },
+            "50-90": {
+              "HT": 41.61426425464653,
+              "ST": 12.182527830664494,
+              "GH": 30.197789524091146
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 222,
+          "rangeHTDegrees": [
+            13.462521617447907,
+            151.2713260491975
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "70e0553058449a1832ad988ba74c404def1ddc7e678293b97b6f9df411168435",
+            "S": "08968474f862ea86c81fb6cdbf9db7ea1700b56c882ba0bb7d14db862e99dbb8",
+            "T": "4dea21f1fe66540338099ae654206c38a343679960b332e425ff5487b7e471ca",
+            "endpts": "b8ead84868d9ebb276ee05008f65cc9ee598784dafaf7a13012a9b33134df1df",
+            "F_T_V": "7dd01f62029c61c27624a140289978ec1a043fa093ca98a950431cd738034c93",
+            "landmarks": "b9f2b7861cbf6e691ef91859a682d8fd9fbb013a3ab56d01fe550df0c57ff5ec"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.97443133609006,
+                50.08531879602574
+              ],
+              "frameNumbers": [
+                74,
+                75
+              ],
+              "alpha": 0.9231982529163361,
+              "actualHTDegrees": 49.999999989094796,
+              "closureMaxDeg": 8.856520647402145e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.46858446469315,
+                55.5515253245906
+              ],
+              "frameNumbers": [
+                79,
+                80
+              ],
+              "alpha": 0.4907066524028778,
+              "actualHTDegrees": 54.99999997687992,
+              "closureMaxDeg": 4.5155196312093235e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.25708394819237,
+                90.12775730532614
+              ],
+              "frameNumbers": [
+                115,
+                116
+              ],
+              "alpha": 0.8532299697399139,
+              "actualHTDegrees": 89.99999998756859,
+              "closureMaxDeg": 1.3954627030997828e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.062107258472278,
+              "ST": 2.1655162026885284,
+              "GH": 3.5399764526078825
+            },
+            "55-90": {
+              "HT": 37.19392845650289,
+              "ST": 14.92882912874036,
+              "GH": 26.056952005877587
+            },
+            "50-90": {
+              "HT": 42.1940538717026,
+              "ST": 17.093216009639338,
+              "GH": 29.571128034938138
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subjectIndex": 7,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 167,
+          "rangeHTDegrees": [
+            10.690552448799668,
+            145.2440872755412
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "b6ead95ffc9261acb210c9702b4793ac3f064e9484abebf0034bd69b233051d5",
+            "S": "57000533ec380147f07aaeb34d08bfeee8d7b4e0b3feade9db7a6efe24330ecb",
+            "T": "a5730594aba83363556bc0d5c71c9508e6f3aba3868e60d25f7517f88c03f248",
+            "endpts": "fdc6467ebaa110c09ce790be1290f3ae9ee3f4519646bb3dfe130c8f8a328eef",
+            "F_T_V": "802f68d95dc56e1e2c63fb641bc96341091adf6184131748fadd701c728120b5",
+            "landmarks": "0694d1eb6a58e3b65b34f61a1bc6d7913fa73d6e7643619484d0073954284d1d"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.97152480652055,
+                50.649312776661866
+              ],
+              "frameNumbers": [
+                67,
+                68
+              ],
+              "alpha": 0.6129957139492035,
+              "actualHTDegrees": 49.9999999551531,
+              "closureMaxDeg": 1.1927080055488187e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.9770933030569,
+                55.64650012275846
+              ],
+              "frameNumbers": [
+                70,
+                71
+              ],
+              "alpha": 0.6127369105815887,
+              "actualHTDegrees": 55.000000016423684,
+              "closureMaxDeg": 1.578305195498703e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.41225591342996,
+                90.77003768145195
+              ],
+              "frameNumbers": [
+                93,
+                94
+              ],
+              "alpha": 0.4328785240650177,
+              "actualHTDegrees": 89.99999999894327,
+              "closureMaxDeg": 1.4939299290939318e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.005166859030454,
+              "ST": 1.9649331699212604,
+              "GH": 3.42546258199184
+            },
+            "55-90": {
+              "HT": 35.129577800062506,
+              "ST": 14.513254486825614,
+              "GH": 21.71138449155501
+            },
+            "50-90": {
+              "HT": 40.10423505736331,
+              "ST": 16.468387348031552,
+              "GH": 25.062155122442455
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 136,
+          "rangeHTDegrees": [
+            16.326212049727932,
+            141.4314934453432
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "2cef9efd38afe686b0c61f9f72fbc468ed40015ed342fdb35ba69eb7a4c76152",
+            "S": "0ee6f66817c6d890ccc298a6223eb73fbecfb5f310e61407f3b312b2ea073ce3",
+            "T": "c818c9fa39553604611d9cb26d5acea1c596a68c8cb9d2b74c04fc598ff232e9",
+            "endpts": "96438ba54c83477972255441fe03e826ae3940b55b3f386f69df3ea0c1784ef6",
+            "F_T_V": "802f68d95dc56e1e2c63fb641bc96341091adf6184131748fadd701c728120b5",
+            "landmarks": "0694d1eb6a58e3b65b34f61a1bc6d7913fa73d6e7643619484d0073954284d1d"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.327942087635876,
+                51.13144902090644
+              ],
+              "frameNumbers": [
+                47,
+                48
+              ],
+              "alpha": 0.3733062446117401,
+              "actualHTDegrees": 50.00000004540265,
+              "closureMaxDeg": 1.5742942482382308e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.76161582678752,
+                56.57020734790204
+              ],
+              "frameNumbers": [
+                50,
+                51
+              ],
+              "alpha": 0.13193044066429138,
+              "actualHTDegrees": 54.99999999354203,
+              "closureMaxDeg": 0.0
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.4287130888893,
+                90.79011920014736
+              ],
+              "frameNumbers": [
+                71,
+                72
+              ],
+              "alpha": 0.41949257254600525,
+              "actualHTDegrees": 90.00000000011559,
+              "closureMaxDeg": 2.0365486769359555e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.280098817453739,
+              "ST": 1.6318598711651622,
+              "GH": 3.75544951191423
+            },
+            "55-90": {
+              "HT": 36.43690984876251,
+              "ST": 10.25728917210392,
+              "GH": 26.269042266048434
+            },
+            "50-90": {
+              "HT": 41.464028604067494,
+              "ST": 11.883224108602287,
+              "GH": 29.734438817614308
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 194,
+          "rangeHTDegrees": [
+            11.1906133723971,
+            145.87044295375262
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "f60d431667d490762801336645eea40f4aa6e710b8643ecf8828d0ddcf29fc78",
+            "S": "962602916aea8672685d5e60267eec4674f29d72c80c0a55b04e352f49d025d5",
+            "T": "9294ff691eb9937031cb6221a5ca3d4d699865787303f085ae3fa08b1427f648",
+            "endpts": "ce08901036a0d8b1092a6e1e4b00eb19ae7e3c51d62cc546737db4046a68ce2b",
+            "F_T_V": "802f68d95dc56e1e2c63fb641bc96341091adf6184131748fadd701c728120b5",
+            "landmarks": "0694d1eb6a58e3b65b34f61a1bc6d7913fa73d6e7643619484d0073954284d1d"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.84101564823186,
+                51.08080797308417
+              ],
+              "frameNumbers": [
+                87,
+                88
+              ],
+              "alpha": 0.12840595841407776,
+              "actualHTDegrees": 49.99999996960077,
+              "closureMaxDeg": 1.450523764737403e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.87783112826681,
+                56.17159076046273
+              ],
+              "frameNumbers": [
+                91,
+                92
+              ],
+              "alpha": 0.09450533986091614,
+              "actualHTDegrees": 54.99999996786341,
+              "closureMaxDeg": 2.640994771236554e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.13585161848626,
+                90.19330094796379
+              ],
+              "frameNumbers": [
+                119,
+                120
+              ],
+              "alpha": 0.8172954618930817,
+              "actualHTDegrees": 90.00000002852701,
+              "closureMaxDeg": 1.8490981407079057e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.26221233324495,
+              "ST": 1.9574844951090737,
+              "GH": 3.4256852373876265
+            },
+            "55-90": {
+              "HT": 35.989674345641895,
+              "ST": 14.01425963986428,
+              "GH": 22.24588786519908
+            },
+            "50-90": {
+              "HT": 41.249762412549565,
+              "ST": 15.95308071600729,
+              "GH": 25.657207202903685
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subjectIndex": 8,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 123,
+          "rangeHTDegrees": [
+            15.905293842582703,
+            140.47698855417912
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "cba601fe63db0acd97b97c7f63aff157d7a138643a71a832e8c8671675922078",
+            "S": "086905bb7fbb4b8f3655421b4851094d064a9f0f54eba8d5e7aabce26b5188b7",
+            "T": "d8f8fed257d76f91f85d959f022103d779a372b428c8343dfeba149e109d0fa2",
+            "endpts": "71d2acec60f2d7ea09490c0ee30c4c375070241bb365e1b1ed3d299ec0c85fcf",
+            "F_T_V": "7ad68ea7b27711a387c6c30fdb14735af7526550e15e0885750cc9feb2c5ae38",
+            "landmarks": "32be9f5c806e0f907faea43de028f6a0c40010c1a5eaa2cd416334db47673d33"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.917370161294585,
+                50.44588873454173
+              ],
+              "frameNumbers": [
+                26,
+                27
+              ],
+              "alpha": 0.7082757651805878,
+              "actualHTDegrees": 50.00000000526553,
+              "closureMaxDeg": 1.9362891946477222e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.52228514508718,
+                55.08537340135204
+              ],
+              "frameNumbers": [
+                29,
+                30
+              ],
+              "alpha": 0.945378452539444,
+              "actualHTDegrees": 54.999999960602416,
+              "closureMaxDeg": 1.1384653202790139e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.96999683993793,
+                91.38536950080017
+              ],
+              "frameNumbers": [
+                53,
+                54
+              ],
+              "alpha": 0.021180182695388794,
+              "actualHTDegrees": 90.0000000126344,
+              "closureMaxDeg": 9.135447809203487e-15
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.126699369678048,
+              "ST": 1.8804688493286363,
+              "GH": 3.5557718618267247
+            },
+            "55-90": {
+              "HT": 35.71746760636301,
+              "ST": 13.123267248465584,
+              "GH": 25.71573886003993
+            },
+            "50-90": {
+              "HT": 40.83995612634583,
+              "ST": 14.976472566809194,
+              "GH": 29.26454321443939
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 160,
+          "rangeHTDegrees": [
+            23.5220333179629,
+            138.7998033833991
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "6592dc3d4f5a09651fa5f36bee527e77463fdb4d0735896e194619a26658e152",
+            "S": "9df52fbcad1dc44c1ac7d27660b999a5f06a407933532f51fd5d95f2d09245a3",
+            "T": "3f02953cd54cead427f4181f82a5f3968a64c2e75c3aac028a3b125a3ebe73ce",
+            "endpts": "155a1affe02f37e4562dd2c97efc56aaf9db62bf7a8373e7d978138f177d8301",
+            "F_T_V": "7ad68ea7b27711a387c6c30fdb14735af7526550e15e0885750cc9feb2c5ae38",
+            "landmarks": "32be9f5c806e0f907faea43de028f6a0c40010c1a5eaa2cd416334db47673d33"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.20781985179643,
+                50.458020286261494
+              ],
+              "frameNumbers": [
+                55,
+                56
+              ],
+              "alpha": 0.6336179077625275,
+              "actualHTDegrees": 50.00000000534368,
+              "closureMaxDeg": 6.60491785359016e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.195268933465,
+                55.4515694212332
+              ],
+              "frameNumbers": [
+                59,
+                60
+              ],
+              "alpha": 0.6405591666698456,
+              "actualHTDegrees": 55.00000000620443,
+              "closureMaxDeg": 8.710307722081132e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.92241867338669,
+                91.3498901020864
+              ],
+              "frameNumbers": [
+                84,
+                85
+              ],
+              "alpha": 0.054345518350601196,
+              "actualHTDegrees": 89.99999997342208,
+              "closureMaxDeg": 1.3587335555305746e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.303144111981678,
+              "ST": 2.1136966374193245,
+              "GH": 3.338750731027745
+            },
+            "55-90": {
+              "HT": 35.377118041409325,
+              "ST": 15.148639384049051,
+              "GH": 22.656856782498352
+            },
+            "50-90": {
+              "HT": 40.1312450842652,
+              "ST": 17.203454355213637,
+              "GH": 24.738098663865276
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 160,
+          "rangeHTDegrees": [
+            10.67475746810294,
+            144.54928413980156
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "8762fcbeb4c490145d5bc7a2ae932edf63a90e9ae42ae246d9c66f041aacba9e",
+            "S": "cd678ba4397e3ee69595a509978b369def62650a0ce5f930e28478bd3e4a0bb1",
+            "T": "e14f4759829950290fe594ecba9554f531976e54afeacd3f49b2e63a307213c4",
+            "endpts": "1c7a8d437d3362e23bb7d9ba0089426d02e8c712743485f44acf30a08a6422e8",
+            "F_T_V": "7ad68ea7b27711a387c6c30fdb14735af7526550e15e0885750cc9feb2c5ae38",
+            "landmarks": "32be9f5c806e0f907faea43de028f6a0c40010c1a5eaa2cd416334db47673d33"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.73415196068411,
+                50.054061045052904
+              ],
+              "frameNumbers": [
+                46,
+                47
+              ],
+              "alpha": 0.9590248763561249,
+              "actualHTDegrees": 49.999999989595366,
+              "closureMaxDeg": 7.422551344977833e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.052904949554886,
+                55.41243181711996
+              ],
+              "frameNumbers": [
+                50,
+                51
+              ],
+              "alpha": 0.6965931951999664,
+              "actualHTDegrees": 54.99999999219816,
+              "closureMaxDeg": 6.845827373165484e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.89375054988841,
+                90.2445886655982
+              ],
+              "frameNumbers": [
+                75,
+                76
+              ],
+              "alpha": 0.8189579546451569,
+              "actualHTDegrees": 90.00000001927349,
+              "closureMaxDeg": 1.4301448210005837e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.317989244007297,
+              "ST": 2.429534019717105,
+              "GH": 3.530738530615141
+            },
+            "55-90": {
+              "HT": 35.29453101526817,
+              "ST": 13.962811482263863,
+              "GH": 23.512983774759412
+            },
+            "50-90": {
+              "HT": 40.475083897945076,
+              "ST": 16.385123785257136,
+              "GH": 26.730801007268944
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subjectIndex": 9,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 204,
+          "rangeHTDegrees": [
+            9.084979506681972,
+            158.46255856644854
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "9328c6439ac225556a6af2a6573f8e6c21218c759394462fce433d851c736ce2",
+            "S": "0464f5b252b1d86eca325a039a387d1b2bda191e61bd737f07011d9847f3b689",
+            "T": "e2d29a8a9252015fb2fd30f707d2dadf43d7b57865780d824230bb657bf3c941",
+            "endpts": "280ecc53f3b44e0c6e3700cf70bbdbcd2e8223977d7700831f268ca027c4d4d6",
+            "F_T_V": "cad4ac6bc529d4de0ec7f7b428ec2b40b99a81a448390fd589888963e1a9c871",
+            "landmarks": "3d42090b5d5411c91446822dedf483aaff3bbc32a3113794213fc81eaf7c7044"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.42354701660346,
+                51.270363365813225
+              ],
+              "frameNumbers": [
+                116,
+                117
+              ],
+              "alpha": 0.3122539818286896,
+              "actualHTDegrees": 50.00000002636993,
+              "closureMaxDeg": 1.5107634736951704e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.18306723452662,
+                55.1079937614903
+              ],
+              "frameNumbers": [
+                118,
+                119
+              ],
+              "alpha": 0.9439266622066498,
+              "actualHTDegrees": 54.99999996168501,
+              "closureMaxDeg": 6.6049178535901624e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.23265237117725,
+                91.15717086088013
+              ],
+              "frameNumbers": [
+                136,
+                137
+              ],
+              "alpha": 0.39870670437812805,
+              "actualHTDegrees": 90.00000005285611,
+              "closureMaxDeg": 0.0
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.105646207250313,
+              "ST": 2.2605268387402657,
+              "GH": 3.114574655639806
+            },
+            "55-90": {
+              "HT": 35.193514938053646,
+              "ST": 16.550449481751873,
+              "GH": 21.286796848915028
+            },
+            "50-90": {
+              "HT": 40.28216145776594,
+              "ST": 18.810912256973733,
+              "GH": 24.32838995665754
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 181,
+          "rangeHTDegrees": [
+            8.446388557973483,
+            160.70222233440916
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "4fee9eada265432b4cd3b172a1f5a9a1e110f5afd1ec8d4ffe016a615a4a5678",
+            "S": "9e621a975987b52f9e4c1fc230586d744b4be3a822ae0a7246983211ca1c6767",
+            "T": "5f9bfecb1adfa8f89a85f715fa3ede3b655e8923685e5644ae85a898589debbb",
+            "endpts": "3c07bf02f51c8011cef3269b18d97f8e106c0be95b7c80769fd69b17fa3c0190",
+            "F_T_V": "cad4ac6bc529d4de0ec7f7b428ec2b40b99a81a448390fd589888963e1a9c871",
+            "landmarks": "3d42090b5d5411c91446822dedf483aaff3bbc32a3113794213fc81eaf7c7044"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.01758527793341,
+                51.89073818249509
+              ],
+              "frameNumbers": [
+                116,
+                117
+              ],
+              "alpha": 0.34199634194374084,
+              "actualHTDegrees": 50.00000000657005,
+              "closureMaxDeg": 8.108855192415677e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.767700377899324,
+                57.68793497809579
+              ],
+              "frameNumbers": [
+                118,
+                119
+              ],
+              "alpha": 0.07954266667366028,
+              "actualHTDegrees": 55.000000051933114,
+              "closureMaxDeg": 4.5677239046017444e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                87.44847285341932,
+                90.29877882623218
+              ],
+              "frameNumbers": [
+                129,
+                130
+              ],
+              "alpha": 0.8951211869716644,
+              "actualHTDegrees": 90.00000001352332,
+              "closureMaxDeg": 1.7779841184769035e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.005157748407871,
+              "ST": 2.1094483992868014,
+              "GH": 3.235371234531942
+            },
+            "55-90": {
+              "HT": 35.60370582517235,
+              "ST": 15.431760407618926,
+              "GH": 21.225224046789286
+            },
+            "50-90": {
+              "HT": 40.54917544187235,
+              "ST": 17.519247725498396,
+              "GH": 24.385948424144107
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 167,
+          "rangeHTDegrees": [
+            11.828701969373004,
+            152.43909532534997
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "c33979305ef803255db9c1016c537313b713eb52897e3aceb4b67c0b88d69333",
+            "S": "286a193055550693caeb48aa652193c16231f73806cec88a4aac8d7fa58392fc",
+            "T": "f24ff8c3ea3589511dc84d66568a89e22f668e136703ea87f5716e248563c5d1",
+            "endpts": "53fe5412b9f8aa15b63d5a304958a8c1b315635995ea3481d6ebd407f0b8806a",
+            "F_T_V": "cad4ac6bc529d4de0ec7f7b428ec2b40b99a81a448390fd589888963e1a9c871",
+            "landmarks": "3d42090b5d5411c91446822dedf483aaff3bbc32a3113794213fc81eaf7c7044"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.41512832358702,
+                50.83969211238086
+              ],
+              "frameNumbers": [
+                79,
+                80
+              ],
+              "alpha": 0.41093751788139343,
+              "actualHTDegrees": 50.00000000178372,
+              "closureMaxDeg": 9.272830673269393e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.93594453647876,
+                56.24747385085664
+              ],
+              "frameNumbers": [
+                83,
+                84
+              ],
+              "alpha": 0.04891064763069153,
+              "actualHTDegrees": 55.00000000895126,
+              "closureMaxDeg": 2.036548676935956e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.88085091554807,
+                91.31861703234969
+              ],
+              "frameNumbers": [
+                111,
+                112
+              ],
+              "alpha": 0.08287134766578674,
+              "actualHTDegrees": 90.00000001356652,
+              "closureMaxDeg": 1.9798793225066905e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.692666013849457,
+              "ST": 2.1158516459429437,
+              "GH": 3.6759316150488
+            },
+            "55-90": {
+              "HT": 35.33469975243728,
+              "ST": 17.13494914821132,
+              "GH": 21.068278621514807
+            },
+            "50-90": {
+              "HT": 40.68303767247014,
+              "ST": 19.19939636531513,
+              "GH": 23.759649838131747
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subjectIndex": 10,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 160,
+          "rangeHTDegrees": [
+            4.200782997584133,
+            144.35680087687211
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "24347ed94163096094f60dd90fe3a3721a2c7ad97c4490f6af791cf5a4abde8d",
+            "S": "c568004e065d6a9e34fe33f6fbb0d554f24cc6fc3d80045441603bc0b00a70a8",
+            "T": "b43751db27ff3299a3729a7be82d86d5efa7fab6b0aeb27f3465a9d7fef1f69f",
+            "endpts": "551d3288a5e630a5d192bd8a2ef105d8471e147b34c599d6f4ae48fda22e6d89",
+            "F_T_V": "cad4ac6bc529d4de0ec7f7b428ec2b40b99a81a448390fd589888963e1a9c871",
+            "landmarks": "8dcf810737eb4c8a4f5471bb095d3101bc9c1ca10562da946cf91d213dea0f5a"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.87591749848788,
+                51.543183590004375
+              ],
+              "frameNumbers": [
+                74,
+                75
+              ],
+              "alpha": 0.07441911101341248,
+              "actualHTDegrees": 49.99999999389536,
+              "closureMaxDeg": 0.0
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.8476373038305,
+                56.49998675662613
+              ],
+              "frameNumbers": [
+                77,
+                78
+              ],
+              "alpha": 0.09219881892204285,
+              "actualHTDegrees": 54.99999998958143,
+              "closureMaxDeg": 5.733826494216872e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.98214150707953,
+                90.45915266371739
+              ],
+              "frameNumbers": [
+                98,
+                99
+              ],
+              "alpha": 0.689222127199173,
+              "actualHTDegrees": 90.00000002182543,
+              "closureMaxDeg": 3.555968236953806e-15
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.02981823523649,
+              "ST": 2.1378715726701034,
+              "GH": 2.9908152492109368
+            },
+            "55-90": {
+              "HT": 35.44101295722238,
+              "ST": 11.244509099102167,
+              "GH": 25.037567610197364
+            },
+            "50-90": {
+              "HT": 40.40414606331224,
+              "ST": 13.340410000589909,
+              "GH": 27.936211391908586
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 132,
+          "rangeHTDegrees": [
+            7.002336870351142,
+            144.33263290005905
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "234198a0033e0013ecc319869afda7eddc5b63fe77523fa5501c2433593e3674",
+            "S": "e2ae1fcf1806a9136b8bd7362148f6a9bd0f11ae2ebe28b6c68d590647e6f44a",
+            "T": "d65f6f26d2f8b6c7e621146f7c421e6dc49066693ce4168bcdb38deae19f35b6",
+            "endpts": "c1f9fb9d3dc6156e71065301c46f3fdcd155336eb8b977d35a80425498eb7d6d",
+            "F_T_V": "cad4ac6bc529d4de0ec7f7b428ec2b40b99a81a448390fd589888963e1a9c871",
+            "landmarks": "8dcf810737eb4c8a4f5471bb095d3101bc9c1ca10562da946cf91d213dea0f5a"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.09864557820883,
+                51.20452802768014
+              ],
+              "frameNumbers": [
+                63,
+                64
+              ],
+              "alpha": 0.42810675501823425,
+              "actualHTDegrees": 50.00000002174575,
+              "closureMaxDeg": 1.7677311472653854e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.33739251405143,
+                55.4897582699388
+              ],
+              "frameNumbers": [
+                65,
+                66
+              ],
+              "alpha": 0.7724547684192657,
+              "actualHTDegrees": 54.99999994568544,
+              "closureMaxDeg": 7.244058042577455e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.26427853412298,
+                91.34917634147975
+              ],
+              "frameNumbers": [
+                81,
+                82
+              ],
+              "alpha": 0.3530523478984833,
+              "actualHTDegrees": 89.99999997257885,
+              "closureMaxDeg": 9.074688812336001e-15
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.013977064668297,
+              "ST": 2.1599058167356837,
+              "GH": 2.951724745749534
+            },
+            "55-90": {
+              "HT": 35.06166215155488,
+              "ST": 12.98562627228052,
+              "GH": 22.82479410772799
+            },
+            "50-90": {
+              "HT": 40.07173135481859,
+              "ST": 14.888876672830401,
+              "GH": 25.674622308048992
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 141,
+          "rangeHTDegrees": [
+            7.891294544025984,
+            142.77935613442784
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "1b8bd0d4a364ac9b53979ff484c19dc12d22257c7d0370b6806fbf54ecf02305",
+            "S": "1596317764648df52607f4eba064a0645cf12a380909bcf7bde45b6ee878a8c8",
+            "T": "2da4e32d651e62567861c095492d316a93a8c4559e2af1168ee3dc824a109e70",
+            "endpts": "4acee84704f028322ee5dead0c8279f5e21a43d40f8139073f89abe56df515a5",
+            "F_T_V": "cad4ac6bc529d4de0ec7f7b428ec2b40b99a81a448390fd589888963e1a9c871",
+            "landmarks": "8dcf810737eb4c8a4f5471bb095d3101bc9c1ca10562da946cf91d213dea0f5a"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.76786595583513,
+                50.38182120211576
+              ],
+              "frameNumbers": [
+                59,
+                60
+              ],
+              "alpha": 0.7634920179843903,
+              "actualHTDegrees": 50.00000002323568,
+              "closureMaxDeg": 1.4509919131478152e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.649505581357545,
+                55.26714544906364
+              ],
+              "frameNumbers": [
+                62,
+                63
+              ],
+              "alpha": 0.8349361717700958,
+              "actualHTDegrees": 54.99999997913003,
+              "closureMaxDeg": 1.777984118476903e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.95987379080958,
+                91.61415740494249
+              ],
+              "frameNumbers": [
+                84,
+                85
+              ],
+              "alpha": 0.02425655722618103,
+              "actualHTDegrees": 90.00000004139586,
+              "closureMaxDeg": 1.0213741153140264e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.114230729612821,
+              "ST": 1.5081815631440725,
+              "GH": 3.659920354097601
+            },
+            "55-90": {
+              "HT": 35.29645697140511,
+              "ST": 13.12296350327409,
+              "GH": 22.78958416616817
+            },
+            "50-90": {
+              "HT": 40.35109504944909,
+              "ST": 14.607065937886565,
+              "GH": 26.41925330040623
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subjectIndex": 11,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 133,
+          "rangeHTDegrees": [
+            16.71003142297917,
+            159.90624747417812
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "db7b85df1f3230482585659017ab3d06c0ff708b04f6bbeeccdb4b9c8615c088",
+            "S": "bcafc6896fe9ac7d34ccfadf0976bd0a1be3c595d779dd28cb88b980239e26cf",
+            "T": "445c6a0aaee543d84d298284e56f374321766107c92b4b2df3bd9de962e7e27b",
+            "endpts": "a881783156e873a9fe51f82b66d85e4f11c81753e5743597f606385632d8c07a",
+            "F_T_V": "1c99034f48637f4805a9ffc43a515a915d1df92ace7676d16bab7ac7728520d0",
+            "landmarks": "67363304a767ce1ee1aa95990ef764abc8b6953b87534c2516dd9a4ffb3ec29e"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.22516391423076,
+                51.10341219698721
+              ],
+              "frameNumbers": [
+                32,
+                33
+              ],
+              "alpha": 0.4126225411891937,
+              "actualHTDegrees": 49.9999999763972,
+              "closureMaxDeg": 1.6979515609425243e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.93126729726579,
+                56.84445572657792
+              ],
+              "frameNumbers": [
+                35,
+                36
+              ],
+              "alpha": 0.03593221306800842,
+              "actualHTDegrees": 55.00000003167825,
+              "closureMaxDeg": 1.1244958915987363e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.72186047672396,
+                90.70539321286643
+              ],
+              "frameNumbers": [
+                52,
+                53
+              ],
+              "alpha": 0.6443863809108734,
+              "actualHTDegrees": 90.0000000096509,
+              "closureMaxDeg": 2.569171670667633e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.069937510498477,
+              "ST": 1.8965280804016724,
+              "GH": 3.2826890531953543
+            },
+            "55-90": {
+              "HT": 35.58631288507718,
+              "ST": 13.079712937127763,
+              "GH": 23.960478026500244
+            },
+            "50-90": {
+              "HT": 40.646976778837534,
+              "ST": 14.940132005080724,
+              "GH": 27.227764109895833
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 119,
+          "rangeHTDegrees": [
+            7.503429094116605,
+            151.4904563697861
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "78d2be9ea5692a6450c705f6a3b5db1e68538155c2b6ba3e44f6790f0b88822c",
+            "S": "613c1d1109df4959d1b922dd1dddb14743e57d84b4306936c96bb88f59e637ae",
+            "T": "5a4ea4e43841f256ec24e70fe2df010052bed37b10210685bfa739ac26361002",
+            "endpts": "7e91ba3bc2052f5db9228ca26f8887ec19d3c0a111614554e5918db8d8b27847",
+            "F_T_V": "1c99034f48637f4805a9ffc43a515a915d1df92ace7676d16bab7ac7728520d0",
+            "landmarks": "67363304a767ce1ee1aa95990ef764abc8b6953b87534c2516dd9a4ffb3ec29e"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.420295511872546,
+                51.37989359549872
+              ],
+              "frameNumbers": [
+                38,
+                39
+              ],
+              "alpha": 0.2958039939403534,
+              "actualHTDegrees": 50.00000003696638,
+              "closureMaxDeg": 2.017835734869478e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.34566181826682,
+                55.32929375405248
+              ],
+              "frameNumbers": [
+                40,
+                41
+              ],
+              "alpha": 0.8340166509151459,
+              "actualHTDegrees": 55.000000008514625,
+              "closureMaxDeg": 2.2769306405580278e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.32959753008245,
+                91.19909531807139
+              ],
+              "frameNumbers": [
+                59,
+                60
+              ],
+              "alpha": 0.3585890829563141,
+              "actualHTDegrees": 90.00000003091573,
+              "closureMaxDeg": 1.6217710384831355e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.03594715551949,
+              "ST": 1.5975287145198327,
+              "GH": 3.5839566121372517
+            },
+            "55-90": {
+              "HT": 35.26431924068199,
+              "ST": 9.144478438427411,
+              "GH": 28.078374293865267
+            },
+            "50-90": {
+              "HT": 40.23930935021076,
+              "ST": 10.739335083933192,
+              "GH": 31.595615281704116
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 117,
+          "rangeHTDegrees": [
+            15.058578187666631,
+            153.07940009619756
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "bbcf7e68a75b09fe63d98986a33d17e8280a6c4d92623a750e34682decbe5712",
+            "S": "28fea4c8e45857b4d7909940d146b6988b6a4525ebc69b6fb8184ffaea06e149",
+            "T": "acabb971dffc4d6afdabfc3f9ea410594fc4d3f7125f01447fca5c7b6a0af89a",
+            "endpts": "cf846164b1ef77d649a6c6432797b98373e001b3065275fa099997605a70b5b1",
+            "F_T_V": "1c99034f48637f4805a9ffc43a515a915d1df92ace7676d16bab7ac7728520d0",
+            "landmarks": "67363304a767ce1ee1aa95990ef764abc8b6953b87534c2516dd9a4ffb3ec29e"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.72391539569103,
+                52.0589566974622
+              ],
+              "frameNumbers": [
+                26,
+                27
+              ],
+              "alpha": 0.11823567748069763,
+              "actualHTDegrees": 50.00000005496127,
+              "closureMaxDeg": 6.7469753495924175e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.434948195433506,
+                56.83244450315567
+              ],
+              "frameNumbers": [
+                28,
+                29
+              ],
+              "alpha": 0.2356835901737213,
+              "actualHTDegrees": 55.00000003944726,
+              "closureMaxDeg": 7.95138670365879e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.56441340120989,
+                90.87764918201074
+              ],
+              "frameNumbers": [
+                42,
+                43
+              ],
+              "alpha": 0.6205537617206573,
+              "actualHTDegrees": 90.00000005668508,
+              "closureMaxDeg": 1.474762535997776e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.024974019471074,
+              "ST": 1.8085587668078411,
+              "GH": 3.261456398716594
+            },
+            "55-90": {
+              "HT": 35.60123374755157,
+              "ST": 12.800293144705531,
+              "GH": 23.624311311001087
+            },
+            "50-90": {
+              "HT": 40.598791768061396,
+              "ST": 14.572442339179759,
+              "GH": 26.883933524053372
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subjectIndex": 12,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 121,
+          "rangeHTDegrees": [
+            17.13664566590272,
+            156.2660300025851
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "f94b7ab8472c869ef971b7b1e369031bdbe8ad763e38d6cbedfdb11ac09b18bc",
+            "S": "d88352c86c1894ca78d8eae22c63972318be468fd4c4766dc845b9329fa7eab4",
+            "T": "7a12bc032721baf7929cb9144c97453256e50bb48e213e405361b85a99b93d9e",
+            "endpts": "f6e471a63324afbe1f421895eb0df417acaed8a032db94509249c03f87c3c160",
+            "F_T_V": "a5d457e211c3d74af62c07ad64676c2a02dee62ee5362843f50c6f51eb625247",
+            "landmarks": "830761a6339b5f728f2cfdfc7a3b6ff8ba406d7da51176c69d898d0942831fa2"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.18699321644772,
+                50.062689807513486
+              ],
+              "frameNumbers": [
+                52,
+                53
+              ],
+              "alpha": 0.9665891230106354,
+              "actualHTDegrees": 49.999999980212245,
+              "closureMaxDeg": 7.287566289876363e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.92685500211044,
+                55.90098574644427
+              ],
+              "frameNumbers": [
+                55,
+                56
+              ],
+              "alpha": 0.5436457097530365,
+              "actualHTDegrees": 55.00000002465936,
+              "closureMaxDeg": 2.067360542951286e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.35702818877802,
+                91.36454113118891
+              ],
+              "frameNumbers": [
+                72,
+                73
+              ],
+              "alpha": 0.3203295171260834,
+              "actualHTDegrees": 90.00000002816769,
+              "closureMaxDeg": 1.8270895618406978e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.046985817763339,
+              "ST": 2.166255489678021,
+              "GH": 2.9509771246420184
+            },
+            "55-90": {
+              "HT": 35.07587501578523,
+              "ST": 10.246756754006814,
+              "GH": 25.8949008227582
+            },
+            "50-90": {
+              "HT": 40.02823588325951,
+              "ST": 12.396952362980008,
+              "GH": 28.777848289297598
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 159,
+          "rangeHTDegrees": [
+            11.69206134388185,
+            158.70386765537188
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "5bed4a485394c175c8a218c51b5e47d2fdb9a94e6b5c6643f0772c14e6f3d394",
+            "S": "8578ae028af11954ffff031d8e0b1d779acf5fe916743adda539d1c3e5b9151d",
+            "T": "01bcc6f23ece6b098546f9791f9d2867b08309a117147b1dd66e88916b1b7b39",
+            "endpts": "d04ab2f8f0f912d10afa14e255400d123a69714ba226af560c2fea952ffc7567",
+            "F_T_V": "a5d457e211c3d74af62c07ad64676c2a02dee62ee5362843f50c6f51eb625247",
+            "landmarks": "830761a6339b5f728f2cfdfc7a3b6ff8ba406d7da51176c69d898d0942831fa2"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.654266491954836,
+                50.36022188080376
+              ],
+              "frameNumbers": [
+                54,
+                55
+              ],
+              "alpha": 0.7888675034046173,
+              "actualHTDegrees": 50.00000002823204,
+              "closureMaxDeg": 1.3191875351210032e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.81926122218797,
+                55.5431984980418
+              ],
+              "frameNumbers": [
+                57,
+                58
+              ],
+              "alpha": 0.6849306523799896,
+              "actualHTDegrees": 54.99999996520865,
+              "closureMaxDeg": 1.0535587382347899e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.51791331417559,
+                90.02291587748954
+              ],
+              "frameNumbers": [
+                78,
+                79
+              ],
+              "alpha": 0.9847773611545563,
+              "actualHTDegrees": 89.99999998082966,
+              "closureMaxDeg": 2.6191341566358754e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.054662940358796,
+              "ST": 1.8351264582107338,
+              "GH": 3.6172895458482097
+            },
+            "55-90": {
+              "HT": 35.55061807984288,
+              "ST": 14.654151713266737,
+              "GH": 22.248518837352208
+            },
+            "50-90": {
+              "HT": 40.57229599232502,
+              "ST": 16.461540296979315,
+              "GH": 25.71303313667011
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 111,
+          "rangeHTDegrees": [
+            28.730559021701964,
+            155.45228249692894
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "bea26d606dc690a02dbc76ee980bda1f2115801802f8535afa54b641f6c17f30",
+            "S": "8b05da75460d3af78e8226fafe5473279683deb1887a8666947f06db497cbc7d",
+            "T": "fe735392d66598d16e162ef63c01da04c1bf07e27fb7976c30ce23f45c875333",
+            "endpts": "315cbd9868ae704b265276cf7c00fd20b05831aed73190e640a7f50cb922341c",
+            "F_T_V": "a5d457e211c3d74af62c07ad64676c2a02dee62ee5362843f50c6f51eb625247",
+            "landmarks": "830761a6339b5f728f2cfdfc7a3b6ff8ba406d7da51176c69d898d0942831fa2"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.20277542445938,
+                50.60347692562308
+              ],
+              "frameNumbers": [
+                23,
+                24
+              ],
+              "alpha": 0.5698545873165131,
+              "actualHTDegrees": 50.0000000124972,
+              "closureMaxDeg": 3.643783144938181e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.87725632281906,
+                56.34207569216493
+              ],
+              "frameNumbers": [
+                27,
+                28
+              ],
+              "alpha": 0.08393952250480652,
+              "actualHTDegrees": 54.99999999568049,
+              "closureMaxDeg": 5.788696897479999e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.62286523389629,
+                90.28211518496018
+              ],
+              "frameNumbers": [
+                49,
+                50
+              ],
+              "alpha": 0.8298676311969757,
+              "actualHTDegrees": 90.00000002004096,
+              "closureMaxDeg": 9.272830673269391e-15
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.483196568796969,
+              "ST": 2.065007218143165,
+              "GH": 3.567632583713935
+            },
+            "55-90": {
+              "HT": 36.9846456524277,
+              "ST": 12.224454786014771,
+              "GH": 26.53726349070723
+            },
+            "50-90": {
+              "HT": 42.3783964373739,
+              "ST": 14.255344871343317,
+              "GH": 29.97337384321515
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subjectIndex": 13,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 155,
+          "rangeHTDegrees": [
+            9.791905810925446,
+            151.95917857451172
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "e65b83b26157609d473f603bd1497b0e9635e6c0e33c9e317c34f68a64dd20e0",
+            "S": "37c7438006e54791c86596e3114ecfdb489a1c10ea1185523eb1e162c2712481",
+            "T": "6b5ac24cafeff3121d39f7e72e3afa805679e7212ae14f2e40bce2433863d8ef",
+            "endpts": "42169071568c9b66d374ad03d0a3db05c2e9dd05a15f6c0b22c5a16c7f0352e0",
+            "F_T_V": "4bf084260f2c608fbe0b6773603d9b53400914329cc6748bfa686a613b3e723b",
+            "landmarks": "eedbefe3fece469570e910a954a4b5a90e90e32c72a255d12c23c4a869942ff6"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.90336840819976,
+                51.215069347085866
+              ],
+              "frameNumbers": [
+                54,
+                55
+              ],
+              "alpha": 0.07368817925453186,
+              "actualHTDegrees": 50.00000000754666,
+              "closureMaxDeg": 1.5002646427200557e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.83569416178583,
+                55.17161078852162
+              ],
+              "frameNumbers": [
+                57,
+                58
+              ],
+              "alpha": 0.8715367019176483,
+              "actualHTDegrees": 55.00000001181113,
+              "closureMaxDeg": 5.950272958968205e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.9949734281168,
+                91.8681208071276
+              ],
+              "frameNumbers": [
+                80,
+                81
+              ],
+              "alpha": 0.0026815831661224365,
+              "actualHTDegrees": 90.00000005324469,
+              "closureMaxDeg": 2.2489917831974722e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.039483453038767,
+              "ST": 1.449057666238445,
+              "GH": 3.938602358892045
+            },
+            "55-90": {
+              "HT": 36.020464073757935,
+              "ST": 12.462948825704544,
+              "GH": 27.616579528812878
+            },
+            "50-90": {
+              "HT": 40.999271951457395,
+              "ST": 13.908307616347901,
+              "GH": 31.494730831542384
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 129,
+          "rangeHTDegrees": [
+            2.0985863848535673,
+            151.9775930056612
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "015bd20b8f46dea72643e37c710211c45825f592300302480c35830a276aa846",
+            "S": "96282ec1ef47a64646a04158ae2a9a084685e1b3f750d329b0c2c734dd81c004",
+            "T": "3f4c8e412292ed45f431267542fac7024f6e34678f416130ea3eec980f515f91",
+            "endpts": "ed2c6b6c98b53e5b77357a94797549fdcb6177689bd4aec9aca48f5305d37929",
+            "F_T_V": "4bf084260f2c608fbe0b6773603d9b53400914329cc6748bfa686a613b3e723b",
+            "landmarks": "eedbefe3fece469570e910a954a4b5a90e90e32c72a255d12c23c4a869942ff6"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.76301585591025,
+                50.386393213312715
+              ],
+              "frameNumbers": [
+                44,
+                45
+              ],
+              "alpha": 0.7619511187076569,
+              "actualHTDegrees": 50.00000002108394,
+              "closureMaxDeg": 6.746975349592416e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.65293941955396,
+                55.311069461406476
+              ],
+              "frameNumbers": [
+                47,
+                48
+              ],
+              "alpha": 0.8123879730701447,
+              "actualHTDegrees": 55.00000004196657,
+              "closureMaxDeg": 8.108855192415677e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.71883936763098,
+                91.57220778198953
+              ],
+              "frameNumbers": [
+                67,
+                68
+              ],
+              "alpha": 0.15167966485023499,
+              "actualHTDegrees": 90.00000001635063,
+              "closureMaxDeg": 1.3954627030997828e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.510867121825661,
+              "ST": 2.4217393221654753,
+              "GH": 3.2573238258332027
+            },
+            "55-90": {
+              "HT": 36.61555272090049,
+              "ST": 16.08600831902341,
+              "GH": 21.39542121536803
+            },
+            "50-90": {
+              "HT": 42.03294756927895,
+              "ST": 18.41308298511581,
+              "GH": 24.611853509108617
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 148,
+          "rangeHTDegrees": [
+            18.887474441967687,
+            154.34689005373903
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "2b3cc5c8a81a930902c71ad745706d55fa910cf2218edd54d640593d2c769a0a",
+            "S": "43eec2bfd5155a6cc2ba1ea6146e34a34d31b42ae5cdebe2914826fd50c05736",
+            "T": "792a3463d4e7659dd24818ec5165d837f85d98d374a1f9a0b84416dca643f434",
+            "endpts": "77560445fa331b0bcbca763323b30838c5b9a48f10ab23388beac7152528ede6",
+            "F_T_V": "4bf084260f2c608fbe0b6773603d9b53400914329cc6748bfa686a613b3e723b",
+            "landmarks": "eedbefe3fece469570e910a954a4b5a90e90e32c72a255d12c23c4a869942ff6"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.4545701051064,
+                50.7325979666285
+              ],
+              "frameNumbers": [
+                30,
+                31
+              ],
+              "alpha": 0.4267953932285309,
+              "actualHTDegrees": 49.99999998759917,
+              "closureMaxDeg": 1.1384653202790139e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.63399574943771,
+                55.95481193444648
+              ],
+              "frameNumbers": [
+                34,
+                35
+              ],
+              "alpha": 0.2770504653453827,
+              "actualHTDegrees": 54.99999999429567,
+              "closureMaxDeg": 1.987846675914698e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.26914401316192,
+                90.70109314706069
+              ],
+              "frameNumbers": [
+                58,
+                59
+              ],
+              "alpha": 0.5104091465473175,
+              "actualHTDegrees": 89.99999998877725,
+              "closureMaxDeg": 1.5922639465540834e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.101983578255891,
+              "ST": 1.8309029872447975,
+              "GH": 3.5613713083775145
+            },
+            "55-90": {
+              "HT": 35.808900296291974,
+              "ST": 12.819603052588137,
+              "GH": 25.27400987956807
+            },
+            "50-90": {
+              "HT": 40.9102535449927,
+              "ST": 14.647478653852932,
+              "GH": 28.83067653589421
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subjectIndex": 14,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 88,
+          "rangeHTDegrees": [
+            18.031748531396723,
+            161.49113794050496
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "362b79f0d9072ef86182cd709f6aed728fc39ff1cb74433222572f78c4e8d6fa",
+            "S": "5d7a296152fe09d89db78be9be7158ad1af504e05ecb8d50d38eca7ba3b8421a",
+            "T": "0fa39e8b08693e608e151afab05be03d3270f12099d7622cb0a540f70ffcb2b7",
+            "endpts": "2f687310dc76d2f026ad2053ac4d9c2a29c7cb892ec3447a370af4b208b42d3a",
+            "F_T_V": "06f3a31bb2b4d86b9d2b77a6813c0ccaa7c794245a0ab82ff0045ac482f1e34f",
+            "landmarks": "d96c14eb7d036992570d120f4371ce3b992f2dc2a8611ceec2a911e58b1c6552"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.42792708987801,
+                51.75121904185893
+              ],
+              "frameNumbers": [
+                20,
+                21
+              ],
+              "alpha": 0.246189683675766,
+              "actualHTDegrees": 49.99999993171614,
+              "closureMaxDeg": 1.9215394218827556e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.09808318346035,
+                56.449475734457195
+              ],
+              "frameNumbers": [
+                22,
+                23
+              ],
+              "alpha": 0.38344427943229675,
+              "actualHTDegrees": 54.99999996577528,
+              "closureMaxDeg": 1.94118088040833e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.8015801468703,
+                91.2967489573815
+              ],
+              "frameNumbers": [
+                36,
+                37
+              ],
+              "alpha": 0.4803789556026459,
+              "actualHTDegrees": 90.00000001716272,
+              "closureMaxDeg": 1.4575132579752722e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.331576741524169,
+              "ST": 1.9282895835337917,
+              "GH": 3.522139133324808
+            },
+            "55-90": {
+              "HT": 35.7902027893744,
+              "ST": 11.516058243542686,
+              "GH": 26.1079305902775
+            },
+            "50-90": {
+              "HT": 41.00483754797353,
+              "ST": 13.41529477665375,
+              "GH": 29.436262947207023
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 88,
+          "rangeHTDegrees": [
+            33.01657757296168,
+            165.22494115122268
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "7cb168b4e54302e584d9b9991d4c09f06392286f8e1502642dca72b370dfdbc2",
+            "S": "370f4663e512fe5f8dc8b52d0d17485a76657811d454acf3eb2e7a4616c23b77",
+            "T": "90ffc711d6bb44213065710a9787e71780a70561fd14c11a94b0aa90dfa8be03",
+            "endpts": "d4f3ecf142c15cb73054717f317268a94cf569a9b9f61e9c5019aa499ac31c0e",
+            "F_T_V": "06f3a31bb2b4d86b9d2b77a6813c0ccaa7c794245a0ab82ff0045ac482f1e34f",
+            "landmarks": "d96c14eb7d036992570d120f4371ce3b992f2dc2a8611ceec2a911e58b1c6552"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.550405685677575,
+                51.218202898003305
+              ],
+              "frameNumbers": [
+                19,
+                20
+              ],
+              "alpha": 0.26980260014533997,
+              "actualHTDegrees": 49.99999998170132,
+              "closureMaxDeg": 1.785081887690461e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.828590233345906,
+                56.793011387029004
+              ],
+              "frameNumbers": [
+                22,
+                23
+              ],
+              "alpha": 0.08733323216438293,
+              "actualHTDegrees": 55.00000005739596,
+              "closureMaxDeg": 5.028898508068018e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                87.58642972608378,
+                90.21361071330465
+              ],
+              "frameNumbers": [
+                36,
+                37
+              ],
+              "alpha": 0.9187472760677338,
+              "actualHTDegrees": 89.99999995054996,
+              "closureMaxDeg": 9.803127907811118e-15
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.128620117765799,
+              "ST": 3.111172792030445,
+              "GH": 2.4148313594445168
+            },
+            "55-90": {
+              "HT": 36.16572183244961,
+              "ST": 17.946256263608223,
+              "GH": 19.78666102709098
+            },
+            "50-90": {
+              "HT": 41.26952958791283,
+              "ST": 21.04976365828837,
+              "GH": 22.01509674397045
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 90,
+          "rangeHTDegrees": [
+            6.312886274447929,
+            162.09163100741918
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "8e665c3b008cbbe6fa3388b3583e69af019e25a61b97f70bbb855f04e299eed5",
+            "S": "96bcb30889e1d8070b309b1b3ef1438473c26128de270d52e189c963046ac981",
+            "T": "472d79e97e597047a4a628f5ce8e7071ddeeb14a7d22bc346e367e58696f0635",
+            "endpts": "ce165c9dce5385d0ad7847422a9518a03198db3fd3be5a364cc97752e8725fd7",
+            "F_T_V": "06f3a31bb2b4d86b9d2b77a6813c0ccaa7c794245a0ab82ff0045ac482f1e34f",
+            "landmarks": "d96c14eb7d036992570d120f4371ce3b992f2dc2a8611ceec2a911e58b1c6552"
+          },
+          "bins": {
+            "50": {
+              "n": 0,
+              "qualified": false,
+              "reason": "no consecutive measured ascending bracket <=3 degrees"
+            },
+            "55": {
+              "n": 0,
+              "qualified": false,
+              "reason": "no consecutive measured ascending bracket <=3 degrees"
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                87.3566031679116,
+                90.07472892555245
+              ],
+              "frameNumbers": [
+                44,
+                45
+              ],
+              "alpha": 0.972506195306778,
+              "actualHTDegrees": 89.999999965243,
+              "closureMaxDeg": 9.031039262418649e-15
+            }
+          },
+          "pairs": {}
+        }
+      ]
+    },
+    {
+      "subjectIndex": 15,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 95,
+          "rangeHTDegrees": [
+            17.436623893335227,
+            132.77569263729623
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "72bfe21b683b92bcedec164eaf5547db1300935098849fe6c39021cad6e12fd8",
+            "S": "4d7ed103a9a7b591b0198492519e45d5bab9e4dff9a1630d76c4ad44663e881e",
+            "T": "f22023ab631ac27007fb7e4131a5738efd13e38b2375d4d0eddddff8fb8a5493",
+            "endpts": "7f9fb0de301d61f82e8a61ba89a31d226ee5bed46b2ec9574f7af5b6b81553ef",
+            "F_T_V": "de7422f1f305c82d173b80cb6d16202552dbbe73f5051602850b8bcfa7315c2e",
+            "landmarks": "187d895fe242898c51fba230490c6190b29875a31467d45d1c791f45f1d7803d"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.724946511726976,
+                50.694887542556565
+              ],
+              "frameNumbers": [
+                26,
+                27
+              ],
+              "alpha": 0.6474242508411407,
+              "actualHTDegrees": 49.9999999775879,
+              "closureMaxDeg": 6.746975349592415e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.64285383629814,
+                56.596313927051476
+              ],
+              "frameNumbers": [
+                29,
+                30
+              ],
+              "alpha": 0.18293032050132751,
+              "actualHTDegrees": 55.00000005566785,
+              "closureMaxDeg": 1.1017764609091714e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.52423862853949,
+                90.10038548082186
+              ],
+              "frameNumbers": [
+                48,
+                49
+              ],
+              "alpha": 0.9362383782863617,
+              "actualHTDegrees": 90.00000003915004,
+              "closureMaxDeg": 1.9346558841970867e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.147287335994387,
+              "ST": 1.4783063160792254,
+              "GH": 3.9550714823861353
+            },
+            "55-90": {
+              "HT": 38.007561003759754,
+              "ST": 17.20597684532625,
+              "GH": 25.200297258479107
+            },
+            "50-90": {
+              "HT": 43.03699993270243,
+              "ST": 18.67729172809166,
+              "GH": 29.05381060739644
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 111,
+          "rangeHTDegrees": [
+            13.560811589478524,
+            148.67588151491114
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "9fd22f4eed87bb70db50a66e6c8d934f8f265bd2f688700bd4bc6e525c285222",
+            "S": "68f39dc62c6297e76cc98763070b57904441a09bfb86405ad133bf3a041757a1",
+            "T": "f388c2458e4baba66e942395a41e399a7ba1e3531814476b98021c8e7b04a5be",
+            "endpts": "842bd12cee03a0053dced262b2d76a7450fc79e7c89ba4a6dde44abf0f1b9039",
+            "F_T_V": "de7422f1f305c82d173b80cb6d16202552dbbe73f5051602850b8bcfa7315c2e",
+            "landmarks": "187d895fe242898c51fba230490c6190b29875a31467d45d1c791f45f1d7803d"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.68088664798218,
+                50.11625655751789
+              ],
+              "frameNumbers": [
+                46,
+                47
+              ],
+              "alpha": 0.9189936816692352,
+              "actualHTDegrees": 50.000000018645565,
+              "closureMaxDeg": 1.8630694627577867e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.49967731417675,
+                56.01101167774156
+              ],
+              "frameNumbers": [
+                50,
+                51
+              ],
+              "alpha": 0.331034392118454,
+              "actualHTDegrees": 55.00000002436968,
+              "closureMaxDeg": 1.0367339864637751e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.53079411776373,
+                91.88755429245246
+              ],
+              "frameNumbers": [
+                68,
+                69
+              ],
+              "alpha": 0.1990269124507904,
+              "actualHTDegrees": 89.99999995107494,
+              "closureMaxDeg": 2.3761212849185917e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.087511063025253,
+              "ST": 2.326842244661501,
+              "GH": 2.9945585426466614
+            },
+            "55-90": {
+              "HT": 35.06362404873875,
+              "ST": 13.814358292570207,
+              "GH": 21.626656971539905
+            },
+            "50-90": {
+              "HT": 40.08685252301958,
+              "ST": 16.140277927643034,
+              "GH": 24.49286133884485
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 139,
+          "rangeHTDegrees": [
+            17.133772882816608,
+            136.4027342414316
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "5a0f0435bcb159e3db9c79e090da34f0e27a5d693e463882cafc18786cb3144e",
+            "S": "fcb2aec4207ef48fd5a0854373a7c05defc6eec3fb28454e92249e6c0c33c437",
+            "T": "7e7728e4ce9f9e40226e1afabb61ed0481d0812f5558a82e9b0a1766c4876eaf",
+            "endpts": "3ffb45e678f2bdefdc63cce79fbc7e0bc9941fc04cee2ce1aa5c464065bc4b70",
+            "F_T_V": "de7422f1f305c82d173b80cb6d16202552dbbe73f5051602850b8bcfa7315c2e",
+            "landmarks": "187d895fe242898c51fba230490c6190b29875a31467d45d1c791f45f1d7803d"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.47763103495045,
+                50.84789041489643
+              ],
+              "frameNumbers": [
+                53,
+                54
+              ],
+              "alpha": 0.3812691271305084,
+              "actualHTDegrees": 50.000000004084235,
+              "closureMaxDeg": 9.738420085757378e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.89774763012429,
+                56.26177310110413
+              ],
+              "frameNumbers": [
+                57,
+                58
+              ],
+              "alpha": 0.07494434714317322,
+              "actualHTDegrees": 54.99999996207226,
+              "closureMaxDeg": 6.746975349592416e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.14330131634978,
+                90.40873315795352
+              ],
+              "frameNumbers": [
+                84,
+                85
+              ],
+              "alpha": 0.6769995987415314,
+              "actualHTDegrees": 89.99999998700612,
+              "closureMaxDeg": 1.5662415394285533e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.394842524846936,
+              "ST": 1.782201329852007,
+              "GH": 3.801827590052311
+            },
+            "55-90": {
+              "HT": 37.446936725608566,
+              "ST": 13.196956695714068,
+              "GH": 25.451486543560215
+            },
+            "50-90": {
+              "HT": 42.82186806044997,
+              "ST": 14.93739261862156,
+              "GH": 29.241151259762297
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subjectIndex": 16,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 249,
+          "rangeHTDegrees": [
+            10.234428048048725,
+            142.597073421578
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "026f625c40e6d88bc8daf1689ff7d3fee6d77feb1e57e5576d0036712ebf2575",
+            "S": "2b3da31e43c6273188f5c4f00754bddcb9a263d32736a7e1a9b70e57b1883cba",
+            "T": "7883b5340584fcf285bcbc0c06f4ef8a31b53ac1ebadac3e7089e1464d7788b1",
+            "endpts": "de70c54914bcbf700ea5aa17705bfc14fb0b53f87896a8ebf3a382ceca83e02f",
+            "F_T_V": "fc18af8a60717da45c9715ab9e994316d97a9749ad1bdaa51980ab40fd40604c",
+            "landmarks": "32cdde88b527efe6b050a76da277aa144cc7096f4005c3f5e96a3ee8d1e344d7"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.12275432429612,
+                50.14297829348576
+              ],
+              "frameNumbers": [
+                84,
+                85
+              ],
+              "alpha": 0.8599103391170502,
+              "actualHTDegrees": 49.9999999918381,
+              "closureMaxDeg": 7.287566289876361e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.19999891784341,
+                55.168813314498905
+              ],
+              "frameNumbers": [
+                89,
+                90
+              ],
+              "alpha": 0.825807124376297,
+              "actualHTDegrees": 54.99999998882598,
+              "closureMaxDeg": 2.760173606241133e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.6097886587455,
+                90.41059179011211
+              ],
+              "frameNumbers": [
+                130,
+                131
+              ],
+              "alpha": 0.48727527260780334,
+              "actualHTDegrees": 89.99999999772443,
+              "closureMaxDeg": 1.8883497157113857e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.651606894379214,
+              "ST": 2.4706461288626325,
+              "GH": 3.4377327601836454
+            },
+            "55-90": {
+              "HT": 35.63400608925031,
+              "ST": 15.490485785433615,
+              "GH": 22.96500899355023
+            },
+            "50-90": {
+              "HT": 41.06233195487806,
+              "ST": 17.94978516484201,
+              "GH": 25.961246761657755
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 166,
+          "rangeHTDegrees": [
+            11.43900256525536,
+            146.21356910913724
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "bfcc176723201adebd0c66c40eb2718a402c97a9843c11f3c958c9e9c2389a33",
+            "S": "fe0deab29b25a5d02c518179381dc14ae6abaec324a696863492d6055cc2fa2d",
+            "T": "236fd2ec6a37d40106def2605249158a622471be19b168b818fa3cfe257786d8",
+            "endpts": "ae70c50916bde6ac47c1be21239667ce690ed01cd5909b9d35e44011e4f58a49",
+            "F_T_V": "fc18af8a60717da45c9715ab9e994316d97a9749ad1bdaa51980ab40fd40604c",
+            "landmarks": "32cdde88b527efe6b050a76da277aa144cc7096f4005c3f5e96a3ee8d1e344d7"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.6399699956765,
+                50.01917437061668
+              ],
+              "frameNumbers": [
+                37,
+                38
+              ],
+              "alpha": 0.9860913455486298,
+              "actualHTDegrees": 49.999999972035255,
+              "closureMaxDeg": 1.2747042590875074e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.9680154538374,
+                55.26797971940738
+              ],
+              "frameNumbers": [
+                41,
+                42
+              ],
+              "alpha": 0.7937707006931305,
+              "actualHTDegrees": 54.99999998573405,
+              "closureMaxDeg": 1.6545763920507192e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.89503557427533,
+                91.00866118722499
+              ],
+              "frameNumbers": [
+                70,
+                71
+              ],
+              "alpha": 0.09422686696052551,
+              "actualHTDegrees": 90.00000000755432,
+              "closureMaxDeg": 9.541664044390549e-15
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.455125739287339,
+              "ST": 1.9770860046559704,
+              "GH": 3.489361267073959
+            },
+            "55-90": {
+              "HT": 38.07133302443284,
+              "ST": 12.376860983979016,
+              "GH": 25.898029533679658
+            },
+            "50-90": {
+              "HT": 43.34159805820215,
+              "ST": 14.350673472449184,
+              "GH": 29.158187257881625
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 149,
+          "rangeHTDegrees": [
+            22.25088129524688,
+            142.38695735703482
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "f87df65c268750ecd3987bd4ec232056379cbb44dd3a4c950bad80b1bde7815f",
+            "S": "c63f9590c85153853646bf7b60325abebb2e7ba00eced6f8778bbe26374ec7e8",
+            "T": "d4912e618c358daebb1f3597e72600e5a5ab9db0275e5e7bb79087b19d2128e0",
+            "endpts": "da47fae19c7f2e2c940dba294db94130200dde94f9861bff79b7906759439112",
+            "F_T_V": "fc18af8a60717da45c9715ab9e994316d97a9749ad1bdaa51980ab40fd40604c",
+            "landmarks": "32cdde88b527efe6b050a76da277aa144cc7096f4005c3f5e96a3ee8d1e344d7"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.70768841253021,
+                50.052883027718785
+              ],
+              "frameNumbers": [
+                22,
+                23
+              ],
+              "alpha": 0.9606893956661224,
+              "actualHTDegrees": 50.00000001058003,
+              "closureMaxDeg": 1.3423485723041433e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.06504021625726,
+                55.38527284182859
+              ],
+              "frameNumbers": [
+                26,
+                27
+              ],
+              "alpha": 0.7081829607486725,
+              "actualHTDegrees": 54.999999989735784,
+              "closureMaxDeg": 1.5170278964491175e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.35172506342352,
+                90.1766312581069
+              ],
+              "frameNumbers": [
+                59,
+                60
+              ],
+              "alpha": 0.7859213054180145,
+              "actualHTDegrees": 90.0000000035896,
+              "closureMaxDeg": 2.7693208512194966e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.059618647745309,
+              "ST": 2.1163290620690773,
+              "GH": 3.023613591814812
+            },
+            "55-90": {
+              "HT": 35.07468608399793,
+              "ST": 13.3210665171144,
+              "GH": 22.90054395318355
+            },
+            "50-90": {
+              "HT": 40.04040058919202,
+              "ST": 15.436913652263362,
+              "GH": 25.73927705875011
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subjectIndex": 17,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 210,
+          "rangeHTDegrees": [
+            4.770272293185074,
+            160.79065203008687
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "09cf03e2b491400278ed39b639ab50115b0515f56f8c4ac54438a2d179a4754b",
+            "S": "a58f6a33e8cda15e3247d074e04480fa8e4188484ea07f1deea3528f383a31cc",
+            "T": "c853b0e7e27cd5b488cc744589ed9c5973dc386c3157e36e18535d3b2534e670",
+            "endpts": "1663573af0eaf46bbe9f8ac807c6b1609151a36e89d7cc383f23ff3ae507d865",
+            "F_T_V": "f68ca88fd07a3736257060acad7315c44595bc13e35e416589dc697df97024ce",
+            "landmarks": "3789386e063bd838974d5a03ceaffc21b2ce339521155484100c29d0a8b2ff2c"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.410955078149094,
+                51.5255889736367
+              ],
+              "frameNumbers": [
+                115,
+                116
+              ],
+              "alpha": 0.27856364846229553,
+              "actualHTDegrees": 50.00000004273322,
+              "closureMaxDeg": 7.501323213600279e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.650176577997044,
+                55.76841423457318
+              ],
+              "frameNumbers": [
+                117,
+                118
+              ],
+              "alpha": 0.6372446715831757,
+              "actualHTDegrees": 55.00000005810685,
+              "closureMaxDeg": 1.0213741153140263e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.78885575449988,
+                91.82515980973014
+              ],
+              "frameNumbers": [
+                134,
+                135
+              ],
+              "alpha": 0.10364052653312683,
+              "actualHTDegrees": 89.99999996071378,
+              "closureMaxDeg": 2.0178357348694776e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.0014283406590065,
+              "ST": 1.647354355656049,
+              "GH": 3.732751135611025
+            },
+            "55-90": {
+              "HT": 35.058140086524475,
+              "ST": 9.778527081066843,
+              "GH": 26.877066292738643
+            },
+            "50-90": {
+              "HT": 40.04530088919111,
+              "ST": 11.425191650781068,
+              "GH": 30.55858828027819
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 194,
+          "rangeHTDegrees": [
+            4.149383601519147,
+            164.63678120499742
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "fda92ea737745915afe6417d1399b4412f498bda4a481ad490bcf757dd8863ba",
+            "S": "a5b0cdefb40cf9437bb0019c76c6323f9c604c5c949a2b855659dae75a001d12",
+            "T": "4017ec1df77f02c8d8add1b09d41d41ce2f0bc400c76aa00aa576a13ddba283f",
+            "endpts": "629c091f5cb73c8475255d131684bd2b1f0b80a725bd66d1aba6039f465e6b41",
+            "F_T_V": "f68ca88fd07a3736257060acad7315c44595bc13e35e416589dc697df97024ce",
+            "landmarks": "3789386e063bd838974d5a03ceaffc21b2ce339521155484100c29d0a8b2ff2c"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.158757178791575,
+                50.898751181723405
+              ],
+              "frameNumbers": [
+                79,
+                80
+              ],
+              "alpha": 0.4834573566913605,
+              "actualHTDegrees": 49.999999999858275,
+              "closureMaxDeg": 9.574737502465886e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.36817862258702,
+                56.11058908413261
+              ],
+              "frameNumbers": [
+                82,
+                83
+              ],
+              "alpha": 0.3625932037830353,
+              "actualHTDegrees": 55.00000003645727,
+              "closureMaxDeg": 1.6392203624658515e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.03130567510357,
+                90.58455872442808
+              ],
+              "frameNumbers": [
+                104,
+                105
+              ],
+              "alpha": 0.6238432228565216,
+              "actualHTDegrees": 89.99999998601228,
+              "closureMaxDeg": 1.8270895618406978e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.245273254666806,
+              "ST": 1.5381213170007677,
+              "GH": 3.7276060377130196
+            },
+            "55-90": {
+              "HT": 36.92248338522024,
+              "ST": 11.2655598988988,
+              "GH": 25.907000689905736
+            },
+            "50-90": {
+              "HT": 41.99546936166744,
+              "ST": 12.80182199033815,
+              "GH": 29.39510794606935
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 151,
+          "rangeHTDegrees": [
+            4.575331817110956,
+            156.10826987049342
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "7bd72a77b5fa7580b3dc94cb703f82bf1e80fa42dc9770db177de3d47c550e1f",
+            "S": "9770da18c2c0a9f5d1a226907408b6ba20344bdb6b5d601c32f3e2173f98cdcb",
+            "T": "d593cac87883f1975a603cc3440ee6c900fc1586e2f59e8fd1bd2e7174845c7f",
+            "endpts": "b53ff95ba83926581c37eef70fba78bee2a687a71b0fafddde4818a628f763c1",
+            "F_T_V": "f68ca88fd07a3736257060acad7315c44595bc13e35e416589dc697df97024ce",
+            "landmarks": "3789386e063bd838974d5a03ceaffc21b2ce339521155484100c29d0a8b2ff2c"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.64279368748779,
+                50.63153197675168
+              ],
+              "frameNumbers": [
+                73,
+                74
+              ],
+              "alpha": 0.6823969781398773,
+              "actualHTDegrees": 50.000000050703335,
+              "closureMaxDeg": 6.60491785359016e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.719664824289936,
+                56.76601947147318
+              ],
+              "frameNumbers": [
+                76,
+                77
+              ],
+              "alpha": 0.13696512579917908,
+              "actualHTDegrees": 55.00000001266467,
+              "closureMaxDeg": 1.644995672297047e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.61589918073386,
+                90.7057164100043
+              ],
+              "frameNumbers": [
+                92,
+                93
+              ],
+              "alpha": 0.66236612200737,
+              "actualHTDegrees": 90.00000001229995,
+              "closureMaxDeg": 1.8357201699177337e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.125053062277702,
+              "ST": 1.6996224930992283,
+              "GH": 3.5246867204137295
+            },
+            "55-90": {
+              "HT": 35.23033397417772,
+              "ST": 9.645599798740065,
+              "GH": 26.843399723851388
+            },
+            "50-90": {
+              "HT": 40.118430034167275,
+              "ST": 11.338814716381584,
+              "GH": 30.099403162031404
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subjectIndex": 18,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 139,
+          "rangeHTDegrees": [
+            19.012798972660065,
+            156.28027129667478
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "85e3adab93b1537b65c2131d431d6307a30df20b4d7e8bfed5ad0e3d1a09fed2",
+            "S": "31935f3bbb1314f3c4a8e2ad28b7cc812b971cfef8b9c86df0b6b64a5e09d008",
+            "T": "5b69e6584fd2e972aec99909782c84f9ca451aa287b0ca173394d76869b05f4a",
+            "endpts": "63a46608b2681f940859b2170ab7660f383f91106d33671e716dd68c4e6a296a",
+            "F_T_V": "8510ab0a2606876e845ff9638ba2d1f5dc4fe6468b589139e433285dc710bfdd",
+            "landmarks": "ce4957f4c5a23d3b11905aff1423c40908932283ecf22455f59a6188c6da27a6"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.750457587793115,
+                51.522478106175726
+              ],
+              "frameNumbers": [
+                47,
+                48
+              ],
+              "alpha": 0.14112970232963562,
+              "actualHTDegrees": 49.9999999776538,
+              "closureMaxDeg": 1.2747042590875071e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.32036587867663,
+                55.137559364964616
+              ],
+              "frameNumbers": [
+                49,
+                50
+              ],
+              "alpha": 0.9244160354137421,
+              "actualHTDegrees": 54.999999948226865,
+              "closureMaxDeg": 1.2215152033693544e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.20056928505541,
+                90.79155171325971
+              ],
+              "frameNumbers": [
+                69,
+                70
+              ],
+              "alpha": 0.5024751722812653,
+              "actualHTDegrees": 90.00000000597888,
+              "closureMaxDeg": 1.3493950699184832e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.414965386127994,
+              "ST": 1.6087601089699661,
+              "GH": 3.9381390125365106
+            },
+            "55-90": {
+              "HT": 35.275121898848134,
+              "ST": 9.630277033887232,
+              "GH": 26.94354748271133
+            },
+            "50-90": {
+              "HT": 40.55236275727399,
+              "ST": 11.224664185130754,
+              "GH": 30.652919875948097
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 121,
+          "rangeHTDegrees": [
+            3.967720478691385,
+            147.4363361761366
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "52361355f36e83323896c95b84eddf27015e632b2f82b8ef5ca28399f95dc71e",
+            "S": "e3163434e0e9fbc9711f0f4f242e9a59ba7df1f0fa870869a5d3ca0a0f67f353",
+            "T": "3a0b7c0ec3ccc5ba36a6544c6e74762e669fbba5bf9a99d059771cd4b01ebe59",
+            "endpts": "3d7b6f05ab32e846c95f867689c78429e906b8166152ae1328a1c5648be3b603",
+            "F_T_V": "8510ab0a2606876e845ff9638ba2d1f5dc4fe6468b589139e433285dc710bfdd",
+            "landmarks": "ce4957f4c5a23d3b11905aff1423c40908932283ecf22455f59a6188c6da27a6"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                47.806142767116185,
+                50.32051528429401
+              ],
+              "frameNumbers": [
+                51,
+                52
+              ],
+              "alpha": 0.8725152313709259,
+              "actualHTDegrees": 49.99999997929287,
+              "closureMaxDeg": 2.1276460740913468e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                52.89109622967387,
+                55.4534647622021
+              ],
+              "frameNumbers": [
+                53,
+                54
+              ],
+              "alpha": 0.8230251967906952,
+              "actualHTDegrees": 55.000000064056195,
+              "closureMaxDeg": 3.895368034302952e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.13965854823802,
+                90.40089289191563
+              ],
+              "frameNumbers": [
+                67,
+                68
+              ],
+              "alpha": 0.8225865066051483,
+              "actualHTDegrees": 89.99999993958677,
+              "closureMaxDeg": 4.770832022195274e-15
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.051073897781944,
+              "ST": 1.8100168746034782,
+              "GH": 3.279778747303239
+            },
+            "55-90": {
+              "HT": 35.7214907850006,
+              "ST": 13.395062892485386,
+              "GH": 22.469645560537835
+            },
+            "50-90": {
+              "HT": 40.75967252743639,
+              "ST": 15.194979368107335,
+              "GH": 25.738410463176976
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 129,
+          "rangeHTDegrees": [
+            1.160454736984131,
+            149.757785016017
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "0ba874bda0e996b290f179d9a0a4e48b167c1b046bb2d3133509001293759e69",
+            "S": "5abfbd56f8de83654326e00993cc20e3619e99449e56637481038adeb0404714",
+            "T": "7ec5a74abe42dcd4659733b5ff811e6ac9bef68aaf48255907615f65d1e5d889",
+            "endpts": "5c9707191439a7fe892fc69fb473dcef542ee82b84251eaa200c1ed6debe3840",
+            "F_T_V": "8510ab0a2606876e845ff9638ba2d1f5dc4fe6468b589139e433285dc710bfdd",
+            "landmarks": "ce4957f4c5a23d3b11905aff1423c40908932283ecf22455f59a6188c6da27a6"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.67922332860956,
+                50.83668947363407
+              ],
+              "frameNumbers": [
+                47,
+                48
+              ],
+              "alpha": 0.6121943891048431,
+              "actualHTDegrees": 49.99999994191012,
+              "closureMaxDeg": 1.018274338467978e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                52.971257239449244,
+                55.11898547173073
+              ],
+              "frameNumbers": [
+                49,
+                50
+              ],
+              "alpha": 0.9446065723896027,
+              "actualHTDegrees": 54.999999967201994,
+              "closureMaxDeg": 1.9798793225066908e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.41357939238647,
+                90.20539164710793
+              ],
+              "frameNumbers": [
+                67,
+                68
+              ],
+              "alpha": 0.8854022324085236,
+              "actualHTDegrees": 90.0000000057701,
+              "closureMaxDeg": 2.1630110350673235e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.113440711218935,
+              "ST": 1.7647957980190336,
+              "GH": 3.555631745744898
+            },
+            "55-90": {
+              "HT": 35.095397496128065,
+              "ST": 11.152738190990828,
+              "GH": 25.657836731722266
+            },
+            "50-90": {
+              "HT": 40.11187574595907,
+              "ST": 12.917401992562166,
+              "GH": 29.024275675890873
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subjectIndex": 19,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 108,
+          "rangeHTDegrees": [
+            18.68888052788847,
+            139.1244732621118
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "506ad2a96d78e90d5de33a5fb3fd14fc3bbc8e97710a8a234561a019487847d3",
+            "S": "531b73cea7f537a3fb8e6ff713c5e04086366fb19efc10a5b213a5e10c3ee59a",
+            "T": "57e6ff9bbcdf7a60648f0c3c8520feab6c63c4382dce07a864ce66185164af37",
+            "endpts": "504807d53629e2b1f93468304aba94ab0be7847c0ca739fac27b3e19cec10def",
+            "F_T_V": "58de0cfc701bdc93953b48c3c1cc19f8955c24ade51262d9ba57aac199fd10cf",
+            "landmarks": "2d3a5c58de9f636b756fba9fef4c6177d993d4cb26e16760a96b1ce7d4f31130"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.56072458632687,
+                50.134733311338266
+              ],
+              "frameNumbers": [
+                38,
+                39
+              ],
+              "alpha": 0.914291113615036,
+              "actualHTDegrees": 49.99999997397064,
+              "closureMaxDeg": 6.746975349592416e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.89131110412058,
+                56.50500180764957
+              ],
+              "frameNumbers": [
+                42,
+                43
+              ],
+              "alpha": 0.0672626793384552,
+              "actualHTDegrees": 54.999999958908994,
+              "closureMaxDeg": 2.145401425656669e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.43505921210306,
+                91.1317478340154
+              ],
+              "frameNumbers": [
+                62,
+                63
+              ],
+              "alpha": 0.33299604058265686,
+              "actualHTDegrees": 90.00000001219809,
+              "closureMaxDeg": 1.422387294781523e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.9581035565021985,
+              "ST": 2.990852210180099,
+              "GH": 3.5545035651460215
+            },
+            "55-90": {
+              "HT": 36.05643970728733,
+              "ST": 13.30873703804171,
+              "GH": 24.149088650455138
+            },
+            "50-90": {
+              "HT": 41.65736332240574,
+              "ST": 16.298280615337415,
+              "GH": 26.927592259068117
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 109,
+          "rangeHTDegrees": [
+            11.223144399639859,
+            144.67267709931193
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "5d6dc46347d021f668b514705331bc8822b274901dbc30e4139ce2e9b498ca7b",
+            "S": "8b29c3431cafadcc4076fef1c030d8c5e98de230b19b4623ee65beaa1532c962",
+            "T": "33961eb97b851b24efeeb7b2c87a0bf5f62608fa015769c6196b140e24e5fc96",
+            "endpts": "ca3d446ffa59d7331b8cb172d2d7af78131b863b4f6d41f9897324743db8a8d5",
+            "F_T_V": "58de0cfc701bdc93953b48c3c1cc19f8955c24ade51262d9ba57aac199fd10cf",
+            "landmarks": "2d3a5c58de9f636b756fba9fef4c6177d993d4cb26e16760a96b1ce7d4f31130"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.27694136345177,
+                51.45157519302671
+              ],
+              "frameNumbers": [
+                38,
+                39
+              ],
+              "alpha": 0.3325057327747345,
+              "actualHTDegrees": 49.999999978716886,
+              "closureMaxDeg": 1.5581472137211804e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.7001921971352,
+                56.031147926380726
+              ],
+              "frameNumbers": [
+                40,
+                41
+              ],
+              "alpha": 0.5576699674129486,
+              "actualHTDegrees": 54.99999999091119,
+              "closureMaxDeg": 1.4312496066585827e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.2237000074715,
+                91.28470446668346
+              ],
+              "frameNumbers": [
+                55,
+                56
+              ],
+              "alpha": 0.3766383230686188,
+              "actualHTDegrees": 89.9999999938646,
+              "closureMaxDeg": 7.7907360686059e-15
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.043123030295936,
+              "ST": 1.4742020941846399,
+              "GH": 3.746983027656964
+            },
+            "55-90": {
+              "HT": 36.05604320774573,
+              "ST": 10.634982186585148,
+              "GH": 26.173264013951343
+            },
+            "50-90": {
+              "HT": 41.06950340789095,
+              "ST": 12.081973175035522,
+              "GH": 29.863909303940446
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 130,
+          "rangeHTDegrees": [
+            17.898136281551544,
+            154.58784457453808
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "a702bb426368ecc57d2d825ceb168e8ce413b7cc24fab81dc2fb7a87c337fce5",
+            "S": "e681d4bc782c789873b436e55a4bf79e0210b35cd9c3f84a6fb1045c6918fc28",
+            "T": "4450aa071f47faaee72946dd2a87ab8a2f04ce078c5c54a8644a8d4c7ed34b1c",
+            "endpts": "3e3dc1080136503c61f5e3ee043d867e4e0671ffa13c74ae4e93d44927b73f3c",
+            "F_T_V": "58de0cfc701bdc93953b48c3c1cc19f8955c24ade51262d9ba57aac199fd10cf",
+            "landmarks": "2d3a5c58de9f636b756fba9fef4c6177d993d4cb26e16760a96b1ce7d4f31130"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.35166216274263,
+                51.28495335202792
+              ],
+              "frameNumbers": [
+                40,
+                41
+              ],
+              "alpha": 0.33547940850257874,
+              "actualHTDegrees": 50.00000001216599,
+              "closureMaxDeg": 7.156248033292914e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.24990432083614,
+                55.25043307492487
+              ],
+              "frameNumbers": [
+                42,
+                43
+              ],
+              "alpha": 0.8748455941677094,
+              "actualHTDegrees": 55.000000057082936,
+              "closureMaxDeg": 1.4422509184659608e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.49440763956133,
+                90.45742788860872
+              ],
+              "frameNumbers": [
+                59,
+                60
+              ],
+              "alpha": 0.7668895423412323,
+              "actualHTDegrees": 89.9999999964824,
+              "closureMaxDeg": 8.563905568892112e-15
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.061921318923851,
+              "ST": 1.5181184091166324,
+              "GH": 3.594442994494059
+            },
+            "55-90": {
+              "HT": 35.39957468960642,
+              "ST": 10.173140281289486,
+              "GH": 25.465010645112557
+            },
+            "50-90": {
+              "HT": 40.44668225426995,
+              "ST": 11.688302625408571,
+              "GH": 29.043392283211897
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subjectIndex": 20,
+      "trials": [
+        {
+          "motion": "CA",
+          "frames": 121,
+          "rangeHTDegrees": [
+            8.087746247123802,
+            144.99080400559328
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "13cb0efd77fec716b3a941440954784e8c5de922a6d2e4d4f300a691b9aadbf7",
+            "S": "3f9b05a11b6df454ffc944f41302ec0aeb08ec88d80c3e92698fffcc370206e3",
+            "T": "812cdb0414fb374acb90e07ce182cb7d1155f082b43a83ad7be839a8e29d7021",
+            "endpts": "367064d5de0c52c89db0f915ad214be2fd52a6ceed7105b2281dad9c82a68056",
+            "F_T_V": "dbcd71f84bfea27fbf2226a33d408a68fdf4a142a9a0f16c92c087afa11afdfd",
+            "landmarks": "8d352f42aec376123d11df461e6d75ff7088dff58621070d6d5598f6cca1ac0e"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.308427159026564,
+                51.31680064323567
+              ],
+              "frameNumbers": [
+                42,
+                43
+              ],
+              "alpha": 0.3443872034549713,
+              "actualHTDegrees": 50.000000050263885,
+              "closureMaxDeg": 8.563905568892112e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.37758723867918,
+                55.446230724566334
+              ],
+              "frameNumbers": [
+                44,
+                45
+              ],
+              "alpha": 0.7843012511730194,
+              "actualHTDegrees": 55.00000000786589,
+              "closureMaxDeg": 1.4157041538409646e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.88043529139786,
+                90.64029142323464
+              ],
+              "frameNumbers": [
+                62,
+                63
+              ],
+              "alpha": 0.6361554563045502,
+              "actualHTDegrees": 89.99999995941018,
+              "closureMaxDeg": 1.066790471086142e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.049500450050476,
+              "ST": 1.7333631777193856,
+              "GH": 3.3942753486515382
+            },
+            "55-90": {
+              "HT": 35.4100919808427,
+              "ST": 10.775205867571579,
+              "GH": 24.838777979536836
+            },
+            "50-90": {
+              "HT": 40.42563965004628,
+              "ST": 12.502527266936088,
+              "GH": 28.1772706001267
+            }
+          }
+        },
+        {
+          "motion": "FE",
+          "frames": 80,
+          "rangeHTDegrees": [
+            40.57357967611447,
+            142.06903093880166
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "89e703e29474cbbf120e19b15bbabcc69aaad3ed527eb3740560e9f9414cced7",
+            "S": "fb32b482a8b8152208c39073475448d4ae01582164ef6dc16a6a3628c4fb93d2",
+            "T": "6e6df894ea6cab7722263b9229af2a9d4902c40d4fd3b701ad055c3f75ec7e9a",
+            "endpts": "985adc5a60c99c6ef9d6070341a0989cc372048777c4a01e72ee1ae178fab687",
+            "F_T_V": "dbcd71f84bfea27fbf2226a33d408a68fdf4a142a9a0f16c92c087afa11afdfd",
+            "landmarks": "8d352f42aec376123d11df461e6d75ff7088dff58621070d6d5598f6cca1ac0e"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                48.126104322036454,
+                50.01459772968846
+              ],
+              "frameNumbers": [
+                5,
+                6
+              ],
+              "alpha": 0.9922779500484467,
+              "actualHTDegrees": 50.0000000109917,
+              "closureMaxDeg": 1.0428145898438971e-14
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                53.85353807656133,
+                55.80907389665193
+              ],
+              "frameNumbers": [
+                8,
+                9
+              ],
+              "alpha": 0.586386114358902,
+              "actualHTDegrees": 54.999999993440085,
+              "closureMaxDeg": 1.2821225812258234e-14
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                88.84740170211367,
+                90.62719361472219
+              ],
+              "frameNumbers": [
+                26,
+                27
+              ],
+              "alpha": 0.6475931107997894,
+              "actualHTDegrees": 90.00000002113629,
+              "closureMaxDeg": 1.4575132579752725e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.117761041870134,
+              "ST": 1.2754882420345892,
+              "GH": 3.9432385329348736
+            },
+            "55-90": {
+              "HT": 35.15953710783448,
+              "ST": 12.44020825571936,
+              "GH": 23.376291129274758
+            },
+            "50-90": {
+              "HT": 40.22752256483467,
+              "ST": 13.708795062595842,
+              "GH": 27.295556183780008
+            }
+          }
+        },
+        {
+          "motion": "SA",
+          "frames": 132,
+          "rangeHTDegrees": [
+            8.608233503750302,
+            145.4267771341322
+          ],
+          "calibrationFormat": "documented q_wxyz F_T_V header",
+          "sourceSHAs": {
+            "H": "c3b9f59e7c979db0494bf8806c395e851cefa01ed6882b5c16e7be059a905dba",
+            "S": "26838063281a487272adb2ad72af8d0d5698ed56685fac6af29dcf7a2af09da9",
+            "T": "a723c0262c5ecc2cb083bdd269e076a06bea0239693c8df5247cb8091062ef4c",
+            "endpts": "596849fa7d0f3ec4b49f6d2305db0bad83345b34fb340b2904ce5801538171ff",
+            "F_T_V": "dbcd71f84bfea27fbf2226a33d408a68fdf4a142a9a0f16c92c087afa11afdfd",
+            "landmarks": "8d352f42aec376123d11df461e6d75ff7088dff58621070d6d5598f6cca1ac0e"
+          },
+          "bins": {
+            "50": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                49.6778734645835,
+                51.28390429316389
+              ],
+              "frameNumbers": [
+                45,
+                46
+              ],
+              "alpha": 0.20060351490974426,
+              "actualHTDegrees": 50.00000004705036,
+              "closureMaxDeg": 8.196101812329257e-15
+            },
+            "55": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                54.49462821780549,
+                56.089036341682224
+              ],
+              "frameNumbers": [
+                48,
+                49
+              ],
+              "alpha": 0.31697598099708557,
+              "actualHTDegrees": 55.000000044392486,
+              "closureMaxDeg": 9.408207625024574e-15
+            },
+            "90": {
+              "n": 2,
+              "qualified": true,
+              "method": "within measured consecutive-frame Slerp crossing",
+              "bracketAngles": [
+                89.3682448268663,
+                90.80890350586792
+              ],
+              "frameNumbers": [
+                71,
+                72
+              ],
+              "alpha": 0.4385339319705963,
+              "actualHTDegrees": 90.00000003651058,
+              "closureMaxDeg": 2.7671082776677795e-14
+            }
+          },
+          "pairs": {
+            "50-55": {
+              "HT": 5.054208213673617,
+              "ST": 2.0422340587404704,
+              "GH": 3.0882618019736237
+            },
+            "55-90": {
+              "HT": 35.52308562700705,
+              "ST": 9.849089164164832,
+              "GH": 25.82811486151667
+            },
+            "50-90": {
+              "HT": 40.46295424010613,
+              "ST": 11.812340201358529,
+              "GH": 28.886785998059537
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "releaseReady": false,
+  "authorCodeSHA256": "e2698312ecac5546808fd763832a07a84cd3a1b052f1da6c158d5f1043b007c2",
+  "aggregate": {
+    "FE": {
+      "50-55": {
+        "HT": {
+          "n": 19,
+          "min": 5.005157748407871,
+          "median": 5.089088510804163,
+          "p95": 5.505475995424614,
+          "max": 5.510867121825661
+        },
+        "ST": {
+          "n": 19,
+          "min": 1.2754882420345892,
+          "median": 1.8504314317355757,
+          "p95": 2.490682669151971,
+          "max": 3.111172792030445
+        },
+        "GH": {
+          "n": 19,
+          "min": 2.4148313594445168,
+          "median": 3.5403195957585796,
+          "p95": 3.9036961376171218,
+          "max": 3.9432385329348736
+        }
+      },
+      "55-90": {
+        "HT": {
+          "n": 19,
+          "min": 35.06166215155488,
+          "median": 35.60370582517235,
+          "p95": 37.037368349141495,
+          "max": 38.07133302443284
+        },
+        "ST": {
+          "n": 19,
+          "min": 9.144478438427411,
+          "median": 12.44020825571936,
+          "p95": 16.272033113481886,
+          "max": 17.946256263608223
+        },
+        "GH": {
+          "n": 19,
+          "min": 19.78666102709098,
+          "median": 24.094338395457314,
+          "p95": 26.631510515120155,
+          "max": 28.078374293865267
+        }
+      },
+      "50-90": {
+        "HT": {
+          "n": 19,
+          "min": 40.07173135481859,
+          "median": 40.57229599232502,
+          "p95": 42.16381261817127,
+          "max": 43.34159805820215
+        },
+        "ST": {
+          "n": 19,
+          "min": 10.739335083933192,
+          "median": 14.350673472449184,
+          "p95": 18.67675105243306,
+          "max": 21.04976365828837
+        },
+        "GH": {
+          "n": 19,
+          "min": 22.01509674397045,
+          "median": 27.69862585922457,
+          "p95": 30.33757209985244,
+          "max": 31.595615281704116
+        }
+      }
+    },
+    "SA": {
+      "50-55": {
+        "HT": {
+          "n": 19,
+          "min": 5.000784522141532,
+          "median": 5.114230729612821,
+          "p95": 5.6361136504411276,
+          "max": 5.692666013849457
+        },
+        "ST": {
+          "n": 19,
+          "min": 1.2684268399512137,
+          "median": 1.8309029872447975,
+          "p95": 2.2012698694421937,
+          "max": 2.429534019717105
+        },
+        "GH": {
+          "n": 19,
+          "min": 3.023613591814812,
+          "median": 3.555631745744898,
+          "p95": 3.860649920041289,
+          "max": 4.390050889942104
+        }
+      },
+      "55-90": {
+        "HT": {
+          "n": 19,
+          "min": 35.07468608399793,
+          "median": 35.3700158097416,
+          "p95": 37.219229283413455,
+          "max": 37.446936725608566
+        },
+        "ST": {
+          "n": 19,
+          "min": 8.933638038718325,
+          "median": 12.819603052588137,
+          "p95": 16.3589676419284,
+          "max": 17.13494914821132
+        },
+        "GH": {
+          "n": 19,
+          "min": 20.23590146643716,
+          "median": 25.27400987956807,
+          "p95": 26.995766983203872,
+          "max": 27.08087500368
+        }
+      },
+      "50-90": {
+        "HT": {
+          "n": 19,
+          "min": 40.04040058919202,
+          "median": 40.46295424010613,
+          "p95": 42.42274359968151,
+          "max": 42.82186806044997
+        },
+        "ST": {
+          "n": 19,
+          "min": 10.201040773985525,
+          "median": 14.607065937886565,
+          "p95": 18.51558352556912,
+          "max": 19.19939636531513
+        },
+        "GH": {
+          "n": 19,
+          "min": 23.192460431382436,
+          "median": 28.83067653589421,
+          "p95": 30.522188451655364,
+          "max": 30.677613921123285
+        }
+      }
+    },
+    "CA": {
+      "50-55": {
+        "HT": {
+          "n": 20,
+          "min": 5.0014283406590065,
+          "median": 5.11617278846418,
+          "p95": 5.987026242754494,
+          "max": 6.536557281548107
+        },
+        "ST": {
+          "n": 20,
+          "min": 1.201654822562394,
+          "median": 1.8884984648651544,
+          "p95": 2.604484155342524,
+          "max": 2.990852210180099
+        },
+        "GH": {
+          "n": 20,
+          "min": 2.9509771246420184,
+          "median": 3.581770539219413,
+          "p95": 4.335238383598405,
+          "max": 5.3208334589469946
+        }
+      },
+      "55-90": {
+        "HT": {
+          "n": 20,
+          "min": 35.058140086524475,
+          "median": 35.44775624700893,
+          "p95": 38.126691174489814,
+          "max": 40.39016441836094
+        },
+        "ST": {
+          "n": 20,
+          "min": 7.545906772685038,
+          "median": 12.771330881416153,
+          "p95": 16.903368231831365,
+          "max": 17.20597684532625
+        },
+        "GH": {
+          "n": 20,
+          "min": 21.286796848915028,
+          "median": 25.17070202305149,
+          "p95": 27.754542060645825,
+          "max": 27.94686696643042
+        }
+      },
+      "50-90": {
+        "HT": {
+          "n": 20,
+          "min": 40.02823588325951,
+          "median": 40.561117465002475,
+          "p95": 43.225825704400194,
+          "max": 46.81351536665766
+        },
+        "ST": {
+          "n": 20,
+          "min": 8.655208389080352,
+          "median": 14.424219810714312,
+          "p95": 18.83021009565786,
+          "max": 19.19686903065629
+        },
+        "GH": {
+          "n": 20,
+          "min": 24.32838995665754,
+          "median": 28.91582944834702,
+          "p95": 31.54013194008854,
+          "max": 31.91003109238341
+        }
+      }
+    }
+  },
+  "complete": true,
+  "validFECount50to90": 19
+}
