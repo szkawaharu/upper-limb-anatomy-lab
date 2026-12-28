@@ -1,13 +1,12 @@
 """Independent healthy active-motion comparison from Aliaj et al.,
 CC BY 4.0 v6 https://doi.org/10.5281/zenodo.7542486.
 Right humerus/scapula and synchronized torso orientations. Compute
-coordinate-invariant relative rotation magnitudes in fixed matched
-humerothoracic elevation bins. Not a patient-specific fit or medical validation.
+coordinate-invariant relative rotation magnitudes in exact consecutive-frame Slerp humerothoracic elevation crossings. Not a patient-specific fit or medical validation.
 No individual demographic data or source imagery is retained."""
 from pathlib import Path
 import hashlib,zipfile,json,subprocess,csv,io,re,math
 import numpy as np
-from scipy.spatial.transform import Rotation as R
+from scipy.spatial.transform import Rotation as R, Slerp
 W=Path('test-results/v077-active-shoulder-compare-0330');W.mkdir(parents=True,exist_ok=True)
 P=Path('/tmp/v077-active-compare-0330');P.mkdir(exist_ok=True)
 def get(n,md):
@@ -86,12 +85,27 @@ try:
       end=int(np.argmax(e));e=e[:end+1];ht=ht[:end+1];st=st[:end+1];gh=gh[:end+1]
       tr={'motion':motion,'frames':len(e),'rangeHTDegrees':[float(e.min()),float(e.max())],'calibrationFormat':fmt,'sourceSHAs':{'H':sha(Hb),'S':sha(Sb),'T':sha(Tb),'endpts':sha(Eb),'F_T_V':sha(cal),'landmarks':sha(land)},'bins':{},'pairs':{}}
       qs={}
+      # The 100 Hz samples often have only one point in ±1°, so use exact
+      # first ascending crossing. Interpolate ORIGINAL synchronized bone
+      # quaternions within two measured consecutive frames, never extrapolate
+      # or use an untracked gap. Find angle root after quaternion interpolation.
       for a in angles:
-       bins=np.flatnonzero(abs(e-a)<=1.0)
-       if len(bins)<2:tr['bins'][str(a)]={'n':int(len(bins))};continue
-       q={k:v[bins].mean()for k,v in [('HT',ht),('ST',st),('GH',gh)]};qs[a]=q
-       closure=(st[bins]*gh[bins]).inv()*ht[bins]
-       tr['bins'][str(a)]={'n':int(len(bins)),'measuredHT':stats(e[bins]),'closureMaxDeg':float(np.degrees(closure.magnitude()).max()),'spreadDeg':{k:stats(np.degrees((q[k].inv()*v[bins]).magnitude()))for k,v in [('HT',ht),('ST',st),('GH',gh)]}}
+       possible=np.flatnonzero((e[:-1]<=a)&(e[1:]>=a)&(e[1:]>e[:-1]))
+       possible=[int(i)for i in possible if fh[i+1]-fh[i]<=2 and e[i+1]-e[i]<=3.0]
+       if not possible:tr['bins'][str(a)]={'n':0,'qualified':False,'reason':'no consecutive measured ascending bracket <=3 degrees'};continue
+       i=possible[0];h2=Slerp([0,1],H[i:i+2]);s2=Slerp([0,1],S[i:i+2]);t2=Slerp([0,1],TF[i:i+2])
+       def at(v):
+        ph=h2([v])[0];ps=s2([v])[0];pt=t2([v])[0]
+        return {'HT':pt.inv()*ph,'ST':pt.inv()*ps,'GH':ps.inv()*ph}
+       def elev(q):return float(np.degrees(np.arccos(np.clip(q['HT'].as_matrix()[1,1],-1,1))))
+       lo,hi=0.,1.
+       for _ in range(24):
+        mid=(lo+hi)/2
+        if elev(at(mid))<a:lo=mid
+        else:hi=mid
+       v=(lo+hi)/2;q=at(v);actual=elev(q);assert abs(actual-a)<1e-5
+       closure=float(np.degrees(((q['ST']*q['GH']).inv()*q['HT']).magnitude()));assert closure<1e-5
+       qs[a]=q;tr['bins'][str(a)]={'n':2,'qualified':True,'method':'within measured consecutive-frame Slerp crossing','bracketAngles':[float(e[i]),float(e[i+1])],'frameNumbers':[int(fh[i]),int(fh[i+1])],'alpha':float(v),'actualHTDegrees':actual,'closureMaxDeg':closure}
       for a,b in [(50,55),(55,90),(50,90)]:
        if a in qs and b in qs:tr['pairs'][f'{a}-{b}']={k:float(np.degrees((qs[a][k].inv()*qs[b][k]).magnitude()))for k in qs[a]}
       row['trials'].append(tr)
