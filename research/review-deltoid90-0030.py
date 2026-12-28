@@ -19,13 +19,13 @@ def metrics(z):
  'post':(rr>gg*1.45)&(bb>gg*1.45)&(rr>65)&(bb>65)&(np.abs(rr-bb)<np.maximum(rr,bb)*.55),
  'trap':(rr>bb*1.45)&(gg>bb*1.35)&(rr>65)&(gg>65),
  'ant':(gg>rr*1.45)&(bb>rr*1.45)&(gg>65)&(bb>65)}
- out={}
+ out={'w':int(z.shape[1]),'h':int(z.shape[0])}
  for k,m in masks.items():
   y=np.flatnonzero(m.sum(1)>=10);lo=np.array([np.flatnonzero(m[yy])[0] for yy in y],dtype=int);hi=np.array([np.flatnonzero(m[yy])[-1]for yy in y],dtype=int)
   l=int(len(y)*.1);h=int(np.ceil(len(y)*.9));yy=y[l:h];aa=lo[l:h];bb=hi[l:h];steps=np.maximum(np.abs(np.diff(aa)),np.abs(np.diff(bb)))[np.diff(yy)==1];steps.sort()
   out[k]={'pixels':int(m.sum()),'rows':len(y),'range':[int(lo.min()),int(hi.max()),int(y[0]),int(y[-1])]if len(y)else None,'maxAdjacent':int(steps[-1])if len(steps)else None,'p95Adjacent':int(steps[int(.95*(len(steps)-1))])if len(steps)else None}
  return out
-W,Ht=234,398;header=24;canvas=Image.new('RGB',(4*W,3*(Ht+header)),(26,30,36));draw=ImageDraw.Draw(canvas)
+W,Ht=300,252;header=24;canvas=Image.new('RGB',(4*W,3*(Ht+header)),(26,30,36));draw=ImageDraw.Draw(canvas)
 for i,view in enumerate(views):
  rows=[x for x in r['frames']if x['view']==view];assert len(rows)==3
  a,b,c=rows
