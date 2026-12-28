@@ -1,0 +1,34 @@
+name: v077 neutral deltoid three-part source interface evidence (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths:
+      - 'research/neutral-deltoid-interface-0230.py'
+      - '.github/workflows/v077-neutral-deltoid-interface-0230.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-deltoid-visible-2330
+          run-id: 52316694273
+          github-token: ${{ github.token }}
+          path: test-results/v077-actual-stock-2330
+      - run: python -m pip install --quiet numpy scipy rtree vtk matplotlib
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: python research/neutral-deltoid-interface-0230.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-neutral-deltoid-interface-0230
+          path: test-results/v077-neutral-deltoid-interface-0230
+          retention-days: 7
