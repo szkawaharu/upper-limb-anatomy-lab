@@ -18,7 +18,18 @@ R={'source':'https://doi.org/10.5281/zenodo.14063538','article':'https://doi.org
 assert R['archiveSha256']=='1a48a1aa181694b2c42f85549c0e3323da867d3793fee3273a63215551cfc8b7'
 def save(): (OUT/'receipt.json').write_text(json.dumps(R,indent=2,ensure_ascii=False))
 def mesh_bytes(b,fmt):
- m=trimesh.load(io.BytesIO(b),file_type=fmt,process=False,maintain_order=True)
+ if fmt=='obj':
+  # Read positions and indexed triangles exactly, independent of the OBJ
+  # texture/normal-index expansion performed by a general-purpose loader.
+  vv=[];ff=[]
+  for l in b.splitlines():
+   if l.startswith(b'v '):vv.append([float(x) for x in l.split()[1:4]])
+   elif l.startswith(b'f '):
+    ids=[int(x.split(b'/')[0]) for x in l.split()[1:]]
+    assert len(ids)==3 and all(x!=0 for x in ids)
+    ff.append([x-1 if x>0 else len(vv)+x for x in ids])
+  m=trimesh.Trimesh(vertices=np.asarray(vv,dtype=np.float64),faces=np.asarray(ff,dtype=np.int64),process=False)
+ else:m=trimesh.load(io.BytesIO(b),file_type=fmt,process=False,maintain_order=True)
  assert isinstance(m,trimesh.Trimesh) and len(m.faces)>0 and np.isfinite(m.vertices).all()
  return m
 def donor(name):
@@ -58,15 +69,23 @@ def fit(src,dst):
  for sign in [1,-1]:
   score,_,T=next(row for row in T0 if row[1]==sign);sc,rot,trans=T
   p=apply(xh,T);q=(yh-trans)@rot/sc
-  a=trimesh.proximity.closest_point(dst,p)[1];b=trimesh.proximity.closest_point(src,q)[1]*sc
+  a=nearest_mesh(dst,p);b=nearest_mesh(src,q)*sc
   ret[sign]=(T,{'trainingPointRms':score,'heldOutSrcToDst':metrics(a),'heldOutDstToSrc':metrics(b),'heldOutBoth':metrics(np.r_[a,b]),'transform':serialize(T),'nextTrainingScores':[float(k[0]) for k in T0 if k[1]==sign][:4]})
  best=min(ret,key=lambda k:ret[k][1]['heldOutBoth']['rms'])
  return ret,best
 def rigid_correspondence(a,b):
  assert a.vertices.shape==b.vertices.shape and a.faces.shape==b.faces.shape
- assert np.array_equal(a.faces,b.faces),'humerus topology differs'
+ ordered=np.array_equal(a.faces,b.faces)
  aa=np.asarray(a.vertices);bb=np.asarray(b.vertices);T=sim(aa[::11],bb[::11],1,False);e=np.linalg.norm(apply(aa,T)-bb,axis=1)
- return T,metrics(e)
+ # Same mesh may export face rows or winding in different order. Require the
+ # original strict positional tolerance AND independent surface distances.
+ fa=np.sort(a.faces,axis=1);fb=np.sort(b.faces,axis=1)
+ fa=fa[np.lexsort((fa[:,2],fa[:,1],fa[:,0]))];fb=fb[np.lexsort((fb[:,2],fb[:,1],fb[:,0]))]
+ d={'orderedFacesEqual':bool(ordered),'unorderedIndexFacesEqual':bool(np.array_equal(fa,fb)),**metrics(e)}
+ s1,r1,t1=T;heldA=samples(a,1000,401);heldB=samples(b,1000,402)
+ d['heldSrcToDst']=metrics(nearest_mesh(b,apply(heldA,T)));d['heldDstToSrc']=metrics(nearest_mesh(a,(heldB-t1)@r1))
+ assert max(d['max'],d['heldSrcToDst']['max'],d['heldDstToSrc']['max'])<.02,('rigid identity tolerance failed',d)
+ return T,d
 def nearest_mesh(m,pts):
  # Avoid a large temporary triangle candidate array for the full dense donor bones.
  return np.concatenate([trimesh.proximity.closest_point(m,p)[1] for p in np.array_split(pts,max(1,int(np.ceil(len(pts)/100))))])

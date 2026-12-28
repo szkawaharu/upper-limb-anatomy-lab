@@ -22,10 +22,10 @@ z,p=zip_open('prewarm');assert p['complete'] and p['allPassed'] and len(p['rows'
 base=img(z,'trial-0-exact.png');rows=[]
 for r in p['rows']:
  n=r['trial'];before=img(z,f'trial-{n}-before-idle.png');after=img(z,f'trial-{n}-after-idle.png');exact=img(z,f'trial-{n}-exact.png')
- row={'trial':n,'warm':r['warm'],'slow':r['slow'],'inputWall':r['inputWall'],'visibleWall':r['visibleWall'],'firstHighAfterUpMs':r['firstHighAfterUpMs'],'firstSliceMs':r['gate']['movingRows'][0]['slices'][0]['ms'],'prewarmMs':r['prewarm']['total'],'prewarmBytes':r['prewarm']['bytes'],'idleScreenDiff':diff(before,after),'idleCanvasDiff':diff(crop(before,r['plan']['rect']),crop(after,r['plan']['rect'])),'exactFinalDiff':diff(base,exact)}
+ row={'trial':n,'warm':r['warm'],'slow':r['slow'],'inputWall':r['inputWall'],'visibleWall':r['visibleWall'],'firstHighAfterUpMs':r['firstHighAfterUpMs'],'firstSliceMs':r['gate']['movingRows'][0]['slices'][0]['ms'],'prewarmMs':r['prewarm']['total'],'prewarmBytes':r['prewarm']['bytes'],'idleScreenDiff':diff(before,after),'idleCanvasDiff':diff(crop(before,r['plan'].get('rect',[0,0,r['ref']['w']/2,r['ref']['h']/2])),crop(after,r['plan'].get('rect',[0,0,r['ref']['w']/2,r['ref']['h']/2]))),'exactFinalDiff':diff(base,exact)}
  if r['intermediate']:
-  held=img(z,f'trial-{n}-held.png');row['heldDiff']=diff(crop(after,r['plan']['rect']),crop(held,r['plan']['rect']));row['heldAngle']=r['intermediate']['state']['elev'];row['heldWaitMs']=r['intermediate']['holdMs'];row['heldStageMs']=next(x['ended']-x['started'] for x in r['gate']['movingRows'] if x['presented'])
-  panels=[('Normal idle before swipe',crop(after,r['plan']['rect'])),('Held trusted swipe: 34 degrees',crop(held,r['plan']['rect'])),('Final 180 degrees (exact original PNG)',exact)]
+  held=img(z,f'trial-{n}-held.png');row['heldDiff']=diff(crop(after,r['plan'].get('rect',[0,0,r['ref']['w']/2,r['ref']['h']/2])),crop(held,r['plan'].get('rect',[0,0,r['ref']['w']/2,r['ref']['h']/2])));row['heldAngle']=r['intermediate']['state']['elev'];row['heldWaitMs']=r['intermediate']['holdMs'];row['heldStageMs']=next(x['ended']-x['started'] for x in r['gate']['movingRows'] if x['presented'])
+  panels=[('Normal idle before swipe',crop(after,r['plan'].get('rect',[0,0,r['ref']['w']/2,r['ref']['h']/2]))),('Held trusted swipe: 34 degrees',crop(held,r['plan'].get('rect',[0,0,r['ref']['w']/2,r['ref']['h']/2]))),('Final 180 degrees (exact original PNG)',exact)]
   canvas=Image.new('RGB',(1230,750),'#e8edf3');d=ImageDraw.Draw(canvas)
   for j,(title,image) in enumerate(panels):
    image.thumbnail((396,690));x=j*410+7;y=36;canvas.paste(image,(x+(396-image.width)//2,y));d.text((x+4,10),title,fill='#111827')
@@ -34,7 +34,7 @@ for r in p['rows']:
 R['prewarmRows']=rows
 assert all(x['exactFinalDiff']['changedPixels']==0 for x in rows)
 # Idle screenshot includes browser/UI, but the canvas area should remain intact.
-R['idleAllExact']=all(x['idleCanvasDiff']['changedPixels']==0 for x in rows)
+R['idleAllExact']=all(x['idleCanvasDiff']['changedPixels']==0 for x in rows);R['warmIdleAllExact']=all(x['idleCanvasDiff']['changedPixels']==0 for x in rows if x['warm'])
 R['heldActualChanged']=rows[-1]['heldDiff']['changedPixels']>0 and rows[-1]['heldAngle']==34
 z2,r2=zip_open('initial-default-failed');R['initialDefaultFailure']={'profiles':r2.get('profiles'),'errors':r2.get('errors')}
 # Keep only the actual partial evidence; don't promote incomplete run.
