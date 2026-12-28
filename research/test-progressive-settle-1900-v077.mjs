@@ -51,8 +51,6 @@ try{
 
  
  const prepare=async enabled=>{const camera=await page.evaluate(()=>{__qa91.mode('ordinary');__qa83.fullFrame();return __qa83.gestureState()});const warm=await page.evaluate(async on=>{__qa1630.dispose();__qaInactive.dispose();__qaInactive.mode(true);const p=await __qa1630.prewarm();__qa1900.reset(on);__qa91.mode('cache');__qa1630.reset();return p},enabled);assert.equal(warm.err,0);return {camera,warm}};
- // Reference low-resolution endpoint images with identical camera & model.
- await prepare(false);for(const angle of [0,180]){const p=await page.evaluate(async a=>{__qa91.elev(a);__qa91.moving(true);return __qa83.capture()},angle);assert.equal(p.err,0);report.static.push({angle,sha:p.sha,w:p.w,h:p.h});save()}
  const operate=async(direction,enabled,trial,waitHigh=false)=>{
   const before=await page.evaluate(()=>__qa1900.state()),id=before.events.filter(e=>e.kind==='release').length+1;
   const pick=await page.evaluate(d=>__qa83.framePick(d),direction);
@@ -75,7 +73,17 @@ try{
  }
  await prepare(true);await operate(-1,true,4,true);
  const base=report.rows.filter(r=>!r.enabled);
- report.compare=[-1,1].map(direction=>{const a=report.rows.filter(r=>r.direction===direction),b=a.find(r=>!r.enabled),ref=report.static.find(x=>x.angle===(direction===-1?180:0));return {direction,highExact:a.filter(x=>x.high).every(x=>x.high.sha===b.high.sha&&x.high.w===b.high.w&&x.high.h===b.high.h),lowExact:a.filter(x=>x.enabled).every(x=>x.first.sha===ref.sha&&x.first.w===ref.w&&x.first.h===ref.h),fullReach:a.every(x=>x.first.angle===(direction===-1?180:0)),firstMs:a.map(x=>({trial:x.trial,enabled:x.enabled,ms:x.first.releaseMs,highMs:x.high?.releaseMs??null}))}});
+ // Use the actual baseline gesture endpoint state, including its plane
+ // (180° endpoint is plane0, not the neutral starting plane90).
+ await prepare(false);
+ for(const direction of [-1,1]){
+  const b=base.find(x=>x.direction===direction);
+  const ref=await page.evaluate(async pose=>{const cfg=__qa1900.reference(pose);const p=await __qa83.capture();return {cfg,p}},b.first.pose);
+  assert.equal(ref.p.err,0);assert.deepEqual(ref.cfg.pose,b.first.pose);assert.deepEqual(ref.cfg.camera,b.first.camera);
+  report.static.push({angle:b.first.angle,plane:b.first.plane,pose:ref.cfg.pose,camera:ref.cfg.camera,sha:ref.p.sha,w:ref.p.w,h:ref.p.h});
+  delete ref.p.png;save()
+ }
+ report.compare=[-1,1].map(direction=>{const a=report.rows.filter(r=>r.direction===direction),b=a.find(r=>!r.enabled),ref=report.static.find(x=>x.angle===(direction===-1?180:0));return {direction,highExact:a.filter(x=>x.high).every(x=>x.high.sha===b.high.sha&&x.high.w===b.high.w&&x.high.h===b.high.h),lowExact:a.filter(x=>x.enabled).every(x=>x.first.sha===ref.sha&&x.first.w===ref.w&&x.first.h===ref.h&&JSON.stringify(x.first.pose)===JSON.stringify(ref.pose)&&JSON.stringify(x.first.camera)===JSON.stringify(ref.camera)),fullReach:a.every(x=>x.first.angle===(direction===-1?180:0)),firstMs:a.map(x=>({trial:x.trial,enabled:x.enabled,ms:x.first.releaseMs,highMs:x.high?.releaseMs??null}))}});
  report.complete=report.rows.length===9&&report.compare.every(x=>x.highExact&&x.lowExact&&x.fullReach)&&report.rounds.filter(x=>x.enabled).every(x=>x.upCancelled&&!x.upRefined)&&report.errors.length===0;save();assert(report.complete);
 }finally{save();if(browser)await browser.close();server.close()}
 
