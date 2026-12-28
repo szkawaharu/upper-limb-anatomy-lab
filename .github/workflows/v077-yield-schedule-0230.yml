@@ -1,0 +1,29 @@
+name: v077 native chunk task scheduling ABBA (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths:
+      - 'research/native-fine-yield-stage-0230-v077.js'
+      - 'research/test-yield-schedule-0230-v077.mjs'
+      - '.github/workflows/v077-yield-schedule-0230.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-yield-schedule-0230-v077.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-yield-schedule-0230
+          path: test-results/v077-yield-schedule-0230
+          retention-days: 7
