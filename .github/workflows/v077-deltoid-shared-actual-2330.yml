@@ -1,0 +1,30 @@
+name: v077 shared deltoid exact actual visual comparison (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths:
+      - 'research/shared-deltoid-hook-2330-v077.js'
+      - 'research/test-deltoid-shared-actual-2330-v077.mjs'
+      - 'research/v077-20261228-2330-shared-deltoid-payload-part*.json'
+      - '.github/workflows/v077-deltoid-shared-actual-2330.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-deltoid-shared-actual-2330-v077.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-deltoid-shared-actual-2330
+          path: test-results/v077-deltoid-shared-actual-2330
+          retention-days: 7
