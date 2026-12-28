@@ -150,3 +150,5 @@ for g in groups:
  h,u=g.pair(X);rg.append({'group':g.n,'restPairs':len(g.r),'DQS':len(g.dqs),'candidate':len(h),'newVersusRest':len(h-g.r),'newVersusDQS':len(h-g.dqs),'unresolved':len(u),'planes':len(g.planes),'noRestPlane':len(g.unknown),'pinInfeasible':len(g.infeas)})
 report={'scope':'Source three-muscle joint two-discretization contact trial including explicitly retained nonvolumetric source sheets; research only','final':stat(X),'groups':rg,'sourceSurfaces':mout,'nodesSHA':H((OUT/'coupled-nodes.npz').read_bytes()),'rows':logs,'releaseReady':False}
 (OUT/'receipt.json').write_text(json.dumps(report,indent=2));print('FINAL',json.dumps({k:v for k,v in report.items()if k!='rows'}),flush=True)
+
+# Explicit CI uses VTK for exact imported source contact audit.
