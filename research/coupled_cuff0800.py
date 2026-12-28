@@ -103,7 +103,7 @@ def run(a,X,kc,maxiter,phase,predict):
  base=X.copy();T=W+a*(goal-W);T[P0]=pg;cs=[g.constraint(a)for g in groups];cs=[c for c in cs if c is not None]
  def fun(u):
   Y=base.copy();Y[free]+=u.reshape(-1,3)/pre[:,None];A=deform(Y);J=np.linalg.det(A);v,pd=phi(J);err=Y-T
-  val=float(np.sum(halfvol*(mu*.5*((A*A).sum((1,2))-3)+v))+.5*np.sum(soft*norm(err)**2)
+  val=float(np.sum(halfvol*(mu*.5*((A*A).sum((1,2))-3)+v))+.5*np.sum(soft*norm(err)**2))
   C=np.stack([np.cross(A[:,:,1],A[:,:,2]),np.cross(A[:,:,2],A[:,:,0]),np.cross(A[:,:,0],A[:,:,1])],axis=2);P=mu*A+pd[:,None,None]*C;g=np.zeros_like(W);tmp=np.einsum('tij,tkj->tki',P,G)*halfvol[:,None,None];np.add.at(g,E.ravel(),tmp.reshape(-1,3));g+=soft[:,None]*err
   for aa,bb,bf,n,w in cs:
    pa=np.einsum('nvi,ni->nv',Y[aa],n);pb=np.einsum('nvi,ni->nv',Y[bb]if bb is not None else bf,n);i=pa.argmin(1);j=pb.argmax(1);k=np.arange(len(aa));gap=np.maximum(pb[k,j]-pa[k,i]+.001*a,0);val+=.5*kc*np.sum(w*gap*gap);force=kc*w[:,None]*gap[:,None]*n;np.add.at(g,aa[k,i],-force)
