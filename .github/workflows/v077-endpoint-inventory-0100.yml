@@ -1,0 +1,35 @@
+name: v077 exact selected native endpoint source inventory (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths:
+      - '.github/workflows/v077-endpoint-inventory-0100.yml'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inventory already committed endpoint/source files
+        shell: bash
+        run: |
+          python - <<'PY'
+          import subprocess,json,re,pathlib
+          paths=subprocess.check_output(['git','ls-tree','-r','--name-only','HEAD'],text=True).splitlines()
+          pat=re.compile(r'(upper.*(?:90|rest|centroid)|native.*(?:90|rest)|trap.*(?:90|rest)|p90.*(?:source|rest|native)|0900-p57|\.npz$|\.f32$|\.deflatepart$|native.*(?:endpoint|payload).*manifest)',re.I)
+          rows=[p for p in paths if pat.search(p)]
+          print('ENDPOINT_FILE_COUNT',len(rows))
+          for p in rows[:220]: print('ENDPOINT_FILE',p)
+          needles=['5ec0c89977e7cf03b9dfa73fcd560cfecd188e23bdc8114d6212540a0a5211ba','cd9d0186dac87e61d4cea8ad108f745b9135f5418e5c73454ab798eee2c9c472','56b0e6953c9ad851ff0b7ff7c6cb31ba03fbbab0fe8768a827e79ce98147dc8e','upper-centroid-smooth-increment-1-gate-1','0900-p57-0-79.5-merged-geometry','native-upper-90-selected']
+          found=[]
+          for p in paths:
+           if not p.startswith('research/') or not p.endswith(('.json','.py','.js','.mjs','.md','.cjs','.txt')):continue
+           q=pathlib.Path(p)
+           if q.stat().st_size>10000000:continue
+           s=q.read_text(errors='replace')
+           hits=[x for x in needles if x in s]
+           if hits:found.append((p,hits))
+          print('ENDPOINT_EXACT_TEXT_HITS',json.dumps(found))
+          PY
