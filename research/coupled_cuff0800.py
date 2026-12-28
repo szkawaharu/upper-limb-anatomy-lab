@@ -1,0 +1,135 @@
+"""Joint source TMin and ISP with each two conforming material meshes.
+Exact source proxy pins; same-bone static overlaps reported but no new allowance.
+Mutual contact constraints use rest-separated axes; fixed actual posterior stock obstacle.
+Static numerical homotopy, not clinical, real movement, or release."""
+from pathlib import Path as P
+import numpy as np,json,hashlib,gzip,zipfile,io,time
+from scipy.sparse import coo_matrix
+from scipy.sparse.linalg import splu
+from scipy.spatial.transform import Rotation,Slerp
+from scipy.optimize import minimize
+R=P('research');OUT=P('test-results/v077-coupled-cuff-0800');OUT.mkdir(parents=True,exist_ok=True)
+src=(R/'stock_contact_fixed0800.py').read_text();exec(compile(src[:src.index('B={}')],'exact body inputs','exec'))
+# Previous source pairs are from exact original surfaces. Keep source geometry/masks untouched.
+archive=b''.join((R/k['name']).read_bytes()for k in meta['parts']);assert H(archive)==meta['sha256'];Z=zipfile.ZipFile(io.BytesIO(archive))
+root=P('/tmp/infra0800');root=next(x.parent for x in root.rglob('receipt.json'));ir=json.load(open(root/'receipt.json'));assert all(r['boundaryExact'] for r in ir['rows'])
+q=np.load(root/'source.npz');Vinfra=q['positionsMm'];Finfra=q['faces'].astype(int)
+m=json.load(open(R/'cuff-0730/minor-rest-manifest.json'));raw=gzip.decompress((R/'cuff-0730/minor-source-rest.f64.gz').read_bytes());assert H(raw)==m['rawSHA'];Vminor=np.frombuffer(raw,'<f8').reshape(-1,3).copy()
+assert np.array_equal(Finfra,np.frombuffer(cdata('infraspinatus-faces.u32'),'<u4').reshape(-1,3))
+names=['teresMinor','infraspinatus'];Vv=[Vminor,Vinfra];Ff=[F,Finfra];data=[]
+for name,V0,F0 in zip(names,Vv,Ff):
+ m=np.load(io.BytesIO(Z.read(name+'-bindings.npz')));oo=m['origin'];ii=m['insertion'];Y0=np.frombuffer(cdata('0-'+name+'-harmonic-dqs.f32'),'<f4').reshape(-1,3).astype(float)/s
+ nodeParts=[V0];ele=[];slices={};offset=len(V0);nE=0
+ for variant in ['boundary','volume20']:
+  z=np.load(io.BytesIO(Z.read(f'tetra/{variant}-tets.npz')))if name=='teresMinor'else np.load(root/(variant+'-tets.npz'))
+  W=z['nodesMm'];T=z['elements'].astype(int);BB=z['tetBoundaryIndices'];idx=z['sourceBoundaryIndices'];assert np.max(abs(W[BB]-V0[idx]))<1e-8
+  inter=np.setdiff1d(np.arange(len(W)),BB);mp=np.empty(len(W),int);mp[BB]=idx;mp[inter]=np.arange(offset,offset+len(inter));nodeParts.append(W[inter]);offset+=len(inter);T=mp[T];ele.append(T);slices[variant]=slice(nE,nE+len(T));nE+=len(T)
+ data.append({'name':name,'V':V0,'F':F0,'origin':oo,'ins':ii,'pin':oo|ii,'Y':Y0,'W':np.concatenate(nodeParts),'E':np.concatenate(ele),'slices':slices})
+def aface(X,F):return norm(np.cross(X[F[:,1]]-X[F[:,0]],X[F[:,2]]-X[F[:,0]]))/2
+W=np.concatenate([d['W']for d in data]);E=[];P0=[];goal=W.copy();ofs=0;eofs=0;weights=np.zeros(len(W))
+for d in data:
+ d['offset']=ofs;d['vid']=ofs+np.arange(len(d['V']));d['pins']=d['vid'][d['pin']];P0.extend(d['pins']);goal[d['vid']]=d['Y'];d['eofs']=eofs;E.append(d['E']+ofs)
+ d['area0']=aface(d['V'],d['F']);d['edges']=np.unique(np.sort(d['F'][:,[[0,1],[1,2],[2,0]]].reshape(-1,2),axis=1),axis=0);d['len0']=norm(d['V'][d['edges'][:,0]]-d['V'][d['edges'][:,1]])
+ np.add.at(weights,d['vid'][d['F']].ravel(),np.repeat(d['area0']/3,3));ofs+=len(d['W']);eofs+=len(d['E'])
+E=np.concatenate(E);P0=np.array(P0);free=np.setdiff1d(np.arange(len(W)),P0);dX=np.stack([W[E[:,i]]-W[E[:,0]]for i in [1,2,3]],axis=2);vol=abs(np.linalg.det(dX))/6;assert vol.min()>0;halfvol=.5*vol;inv=np.linalg.inv(dX);G=np.concatenate([-inv.sum(1)[:,None,:],inv],axis=1);K0=halfvol[:,None,None]*np.einsum('nik,njk->nij',G,G);rr=np.broadcast_to(E[:,:,None],K0.shape).ravel();cc=np.broadcast_to(E[:,None,:],K0.shape).ravel();K=coo_matrix((K0.ravel(),(rr,cc)),shape=(len(W),len(W))).tocsr()
+Hf=splu(K[free][:,free].tocsc());Kp=K[free][:,P0].tocsr()
+def deform(X):return np.einsum('tki,tkl->til',X[E],G)
+def stat(X):
+ j=np.linalg.det(deform(X));rr={}
+ for d in data:
+  Y0=X[d['vid']];a=aface(Y0,d['F'])/np.maximum(d['area0'],1e-20);e=d['edges'];l=norm(Y0[e[:,0]]-Y0[e[:,1]])/np.maximum(d['len0'],1e-20)
+  r={'areaBad':int(((a<.5)|(a>2)).sum()),'edgeBad':int(((l<.5)|(l>2)).sum()),'volumes':{}}
+  for k,ss in d['slices'].items():
+   u=slice(ss.start+d['eofs'],ss.stop+d['eofs']);z=j[u];v=vol[u];bad=(z<.95)|(z>1.05);r['volumes'][k]={'nonpositive':int((z<=0).sum()),'bandOut':int(bad.sum()),'bandOutFrac':float(v[bad].sum()/v.sum()),'minJ':float(z.min()),'maxJ':float(z.max()),'totalVolumeRatio':float((z*v).sum()/v.sum())}
+  rr[d['name']]=r
+ return rr
+p=fr['meta']['bones']
+def rigid(a):
+ rows=[]
+ for d in data:
+  T=d['V'].copy()
+  for mask,k in [(d['origin'],'scapula'),(d['ins'],'humerus')]:
+   q=p[k];rest=np.array(q['rest'])/s;pos=np.array(q['p'])/s;rot=Slerp([0,1],Rotation.from_quat([[0,0,0,1],q['q']]))([a]);T[mask]=rot.apply(T[mask]-rest)+rest+a*(pos-rest)
+  rows.append(T[d['pin']])
+ return np.concatenate(rows)
+assert norm(rigid(1)-goal[P0]).max()<.00004
+a=next(x for x in qa['rows']if x['id']=='v60DeltPost');Br=np.frombuffer(file(S,a['rest']),'<f4').reshape(-1,3).astype(float)/s;Bp=np.frombuffer(file(S,a['positions']),'<f4').reshape(-1,3).astype(float)/s;BF=np.frombuffer(file(S,a['faces']),'<u4').reshape(-1,3).astype(int)
+def frame(T):
+ x=T[:,1]-T[:,0];x/=np.maximum(norm(x)[:,None],1e-24);z=np.cross(x,T[:,2]-T[:,0]);z/=np.maximum(norm(z)[:,None],1e-24);y=np.cross(z,x);return np.stack((x,y,z),axis=2)
+def axes_all(A,B):
+ ea=A[:,[1,2,0]]-A;eb=B[:,[1,2,0]]-B;na=np.cross(ea[:,0],ea[:,1]);nb=np.cross(eb[:,0],eb[:,1]);cr=np.cross(ea[:,:,None],eb[:,None,:]).reshape(-1,9,3);ax=np.concatenate([na[:,None],nb[:,None],cr],1);ln=norm(ax);ax/=np.maximum(ln[:,:,None],1e-30)
+ pa=np.einsum('nvi,nki->nkv',A,ax);pb=np.einsum('nvi,nki->nkv',B,ax);ga=pa.min(2)-pb.max(2);gb=pb.min(2)-pa.max(2);d=np.maximum(ga,gb);d[ln<1e-10]=-np.inf;ax*=np.where(ga>=gb,1.,-1.)[:,:,None];return d,ax
+# Three separate contact groups. Do not conflate source-rest overlaps and new pairs.
+class Group:
+ def __init__(self,A,B=None):
+  self.A=A;self.B=B;self.n=A['name']+'/'+(B['name']if B is not None else 'actualPostDelt');self.B0=B['V']if B is not None else Br;self.BF=B['F']if B is not None else BF;self.B1=B['Y']if B is not None else Bp;self.p0=A['V'];self.f=A['F'];self.r=enumerate_pairs(self.p0[self.f],self.B0[self.BF])[0];self.dqs=enumerate_pairs(A['Y'][self.f],self.B1[self.BF])[0];self.planes={};self.unknown=set();self.infeas=set()
+ def bpos(self,X):return X[self.B['vid']]if self.B is not None else Bp
+ def pair(self,X):
+  h,u,_=enumerate_pairs(X[self.A['vid']][self.f],self.bpos(X)[self.BF])
+  return h,u
+ def add(self,ij,X):
+  U=sorted((set(ij)-self.r)-set(self.planes)-self.unknown-self.infeas)
+  if not U:return
+  ix=np.asarray(U,int);i=ix[:,0];j=ix[:,1];A0=self.p0[self.f[i]];B0=self.B0[self.BF[j]];B1=self.B1[self.BF[j]];d,n=axes_all(A0,B0);rot=frame(B1)@np.transpose(frame(B0),(0,2,1));n1=np.einsum('nij,nkj->nki',rot,n)
+  ap=X[self.A['vid']][self.f[i]];bp=self.bpos(X)[self.BF[j]]
+  ga=np.einsum('nvi,nki->nkv',ap,n1);gb=np.einsum('nvi,nki->nkv',bp,n1);q=ga.min(2)-gb.max(2);valid=d>1e-7
+  # If both surfaces pinned, require exact anchored vertices can obey the selected plane.
+  apin=self.A['pin'][self.f[i]]
+  bpin=self.B['pin'][self.BF[j]]if self.B is not None else np.ones_like(apin,bool)
+  ag=np.einsum('nvi,nki->nkv',self.A['Y'][self.f[i]],n1);bg=np.einsum('nvi,nki->nkv',self.B1[self.BF[j]],n1)
+  amin=np.where(apin[:,None,:],ag,np.inf).min(2);bmax=np.where(bpin[:,None,:],bg,-np.inf).max(2)
+  valid&=amin>=bmax-1e-8;q[~valid]=-np.inf;k=q.argmax(1)
+  for z,key in enumerate(U):
+   if np.max(d[z])<=1e-7:self.unknown.add(key);continue
+   if not valid[z].any():self.infeas.add(key);continue
+   l=k[z];self.planes[key]=(n[z,l],n1[z,l])
+ def constraint(self,a):
+  if not self.planes:return None
+  ij=np.array(sorted(self.planes),int);nr=np.stack([self.planes[tuple(i)][0]for i in ij]);n1=np.stack([self.planes[tuple(i)][1]for i in ij]);n=(1-a)*nr+a*n1;n/=np.maximum(norm(n)[:,None],1e-30);A=self.A['vid'][self.f[ij[:,0]]];cnt=np.bincount(ij[:,0],minlength=len(self.f));w=self.A['area0'][ij[:,0]]/np.maximum(cnt[ij[:,0]],1)
+  if self.B is not None:B=self.B['vid'][self.BF[ij[:,1]]];Bfixed=None
+  else:B=None;Bfixed=((1-a)*self.B0[self.BF[ij[:,1]]]+a*self.B1[self.BF[ij[:,1]]])
+  return A,B,Bfixed,n,w
+groups=[Group(data[0],data[1]),Group(data[0]),Group(data[1])]
+for g in groups:
+ g.add(g.dqs,goal);print('START',g.n,'rest',len(g.r),'DQS',len(g.dqs),'new',len(g.dqs-g.r),'planes',len(g.planes),'infeas',len(g.infeas),flush=True)
+mu=1.;bulk=100.;jfloor=.15;soft=.004*weights;pre=np.sqrt(np.maximum(K.diagonal()[free]*(mu+bulk*.06)+soft[free]+weights[free]*20,1e-6))
+def phi(J):
+ c=np.maximum(J,jfloor);l=np.log(c);v=-mu*l+bulk*.5*l*l;pd=(-mu+bulk*l)/c;pdd=(mu+bulk-bulk*l)/(c*c);lo=J<jfloor;d=J[lo]-jfloor;v[lo]+=pd[lo]*d+.5*pdd[lo]*d*d;pd[lo]+=pdd[lo]*d;return v,pd
+X=W.copy();logs=[];t0=time.monotonic()
+def run(a,X,kc,maxiter,phase,predict):
+ pg=rigid(a)if a<1-1e-10 else goal[P0]
+ if predict:
+  dp=pg-X[P0];X[free]+=Hf.solve(-Kp@dp);X[P0]=pg
+ base=X.copy();T=W+a*(goal-W);T[P0]=pg;cs=[g.constraint(a)for g in groups];cs=[c for c in cs if c is not None]
+ def fun(u):
+  Y=base.copy();Y[free]+=u.reshape(-1,3)/pre[:,None];A=deform(Y);J=np.linalg.det(A);v,pd=phi(J);err=Y-T
+  val=float(np.sum(halfvol*(mu*.5*((A*A).sum((1,2))-3)+v))+.5*np.sum(soft*norm(err)**2)
+  C=np.stack([np.cross(A[:,:,1],A[:,:,2]),np.cross(A[:,:,2],A[:,:,0]),np.cross(A[:,:,0],A[:,:,1])],axis=2);P=mu*A+pd[:,None,None]*C;g=np.zeros_like(W);tmp=np.einsum('tij,tkj->tki',P,G)*halfvol[:,None,None];np.add.at(g,E.ravel(),tmp.reshape(-1,3));g+=soft[:,None]*err
+  for aa,bb,bf,n,w in cs:
+   pa=np.einsum('nvi,ni->nv',Y[aa],n);pb=np.einsum('nvi,ni->nv',Y[bb]if bb is not None else bf,n);i=pa.argmin(1);j=pb.argmax(1);k=np.arange(len(aa));gap=np.maximum(pb[k,j]-pa[k,i]+.001*a,0);val+=.5*kc*np.sum(w*gap*gap);force=kc*w[:,None]*gap[:,None]*n;np.add.at(g,aa[k,i],-force)
+   if bb is not None:np.add.at(g,bb[k,j],force)
+  return val,(g[free]/pre[:,None]).ravel()
+ u=np.zeros(len(free)*3)
+ if a<.11:
+  v=np.random.default_rng(81).normal(size=u.shape);v/=np.linalg.norm(v);f,g=fun(u);h=1e-4;fd=(fun(u+h*v)[0]-fun(u-h*v)[0])/(2*h);print('GRADIENT',fd,float(g@v),flush=True)
+  assert abs(fd-g@v)<3e-3*max(1,abs(fd))
+ res=minimize(fun,u,method='L-BFGS-B',jac=True,options={'maxiter':maxiter,'ftol':1e-9,'gtol':1e-5,'maxls':25,'maxcor':16})
+ X=base.copy();X[free]+=res.x.reshape(-1,3)/pre[:,None];assert np.array_equal(X[P0],pg);r={'a':float(a),'phase':phase,'kc':kc,'iter':int(res.nit),'converged':bool(res.success),'energy':float(res.fun),'gradInf':float(np.max(abs(res.jac))),'metrics':stat(X),'elapsedSec':time.monotonic()-t0}
+ if a>=1-1e-10:
+  r['contact']=[{'group':g.n,'pairCount':len(h),'newVersusRest':len(h-g.r),'newVersusDQS':len(h-g.dqs),'unresolved':len(u),'planeCount':len(g.planes)}for g in groups for h,u in [g.pair(X)]]
+ logs.append(r);print('STEP',json.dumps(r),flush=True);(OUT/'progress.json').write_text(json.dumps({'scope':'research coupled material/contact homotopy','rows':logs,'releaseReady':False},indent=2));return X
+for a in np.linspace(.1,1.,10):X=run(a,X,25.,85 if a<1 else 160,'homotopy',True)
+for i,kc in enumerate([100.,350.]):
+ for g in groups:
+  h,u=g.pair(X);g.add(h,X)
+ X=run(1.,X,kc,180,'active'+str(i),False)
+mout={}
+for d in data:
+ z=(X[d['vid']]*s).astype('<f4');z[d['pin']]=(d['Y'][d['pin']]*s).astype('<f4');X[d['vid']]=z.astype(float)/s;assert np.array_equal(z[d['pin']],(d['Y'][d['pin']]*s).astype('<f4'))
+ f=OUT/(d['name']+'-coupled-0.f32');f.write_bytes(z.tobytes());mout[d['name']]={'sha256':H(f.read_bytes()),'pins':int(d['pin'].sum())}
+np.savez_compressed(OUT/'coupled-nodes.npz',nodesMm=X,elements=E)
+rg=[]
+for g in groups:
+ h,u=g.pair(X);rg.append({'group':g.n,'restPairs':len(g.r),'DQS':len(g.dqs),'candidate':len(h),'newVersusRest':len(h-g.r),'newVersusDQS':len(h-g.dqs),'unresolved':len(u),'planes':len(g.planes),'noRestPlane':len(g.unknown),'pinInfeasible':len(g.infeas)})
+report={'scope':'Source two-muscle joint two-discretization contact trial; research only','final':stat(X),'groups':rg,'sourceSurfaces':mout,'nodesSHA':H((OUT/'coupled-nodes.npz').read_bytes()),'rows':logs,'releaseReady':False}
+(OUT/'receipt.json').write_text(json.dumps(report,indent=2));print('FINAL',json.dumps({k:v for k,v in report.items()if k!='rows'}),flush=True)
