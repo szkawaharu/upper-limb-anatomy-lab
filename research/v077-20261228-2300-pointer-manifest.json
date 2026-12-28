@@ -1,0 +1,45 @@
+{
+  "format": "base64(zlib(JSON name -> sha256 and base64(zlib(raw)))); concatenate parts in manifest order",
+  "payloadSHA256": "3455c46688e8e2db12fa33765c4771485185cdb08e700d6f42f5ecfde2e35ca2",
+  "parts": [
+    {
+      "name": "part-001.txt",
+      "sha256": "27e65279353ee9ac393b63295e8b6ca6e583520c96c7fb3abaa84e7da38b6f95"
+    },
+    {
+      "name": "part-002.txt",
+      "sha256": "720f0661d457c605c3b994a231e4d4252158eba59424eddecadac86965553eb9"
+    },
+    {
+      "name": "part-003.txt",
+      "sha256": "ce556c7d925dd883bfc492d39a514e3340d77e32feb3d3eba54a991d5cd4de2b"
+    },
+    {
+      "name": "part-004.txt",
+      "sha256": "0e3764d307e8d8c8c8f3d8fad862e9e0873c496e89ddf32230a03faaaf4949ad"
+    },
+    {
+      "name": "part-005.txt",
+      "sha256": "74552cee452e301be4d170f5c3d9f12dd8ebcd0eaa4e433c45dfa2ce4a608459"
+    }
+  ],
+  "files": {
+    "receipt.json": {
+      "sha256": "e161030a5b2cccd6c9925a240f699cf8db2668e641e05eab9b9c5cbce2de8baa",
+      "size": 1072612
+    },
+    "review.jpg": {
+      "sha256": "4922571eb0bcf773af2441c4b641c7b8a2005e82c1e3a1f74a090113ed21199c",
+      "size": 206749
+    },
+    "independent-image-check.json": {
+      "sha256": "f7341833bf311ba0f670552b5698d92b25ecd4dd69b4e4fca4f824163492969b",
+      "size": 1103
+    }
+  },
+  "originalCI": {
+    "run": 52312480088,
+    "artifact": 18057796247,
+    "archiveSHA": "83eac0279652f8d36e88c11a99abacfbc089b48e08240ba123fc400b81d77154"
+  }
+}
