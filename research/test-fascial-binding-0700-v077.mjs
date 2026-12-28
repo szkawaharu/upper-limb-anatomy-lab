@@ -26,11 +26,11 @@ try{
  report.binding=binding;console.log('FASCIAL_BINDINGS',JSON.stringify(binding));save();
  for(const elev of [0,45,90,101]){
   const prep=await page.evaluate(([e,c])=>__qaP53.setup(e,53,c),[elev,camera]);const states={},shots={};
-  for(const mode of ['legacy','core2','core5']){
+  for(const mode of ['legacy','legacyFixedReg','core2','core5']){
    const x=await page.evaluate(m=>__qaOriginBinding.state(m),mode);const b=Buffer.from(x.positionsB64,'base64');assert.equal(H(b),x.positionSHA);fs.writeFileSync(path.join(OUT,elev+'-'+mode+'-positions.f32'),b);delete x.positionsB64;assert(x.maxOriginRigidErrorMm<.0001&&x.maxInsertionRigidErrorMm<.0001);assert.deepEqual(x.bones,prep.bones);states[mode]=x;
    if(mode==='legacy'&&elev===101)assert.equal(x.positionSHA,'0ee69f93eed80c582e41bdfba4979259acba70ca949dfd012965b5138be79fbc');
   }
-  for(const [tag,mode,tint] of [['legacy','legacy','none'],['core2','core2','none'],['core5','core5','none'],['legacy-shoulder','legacy','shoulder'],['core2-shoulder','core2','shoulder'],['core5-shoulder','core5','shoulder'],['legacy-return','legacy','none']]){
+  for(const [tag,mode,tint] of [['legacy','legacy','none'],['legacyFixedReg','legacyFixedReg','none'],['core2','core2','none'],['core5','core5','none'],['legacy-shoulder','legacy','shoulder'],['legacyFixedReg-shoulder','legacyFixedReg','shoulder'],['core2-shoulder','core2','shoulder'],['core5-shoulder','core5','shoulder'],['legacy-return','legacy','none']]){
    const x=await page.evaluate(([m,t])=>__qaOriginBinding.capture(m,t),[mode,tint]);assert.equal(x.result.capture.err,0);assert.equal(x.result.visible.length,17);assert.deepEqual(x.result.camera,prep.camera);assert.deepEqual(x.result.bones,prep.bones);assert.deepEqual(x.result.fullPose,prep.fullPose);if(mode!=='legacy')assert(x.hits.length>0&&x.hits.every(y=>y.mode===mode&&y.side==='right'));else assert.equal(x.hits.length,0);
    fs.writeFileSync(path.join(OUT,elev+'-'+tag+'.png'),Buffer.from(x.result.capture.png.split(',')[1],'base64'));delete x.result.capture.png;shots[tag]=x;
   }

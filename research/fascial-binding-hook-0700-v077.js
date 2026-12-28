@@ -2,6 +2,9 @@
 /* Research-only normal binding comparison. The new masks are rest-source
  * geometric virtual fascia coupling hypotheses, not confirmed attachment
  * footprints. Original source geometry and existing exact masks stay intact. */
+const qaOriginOldMaterial=window.MaterialCoordinates;
+const qaOriginImmutableRegularize=function(values,attachmentWeights,graph,passes=80){const source=Float64Array.from(values);let current=source.slice(),next=new Float64Array(source.length);const {offsets,indices,weights}=graph;for(let n=0;n<passes;n++){for(let i=0;i<source.length;i++){const w=attachmentWeights[i];if(w===0||w===1){next[i]=w;continue}let x=0;for(let k=offsets[i];k<offsets[i+1];k++)x+=current[indices[k]]*weights[k];next[i]=offsets[i+1]>offsets[i] ? .99*x+.01*source[i] : source[i]}[current,next]=[next,current]}return Float32Array.from(current)};
+const qaOriginBindImmutable=(def,w)=>{window.MaterialCoordinates=Object.freeze({...qaOriginOldMaterial,regularize:qaOriginImmutableRegularize});try{return MuscleDeformation.bind(def,w)}finally{window.MaterialCoordinates=qaOriginOldMaterial}};
 const qaOriginOldBind=v73Binding,qaOriginOldDraw=v73DrawMuscle;let qaOriginInput=null,qaOriginModes={},qaOriginMode='legacy',qaOriginHits=[];
 v73Binding=function(spec,parsed){
  const result=qaOriginOldBind(spec,parsed);
@@ -31,13 +34,13 @@ window.__qaOriginBinding={
   const report={legacyOrigin:0,legacyInsertion:0,rows:[]};for(let i=0;i<L.weights.length;i++){if(L.weights[i]===0)report.legacyOrigin++;if(L.weights[i]===1)report.legacyInsertion++}
   if(report.legacyOrigin!==0||report.legacyInsertion!==235)throw Error('unexpected source masks');
   qaOriginModes.legacy=L;
-  for(const f of fields.rows){
-   const M=new Float32Array(qaOriginDecode(f.multiplierB64));if(M.length!==q.weights.length||await qaOriginHash(M)!==f.multiplierSHA)throw Error('field identity mismatch');
+  for(const f of [{tag:'legacyFixedReg',virtualAnchorCount:0,control:true},...fields.rows]){
+   const M=f.control?new Float32Array(q.weights.length).fill(1):new Float32Array(qaOriginDecode(f.multiplierB64));if(M.length!==q.weights.length||(!f.control&&await qaOriginHash(M)!==f.multiplierSHA))throw Error('field identity mismatch');
    const out=Float32Array.from(q.weights,(w,i)=>w===0||w===1?w:w*M[i]);
    const a=v58Anchor(q.spec.a),b=v58Anchor(q.spec.b),def=MuscleDefinitions.create(q.spec,q.vertices,q.faces,out,[a,b]);
-   def.attachments[0]={...def.attachments[0],kind:'estimated-virtual-fascia-coupling',confidence:'research-geometric-proxy-not-measured'};
+   if(!f.control)def.attachments[0]={...def.attachments[0],kind:'estimated-virtual-fascia-coupling',confidence:'research-geometric-proxy-not-measured'};
    def.attachmentFieldSource={method:'rest-only stable scapular crest and source contact proxy',scope:'research only; no direct measured bone footprint',clinicalValidation:false};
-   const B=MuscleDeformation.bind(def,out);if(await qaOriginHash(B.rest)!==fields.sourceRestSHA||await qaOriginHash(B.faces)!==fields.sourceFacesSHA)throw Error('source geometry changed');
+   const B=qaOriginBindImmutable(def,out);if(await qaOriginHash(B.rest)!==fields.sourceRestSHA||await qaOriginHash(B.faces)!==fields.sourceFacesSHA)throw Error('source geometry changed');
    let count0=0,count1=0;for(let i=0;i<B.weights.length;i++){if(L.weights[i]===1&&B.weights[i]!==1)throw Error('old insertion changed');if(L.weights[i]===0&&B.weights[i]!==0)throw Error('old origin changed');if(B.weights[i]===0)count0++;if(B.weights[i]===1)count1++;if((M[i]===0)!==(B.weights[i]===0))throw Error('new mask mismatch '+JSON.stringify({i,tag:f.tag,multiplier:M[i],inputBefore:q.weights[i],inputAfter:out[i],legacyWeight:L.weights[i],candidateWeight:B.weights[i]}))}
    if(count0!==f.virtualAnchorCount||count1!==report.legacyInsertion)throw Error('mask count mismatch');
    qaOriginModes[f.tag]=B;
