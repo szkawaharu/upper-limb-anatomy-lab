@@ -49,7 +49,7 @@ try{
   const setup=await page.evaluate(()=>__qaDefault.setup());assert.equal(setup.visible,17);
   await page.locator('#edgeQuickFit').click();await page.waitForTimeout(300);
   const tag=profile.replaceAll(' ','-'),initial=await page.evaluate(()=>__qaDefault.snapshot());
-  fs.writeFileSync(path.join(OUT,tag+'-initial.png'),await page.screenshot());
+  fs.writeFileSync(path.join(OUT,tag+'-initial.png'),await page.screenshot({timeout:120000,scale:'css'}));
   assert(initial.err===0&&!initial.camera.auto&&!initial.camera.protect);
   const row={profile,setup,initial,gestures:[],fit:null};report.profiles.push(row);save();
   const send=async(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1,radiusX:2,radiusY:2,force:1}]});
@@ -62,15 +62,16 @@ try{
    await page.evaluate(()=>__qaDefault.reset());await send('touchStart',pick.x,pick.y);const press=await page.evaluate(()=>__qaDefault.pressed());
    const t=Date.now();for(let i=1;i<=4;i++)await send('touchMove',pick.x,pick.y+dir*dist*i/4);await send('touchEnd',pick.x,pick.y+dir*dist);const inputWall=Date.now()-t;
    await page.waitForTimeout(200);const after=await page.evaluate(()=>__qaDefault.snapshot()),trace=await page.evaluate(()=>__qaDefault.trace());
-   const screen=await page.screenshot();fs.writeFileSync(path.join(OUT,tag+'-gesture-'+trial+'.png'),screen);
+   
    assert(press.field==='elev'&&press.side===side&&after.state.side===side&&after.state.requested===after.state.elev&&after.visible===17&&after.err===0);
    assert(trace.events.some(x=>x.event==='pointerup'&&x.trusted&&x.type==='touch'));
-   const gesture={trial,dir,dist,pick,press,before:prev.state,after,trace,inputWall,screenSha:H(screen),sameCamera:JSON.stringify(prev.camera.target)===JSON.stringify(after.camera.target)&&prev.camera.zoom===after.camera.zoom};row.gestures.push(gesture);prev=after;save();
+   const gesture={trial,dir,dist,pick,press,before:prev.state,after,trace,inputWall,screenSha:null,sameCamera:JSON.stringify(prev.camera.target)===JSON.stringify(after.camera.target)&&prev.camera.zoom===after.camera.zoom};row.gestures.push(gesture);prev=after;save();
    console.log('DEFAULT0400',JSON.stringify({profile,trial,before:gesture.before,after:after.state,tips:after.tips,stroke:pick.stroke,prediction:pick.prediction,lock:trace.locks.at(-1),sameCamera:gesture.sameCamera,inputWall}));
+   const actual=await page.screenshot({timeout:120000,scale:'css'});fs.writeFileSync(path.join(OUT,tag+'-gesture-'+trial+'.png'),actual);gesture.screenSha=H(actual);save();
   }
   // Existing explicit fit control, without enabling either automatic option.
   await page.locator('#edgeQuickFit').click();await page.waitForTimeout(200);
-  row.fit=await page.evaluate(()=>__qaDefault.snapshot());const fit=await page.screenshot();fs.writeFileSync(path.join(OUT,tag+'-explicit-fit.png'),fit);row.fit.screenSha=H(fit);
+  row.fit=await page.evaluate(()=>__qaDefault.snapshot());const fit=await page.screenshot({timeout:120000,scale:'css'});fs.writeFileSync(path.join(OUT,tag+'-explicit-fit.png'),fit);row.fit.screenSha=H(fit);
   assert(!row.fit.camera.auto&&!row.fit.camera.protect&&row.fit.state.elev===prev.state.elev);save();
   await c.close()
  }
