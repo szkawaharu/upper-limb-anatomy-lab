@@ -1,0 +1,559 @@
+{
+  "source": "https://doi.org/10.5281/zenodo.14063538",
+  "article": "https://doi.org/10.1111/joa.14199",
+  "license": "CC BY 4.0",
+  "archiveSha256": "1a48a1aa181694b2c42f85549c0e3323da867d3793fee3273a63215551cfc8b7",
+  "atlasCommit": "2c83c698788cff57f6317bddcf712e7acfbea7d8",
+  "scope": "cross-specimen bone-only similarity, held-out surface diagnostics; no new attachment definition",
+  "sourceHashes": {
+    "36-Homo-sapiens/Scapula.obj": "01625406c26551504a6a97c78b6d5d80ebf859bbe386fe6252e0751bd2e089ce",
+    "36-Homo-sapiens/Humerus_SupraInfraTerMin.obj": "f647406146e96b2322ddf9c36eb34ef73f7445df988d323e81474174d3b03cab",
+    "36-Homo-sapiens/Humerus_subscap.obj": "4c59fdd99d27824829e2edd3e7e4b6cc89851e538921d7edc88f54b8808baa91",
+    "36-Homo-sapiens/Humerus_TerMaj.obj": "f86777d1f64d01d8943d4fd05091592700b30d3958136b98f72ffcea1cb906f7",
+    "FMA13395": "c0a3afd469db1fec9527bb81ec1f0956876d3d64d3acbf3a083619d4e7ce297b",
+    "FMA23130": "6e26ad2b9794b136000abe2cc0b54cade989b943214e2149732cc2db2e337dce",
+    "FMA13414": "2b0b24b442920a5a868367a2fa6096af62b0cf1a81ab78f18f833c00c4882e4b",
+    "36-Homo-sapiens/Supraspin_Scapula.obj": "101d43c9143fe4c18c3b786ff0c1f032710a64e8b1892fabd9bdb3d1c95a8c89",
+    "36-Homo-sapiens/Supraspin_Humerus.obj": "511f42f7452e0247d41209e4b80d7c55df1bd9eea415e8871a3cfd9954b79a95",
+    "36-Homo-sapiens/Supraspinatus.obj": "cc142057066ea8e48d5bae17b009465821c0ecdcbd18f3ffc572d072a6271932",
+    "36-Homo-sapiens/Infraspin_Scapula.obj": "3273f359b9466dd0ee57f08b6dbcd382d1b586cbf85bc2a5321688ac3d812b36",
+    "36-Homo-sapiens/Infraspin_Humerus.obj": "1806e6a1da5cdc3bae5e8ec7b25b2f7d154f49acce68c223519049396bb07584",
+    "36-Homo-sapiens/Infraspinatus.obj": "3cefe708a02efb4289cf7b46f30c71e0fd6a318e734cdee8827355d372b7142b",
+    "36-Homo-sapiens/Subscapularis_scapula.obj": "01e3f629691691a0bfd6fbcbc80e90512ecac621b7f884d3641b595cdb39859c",
+    "36-Homo-sapiens/Subscapularis_humerus.obj": "d5ccee0f1ebcd7b1d4f28b4e74b0f3af511e323519b8348f0d2fc1916ed2007d",
+    "36-Homo-sapiens/Subscapularis.obj": "e205138d2d55cf788f2be9b41a310f4bcff934fb9681555d26b9323d28fd0270",
+    "36-Homo-sapiens/TerMin_Scapula.obj": "4164e7001c75a67f3d263b3c7c97b1d6d5fc9c55ae8819386e26a03e4cb72f94",
+    "36-Homo-sapiens/TeresMin_Humerus.obj": "88db254af89c001509861b13247b55e1633d39a2761eb9f39672cb043fb37637",
+    "36-Homo-sapiens/TeresMinor.obj": "9636c1b5458cc13190567b00f537b703683ee470f5253ac9bc8e5d2863b06d0d",
+    "36-Homo-sapiens/TeresMajor_Scapula.obj": "badf3f4829dcd62b18048d989d6067ae3968334ed04963b90a62a8c4fe53c554",
+    "36-Homo-sapiens/TeresMajor_Humerus.obj": "505c9c21da33f25fd63af6d28916d6a3a47d6bb24f119d3b723363128277375e",
+    "36-Homo-sapiens/TeresMajor.obj": "30b4926c27454d19cf1fb179eaf94f8a2cdb8f8b11ad2477ba6df015370950e7"
+  },
+  "boneFits": {
+    "scapula": {
+      "proper": {
+        "trainingPointRms": 3.5115748752578937,
+        "heldOutSrcToDst": {
+          "n": 1200,
+          "rms": 3.427124295953262,
+          "median": 1.469465539959758,
+          "p95": 7.015213287431807,
+          "max": 21.291452430034113
+        },
+        "heldOutDstToSrc": {
+          "n": 1200,
+          "rms": 2.842717551039633,
+          "median": 1.530873592746869,
+          "p95": 5.474199576346165,
+          "max": 16.466347603343156
+        },
+        "heldOutBoth": {
+          "n": 2400,
+          "rms": 3.14850948981434,
+          "median": 1.4876118959119087,
+          "p95": 6.242882450813524,
+          "max": 21.291452430034113
+        },
+        "transform": {
+          "scale": 0.865248674235118,
+          "rotation": [
+            [
+              0.9800967010088926,
+              0.1942334856501229,
+              -0.04103425061686114
+            ],
+            [
+              -0.197120420305942,
+              0.9766740313124046,
+              -0.08515501428797013
+            ],
+            [
+              0.023537131726114657,
+              0.09154883730653944,
+              0.9955223823791848
+            ]
+          ],
+          "translation": [
+            -250.091729377833,
+            -260.6063619180515,
+            1375.029099711225
+          ],
+          "det": 0.9999999999999988
+        },
+        "nextTrainingScores": [
+          3.5115748752578937,
+          3.55341670825853,
+          10.792276084596512,
+          10.966918925104158
+        ]
+      },
+      "mirrored": {
+        "trainingPointRms": 5.883943799212298,
+        "heldOutSrcToDst": {
+          "n": 1200,
+          "rms": 6.101871409511477,
+          "median": 2.83943873923686,
+          "p95": 13.130289711475433,
+          "max": 28.413399968506837
+        },
+        "heldOutDstToSrc": {
+          "n": 1200,
+          "rms": 5.345910393152736,
+          "median": 2.7388669643413746,
+          "p95": 12.023643563632096,
+          "max": 21.002027757137157
+        },
+        "heldOutBoth": {
+          "n": 2400,
+          "rms": 5.736357408226584,
+          "median": 2.803891284797878,
+          "p95": 12.619680318612195,
+          "max": 28.413399968506837
+        },
+        "transform": {
+          "scale": 0.853184617912502,
+          "rotation": [
+            [
+              0.22189016827500252,
+              0.9709797778406227,
+              0.08923577896486883
+            ],
+            [
+              0.9406281081339088,
+              -0.18904457341988748,
+              -0.2819235915082626
+            ],
+            [
+              0.25687256648251816,
+              -0.14649375510604154,
+              0.9552780036741217
+            ]
+          ],
+          "translation": [
+            -356.4808753156965,
+            -92.06836305724721,
+            1407.5470814036403
+          ],
+          "det": -1.0000000000000013
+        },
+        "nextTrainingScores": [
+          5.883943799212298,
+          6.077604044348234,
+          10.361271280745813,
+          10.73597688573372
+        ]
+      },
+      "bestDet": 1,
+      "note": "48 PCA hypotheses, 30 trimmed bidirectional iterations, independent exact nearest-triangle held-out sample distances; side/shape uncertainty remains"
+    },
+    "humerus": {
+      "proper": {
+        "trainingPointRms": 3.983438185074541,
+        "heldOutSrcToDst": {
+          "n": 1200,
+          "rms": 3.5640320322791323,
+          "median": 2.395912518024412,
+          "p95": 6.457282593023719,
+          "max": 14.575587577244555
+        },
+        "heldOutDstToSrc": {
+          "n": 1200,
+          "rms": 3.643194655549842,
+          "median": 2.172366277151675,
+          "p95": 7.029044279261581,
+          "max": 15.695089388147862
+        },
+        "heldOutBoth": {
+          "n": 2400,
+          "rms": 3.603830713653088,
+          "median": 2.3009353402430763,
+          "p95": 6.7625161911750435,
+          "max": 15.695089388147862
+        },
+        "transform": {
+          "scale": 0.8950871772611679,
+          "rotation": [
+            [
+              0.7282981886486015,
+              0.6762978125643594,
+              0.11046726724160846
+            ],
+            [
+              -0.3499932366920684,
+              0.5057025138974274,
+              -0.7885237483472723
+            ],
+            [
+              -0.5891404609097698,
+              0.5356176212173058,
+              0.6050018852537065
+            ]
+          ],
+          "translation": [
+            -328.2057663139515,
+            -214.2186215690429,
+            1309.2831229681506
+          ],
+          "det": 1.0000000000000004
+        },
+        "nextTrainingScores": [
+          3.983438185074541,
+          5.606639435697447,
+          5.609034307937528,
+          5.940998148010696
+        ]
+      },
+      "mirrored": {
+        "trainingPointRms": 4.012444434166268,
+        "heldOutSrcToDst": {
+          "n": 1200,
+          "rms": 4.033307337043293,
+          "median": 2.1774986383819317,
+          "p95": 9.478954360269077,
+          "max": 12.297703360370733
+        },
+        "heldOutDstToSrc": {
+          "n": 1200,
+          "rms": 3.4519117894954086,
+          "median": 2.046742802120276,
+          "p95": 7.6691327758458385,
+          "max": 12.358682138670847
+        },
+        "heldOutBoth": {
+          "n": 2400,
+          "rms": 3.753882195641244,
+          "median": 2.1164153591877537,
+          "p95": 8.493316716776397,
+          "max": 12.358682138670847
+        },
+        "transform": {
+          "scale": 0.8849083143518053,
+          "rotation": [
+            [
+              -0.9563654058757668,
+              -0.2560744626996509,
+              -0.1406807733742037
+            ],
+            [
+              -0.06361456704375754,
+              0.6524475297393469,
+              -0.7551591936782982
+            ],
+            [
+              -0.28516380784369205,
+              0.7132587822733827,
+              0.6402683126674135
+            ]
+          ],
+          "translation": [
+            -86.22227427566649,
+            -254.26274904399105,
+            1261.3396217480313
+          ],
+          "det": -0.9999999999999984
+        },
+        "nextTrainingScores": [
+          4.012444434166268,
+          5.337516535351514,
+          5.597877260166898,
+          6.21261852103469
+        ]
+      },
+      "bestDet": 1,
+      "note": "48 PCA hypotheses, 30 trimmed bidirectional iterations, independent exact nearest-triangle held-out sample distances; side/shape uncertainty remains"
+    }
+  },
+  "footprints": {
+    "supraspinatus": {
+      "donorOriginAreaMm2": 3667.553984520263,
+      "donorInsertionAreaMm2": 425.29531268467986,
+      "donorReconstructedVolumeMm3": 40759.79750075554,
+      "donorMeshWatertight": true,
+      "originOnDonorBone": {
+        "n": 1000,
+        "rms": 1.609971306557664e-14,
+        "median": 0.0,
+        "p95": 3.1776437161565096e-14,
+        "max": 7.105427357601002e-14
+      },
+      "insertionOnDonorBone": {
+        "n": 1000,
+        "rms": 0.9875985057080587,
+        "median": 0.687422929926357,
+        "p95": 1.9738285004050755,
+        "max": 2.7510510367694354
+      },
+      "mappedOriginToAtlasBone": {
+        "n": 1000,
+        "rms": 4.956442121630069,
+        "median": 1.8234789072965398,
+        "p95": 11.717017539306617,
+        "max": 19.743316706775733
+      },
+      "mappedInsertionToAtlasBone": {
+        "n": 1000,
+        "rms": 2.6176486002510613,
+        "median": 1.7018090258544567,
+        "p95": 4.844141702093097,
+        "max": 5.7388793828763065
+      }
+    },
+    "infraspinatus": {
+      "donorOriginAreaMm2": 6567.3987964534845,
+      "donorInsertionAreaMm2": 217.7181938267646,
+      "donorReconstructedVolumeMm3": 95946.48039439278,
+      "donorMeshWatertight": true,
+      "originOnDonorBone": {
+        "n": 1000,
+        "rms": 1.572853393922362e-14,
+        "median": 0.0,
+        "p95": 3.1776437161565096e-14,
+        "max": 8.038873388460929e-14
+      },
+      "insertionOnDonorBone": {
+        "n": 1000,
+        "rms": 0.9191485441287793,
+        "median": 0.7306559513748409,
+        "p95": 1.6263067096506072,
+        "max": 1.7876619321438918
+      },
+      "mappedOriginToAtlasBone": {
+        "n": 1000,
+        "rms": 1.3886008932286946,
+        "median": 1.0649641023845935,
+        "p95": 2.4276880830093854,
+        "max": 3.861454494167053
+      },
+      "mappedInsertionToAtlasBone": {
+        "n": 1000,
+        "rms": 0.9690966890044375,
+        "median": 0.5512095556535094,
+        "p95": 2.020731528077933,
+        "max": 2.6089460601311973
+      }
+    },
+    "subscapularis": {
+      "donorOriginAreaMm2": 10452.9179630471,
+      "donorInsertionAreaMm2": 551.4509475293197,
+      "donorReconstructedVolumeMm3": 130089.71079997807,
+      "donorMeshWatertight": true,
+      "originOnDonorBone": {
+        "n": 1000,
+        "rms": 1.6168555690073296e-14,
+        "median": 0.0,
+        "p95": 3.1776437161565096e-14,
+        "max": 7.652779469160725e-14
+      },
+      "insertionOnDonorBone": {
+        "n": 1000,
+        "rms": 9.479822483716541e-15,
+        "median": 0.0,
+        "p95": 2.0097183471152322e-14,
+        "max": 4.0194366942304644e-14
+      },
+      "mappedOriginToAtlasBone": {
+        "n": 1000,
+        "rms": 3.7745340045543316,
+        "median": 0.8694058105432121,
+        "p95": 8.856009880726184,
+        "max": 22.047197178552427
+      },
+      "mappedInsertionToAtlasBone": {
+        "n": 1000,
+        "rms": 2.247971288706627,
+        "median": 1.0012670662868164,
+        "p95": 4.906328137237699,
+        "max": 6.32861099863859
+      },
+      "mappedOriginToRawAtlasSubscap": {
+        "n": 1000,
+        "rms": 5.382152577015696,
+        "median": 1.5817595492411733,
+        "p95": 12.426904576738231,
+        "max": 30.839555625543852
+      },
+      "mappedInsertionToRawAtlasSubscap": {
+        "n": 1000,
+        "rms": 10.133180025181357,
+        "median": 8.554653493386148,
+        "p95": 17.90614494699848,
+        "max": 20.285457973150542
+      }
+    },
+    "teres_minor": {
+      "donorOriginAreaMm2": 905.9194354224742,
+      "donorInsertionAreaMm2": 317.73918701533853,
+      "donorReconstructedVolumeMm3": 17652.85999512848,
+      "donorMeshWatertight": true,
+      "originOnDonorBone": {
+        "n": 1000,
+        "rms": 1.4125332245145247e-14,
+        "median": 0.0,
+        "p95": 2.842170943040401e-14,
+        "max": 7.105427357601002e-14
+      },
+      "insertionOnDonorBone": {
+        "n": 1000,
+        "rms": 1.4175876211794503,
+        "median": 1.1064720628938582,
+        "p95": 2.5143606232169815,
+        "max": 3.067088360834968
+      },
+      "mappedOriginToAtlasBone": {
+        "n": 1000,
+        "rms": 4.4360770135975764,
+        "median": 3.6939199150418283,
+        "p95": 7.24367981845546,
+        "max": 7.641868369455408
+      },
+      "mappedInsertionToAtlasBone": {
+        "n": 1000,
+        "rms": 5.760381908870207,
+        "median": 5.934599156431391,
+        "p95": 7.215985462660076,
+        "max": 7.47700576328922
+      }
+    },
+    "teres_major": {
+      "donorOriginAreaMm2": 910.5015317028734,
+      "donorInsertionAreaMm2": 280.0062145895831,
+      "donorReconstructedVolumeMm3": 31011.0314911952,
+      "donorMeshWatertight": true,
+      "originOnDonorBone": {
+        "n": 1000,
+        "rms": 1.487734644831835e-14,
+        "median": 0.0,
+        "p95": 2.858944581696191e-14,
+        "max": 7.105427357601002e-14
+      },
+      "insertionOnDonorBone": {
+        "n": 1000,
+        "rms": 5.644232347843712e-15,
+        "median": 0.0,
+        "p95": 1.4210854715202004e-14,
+        "max": 3.256115871121665e-14
+      },
+      "mappedOriginToAtlasBone": {
+        "n": 1000,
+        "rms": 2.979657457264221,
+        "median": 2.065489317741517,
+        "p95": 5.595953749487046,
+        "max": 6.4568242152454784
+      },
+      "mappedInsertionToAtlasBone": {
+        "n": 1000,
+        "rms": 2.31446587689787,
+        "median": 2.3564613068225553,
+        "p95": 2.906816393762832,
+        "max": 3.507528379477116
+      }
+    }
+  },
+  "complete": true,
+  "sameDonorHumerusAlignment": {
+    "subscapToCommon": {
+      "transform": {
+        "scale": 1.0,
+        "rotation": [
+          [
+            0.0491824719731897,
+            -0.7677865796980232,
+            -0.6388151943138315
+          ],
+          [
+            0.1378137195933074,
+            0.6386881862315791,
+            -0.7570236320354035
+          ],
+          [
+            0.989236302984512,
+            -0.050805204495487824,
+            0.13722378822094985
+          ]
+        ],
+        "translation": [
+          176.7586914491876,
+          -2.618945012154782,
+          -132.47482277206984
+        ],
+        "det": 1.0000000000000018
+      },
+      "error": {
+        "orderedFacesEqual": true,
+        "uniqueMappedVertices": 348916,
+        "pcaStartRms": 8.59187677615654e-06,
+        "n": 697832,
+        "rms": 8.61284631387266e-06,
+        "median": 7.359198144963726e-06,
+        "p95": 1.467315979081985e-05,
+        "max": 2.435760734559303e-05,
+        "heldSrcToDst": {
+          "n": 1000,
+          "rms": 3.7742133671934654e-06,
+          "median": 2.4327548922495326e-06,
+          "p95": 7.578525728685908e-06,
+          "max": 1.523402619589563e-05
+        },
+        "heldDstToSrc": {
+          "n": 1000,
+          "rms": 3.747711155268155e-06,
+          "median": 2.2524696900033047e-06,
+          "p95": 7.397634298180663e-06,
+          "max": 1.47665876475441e-05
+        }
+      }
+    },
+    "teresMajorToCommon": {
+      "transform": {
+        "scale": 1.0,
+        "rotation": [
+          [
+            0.8865730406745916,
+            -0.46178333941065425,
+            0.027283529679143083
+          ],
+          [
+            0.28502592855888487,
+            0.49886049553373674,
+            -0.8184732286672421
+          ],
+          [
+            0.3643466256165321,
+            0.7334128124314293,
+            0.573896491506323
+          ]
+        ],
+        "translation": [
+          118.18127159319698,
+          15.839590787983653,
+          -236.52473834386655
+        ],
+        "det": 0.9999999999999991
+      },
+      "error": {
+        "orderedFacesEqual": false,
+        "uniqueMappedVertices": 348916,
+        "pcaStartRms": 1.7929002864491295e-05,
+        "n": 697832,
+        "rms": 1.716827312965963e-05,
+        "median": 1.5015059890997758e-05,
+        "p95": 2.84767738325192e-05,
+        "max": 4.019921595088812e-05,
+        "heldSrcToDst": {
+          "n": 1000,
+          "rms": 7.997361002838312e-06,
+          "median": 3.6783459274005325e-06,
+          "p95": 1.73890376321488e-05,
+          "max": 3.130572190194015e-05
+        },
+        "heldDstToSrc": {
+          "n": 1000,
+          "rms": 7.687183830763863e-06,
+          "median": 3.454256883285645e-06,
+          "p95": 1.7305124637439077e-05,
+          "max": 3.0385280285455176e-05
+        }
+      }
+    }
+  }
+}
