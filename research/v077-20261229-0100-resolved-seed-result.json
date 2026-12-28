@@ -1,0 +1,173 @@
+{
+  "scope": "Actual WebKit2 same 17-body exact native 50/55 initial resolved texture ownership research. No physical device or product adoption.",
+  "ci": 52332775169,
+  "artifact": 18063784809,
+  "zipSHA": "cb97e84b4d5f0dacd229fb25f5380b58d78c8b35bfb2096f7df0bdd534f04fe9",
+  "outcome": {
+    "complete": true,
+    "seedBenefits": true,
+    "rows": [
+      {
+        "phase": "existing-cache",
+        "id": 1,
+        "angle": 55,
+        "lowWall": 1624,
+        "highWall": 10642,
+        "sameLow": true,
+        "sameHigh": true,
+        "hit": false
+      },
+      {
+        "phase": "existing-cache",
+        "id": 2,
+        "angle": 50,
+        "lowWall": 1119,
+        "highWall": 9982,
+        "sameLow": true,
+        "sameHigh": true,
+        "hit": false
+      },
+      {
+        "phase": "existing-cache",
+        "id": 3,
+        "angle": 55,
+        "lowWall": 122,
+        "highWall": 891,
+        "sameLow": true,
+        "sameHigh": true,
+        "hit": true
+      },
+      {
+        "phase": "existing-cache",
+        "id": 4,
+        "angle": 50,
+        "lowWall": 145,
+        "highWall": 904,
+        "sameLow": true,
+        "sameHigh": true,
+        "hit": true
+      },
+      {
+        "phase": "seeded-cache",
+        "id": 1,
+        "angle": 55,
+        "lowWall": 1563,
+        "highWall": 10542,
+        "sameLow": true,
+        "sameHigh": true,
+        "hit": false
+      },
+      {
+        "phase": "seeded-cache",
+        "id": 2,
+        "angle": 50,
+        "lowWall": 1159,
+        "highWall": 1936,
+        "sameLow": true,
+        "sameHigh": true,
+        "hit": true
+      },
+      {
+        "phase": "seeded-cache",
+        "id": 3,
+        "angle": 55,
+        "lowWall": 120,
+        "highWall": 885,
+        "sameLow": true,
+        "sameHigh": true,
+        "hit": true
+      },
+      {
+        "phase": "seeded-cache",
+        "id": 4,
+        "angle": 50,
+        "lowWall": 119,
+        "highWall": 886,
+        "sameLow": true,
+        "sameHigh": true,
+        "hit": true
+      }
+    ],
+    "initial": [
+      {
+        "phase": "existing-cache",
+        "fixedCamera": {
+          "yaw": 3.141592653589793,
+          "pitch": 0.075,
+          "target": [
+            -0.2676475950176378,
+            0.7069858546202128,
+            -0.26060073035764353
+          ],
+          "zoom": 6.936414659371818,
+          "renderMs": 600,
+          "jsMs": 600,
+          "finishMs": 6440,
+          "readMs": 8,
+          "nativeUsed": false,
+          "seeded": false,
+          "resourceBytes": 0
+        },
+        "proof": {
+          "sha": "d4be496728e5b901dee81e3818dc2221a3e43ab513d2c3e6ce4e77bec4650582",
+          "err": 0,
+          "bytes": 4143360
+        },
+        "seed": {
+          "on": false,
+          "pending": false,
+          "events": [],
+          "keys": 0,
+          "bytes": 0
+        }
+      },
+      {
+        "phase": "seeded-cache",
+        "fixedCamera": {
+          "yaw": 3.141592653589793,
+          "pitch": 0.075,
+          "target": [
+            -0.2676475950176378,
+            0.7069858546202128,
+            -0.26060073035764353
+          ],
+          "zoom": 6.936414659371818,
+          "renderMs": 6456,
+          "jsMs": 6458,
+          "finishMs": 6464,
+          "readMs": 7,
+          "nativeUsed": true,
+          "seeded": true,
+          "resourceBytes": 37290240
+        },
+        "proof": {
+          "sha": "d4be496728e5b901dee81e3818dc2221a3e43ab513d2c3e6ce4e77bec4650582",
+          "err": 0,
+          "bytes": 4143360
+        },
+        "seed": {
+          "on": true,
+          "pending": false,
+          "events": [
+            {
+              "kind": "seed",
+              "angle": 50,
+              "sha": "d4be496728e5b901dee81e3818dc2221a3e43ab513d2c3e6ce4e77bec4650582",
+              "stored": true,
+              "detachMs": 0,
+              "readMs": 3,
+              "ms": 13130,
+              "w": 780,
+              "h": 1328,
+              "bytes": 4143360,
+              "method": "owned resolved texture"
+            }
+          ],
+          "keys": 1,
+          "bytes": 4143360
+        }
+      }
+    ]
+  },
+  "interpretation": "Initial default and retained texture SHA identical. Initial render + finish 6440/6464ms, but render JS 600/6456ms, so offscreen resolve moves waiting into main-thread block. Seed ready 13.13s including independent capture. First return high 9982→1936ms, low 1119→1159; unseen 55 high 10642→10542ms. No claim of cold/initial responsiveness or physical speed; candidate not adopted."
+}
