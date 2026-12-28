@@ -74,16 +74,26 @@ def fit(src,dst):
  best=min(ret,key=lambda k:ret[k][1]['heldOutBoth']['rms'])
  return ret,best
 def rigid_correspondence(a,b):
+ # Identical donor humerus export has reindexed vertices and faces. Do not
+ # use array position as a correspondence. All-vertex PCA and rigid transforms
+ # only; confirm unique matching and independent nearest-triangle distances.
  assert a.vertices.shape==b.vertices.shape and a.faces.shape==b.faces.shape
- ordered=np.array_equal(a.faces,b.faces)
- aa=np.asarray(a.vertices);bb=np.asarray(b.vertices);T=sim(aa[::11],bb[::11],1,False);e=np.linalg.norm(apply(aa,T)-bb,axis=1)
- # Same mesh may export face rows or winding in different order. Require the
- # original strict positional tolerance AND independent surface distances.
- fa=np.sort(a.faces,axis=1);fb=np.sort(b.faces,axis=1)
- fa=fa[np.lexsort((fa[:,2],fa[:,1],fa[:,0]))];fb=fb[np.lexsort((fb[:,2],fb[:,1],fb[:,0]))]
- d={'orderedFacesEqual':bool(ordered),'unorderedIndexFacesEqual':bool(np.array_equal(fa,fb)),**metrics(e)}
- s1,r1,t1=T;heldA=samples(a,1000,401);heldB=samples(b,1000,402)
+ aa=np.asarray(a.vertices);bb=np.asarray(b.vertices);pa=pca(aa);pb=pca(bb);ac=aa.mean(0);bc=bb.mean(0);tree=cKDTree(bb);rows=[]
+ for perm in itertools.permutations(range(3)):
+  for signs in itertools.product([-1.,1.],repeat=3):
+   o=np.zeros((3,3));o[np.arange(3),list(perm)]=signs;rot=pb@o@pa.T
+   if np.linalg.det(rot)<0:continue
+   T=(1.,rot,bc-rot@ac);d,idx=tree.query(apply(aa[::31],T));rows.append((float(np.sqrt(np.mean(d*d))),T))
+ rows.sort(key=lambda x:x[0]);T=rows[0][1]
+ # Refine rigidly with explicit spatial correspondences rather than row order.
+ for j in range(8):
+  x=aa[::11];d,idx=tree.query(apply(x,T));assert np.isfinite(d).all()
+  T=sim(x,bb[idx],1,False)
+ s1,r1,t1=T;mapA=apply(aa,T);e,idx=tree.query(mapA);reverse=cKDTree(mapA).query(bb)[0]
+ d={'orderedFacesEqual':bool(np.array_equal(a.faces,b.faces)),'uniqueMappedVertices':int(len(np.unique(idx))),'pcaStartRms':rows[0][0],**metrics(np.r_[e,reverse])}
+ heldA=samples(a,1000,401);heldB=samples(b,1000,402)
  d['heldSrcToDst']=metrics(nearest_mesh(b,apply(heldA,T)));d['heldDstToSrc']=metrics(nearest_mesh(a,(heldB-t1)@r1))
+ print('SAME_DONOR_RIGID',json.dumps(d),flush=True)
  assert max(d['max'],d['heldSrcToDst']['max'],d['heldDstToSrc']['max'])<.02,('rigid identity tolerance failed',d)
  return T,d
 def nearest_mesh(m,pts):
