@@ -45,7 +45,7 @@ window.__qa1730={
  async capture(){
   qa1730State.drawn=[];gl.finish();render();gl.finish();
   const raw=new Uint8Array(canvas.width*canvas.height*4);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,raw);
-  const sha=await sha1730(raw),png=canvas.toDataURL('image/png'),error=gl.getError();
+  const png=canvas.toDataURL('image/png'),error=gl.getError(),sha=await sha1730(raw);
   const bones={};for(const k of ['clavicle','scapula','humerus']){const a=v58Anchor(k);bones[k]={q:a.q,p:a.p,rest:a.rest}}
   return {sha,png,error,width:canvas.width,height:canvas.height,mode:qa1730State.mode,angle:settings.elev,drawn:qa1730State.drawn.slice(),bones,backend:v73Renderer?.backend,head:v73HeadParts.size,torso:v57State.parts.length,visible:V60_ALL.filter(q=>v58Visible(q)&&v58Meshes.has(q.id)).length}
  }
