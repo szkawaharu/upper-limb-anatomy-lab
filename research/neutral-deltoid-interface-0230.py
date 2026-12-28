@@ -15,7 +15,7 @@ code=P('research/contact-context-0130.py').read_text();exec(compile(code[:code.i
 W=P('test-results/v077-neutral-deltoid-interface-0230');W.mkdir(parents=True,exist_ok=True);AT=P('/tmp/upper-limb-atlas')
 def bone(k,fn):
  reader=vtk.vtkSTLReader();reader.SetFileName(str(AT/fn));reader.Update();poly=vtk.vtkPolyData();poly.DeepCopy(reader.GetOutput());xyz=vtk_to_numpy(poly.GetPoints().GetData()).astype(float);v=np.c_[-(xyz[:,0]+14),1.70/s+xyz[:,2]-1341,xyz[:,1]+72+.08/s];pts=vtk.vtkPoints();pts.SetData(numpy_to_vtk(v,deep=True));poly.SetPoints(pts)
- f=vtk_to_numpy(poly.GetPolys().GetData()).reshape(-1,4)[:,1:].astype(int);assert len(f)&&f.max()<len(v)
+ f=vtk_to_numpy(poly.GetPolys().GetData()).reshape(-1,4)[:,1:].astype(int);assert len(f) and f.max()<len(v)
  loc=vtk.vtkStaticCellLocator();loc.SetDataSet(poly);loc.BuildLocator();implicit=vtk.vtkImplicitPolyDataDistance();implicit.SetInput(poly)
  # Directional geometry diagnostic: horizontal clavicle lateral direction,
  # long humeral shaft axis directed proximally, not clinical landmark labels.
