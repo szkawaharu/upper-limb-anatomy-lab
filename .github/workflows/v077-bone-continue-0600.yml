@@ -1,0 +1,37 @@
+name: v077 continue 101 posterior humeral clearance on exact corrected rest-safe mesh (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths:
+      - 'research/bone-continue-0600.py'
+      - '.github/workflows/v077-bone-continue-0600.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install numpy scipy vtk
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - name: Download exact actual p53 source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18080408614/zip > /tmp/p53-source.zip
+          echo '1130c607a8446bd8e138d6a38eb9972b952d7f7ee9948fa523fc7ac23fe38e30  /tmp/p53-source.zip' | sha256sum -c
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python research/bone-continue-0600.py /tmp/p53-source.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-bone-continue-0600
+          path: test-results/v077-bone-continue-0600
+          retention-days: 7
