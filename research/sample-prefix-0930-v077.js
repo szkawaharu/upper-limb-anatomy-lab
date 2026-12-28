@@ -1,0 +1,66 @@
+/* Research-only explicit four observed MSAA sample positions, independent
+ color/depth buffers. Correct linear orthographic W/N interpolation to
+ original pixel center. Preserve all original model geometry and draw order.
+ Compare actual ordinary AA first; no product adoption. */
+const qa91Points=[[.375,.125],[.875,.375],[.125,.625],[.625,.875]];
+let qa91Mode='ordinary',qa91Shift=[0,0],qa91Correct=0,qa91Size=[1,1],qa91Buffers=null,qa91Program=null,qa91VAO=null,qa91Stats={},qa91Round=false;
+const qa91Loc=new WeakMap(),qa91Use=gl.useProgram.bind(gl);
+function qa91Uniforms(p){
+ if(!p)return;let l=qa91Loc.get(p);if(!l){l={shift:gl.getUniformLocation(p,'qa91Shift'),size:gl.getUniformLocation(p,'qa91Viewport'),correct:gl.getUniformLocation(p,'qa91Correct')};qa91Loc.set(p,l)}
+ if(l.shift!==null)gl.uniform2f(l.shift,...qa91Shift);if(l.size!==null)gl.uniform2f(l.size,...qa91Size);if(l.correct!==null)gl.uniform1f(l.correct,qa91Correct);
+}
+gl.useProgram=function(p){qa91Use(p);qa91Uniforms(p)};
+function qa91Target(w,h,withDepth=true){
+ const f=gl.createFramebuffer(),tex=gl.createTexture();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.bindTexture(gl.TEXTURE_2D,tex);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+ let dep=null;if(withDepth){dep=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,dep);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,dep)}
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('sample FBO incomplete');
+ gl.bindTexture(gl.TEXTURE_2D,null);return {f,tex,dep,key:null,handles:null};
+}
+function qa91Dispose(){if(!qa91Buffers)return;for(const x of [...qa91Buffers.work,...qa91Buffers.cache]){gl.deleteFramebuffer(x.f);gl.deleteTexture(x.tex);if(x.dep)gl.deleteRenderbuffer(x.dep)}qa91Buffers=null}
+function qa91Ensure(w,h){
+ if(qa91Buffers?.w===w&&qa91Buffers?.h===h)return qa91Buffers;
+ qa91Dispose();const work=[],cache=[];for(let i=0;i<4;i++){work.push(qa91Target(w,h));cache.push(qa91Target(w,h))}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindRenderbuffer(gl.RENDERBUFFER,null);return qa91Buffers={w,h,work,cache,bytes:w*h*8*8}
+}
+function qa91Torso(i,work){
+ const B=qa91Buffers,cache=B.cache[i],rows=v57VisibleTorso().map(({g,color,id})=>{const a=v73TorsoPose(id);return {g,color,id,q:a?.q||ID,p:a?sub(a.p,qr(a.q,a.rest)):OR}});
+ if(qa91Mode==='prefix'&&v73NeckPose&&$('v73HeadVisible').checked){const a=v73NeckPose.transforms.C0;for(const [id,{g}] of v73HeadParts)rows.push({g,color:cBone,id:'head:'+id,q:a.q,p:sub(a.p,qr(a.q,a.rest))});}
+ const key=JSON.stringify([qa91Mode,pv,B.w,B.h,settings.rib,rows.map(x=>[x.id,x.color,x.q,x.p,x.g.count,x.g.indexType]),qa91Shift]),handles=rows.flatMap(x=>[x.g,x.g.vbo,x.g.nbo,x.g.ibo]);
+ if(key!==cache.key||!cache.handles||handles.length!==cache.handles.length||handles.some((x,j)=>x!==cache.handles[j])){
+  qa91Stats.misses++;gl.bindFramebuffer(gl.FRAMEBUFFER,cache.f);gl.viewport(0,0,B.w,B.h);gl.clearColor(.053,.091,.145,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  for(const x of rows)drawPart(x.g,x.q,x.p,x.color,1,0);cache.key=key;cache.handles=handles;
+ }else qa91Stats.hits++;
+ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,cache.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,work.f);gl.blitFramebuffer(0,0,B.w,B.h,0,0,B.w,B.h,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST);const err=gl.getError();if(err)throw Error('single-sample cache blit '+err);gl.bindFramebuffer(gl.FRAMEBUFFER,work.f);gl.viewport(0,0,B.w,B.h)
+}
+function qa91Present(B){
+ if(!qa91Program){
+  const make=(kind,src)=>{const a=gl.createShader(kind);gl.shaderSource(a,src);gl.compileShader(a);if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(a));return a};
+  const vs=make(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=gl_VertexID==0?vec2(-1.,-1.):gl_VertexID==1?vec2(3.,-1.):vec2(-1.,3.);gl_Position=vec4(p,0.,1.);}');
+  const fs=make(gl.FRAGMENT_SHADER,'#version 300 es\nprecision highp float;uniform highp sampler2D t0,t1,t2,t3;uniform bool evenMode;out vec4 frag;void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec4 a=texelFetch(t0,p,0),b=texelFetch(t1,p,0),c=texelFetch(t2,p,0),d=texelFetch(t3,p,0);if(evenMode){vec3 q=roundEven((round(a.rgb*255.)+round(b.rgb*255.)+round(c.rgb*255.)+round(d.rgb*255.))*.25)/255.;frag=vec4(q,1.);}else frag=vec4((a.rgb+b.rgb+c.rgb+d.rgb)*.25,1.);}');
+  qa91Program=gl.createProgram();gl.attachShader(qa91Program,vs);gl.attachShader(qa91Program,fs);gl.linkProgram(qa91Program);if(!gl.getProgramParameter(qa91Program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(qa91Program));gl.deleteShader(vs);gl.deleteShader(fs);qa91VAO=gl.createVertexArray();
+ }
+ const active=gl.getParameter(gl.ACTIVE_TEXTURE),vao=gl.getParameter(gl.VERTEX_ARRAY_BINDING),prior=gl.getParameter(gl.CURRENT_PROGRAM),mask=gl.getParameter(gl.DEPTH_WRITEMASK),caps=[gl.DEPTH_TEST,gl.BLEND,gl.CULL_FACE,gl.DITHER,gl.SCISSOR_TEST].map(k=>[k,gl.isEnabled(k)]),tex=[];
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,B.w,B.h);gl.depthMask(false);for(const [k]of caps)gl.disable(k);
+ gl.useProgram(qa91Program);gl.bindVertexArray(qa91VAO);gl.uniform1i(gl.getUniformLocation(qa91Program,'evenMode'),qa91Round?1:0);
+ for(let i=0;i<4;i++){gl.activeTexture(gl.TEXTURE0+i);tex.push(gl.getParameter(gl.TEXTURE_BINDING_2D));gl.bindTexture(gl.TEXTURE_2D,B.work[i].tex);gl.uniform1i(gl.getUniformLocation(qa91Program,'t'+i),i)}
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ for(let i=0;i<4;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex[i])}
+ gl.activeTexture(active);gl.bindVertexArray(vao);gl.useProgram(prior||program);gl.depthMask(mask);for(const [k,v]of caps)v?gl.enable(k):gl.disable(k);
+}
+const qa91Scene=drawScene;
+drawScene=function(){
+ if(qa91Mode==='ordinary'||SOFTWARE||!(gl instanceof WebGL2RenderingContext)||!v572Moving){qa91Shift=[0,0];qa91Correct=0;qa91Size=[canvas.width,canvas.height];qa91Uniforms(gl.getParameter(gl.CURRENT_PROGRAM));qa91Stats={mode:'ordinary'};return qa91Scene()}
+ const w=canvas.width,h=canvas.height,B=qa91Ensure(w,h);qa91Stats={mode:qa91Mode,hits:0,misses:0,bytes:B.bytes,sampleCount:4,w,h};let hi0=highlightDrawn,hi=0;qa91Size=[w,h];
+ try{
+  for(let i=0;i<4;i++){
+   qa91Shift=[.5-qa91Points[i][0],.5-qa91Points[i][1]];qa91Correct=1;qa91Uniforms(gl.getParameter(gl.CURRENT_PROGRAM));
+   gl.bindFramebuffer(gl.FRAMEBUFFER,B.work[i].f);gl.viewport(0,0,w,h);highlightDrawn=hi0;
+   window.__qa91TorsoHook=(qa91Mode==='cache'||qa91Mode==='prefix')?()=>qa91Torso(i,B.work[i]):null;window.__qa94SkipSkull=qa91Mode==='prefix'&&settings.rib;qa91Scene();hi=highlightDrawn;window.__qa91TorsoHook=null;window.__qa94SkipSkull=false;
+  }
+  qa91Shift=[0,0];qa91Correct=0;qa91Uniforms(gl.getParameter(gl.CURRENT_PROGRAM));qa91Present(B);
+ }finally{window.__qa91TorsoHook=null;window.__qa94SkipSkull=false;gl.bindFramebuffer(gl.FRAMEBUFFER,null);highlightDrawn=hi;qa91Shift=[0,0];qa91Correct=0;qa91Uniforms(gl.getParameter(gl.CURRENT_PROGRAM))}
+};
+window.__qa91={mode(m,round=false){if(!['ordinary','direct','cache','prefix'].includes(m))throw Error('mode');qa91Mode=m;qa91Round=round},moving(on){v572Moving=!!on},status(){return {stats:qa91Stats,moving:v572Moving,backend:v73Renderer?.backend,reason:v73Renderer?.reason,angle:settings.elev}},elev(e){$('elev').value=String(e);update();request();}};
