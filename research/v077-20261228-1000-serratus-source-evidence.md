@@ -1,0 +1,15 @@
+# Serratus anterior source-only anatomical/geometry evidence (2026-12-28 10:00 JST)
+
+Research only. The original v0.76 source binding, previously individually verified charts, ordinary application and public release remain unchanged.
+
+- [Cadaveric morphometry (2017), DOI/PubMed 27757809](https://pubmed.ncbi.nlm.nih.gov/27757809/): upper division relates to ribs 1 and upper rib 2 and superior angle; lower rib 2 and rib 3 form middle division; lower slips from ribs 4–8/9 converge on inferior angle. These observed subdivisions guide broad regional hypotheses, not segmented subject-specific attachment coordinates.
+- [Upper serratus anterior cadaveric dissection, 13 observations](https://pubmed.ncbi.nlm.nih.gov/12968858/): upper rib origins vary; superior-angle attachment was observed consistently. Do not treat all near-rib contact or a generic evenly spaced path as a fixed origin.
+- [Muscular attachments along the medial scapular border, 60 specimens](https://pubmed.ncbi.nlm.nih.gov/3088749/): source insertion region includes superior/inferior angles and overlap on costal surface. A source medial proximity trace is not a measured enthesis.
+
+The actual original code's medial proxy polyline uses atlas coordinates (-63,-48,1350), (-62,-46,1321), (-80,-47,1223), (-106,-53,1169). Using 3,073 points, spacing ≤0.09731 mm and unsigned nearest triangle surface 1-Lipschitz bound, the proxy is ≥12.6338 mm from original raw serratus mesh and ≥26.8870 mm from actual scapula source surface. Original weighted mesh has 0 exact distal owners and weight max 0.340706. The original 8 mm support cannot reach the serratus source surface. This numerical atlas-model discrepancy is separate from anatomical variation.
+
+Broad bone proximity in overlapping muscle/rib/scapula regions is not attachment segmentation. New research-only masks considered actual bone proximity, medial scapular source envelope and rib-side anterolateral/source geodesically distant slip-tip hypotheses. Broad proximal legacy pin masks are mathematically inconsistent with the unchanged 2× edge-length bound in many p90 83/90° configurations; even broad actual bone-proximity-only masks can fail. Narrower slip-tip candidates at four combinations had zero violations across all 3,434,008 reachable opposite-bank pairs per sampled pose (12 poses), a necessary condition only. This is a reason to investigate source anatomy without claiming an atlas-specific footprint. No original source owner was reassigned.
+
+The new raw subset source topology and support masks are explicit research artifacts, never replace the original model or qualify medical correctness. Selected geometric source support classes must remain exactly unchanged during each candidate calculation, and free weights are clipped away from 0 and 1 to prevent numerical rounding from silently inventing more fixed points.
+
+BodyParts3D, Copyrightc 2008 Life Science Integrated Database Center licensed by CC Display-Inheritance 2.1 Japan. [Pinned source license](https://raw.githubusercontent.com/Kevin-Mattheus-Moerman/BodyParts3D/2c83c698788cff57f6317bddcf712e7acfbea7d8/assets/BodyParts3D_data/LICENSE_content).
