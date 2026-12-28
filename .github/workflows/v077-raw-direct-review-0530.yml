@@ -1,0 +1,39 @@
+name: v077 direct native and bone-linear raw topology independent render and contact checks (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths:
+      - 'research/raw-direct-review-0530.py'
+      - '.github/workflows/v077-raw-direct-review-0530.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install numpy scipy pillow vtk
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - name: Fetch verified original source and direct comparison artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18086870465/zip > /tmp/raw-direct.zip
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18080408614/zip > /tmp/p53-source.zip
+          echo 'df7a2c0f157182218085b6e6591988d55ba706d2428cf078e5f1410cc29b1f39  /tmp/raw-direct.zip' | sha256sum -c
+          echo '1130c607a8446bd8e138d6a38eb9972b952d7f7ee9948fa523fc7ac23fe38e30  /tmp/p53-source.zip' | sha256sum -c
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python research/raw-direct-review-0530.py /tmp/raw-direct.zip /tmp/p53-source.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-raw-direct-review-0530
+          path: test-results/v077-raw-direct-review-0530
+          retention-days: 7
