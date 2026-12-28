@@ -129,14 +129,14 @@ selfRows=[]
 def un(v):return v/max(norm(v),1e-30)
 for i,j in [(16421,16427),(16421,16941),(25653,25657)]:
  aa=vm[F[i]];bb=vm[F[j]];assert min(aa.min(),bb.min())>=0 and not np.intersect1d(aa,bb).size
- gg,nn=sat(target[aa][None],target[bb][None]);g=float(gg[0]);n=nn[0];assert g>1e-8
+ gg,nn=sat(target[aa][None],target[bb][None]);gap0=float(gg[0]);n=nn[0];assert gap0>1e-8
  for a in aa:
-  for b in bb:selfRows.append((a,b,n,min(.01,g*.4)))
+  for b in bb:selfRows.append((a,b,n,min(.01,gap0*.4)))
 for i,j in [(15837,16427),(16421,16940),(25653,25658),(25654,25657)]:
  aa=vm[F[i]];bb=vm[F[j]];S=np.intersect1d(aa,bb);assert len(S)==1 and min(aa.min(),bb.min())>=0;p=int(S[0]);aa=np.setdiff1d(aa,[p]);bb=np.setdiff1d(bb,[p])
- rr=np.r_[target[p]-target[aa],target[bb]-target[p]];u=np.array([un(x)for x in rr]);nn=[*u,u.sum(0)]+[u[a]+u[b]for a,b in combinations(range(4),2)];nn.extend([z*np.cross(u[b]-u[a],u[c]-u[a])for a,b,c in combinations(range(4),3)for z in [-1,1]]);nn=np.array([un(x)for x in nn]);gg=(rr@nn.T).min(0);k=int(gg.argmax());g=float(gg[k]);n=nn[k];assert g>1e-8
- for a in aa:selfRows.append((p,a,n,min(.01,g*.4)))
- for b in bb:selfRows.append((b,p,n,min(.01,g*.4)))
+ rr=np.r_[target[p]-target[aa],target[bb]-target[p]];u=np.array([un(x)for x in rr]);nn=[*u,u.sum(0)]+[u[a]+u[b]for a,b in combinations(range(4),2)];nn.extend([z*np.cross(u[b]-u[a],u[c]-u[a])for a,b,c in combinations(range(4),3)for z in [-1,1]]);nn=np.array([un(x)for x in nn]);gg=(rr@nn.T).min(0);k=int(gg.argmax());gap0=float(gg[k]);n=nn[k];assert gap0>1e-8
+ for a in aa:selfRows.append((p,a,n,min(.01,gap0*.4)))
+ for b in bb:selfRows.append((b,p,n,min(.01,gap0*.4)))
 selfA=np.array([r[0]for r in selfRows]);selfB=np.array([r[1]for r in selfRows]);selfN=np.array([r[2]for r in selfRows]);selfL=np.array([r[3]for r in selfRows])
 carry=np.load(io.BytesIO(zz.read(next(x for x in zz.namelist()if x.endswith('supports.npz')))));carryP=carry['vertices'];carryN=carry['normals'];carryL=carry['offset']
 print('self support rows',len(selfRows),'carried external supports',len(carryP),flush=True)
