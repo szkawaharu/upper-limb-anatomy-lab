@@ -2,7 +2,7 @@
 Use prior core2 fascia proxy cluster weights, not new anatomically measured pins.
 No silent mesh component removal, no product candidate."""
 from pathlib import Path as P
-import numpy as np,json,hashlib,io,struct,vtk
+import numpy as np,json,hashlib,io,struct,zipfile,vtk
 from vtk.util.numpy_support import vtk_to_numpy
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
@@ -43,7 +43,13 @@ cw=np.full(len(x),np.nan,dtype='<f4')
 for k,w in zip(red['clusterIndices'],rw):
  if np.isfinite(cw[k]):assert cw[k]==w
  cw[k]=w
-assert np.isfinite(cw).all(),'some original native cluster has no retained core2 weight'
+# Some native clusters do not have a representative in the reduced rest-safe source.
+# Restore the complete exact GPU core2 weight field instead of interpolating missing weights.
+am=json.load(open(R/'v077-20261229-0700-archive-manifest.json'));bundle=next(x for x in am['bundles']if x['name']=='fascial-fields-101')
+parts=[(R/x['name']).read_bytes()for x in bundle['parts']];assert all(H(a)==x['sha256']for a,x in zip(parts,bundle['parts']));packed=b''.join(parts);assert H(packed)==bundle['sha256']
+zp=zipfile.ZipFile(io.BytesIO(packed));wn=next(x for x in zp.namelist()if P(x).name=='core2-weights.f32');wb=zp.read(wn);full=np.frombuffer(wb,'<f4').copy();assert len(full)==len(cw)
+known=np.isfinite(cw);assert np.array_equal(full[known],cw[known]);missing=int((~known).sum());cw=full
+print('EXACT_MISSING_CLUSTER_RESTORE',missing,H(wb),flush=True)
 w=cw[mp];assert np.array_equal(w[nn],rw)
 o=w==0;i=w==1
 print('FULL_SOURCE_MASK',len(V),len(F),'origin',int(o.sum()),'insertion',int(i.sum()),'retained origin/insertion',int((rw==0).sum()),int((rw==1).sum()),'clusters',int((cw==0).sum()),int((cw==1).sum()),flush=True)
