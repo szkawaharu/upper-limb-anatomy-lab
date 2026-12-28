@@ -42,4 +42,4 @@ for rec in R['rows']:
  for n in ['teresMinor','infraspinatus']:
   a=np.load(C/f'{n}-source.npz');P0=a['source'];G=a['faces'];P1=np.fromfile(C/f'{e}-{n}-harmonic-dqs.f32','<f4').reshape(-1,3).astype(float)/s
   d=details(pair(V,F,P0,G),pair(X,F,P1,G));out['peers'][n]={k:v for k,v in d.items()if not k.endswith('Pairs')}
- rows.append(out);print(json.dumps(out),flush=True);(D/'full-posterior-baseline.json').write_text(json.dumps({'scope':__doc__,'rows':rows,'releaseReady':False},indent=2))
+ rows.append(out);print(json.dumps(out),flush=True);(D/'full-posterior-baseline.json').write_text(json.dumps({'scope':'Independent full original posterior baseline at 0 and 101 degrees: two material discretizations, dense bone samples, self and source peers.','rows':rows,'releaseReady':False},indent=2))

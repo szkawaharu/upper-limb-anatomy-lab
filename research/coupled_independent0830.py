@@ -60,11 +60,11 @@ for n,d in data.items():
   x=details(pair(Y,F,v,g),pair(C,F,v,g));x['name']=k
   if x['baseIntersections']or x['candidateIntersections']or x['newUnresolved']:r['rows'].append(x);print('NEIGHBOR',n,json.dumps({k:v for k,v in x.items()if not k.endswith('Pairs')}),flush=True)
  r['actualNew']=sum(x['newIntersections']for x in r['rows']if not x['name'].startswith('source-'));r['sourcePeerNew']=sum(x['newIntersections']for x in r['rows']if x['name'].startswith('source-'));out[n]=r
- (O/'coupled-independent-partial.json').write_text(json.dumps({'scope':__doc__,'muscles':out,'releaseReady':False},indent=2))
+ (O/'coupled-independent-partial.json').write_text(json.dumps({'scope':'Independent local three-source whole-body static QA; separately evaluate exact material and harmonic reconstruction, source-rest vs deformed and remaining actual body.','muscles':out,'releaseReady':False},indent=2))
 from itertools import combinations
 mutual={}
 for an,bn in combinations(data,2):
  a=data[an];b=data[bn];g0=pair(a['V'],a['F'],b['V'],b['F']);g1=pair(a['DQS'],a['F'],b['DQS'],b['F']);g2=pair(a['C'],a['F'],b['C'],b['F'])
  mutual[an+'/'+bn]={'versusSource':details(g0,g2),'versusDQS':details(g1,g2)}
-res={'scope':__doc__,'muscles':out,'mutual':mutual,'releaseReady':False};(O/'coupled-independent.json').write_text(json.dumps(res,indent=2))
+res={'scope':'Independent local three-source whole-body static QA; separately evaluate exact material and harmonic reconstruction, source-rest vs deformed and remaining actual body.','muscles':out,'mutual':mutual,'releaseReady':False};(O/'coupled-independent.json').write_text(json.dumps(res,indent=2))
 print('FINAL',json.dumps({'muscles':{n:{'actualNew':d['actualNew'],'sourcePeerNew':d['sourcePeerNew']}for n,d in out.items()},'mutual':{n:{k:{i:y for i,y in v.items()if not i.endswith('Pairs')}for k,v in r.items()} for n,r in mutual.items()}}),flush=True)
