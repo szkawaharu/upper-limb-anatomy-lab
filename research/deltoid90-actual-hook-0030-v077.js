@@ -9,7 +9,9 @@ async function qa2330LoadDelt(){
   const a=new Float32Array(v),b=new Uint32Array(f),pts=Array.from({length:r.vertices},(_,i)=>[a[3*i],a[3*i+1],a[3*i+2]]);
   const sent=[],old=gl.bufferData;gl.bufferData=function(target,data,...args){if(ArrayBuffer.isView(data))sent.push(new Uint8Array(data.buffer,data.byteOffset,data.byteLength).slice());return old.call(this,target,data,...args)};
   let g;try{g=gpu(mesh(pts,Array.from(b)))}finally{gl.bufferData=old}
-  if(sent.length!==3||await sha1730(sent[0])!==r.vSHA)throw Error('deltoid position upload mismatch');
+  const sourceBytes=new Uint8Array(v),received=sent[0],uploadSHA=received?await sha1730(received):null,stats={kind:r.kind,mode,vertices:r.vertices,sourceBytes:sourceBytes.length,sentCount:sent.length,sentLengths:sent.map(s=>s.length),expected:r.vSHA,uploadSHA,qa83Mode,software:SOFTWARE};
+ if(sent.length!==3||uploadSHA!==r.vSHA){const different=[];if(received)for(let i=0;i<Math.min(received.length,sourceBytes.length)&&different.length<12;i++)if(received[i]!==sourceBytes[i])different.push([i,sourceBytes[i],received[i]]);throw Error('deltoid position upload mismatch '+JSON.stringify({...stats,different}));}
+ console.log('DELTOID90_UPLOAD',JSON.stringify(stats));
   const ix=g.indexType===gl.UNSIGNED_INT?new Uint32Array(sent[2].buffer):new Uint16Array(sent[2].buffer);
   if(ix.length!==b.length||ix.some((x,i)=>x!==b[i]))throw Error('deltoid index mismatch');
   qa2330DeltGPU.set(mode+'-'+r.kind,g);receipts.push({mode,kind:r.kind,positionSHA:r.vSHA,faceSHA:r.fSHA,vertices:r.vertices,faces:r.faces,indexExact:true});
