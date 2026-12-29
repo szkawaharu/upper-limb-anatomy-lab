@@ -1,0 +1,36 @@
+name: v077 independent shoulder gain and touch matrix comparison (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths: ['research/gain_independent0930.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore both exact previous and new actual-operation artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18080769021/zip > /tmp/cap0430.zip
+          echo '29201718eb7147ef8e16bae6cc137bccef96907f08fea8db993fae5ba00983c1  /tmp/cap0430.zip' | sha256sum -c -
+          mkdir -p /tmp/cap0430
+          unzip -q /tmp/cap0430.zip -d /tmp/cap0430
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18100618474/zip > /tmp/gain0900.zip
+          echo '19efd129397f0c80323bed05fe6192c48edfce8690816ac2d3d4d702e4aa53de  /tmp/gain0900.zip' | sha256sum -c -
+          mkdir -p /tmp/gain0900
+          unzip -q /tmp/gain0900.zip -d /tmp/gain0900
+      - run: pip install numpy Pillow
+      - run: python research/gain_independent0930.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-gain-independent-0930
+          path: test-results/v077-gain-independent-0930/
