@@ -1,0 +1,40 @@
+name: v077 same exact original bone endpoint comparison of normal-only guidance
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/pec_three_normal_compare1300.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact original source and actual visual artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for row in '18112182401 normal1300 af0073739a033e36d21375a27703e9d42ee6ddd16d759ab1939f52495b64465d' '18105920603 gap1200 69f86989c2dbdf8ebb6b36dc99bda94ff84818e2987cafcadfb7577723dc22f5' '18105960694 raw1200 2d8aa4df490f28f902de744d1368cc7448ff3d9316db6d5c12774dd807069adb' '18108992258 three1200 2e2a69b55dd06948628dac7837bbbc6592245d85ac11b49de8dfd32d387840c0' '18110070558 visual1200 abe0b4c1ae8e896fd3e48303eb1aeb48b2c42155e4b9513b3f60c30bfe0fe5e2'; do
+            read -r id dir sha <<< "$row"
+            gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > /tmp/$dir.zip
+            echo "$sha  /tmp/$dir.zip" | sha256sum -c -
+            mkdir /tmp/$dir
+            unzip -q /tmp/$dir.zip -d /tmp/$dir
+          done
+      - run: pip install numpy scipy vtk pillow
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python research/pec_three_normal_compare1300.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-three-normal-compare1300
+          path: test-results/v077-three-normal-compare1300/
+          if-no-files-found: warn
