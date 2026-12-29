@@ -101,10 +101,16 @@ for kind,dirn,vel in [('threeSurface','three1430',baseVel),('shapeBias','bias143
  # Any exactly coinciding original source vertices must remain one coordinate
  # in the union. Verify they are already numerically consistent.
  VV,ix,ii=np.unique(A0,axis=0,return_index=True,return_inverse=True)
- duplicateDelta=float(norm(old-old[ix][ii]).max());assert duplicateDelta<1e-9
+ duplicateChange=norm(old-old[ix][ii]);duplicateDelta=float(duplicateChange.max());groupDelta=np.zeros(len(VV));np.maximum.at(groupDelta,ii,duplicateChange)
+ conflicted=np.zeros(len(V),bool);conflicted[~new]=groupDelta[ii[shared[~new]]]>1e-9
+ # Any pre-existing hard fixed point keeps its exact physical trajectory.
+ # Same-coordinate free duplicates are recomputed once, not silently averaged.
+ zs=set(map(tuple,zero));os=set(map(tuple,one));assert not zs.intersection(os)
+ fix0=np.array([tuple(z)in zs for z in V]);fix1=np.array([tuple(z)in os for z in V])
+ compute=(new|conflicted)&~(fix0|fix1)
  Fvel=vel
- x32=integrate(V[new],32,20.,1.);x64=integrate(V[new],64,20.,1.);x[new]=x64
- conv=norm(x32-x64);row={'variant':kind,'intersectionPoints':int(new.sum()),'maxIntegrationChangeMm':float(conv.max()),'p95IntegrationChangeMm':float(np.quantile(conv,.95)),'identicalSourceCoordinatesDeltaMm':duplicateDelta,'files':[]}
+ x32=integrate(V[compute],32,20.,1.);x64=integrate(V[compute],64,20.,1.);x[compute]=x64;x[fix0]=V[fix0];x[fix1]=rigid(V[fix1],1)
+ conv=norm(x32-x64);row={'variant':kind,'intersectionPoints':int(new.sum()),'recomputedConflictingOriginalCoordinates':int(conflicted.sum()),'priorConflictingSourceGroups':int((groupDelta>1e-9).sum()),'maxIntegrationChangeMm':float(conv.max()),'p95IntegrationChangeMm':float(np.quantile(conv,.95)),'identicalSourceCoordinatesDeltaMm':duplicateDelta,'exactBoundaryOrigin':int(fix0.sum()),'exactBoundaryInsertion':int(fix1.sum()),'files':[]}
  # Store the actual common shared union and every source minor component for
  # research-only rendering. All labels remain selectable as distinct muscles.
  file=O/(kind+'-union-global.npz');np.savez_compressed(file,positionsMm=x,sourceMm=V,faces=F,region=reg,originalFace=par)
