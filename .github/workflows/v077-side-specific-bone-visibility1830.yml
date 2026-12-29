@@ -1,0 +1,33 @@
+name: v077 right and left shoulder bone visibility attribution (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/side-specific-bone-visibility1830.mjs'
+      - '.github/workflows/v077-side-specific-bone-visibility1830.yml'
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy
+      - run: python research/joint-rbf25-prep1700.py
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/side-specific-bone-visibility1830.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-side-specific-bone-visibility1830
+          path: test-results/v077-side-specific-bone-visibility1830/
+          retention-days: 7
