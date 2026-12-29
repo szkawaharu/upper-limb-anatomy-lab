@@ -1,0 +1,41 @@
+name: v077 actual visible scapula strip ray and source muscle proximity diagnosis
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/scapula_strip_source1530.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact actual 17-muscle artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/18059720821/zip > /tmp/stock1500.zip
+          echo "47f1d430a5198b7ae301cf644fbdd33b22d4ff17ea025a938fe1b46e4a59ef80  /tmp/stock1500.zip" | sha256sum -c -
+          mkdir /tmp/stock1500
+          unzip -q /tmp/stock1500.zip -d /tmp/stock1500
+          gh api repos/${{ github.repository }}/actions/artifacts/18121383954/zip > /tmp/bonevisual1530.zip
+          echo '588ca40801e77bebd19edfba7eed2d0db062a51e83a1ee258a667e72010b07c4  /tmp/bonevisual1530.zip' | sha256sum -c -
+          mkdir /tmp/bonevisual1530
+          unzip -q /tmp/bonevisual1530.zip -d /tmp/bonevisual1530
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: pip install numpy scipy rtree vtk pillow
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python research/scapula_strip_source1530.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-scapula-strip-1530
+          path: test-results/v077-scapula-strip-1530/
+          if-no-files-found: warn
