@@ -68,7 +68,7 @@ def run(X,a,kc,it,logs):
  def fun(u):
   Y=base.copy();Y[free]+=u.reshape(-1,3)/pre[:,None];A=deform(Y);J=np.linalg.det(A);assert (J>EPS).all()
   l=np.log(J);z=np.maximum(l-np.log(1.05),0)-np.maximum(np.log(.95)-l,0);v=-mu*l+bulk*.5*l*l+bandLam*.5*z*z;dphi=(-mu+bulk*l+bandLam*z)/J;err=Y-T
-  val=float(np.sum(wt*(mu*.5*((A*A).sum((1,2))-3)+v))+.5*np.sum(soft*norm(err)**2)
+  val=float(np.sum(wt*(mu*.5*((A*A).sum((1,2))-3)+v))+.5*np.sum(soft*norm(err)**2))
   C=np.stack([np.cross(A[:,:,1],A[:,:,2]),np.cross(A[:,:,2],A[:,:,0]),np.cross(A[:,:,0],A[:,:,1])],axis=2);P=mu*A+dphi[:,None,None]*C;g=np.zeros_like(W);tmp=np.einsum('tij,tkj->tki',P,B)*wt[:,None,None];np.add.at(g,E.ravel(),tmp.reshape(-1,3));g+=soft[:,None]*err
   for b in obstacles:val+=b.energy_grad(Y,g,kc)
   for n in neighbors:val+=n.energy_grad(Y,g,kc)
