@@ -1,0 +1,29 @@
+name: v077 actual touch rendered-frame cadence diagnostic (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/test-paint-cadence-0100.mjs'
+      - 'research/paint-cadence-hook-0100.js'
+      - '.github/workflows/v077-paint-cadence-0100.yml'
+permissions:
+  contents: read
+jobs:
+  gesture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-paint-cadence-0100.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-paint-cadence-0100
+          path: test-results/v077-paint-cadence-0100/
+          retention-days: 7
