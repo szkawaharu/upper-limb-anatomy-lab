@@ -1,0 +1,30 @@
+name: v077 render phase and low-frame flush diagnostic (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/test-render-phase-0200.mjs'
+      - 'research/render-phase-profiler-0200.js'
+      - 'research/shoulder-quality-flush-0200.mjs'
+      - '.github/workflows/v077-render-phase-0200.yml'
+permissions:
+  contents: read
+jobs:
+  gesture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-render-phase-0200.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-render-phase-0200
+          path: test-results/v077-render-phase-0200/
+          retention-days: 7
