@@ -1,0 +1,38 @@
+name: v077 trapezius lower join trap-only comparison (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/20261230-0630/actual-lower-join0630.mjs'
+      - 'research/20261230-0630/prep-lower-join0630.py'
+      - '.github/workflows/v077-lower-join-0630.yml'
+permissions:
+  contents: read
+jobs:
+  actual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy zstandard
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: python research/native-field-prep-repo0200.py /tmp/native-lat-field0200
+      - run: python research/20261230-0500/decode_native_high0500.py /tmp/dual-trap0500 --all
+      - run: python research/20261230-0500/decode_ramp_candidate0500.py /tmp/dual-trap0500/native-trap-p90-87-90-exact.npz /tmp/ramp-lattice0500.npz
+      - run: python research/20261230-0630/decode_lower_source0630.py
+      - run: python research/20261230-0630/prep-lower-join0630.py
+      - run: node research/20261230-0630/actual-lower-join0630.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-lower-join-0630
+          path: test-results/v077-lower-join-0630/
+          retention-days: 7
