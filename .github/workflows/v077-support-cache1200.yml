@@ -1,0 +1,37 @@
+name: v077 exact fixed-support nearest cache candidate benchmark
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/fixed_support_seed_benchmark1200.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact source and three-muscle field
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for row in '18105920603 gap1200 69f86989c2dbdf8ebb6b36dc99bda94ff84818e2987cafcadfb7577723dc22f5' '18105960694 raw1200 2d8aa4df490f28f902de744d1368cc7448ff3d9316db6d5c12774dd807069adb' '18108992258 three1200 2e2a69b55dd06948628dac7837bbbc6592245d85ac11b49de8dfd32d387840c0'; do
+            read -r id dir sha <<< "$row"
+            gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > /tmp/$dir.zip
+            echo "$sha  /tmp/$dir.zip" | sha256sum -c -
+            mkdir /tmp/$dir
+            unzip -q /tmp/$dir.zip -d /tmp/$dir
+          done
+      - run: pip install numpy scipy vtk
+      - run: g++ -std=c++17 -O3 -fPIC -shared -fopenmp research/fixed_support_bvh_seed1200.cpp -o research/fixed_support_bvh1130.so
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 python research/fixed_support_seed_benchmark1200.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-support-cache1200
+          path: test-results/v077-support-cache1200/
+          if-no-files-found: warn
