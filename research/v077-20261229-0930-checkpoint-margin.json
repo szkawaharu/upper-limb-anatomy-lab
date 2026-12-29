@@ -1,0 +1,71 @@
+{
+  "scope": "Diagnostic recovery of local positive determinant margin at a fixed numerical checkpoint.\nNo physical joint advance, no production/clinical acceptance. Exact source/attachment checks.",
+  "numericalA": 0.32882812499999997,
+  "sourceCheckpointSHA": "893921291f7f1b205fd359017a71639e7bda74488309c8cd72e8365d116f396d",
+  "blockers": [
+    {
+      "muscle": "posteriorDeltoid",
+      "variant": "boundary",
+      "localElement": 22578,
+      "globalElement": 208529,
+      "currentJ": 6.719681429234778e-05,
+      "predJ": -0.0003618411781854008,
+      "sourceVolMm3": 0.001143926699319252,
+      "fixedVertices": 0
+    }
+  ],
+  "before": {
+    "minJ": 6.719681429234778e-05,
+    "nonpositive": 0,
+    "under.08": 6,
+    "under.05": 6,
+    "bandOut": 21965
+  },
+  "after": {
+    "minJ": 0.07998402563741275,
+    "nonpositive": 0,
+    "under.08": 3,
+    "under.05": 0,
+    "bandOut": 21964
+  },
+  "maxNodeDisplacementMm": 0.004663979412148745,
+  "samePins": true,
+  "gradient": {
+    "fd": 0.0007518407363696356,
+    "analytic": 0.000751588334575673
+  },
+  "optimizer": {
+    "iter": 35,
+    "certChecks": 15,
+    "minAcceptedDet": 6.719681429234778e-05,
+    "termination": "iteration limit"
+  },
+  "predictTests": [
+    {
+      "deltaNumerical": 0.0006006774902343751,
+      "minPredJ": 0.07996854858836502,
+      "positiveSegmentCertified": true
+    },
+    {
+      "deltaNumerical": 0.002,
+      "minPredJ": 0.07993249852153958,
+      "positiveSegmentCertified": true
+    },
+    {
+      "deltaNumerical": 0.005,
+      "minPredJ": 0.07985523391885543,
+      "positiveSegmentCertified": true
+    },
+    {
+      "deltaNumerical": 0.01,
+      "minPredJ": 0.07972652920139583,
+      "positiveSegmentCertified": true
+    },
+    {
+      "deltaNumerical": 0.02,
+      "minPredJ": 0.07946938154026806,
+      "positiveSegmentCertified": true
+    }
+  ],
+  "releaseReady": false
+}
