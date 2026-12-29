@@ -1,0 +1,263 @@
+{
+  "scope": "Actual Chromium device-sized trusted swipe, high quality handoff, measured CPU submitting GL calls and explicit fence; matched first high resize versus same-size redraw. Previous multi-second stalls not reproduced. Low-frame flush not selected: timing mixed, natural input slower in both profiles. Not physical iOS or guaranteed FPS.",
+  "artifact": 18166447470,
+  "zipSHA256": "be75d16adb6f4def4447651f8e8d7d536521d24c95ae8dfa4746da0cd61b0314",
+  "all8RGBAHashes": true,
+  "comparisons": [
+    {
+      "profile": "iPhone 13",
+      "mode": "natural",
+      "pose": true,
+      "camera": true,
+      "pixels": true
+    },
+    {
+      "profile": "iPhone 13",
+      "mode": "gpu-fence",
+      "pose": true,
+      "camera": true,
+      "pixels": true
+    },
+    {
+      "profile": "iPad Pro 11",
+      "mode": "natural",
+      "pose": true,
+      "camera": true,
+      "pixels": true
+    },
+    {
+      "profile": "iPad Pro 11",
+      "mode": "gpu-fence",
+      "pose": true,
+      "camera": true,
+      "pixels": true
+    }
+  ],
+  "rows": [
+    {
+      "profile": "iPhone 13",
+      "variant": "base",
+      "mode": "natural",
+      "angle": 87,
+      "inputMs": 617.0991009999998,
+      "settleMs": 384.8866790000029,
+      "firstHigh": {
+        "cpuMs": 16.89999999999418,
+        "resizeMs": 6.7000000000116415,
+        "drawSceneMs": 9.700000000011642,
+        "drawElementsMs": 0.10000000000582077,
+        "fenceMs": 0.0,
+        "width": 780,
+        "height": 1328
+      },
+      "sameSizeHigh": {
+        "cpuMs": 15.89999999999418,
+        "resizeMs": 0,
+        "drawSceneMs": 14.299999999988358,
+        "drawElementsMs": 0.20000000001164153,
+        "fenceMs": 0.0,
+        "width": 780,
+        "height": 1328
+      },
+      "lowFlushCalls": 0,
+      "finalSHA": "2ec3191dc66aa6533e6d99159b89f6d062ca25d412ad027d0580dbf5c250ab5c"
+    },
+    {
+      "profile": "iPhone 13",
+      "variant": "base",
+      "mode": "gpu-fence",
+      "angle": 87,
+      "inputMs": 627.3027760000259,
+      "settleMs": 377.3154000000213,
+      "firstHigh": {
+        "cpuMs": 13.399999999965075,
+        "resizeMs": 4.599999999976717,
+        "drawSceneMs": 8.300000000046566,
+        "drawElementsMs": 0.40000000002328306,
+        "fenceMs": 0.0,
+        "width": 780,
+        "height": 1328
+      },
+      "sameSizeHigh": {
+        "cpuMs": 13.899999999965075,
+        "resizeMs": 0,
+        "drawSceneMs": 13.700000000011642,
+        "drawElementsMs": 0.5999999999767169,
+        "fenceMs": 0.1000000000349246,
+        "width": 780,
+        "height": 1328
+      },
+      "lowFlushCalls": 0,
+      "finalSHA": "2ec3191dc66aa6533e6d99159b89f6d062ca25d412ad027d0580dbf5c250ab5c"
+    },
+    {
+      "profile": "iPhone 13",
+      "variant": "flush",
+      "mode": "natural",
+      "angle": 87,
+      "inputMs": 679.2922310000286,
+      "settleMs": 387.75823199999286,
+      "firstHigh": {
+        "cpuMs": 21.29999999998836,
+        "resizeMs": 10.800000000046566,
+        "drawSceneMs": 9.799999999988358,
+        "drawElementsMs": 0.20000000001164153,
+        "fenceMs": 0.0,
+        "width": 780,
+        "height": 1328
+      },
+      "sameSizeHigh": {
+        "cpuMs": 11.600000000034925,
+        "resizeMs": 0,
+        "drawSceneMs": 11.299999999988358,
+        "drawElementsMs": 0.7000000000116415,
+        "fenceMs": 0.0,
+        "width": 780,
+        "height": 1328
+      },
+      "lowFlushCalls": 9,
+      "finalSHA": "2ec3191dc66aa6533e6d99159b89f6d062ca25d412ad027d0580dbf5c250ab5c"
+    },
+    {
+      "profile": "iPhone 13",
+      "variant": "flush",
+      "mode": "gpu-fence",
+      "angle": 87,
+      "inputMs": 612.0191340000019,
+      "settleMs": 372.4279089999618,
+      "firstHigh": {
+        "cpuMs": 14.099999999976717,
+        "resizeMs": 5.400000000023283,
+        "drawSceneMs": 8,
+        "drawElementsMs": 0.09999999997671694,
+        "fenceMs": 0.0,
+        "width": 780,
+        "height": 1328
+      },
+      "sameSizeHigh": {
+        "cpuMs": 9.199999999953434,
+        "resizeMs": 0,
+        "drawSceneMs": 8.900000000023283,
+        "drawElementsMs": 0.19999999995343387,
+        "fenceMs": 0.09999999997671694,
+        "width": 780,
+        "height": 1328
+      },
+      "lowFlushCalls": 9,
+      "finalSHA": "2ec3191dc66aa6533e6d99159b89f6d062ca25d412ad027d0580dbf5c250ab5c"
+    },
+    {
+      "profile": "iPad Pro 11",
+      "variant": "base",
+      "mode": "natural",
+      "angle": 87,
+      "inputMs": 553.276135000051,
+      "settleMs": 388.36167600005865,
+      "firstHigh": {
+        "cpuMs": 21.599999999976717,
+        "resizeMs": 4.800000000046566,
+        "drawSceneMs": 16.199999999953434,
+        "drawElementsMs": 0.40000000002328306,
+        "fenceMs": 0.0,
+        "width": 1668,
+        "height": 2388
+      },
+      "sameSizeHigh": {
+        "cpuMs": 15.099999999976717,
+        "resizeMs": 0,
+        "drawSceneMs": 14.900000000023283,
+        "drawElementsMs": 0.19999999995343387,
+        "fenceMs": 0.0,
+        "width": 1668,
+        "height": 2388
+      },
+      "lowFlushCalls": 0,
+      "finalSHA": "db246e31bcdcfa48f91ff29a033602376afe9db8a49defda09216e6baeba1ed9"
+    },
+    {
+      "profile": "iPad Pro 11",
+      "variant": "base",
+      "mode": "gpu-fence",
+      "angle": 87,
+      "inputMs": 570.4934459999204,
+      "settleMs": 403.2353230000008,
+      "firstHigh": {
+        "cpuMs": 33.90000000002328,
+        "resizeMs": 7.399999999906868,
+        "drawSceneMs": 25.699999999953434,
+        "drawElementsMs": 0.19999999995343387,
+        "fenceMs": 0.0,
+        "width": 1668,
+        "height": 2388
+      },
+      "sameSizeHigh": {
+        "cpuMs": 13.600000000093132,
+        "resizeMs": 0,
+        "drawSceneMs": 12.399999999906868,
+        "drawElementsMs": 0.39999999990686774,
+        "fenceMs": 0.0,
+        "width": 1668,
+        "height": 2388
+      },
+      "lowFlushCalls": 0,
+      "finalSHA": "db246e31bcdcfa48f91ff29a033602376afe9db8a49defda09216e6baeba1ed9"
+    },
+    {
+      "profile": "iPad Pro 11",
+      "variant": "flush",
+      "mode": "natural",
+      "angle": 87,
+      "inputMs": 678.2054379999172,
+      "settleMs": 379.62040000001434,
+      "firstHigh": {
+        "cpuMs": 15.800000000046566,
+        "resizeMs": 6.0,
+        "drawSceneMs": 9.399999999906868,
+        "drawElementsMs": 0.2999999999301508,
+        "fenceMs": 0.0,
+        "width": 1668,
+        "height": 2388
+      },
+      "sameSizeHigh": {
+        "cpuMs": 8.0,
+        "resizeMs": 0,
+        "drawSceneMs": 7.800000000046566,
+        "drawElementsMs": 0.09999999997671694,
+        "fenceMs": 0.0,
+        "width": 1668,
+        "height": 2388
+      },
+      "lowFlushCalls": 9,
+      "finalSHA": "db246e31bcdcfa48f91ff29a033602376afe9db8a49defda09216e6baeba1ed9"
+    },
+    {
+      "profile": "iPad Pro 11",
+      "variant": "flush",
+      "mode": "gpu-fence",
+      "angle": 87,
+      "inputMs": 622.8406249999534,
+      "settleMs": 393.2027559999842,
+      "firstHigh": {
+        "cpuMs": 20.800000000046566,
+        "resizeMs": 8.5,
+        "drawSceneMs": 11.800000000046566,
+        "drawElementsMs": 0.3999999996740371,
+        "fenceMs": 0.0,
+        "width": 1668,
+        "height": 2388
+      },
+      "sameSizeHigh": {
+        "cpuMs": 9.899999999906868,
+        "resizeMs": 0,
+        "drawSceneMs": 9.600000000093132,
+        "drawElementsMs": 0.4000000001396984,
+        "fenceMs": 0.0,
+        "width": 1668,
+        "height": 2388
+      },
+      "lowFlushCalls": 9,
+      "finalSHA": "db246e31bcdcfa48f91ff29a033602376afe9db8a49defda09216e6baeba1ed9"
+    }
+  ],
+  "releaseReady": false
+}
