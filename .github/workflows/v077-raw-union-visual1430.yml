@@ -1,0 +1,45 @@
+name: v077 actual full-body raw versus shared principal union display with all minor components retained
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/test-raw-union-visual1430-v077.mjs']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  actual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact shared field and original geometry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for row in '18117409517 field1430 48960b7fc5857421d75c1eefa1ad6188f3ad6e5b2d261ae6f2b023e01f7e11a6' '18105960694 raw1430 2d8aa4df490f28f902de744d1368cc7448ff3d9316db6d5c12774dd807069adb' '18105920603 gap1430 69f86989c2dbdf8ebb6b36dc99bda94ff84818e2987cafcadfb7577723dc22f5' '18116598139 rawunion1430 aa68c2df9695d2f92c6db19809d51b3d8f3b52df1772fc1b80766e86226024bd' '18107775942 clav d04d3d7ddbac383ce6d3c14a6a9c102fa0e31b97e8c3aa82e4e1ae7231b706c4' '18109055800 stern ddc414c39c3b8c7c9fc9a2a2251a18629c7bc842003ab33987e58ecd73ed4b55'; do
+            read -r id dir sha <<< "$row"
+            gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > /tmp/$dir.zip
+            echo "$sha  /tmp/$dir.zip" | sha256sum -c -
+            mkdir /tmp/$dir
+            unzip -q /tmp/$dir.zip -d /tmp/$dir
+          done
+          pip install numpy
+          python research/pec_union_visual_prep1430.py
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-raw-union-visual1430-v077.mjs
+      - run: pip install numpy scipy pillow
+      - run: python research/pec_union_visual_compare1430.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-raw-union-visual-1430
+          path: test-results/v077-raw-union-visual-1430/
+          if-no-files-found: warn
