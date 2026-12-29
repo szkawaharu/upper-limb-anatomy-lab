@@ -1,0 +1,35 @@
+name: v077 derived pec raw rest exact tetra research 1100
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/pec_derived_rest_tets1100.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact source artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/18105960694/zip > source.zip
+          echo '2d8aa4df490f28f902de744d1368cc7448ff3d9316db6d5c12774dd807069adb  source.zip' | sha256sum -c -
+          mkdir recovery-pec-rest1100
+          unzip -q source.zip -d recovery-pec-rest1100
+      - run: sudo apt-get update -qq && sudo apt-get install -y tetgen
+      - run: pip install numpy scipy
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python research/pec_derived_rest_tets1100.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-pec-derived-rest-tets1100
+          path: test-results/v077-pec-derived-tets1100/
+          if-no-files-found: warn
