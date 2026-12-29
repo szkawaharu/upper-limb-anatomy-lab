@@ -25,7 +25,7 @@ jobs:
       - run: npx playwright install --with-deps webkit
       - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
       - run: python research/native-field-prep-repo0200.py /tmp/native-lat-field0200
-      - run: python research/20261230-0630/lat-lower-native0630.py
+      - run: mkdir -p ../results && python research/20261230-0630/lat-lower-native0630.py
       - name: Verify and restore exact research baseline
         run: |
           cat research/20261230-0700/diagnostic-recovery0700.zip.part* > /tmp/diagnostic-recovery0700.zip
