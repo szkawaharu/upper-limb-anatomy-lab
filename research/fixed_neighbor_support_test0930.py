@@ -5,7 +5,7 @@ import numpy as np,json,hashlib
 from fixed_neighbor_support0930 import FixedSurfaceSupport
 R=P('research');s0=(R/'bone_independent0930.py').read_text();exec(compile(s0[:s0.index('out={};globaloff=')],'exact source/actual body inputs','exec'))
 out=P('test-results/v077-fixed-neighbor-support-0930');out.mkdir(parents=True,exist_ok=True)
-d=data['posteriorDeltoid'];d={'name':'posteriorDeltoid',**d,'vid':np.arange(len(d['V']))};p0=np.load(maproot/'posterior-full-source.npz');assert len(d['V'])==22025;t=np.load(postroot/'original-boundary-tets.npz');d['pin']=d['pin'].copy();d['pin'][t['surfaceOnlyIndices']]=True
+d=data['posteriorDeltoid'];d={'name':'posteriorDeltoid',**d,'Y':d['DQS'],'vid':np.arange(len(d['V']))};p0=np.load(maproot/'posterior-full-source.npz');assert len(d['V'])==22025;t=np.load(postroot/'original-boundary-tets.npz');d['pin']=d['pin'].copy();d['pin'][t['surfaceOnlyIndices']]=True
 X=d['C'];Y=d['DQS'];W=d['V'];rows=[]
 for k in ['v60DeltMid','v59TrapLower','v59TrapMiddle']:
  a=next(x for x in qa['rows']if x['id']==k);b=(S/a['rest']['file']).read_bytes();assert H(b)==a['rest']['sha'];B0=np.frombuffer(b,'<f4').reshape(-1,3).astype(float)/s;B1,G=actual[k]
