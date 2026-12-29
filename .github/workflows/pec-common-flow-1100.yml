@@ -1,0 +1,36 @@
+name: v077 common spatial screw-flow for original chest materials (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths: ['research/pec_common_flow1100.py','.github/workflows/pec-common-flow-1100.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact existing common and original raw source materials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/gap1100 /tmp/pecraw1100
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18105920603/zip > /tmp/gap1100.zip
+          echo '69f86989c2dbdf8ebb6b36dc99bda94ff84818e2987cafcadfb7577723dc22f5  /tmp/gap1100.zip' | sha256sum -c -
+          unzip -q /tmp/gap1100.zip -d /tmp/gap1100
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18105960694/zip > /tmp/pecraw1100.zip
+          echo '2d8aa4df490f28f902de744d1368cc7448ff3d9316db6d5c12774dd807069adb  /tmp/pecraw1100.zip' | sha256sum -c -
+          unzip -q /tmp/pecraw1100.zip -d /tmp/pecraw1100
+      - run: pip install numpy scipy vtk
+      - run: OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 python research/pec_common_flow1100.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-pec-common-flow-1100
+          path: test-results/v077-pec-common-flow-1100
+          retention-days: 90
