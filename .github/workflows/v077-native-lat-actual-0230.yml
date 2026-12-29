@@ -1,0 +1,40 @@
+name: v077 native lat actual ordinary render path 87-90 (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/native-lat-actual-0230.mjs'
+      - 'research/native-lat-actual-hook-0230.js'
+      - '.github/workflows/v077-native-lat-actual-0230.yml'
+permissions:
+  contents: read
+jobs:
+  actual:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [webkit, chromium]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: python research/native-field-prep-repo0200.py /tmp/native-lat-field0200
+      - run: node research/native-lat-actual-0230.mjs
+        env:
+          QA_BROWSER: ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-native-lat-actual-0230-${{ matrix.browser }}
+          path: test-results/v077-native-lat-actual-0230/
+          retention-days: 7
