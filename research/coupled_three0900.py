@@ -104,7 +104,7 @@ class Group:
    d,n=axes_all(A0,B0);ra=frame(A1)@np.transpose(frame(A0),(0,2,1));rb=frame(B1)@np.transpose(frame(B0),(0,2,1))
    # Try normals transported from either actual triangle as well as unchanged original directions.
    ns=np.concatenate([np.einsum('nij,nkj->nki',ra,n),np.einsum('nij,nkj->nki',rb,n),n],axis=1)
-   valid=np.tile(d>1e-7,(1,3))
+   valid=np.tile(d>1e-7,(1,3)) & (norm(ns)>.999)
    ag=np.einsum('nvi,nki->nkv',A1,ns);bg=np.einsum('nvi,nki->nkv',B1,ns);gap=ag.min(2)-bg.max(2)
    apin=self.A['pin'][self.f[i]];bpin=self.B['pin'][self.BF[j]]
    amin=np.where(apin[:,None,:],ag,np.inf).min(2);bmax=np.where(bpin[:,None,:],bg,-np.inf).max(2)
@@ -114,7 +114,7 @@ class Group:
     if not ok[z].any():self.infeas.add(key);continue
     l=choices[z];nn=ns[z,l];new[key]=nn
     # Multipliers belong to an actual separating plane. Reset for significantly altered normals.
-    newLam[key]=self.lam.get(key,0.) if key in self.planes and nn@self.planes[key]>.90 else 0.
+    newLam[key]=self.lam.get(key,np.zeros((3,3))) if key in self.planes and nn@self.planes[key]>.90 else np.zeros((3,3))
   self.planes=new;self.lam=newLam
   if not new:self.active=None;return len(near)
   keys=sorted(new);ij=np.array(keys,int);n=np.stack([new[k]for k in keys]);A=self.A['vid'][self.f[ij[:,0]]];B=self.B['vid'][self.BF[ij[:,1]]]
@@ -125,9 +125,9 @@ class Group:
  def update_lambda(self,X,kc):
   if self.active is None:return {'maxViolation':0.,'positiveViolation':0,'planeCount':0}
   A,B,n,w,lm,keys=self.active;pa=np.einsum('nvi,ni->nv',X[A],n);pb=np.einsum('nvi,ni->nv',X[B],n)
-  gap=pb.max(1)-pa.min(1)+.0005
-  z=np.maximum(lm+kc*gap,0.);self.lam=dict(zip(keys,z.tolist()))
-  return {'maxViolation':float(np.maximum(gap,0).max()),'positiveViolation':int((gap>1e-7).sum()),'planeCount':len(keys),'maxLambda':float(z.max())}
+  gap=pb[:,None,:]-pa[:,:,None]+.0005
+  z=np.maximum(lm+kc*gap,0.);self.lam=dict(zip(keys,z))
+  return {'maxViolation':float(np.maximum(gap,0).max()),'positiveViolation':int((gap.max((1,2))>1e-7).sum()),'positiveVertexPairConstraints':int((gap>1e-7).sum()),'planeCount':len(keys),'maxLambda':float(z.max())}
 groups=[Group(data[0],data[1]),Group(data[0],data[2]),Group(data[1],data[2])]
 for g in groups:print('GROUP_BASE',g.n,'rest',len(g.r),'restUnresolved',len(g.ru),'DQS',len(g.dqs),'new',len(g.dqs-g.r),flush=True)
 mu=1.;bulk=100.;bandLam=150.;jfloor=.15;soft=.006*weights;pre=np.sqrt(np.maximum(K.diagonal()[free]*(mu+(bulk+bandLam)*.06)+soft[free]+weights[free]*20,1e-6))
@@ -144,8 +144,9 @@ def run(a,X,kc,maxiter,phase,predict):
   val=float(np.sum(halfvol*(mu*.5*((A*A).sum((1,2))-3)+v))+.5*np.sum(soft*norm(err)**2))
   C=np.stack([np.cross(A[:,:,1],A[:,:,2]),np.cross(A[:,:,2],A[:,:,0]),np.cross(A[:,:,0],A[:,:,1])],axis=2);P=mu*A+pd[:,None,None]*C;g=np.zeros_like(W);tmp=np.einsum('tij,tkj->tki',P,G)*halfvol[:,None,None];np.add.at(g,E.ravel(),tmp.reshape(-1,3));g+=soft[:,None]*err
   for aa,bb,n,w,lm,keys in cs:
-   pa=np.einsum('nvi,ni->nv',Y[aa],n);pb=np.einsum('nvi,ni->nv',Y[bb],n);i=pa.argmin(1);j=pb.argmax(1);k=np.arange(len(aa));gap=pb[k,j]-pa[k,i]+.0005
-   zz=np.maximum(lm+kc*gap,0.);val+=np.sum(w*(zz*zz-lm*lm)/(2*kc));force=w[:,None]*zz[:,None]*n;np.add.at(g,aa[k,i],-force);np.add.at(g,bb[k,j],force)
+   pa=np.einsum('nvi,ni->nv',Y[aa],n);pb=np.einsum('nvi,ni->nv',Y[bb],n);gap=pb[:,None,:]-pa[:,:,None]+.0005
+   # All nine vertex support inequalities: same complete triangle separation, smooth squared hinge even at tied supporting vertices.
+   zz=np.maximum(lm+kc*gap,0.);val+=np.sum(w[:,None,None]*(zz*zz-lm*lm)/(2*kc));fa=-(w[:,None]*zz.sum(2))[:,:,None]*n[:,None,:];fb=(w[:,None]*zz.sum(1))[:,:,None]*n[:,None,:];np.add.at(g,aa.ravel(),fa.reshape(-1,3));np.add.at(g,bb.ravel(),fb.reshape(-1,3))
   return val,(g[free]/pre[:,None]).ravel()
  u=np.zeros(len(free)*3)
  if a<.13 and phase=='predict':
