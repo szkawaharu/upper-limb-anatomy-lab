@@ -1,0 +1,23 @@
+name: v077 transport independently validated compact material reference
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/pec_abd_material_archive1300.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore exact verified source material archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/18111852746/zip > /tmp/seed1300.zip
+          echo '19e62343913452c097d6ede463af1b4c792a8991fec9e38ef14d9e7a79e2385a  /tmp/seed1300.zip' | sha256sum -c -
+          mkdir /tmp/seed1300
+          unzip -q /tmp/seed1300.zip -d /tmp/seed1300
+      - run: python3 research/pec_abd_material_archive1300.py
