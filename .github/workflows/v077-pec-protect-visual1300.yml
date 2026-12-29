@@ -1,0 +1,45 @@
+name: v077 actual same body protective chest blend comparison
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/test-pec-protect-visual1300-v077.mjs']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  actual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact source, previous fields and source visibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for row in '18114610432 blend1300 08a2cb46389c95012a4f0e95d3284eb20d7163eed7cbff04abd110d72160a325' '18105377095 field1030 6ac0a871981f374f8feb906d079702e40321c27e25463078cb9d6088295f97e3' '18108992258 three1130 2e2a69b55dd06948628dac7837bbbc6592245d85ac11b49de8dfd32d387840c0' '18105920603 gap1030 69f86989c2dbdf8ebb6b36dc99bda94ff84818e2987cafcadfb7577723dc22f5'; do
+            read -r id dir sha <<< "$row"
+            gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > /tmp/$dir.zip
+            echo "$sha  /tmp/$dir.zip" | sha256sum -c -
+            mkdir /tmp/$dir
+            unzip -q /tmp/$dir.zip -d /tmp/$dir
+          done
+          pip install numpy
+          python research/pec_protect_visual_prep1300.py
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-pec-protect-visual1300-v077.mjs
+      - run: pip install numpy scipy pillow
+      - run: python research/pec_protect_visual1300.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-pec-protect-visual1300
+          path: test-results/v077-pec-protect-visual-1300/
+          if-no-files-found: warn
