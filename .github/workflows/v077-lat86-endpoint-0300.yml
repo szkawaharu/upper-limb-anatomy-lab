@@ -1,0 +1,35 @@
+name: v077 86-degree original WebGL1 endpoint visual (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/lat86-endpoint0300.mjs'
+      - 'research/lat86-endpoint-hook0300.js'
+      - '.github/workflows/v077-lat86-endpoint-0300.yml'
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: python research/native-field-prep-repo0200.py /tmp/native-lat-field0200
+      - run: python research/lat86-prep0300.py /tmp/native-lat-field0200
+      - run: node research/lat86-endpoint0300.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-lat86-endpoint-0300
+          path: test-results/v077-lat86-endpoint-0300/
+          retention-days: 7
