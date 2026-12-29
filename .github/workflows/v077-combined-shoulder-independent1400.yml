@@ -1,0 +1,33 @@
+name: v077 independently verify combined shoulder gesture and actual page images
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/combined_shoulder_independent1400.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify exact screenshot artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/18116378705/zip > /tmp/combined1400.zip
+          echo "e505c8b3a2d7ad50ffa9dd4bd56feafbe2efe5dfa2e7d393d88c7d7a9f44a7de  /tmp/combined1400.zip" | sha256sum -c -
+          mkdir /tmp/combined1400
+          unzip -q /tmp/combined1400.zip -d /tmp/combined1400
+      - run: pip install numpy pillow
+      - run: python research/combined_shoulder_independent1400.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-combined-shoulder-independent1400
+          path: test-results/v077-combined-shoulder-independent1400/
+          if-no-files-found: warn
