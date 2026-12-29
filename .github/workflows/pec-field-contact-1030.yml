@@ -1,0 +1,40 @@
+name: v077 independent pectoralis alternative static contact audit
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths: ['research/pec_field_contact1030.py','.github/workflows/pec-field-contact-1030.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact source and diagnostic alternate fields
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/gap1030 /tmp/field1030
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18105920603/zip > /tmp/gap1030.zip
+          echo '69f86989c2dbdf8ebb6b36dc99bda94ff84818e2987cafcadfb7577723dc22f5  /tmp/gap1030.zip' | sha256sum -c -
+          unzip -q /tmp/gap1030.zip -d /tmp/gap1030
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18105377095/zip > /tmp/field1030.zip
+          echo '6ac0a871981f374f8feb906d079702e40321c27e25463078cb9d6088295f97e3  /tmp/field1030.zip' | sha256sum -c -
+          unzip -q /tmp/field1030.zip -d /tmp/field1030
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: pip install numpy scipy vtk
+      - run: python research/pec_field_contact1030.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-pec-field-contact-1030
+          path: test-results/v077-pec-field-contact-1030
+          retention-days: 90
