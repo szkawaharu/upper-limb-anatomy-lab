@@ -64,7 +64,7 @@ for row in [{'variant':'screw','globalSha':globalFile['sha256'],'files':receipt[
  M=[]
  for name,m in minor.items():
   if not len(m['F']):continue
-  rec=next(x for x in row['files']if x['variant']==k+'Raw'and x['id']==name);f=U/rec['name'];assert H(f.read_bytes())==rec['sha256'];r=np.load(f);assert np.array_equal(r['faces'],raw[name]['F']);Y=(r['positionsMm'][m['ids']]*s).astype('<f4').astype(float)/s
+  rec=next(x for x in row['files']if x.get('variant')==k+'Raw'and x['id']==name);f=U/rec['name'];assert H(f.read_bytes())==rec['sha256'];r=np.load(f);assert np.array_equal(r['faces'],raw[name]['F']);Y=(r['positionsMm'][m['ids']]*s).astype('<f4').astype(float)/s
   M.append({'name':name,'principal':result(baseMinor[name],pair(rawUnion,m,X,Y)),'self':result(minorSelf[name],pair(m,m,Y,Y,True)),'bodyPairs':[{'name':j,**result(minorBody[name,j],pair(m,z,Y,z['Y']))}for j,z in others.items()]})
  out['minor']=M
  Q1=sample(X,F);bonesRows=[]
