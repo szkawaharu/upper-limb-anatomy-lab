@@ -1,0 +1,37 @@
+name: v077 exact source facet adjacency and independent winding classification
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/pec_union_cell_class1400.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact source and early diagnostic
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for row in '18116425846 unionlabel1330 c872db6ff2207fbda244157bfb8c4950c935f322df742913f122b325efe6f1d7' '18105920603 gap1230 69f86989c2dbdf8ebb6b36dc99bda94ff84818e2987cafcadfb7577723dc22f5' '18105960694 pecraw1130 2d8aa4df490f28f902de744d1368cc7448ff3d9316db6d5c12774dd807069adb' '18107775942 clav-tets1130 d04d3d7ddbac383ce6d3c14a6a9c102fa0e31b97e8c3aa82e4e1ae7231b706c4' '18109055800 stern-tets1130 ddc414c39c3b8c7c9fc9a2a2251a18629c7bc842003ab33987e58ecd73ed4b55' '18111245210 early1200 c6737aaa99ef3ba6e078e501aa9cce6062d21a5ff76a356f76be61d75ab631bb'; do
+            read -r id dir sha <<< "$row"
+            gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > /tmp/$dir.zip
+            echo "$sha  /tmp/$dir.zip" | sha256sum -c -
+            mkdir /tmp/$dir
+            unzip -q /tmp/$dir.zip -d /tmp/$dir
+          done
+      - run: sudo apt-get update -qq && sudo apt-get install -y tetgen
+      - run: pip install numpy scipy vtk
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python research/pec_union_cell_class1400.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-pec-union-cell-class1400
+          path: test-results/v077-pec-union-cell-class1400/
+          if-no-files-found: warn
