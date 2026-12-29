@@ -1,0 +1,26 @@
+name: v077 source triceps inventory 1000
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths:
+      - 'research/triceps_source_audit1000.py'
+      - '.github/workflows/v077-triceps-source-1000.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy vtk
+      - run: python research/triceps_source_audit1000.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-triceps-source-1000
+          path: test-results/v077-triceps-source-1000
+          retention-days: 90
