@@ -43,14 +43,15 @@ for a in [.02,.12]:
  for kind,k,V0,E,Y0 in contexts:
   V=V0.copy();Y=Y0.copy();E=E.copy();d0=det(V,E);assert np.all(d0>0);total=d0.sum();F0=boundary(E);B0=np.unique(F0);BE=edge_set(F0);lineage=np.arange(len(E));J0=det(Y,E)/d0;bad0=J0<=0
   info={'a':a,'kind':kind,'id':k,'originalElements':len(E),'boundaryFaces':len(F0),'rounds':[]}
-  for step in range(5):
+  for step in range(7):
    d=det(V,E);assert (d>0).all();J=det(Y,E)/d;bad=J<=0
    row={'round':step,'elements':len(E),'vertices':len(V),'nonpositive':int(bad.sum()),'bandOut':int(((J<.5)|(J>2)).sum()),'negativeRestVolumeMm3':float(d[bad].sum()/6),'newInvertedOriginalLineage':int(len(np.unique(lineage[bad&~bad0[lineage]]))),'sourceVolumeDifferenceMm3':float((d.sum()-total)/6),'sourceBoundaryExact':bool(np.array_equal(boundary(E),F0)),'posedBoundaryExact':bool(np.array_equal(Y[B0],Y0[B0])),'originalVerticesExact':bool(np.array_equal(V[:len(V0)],V0)and np.array_equal(Y[:len(Y0)],Y0))}
    info['rounds'].append(row);print('INTERIOR_REFINE',json.dumps({'a':a,'kind':kind,'id':k,**row}),flush=True)
    assert row['sourceBoundaryExact'] and row['posedBoundaryExact']and row['originalVerticesExact'] and abs(row['sourceVolumeDifferenceMm3'])<1e-6
-   if not bad.any()or step==4:break
+   targets=(J<=0)if bad.any() else ((J<.5)|(J>2))
+   if not targets.any()or step==6:break
    selected=set();blocked=0
-   for i in np.flatnonzero(bad):
+   for i in np.flatnonzero(targets):
     opts=[tuple(sorted(e))for e in E[i][ED]if tuple(sorted(e))not in BE]
     if not opts:blocked+=1;continue
     edge=max(opts,key=lambda e:np.linalg.norm(V[e[0]]-V[e[1]]));selected.add(edge)
@@ -59,8 +60,8 @@ for a in [.02,.12]:
    # All incident tets on each edge split, so every shared face is conforming.
    edges=sorted(selected);U=np.array([(V[i]+V[j])/2 for i,j in edges])
    if len(U)>1000:row['stop']='bounded work';break
-   P=integrate(U,a)
-   for (i,j),v,y in zip(edges,U,P):
+   mapped=integrate(U,a)
+   for (i,j),v,y in zip(edges,U,mapped):
     ix=np.flatnonzero((E==i).any(1)&(E==j).any(1))
     if not len(ix):continue
     old=E[ix];lin=lineage[ix];m=len(V);V=np.vstack([V,v]);Y=np.vstack([Y,y])
