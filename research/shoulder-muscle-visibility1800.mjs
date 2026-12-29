@@ -22,7 +22,7 @@ const hook=`window.__qaExposure1800={async hidden(id){
 }};`;
 const oldHookString="fs.readFileSync('research/lev-radial-actual-hook-1600-v077.js','utf8')";
 const beforeIndex="if(ix.length!==b.length||ix.some((x,i)=>x!==b[i]))throw Error('deltoid index mismatch');";
-const afterIndex="if(ix.length!==b.length||ix.some((x,i)=>x!==b[i])){const i=ix.findIndex((x,i)=>x!==b[i]);throw Error('deltoid index mismatch '+JSON.stringify({kind:r.kind,vertices:r.vertices,actualLength:ix.length,expectedLength:b.length,indexType:g.indexType,unsignedInt:gl.UNSIGNED_INT,sentLengths:sent.map(s=>s.length),first:i,actual:ix[i],expected:b[i]}))}";
+const afterIndex="const expectedIndex=g.indexType===gl.UNSIGNED_INT?new Uint32Array(b):new Uint16Array(b);const actualIndexSHA=await sha1730(new Uint8Array(ix.buffer)),expectedIndexSHA=await sha1730(new Uint8Array(expectedIndex.buffer));let bad=-1;for(let i=0;i<ix.length;i++){if(ix[i]!==b[i]){bad=i;break}}if(ix.length!==b.length||actualIndexSHA!==expectedIndexSHA||bad!==-1)throw Error('deltoid index byte/element mismatch '+JSON.stringify({kind:r.kind,vertices:r.vertices,actualLength:ix.length,expectedLength:b.length,indexType:g.indexType,actualIndexSHA,expectedIndexSHA,bad,actual:ix[bad],expected:b[bad]}));";
 src=src.replace(oldHookString,oldHookString+'.replace('+JSON.stringify(beforeIndex)+','+JSON.stringify(afterIndex)+')');
 const h=src.indexOf('const html2=inject('),e=src.indexOf('\nconst rb=',h);assert(h>=0&&e>h);
 src=src.slice(0,h)+src.slice(h,e).replace('const html2=','const html2ExposureBase=')+'\nconst html2=inject(html2ExposureBase,'+JSON.stringify(hook)+');\n'+src.slice(e);
