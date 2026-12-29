@@ -63,10 +63,10 @@ towners=np.full(len(T),-1,int)
 for j,owner in enumerate(trapRow['pins'],1):towners[classes==j]=labels.index(owner['owner'])
 assert np.array_equal(towners>=0,TC)
 supports={k:np.unique(np.r_[T[towners==i],L[owners==i]],axis=0)for i,k in enumerate(labels)}
-trees={k:cKDTree(v)for k,v in supports.items()}
+active=[k for k in labels if len(supports[k])];trees={k:cKDTree(supports[k])for k in active};print('HARD_GROUP_SIZES',json.dumps({k:len(v)for k,v in supports.items()}),flush=True)
 rows=[]
-for i,k in enumerate(labels):
- for j,h in enumerate(labels):
+for i,k in enumerate(active):
+ for j,h in enumerate(active):
   if j<=i:continue
   d,ii=trees[h].query(supports[k]);a=int(d.argmin());b=int(ii[a]);x=supports[k][a];y=supports[h][b]
   rows.append({'groups':[k,h],'minSourceDistanceMm':float(d[a]),'countWithin.1':int((d<.1).sum()),'countWithin1':int((d<1).sum()),'closestSource':[x.tolist(),y.tolist()],'closestActualMappedSeparationMm':float(N(rigid(x[None],k)-rigid(y[None],h))[0])})
@@ -78,8 +78,8 @@ rest=enumerate_pairs(T[TF],L[LF]);actual=enumerate_pairs(TY[TF],LY[LF]);assert l
 patch=[]
 for label,pairs in [('source',rest[0]),('actual',actual[0]),('added',actual[0]-rest[0])]:
  ps=np.array(sorted(pairs),int);tv=np.unique(TF[ps[:,0]]);lv=np.unique(LF[ps[:,1]])
- Q=np.r_[T[tv],L[lv]];ds=np.stack([trees[k].query(Q)[0]for k in labels],1)
- r={'region':label,'pairs':len(ps),'trapVertices':len(tv),'levatorVertices':len(lv),'ownerTrapCounts':[int((towners[tv]==i).sum())for i in range(3)],'ownerLevatorCounts':[int((owners[lv]==i).sum())for i in range(3)],'sourceSupportDistanceQuantilesMm':{k:np.quantile(ds[:,i],[0,.1,.5,.9,1]).tolist()for i,k in enumerate(labels)},'sourceBoundsMm':[Q.min(0).tolist(),Q.max(0).tolist()]}
+ Q=np.r_[T[tv],L[lv]];ds=np.stack([trees[k].query(Q)[0]for k in active],1)
+ r={'region':label,'pairs':len(ps),'trapVertices':len(tv),'levatorVertices':len(lv),'ownerTrapCounts':[int((towners[tv]==i).sum())for i in range(3)],'ownerLevatorCounts':[int((owners[lv]==i).sum())for i in range(3)],'sourceSupportDistanceQuantilesMm':{k:np.quantile(ds[:,i],[0,.1,.5,.9,1]).tolist()for i,k in enumerate(active)},'sourceBoundsMm':[Q.min(0).tolist(),Q.max(0).tolist()]}
  patch.append(r);print('TRAP_LEV_SOURCE_PATCH',json.dumps(r),flush=True)
 (W/'receipt.json').write_text(json.dumps({'scope':'Exact source hard-support proximity necessary test; not anatomical proof or common-field acceptance.','supportRows':rows,'patchRows':patch,'releaseReady':False},indent=2))
 np.savez_compressed(W/'support-data.npz',trapRest=T,trapFaces=TF,trapPose=TY,trapOwner=towners,levatorRest=L,levatorFaces=LF,levatorPose=LY,levatorOwner=owners,**{'hard'+k:v for k,v in supports.items()})
