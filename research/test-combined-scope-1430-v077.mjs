@@ -10,7 +10,7 @@ patch('function releasePointer(e){',"function releasePointer(e){const qaGuardSho
 patch('if(!pointers.size)v572FinishInteraction();}',"if(!pointers.size){v572FinishInteraction();if(qaGuardShoulder)qaGuardFinalFeedback()} }");
 patch("highlightStatus();labels();renderRadialAudit();","highlightStatus();labels();qaGuardPersistent();renderRadialAudit();");
 guarded=guarded.replace("</style>","body.edge-ui #edgeQuickFit[data-clip-status]{border-color:#ffcc76;background:#664918;color:#fff8df;position:relative}body.edge-ui #edgeQuickFit[data-clip-status]::after{content:attr(data-clip-status);position:absolute;right:calc(100% + 7px);top:50%;transform:translateY(-50%);font-size:12px;line-height:1.25;font-weight:650;white-space:nowrap;padding:6px 7px;border-radius:8px;border:1px solid #ffcc76;background:#302817;color:#fff2cb;pointer-events:none} </style>");
-const html=inject(source),htmlGuarded=inject(guarded).replace('src="joint-drag-v077-edge.js"','src="__qa-research-engine.js"');
+const html=inject(source),htmlGuarded=inject(guarded).replace('src="./joint-drag-v077-edge.js?v=0771"','src="/__qa-research-engine.js"');assert(htmlGuarded.includes('src="/__qa-research-engine.js"'));
 const enginePath='joint-drag-v077-edge.js';assert.equal(G(fs.readFileSync(enginePath)),'44ab2e2bc2fe3647b300d36c547249f6393bb882');const researchEngine=fs.readFileSync('research/joint-drag-gain-guard-0930-v077.js');
 const atlasExpected=new Map();for(const m of original.matchAll(/"file":"([^"]+\.stl)".{0,180}?"sha":"([0-9a-f]{40})"/g))atlasExpected.set(m[1],m[2]);
 const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.mjs':'application/javascript','.json':'application/json','.stl':'application/octet-stream','.png':'image/png','.css':'text/css'};
