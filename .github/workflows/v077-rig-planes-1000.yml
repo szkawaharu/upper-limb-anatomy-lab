@@ -1,0 +1,40 @@
+name: v077 actual rig plane and atlas proxy angle comparison with active shoulder evidence (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths: ['research/test-rig-planes-1000-v077.mjs','research/rig-planes-hook-1000-v077.js','research/compare-rig-planes-1000.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - name: Restore exact previous active-motion comparison receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18079195188/zip > /tmp/active0330.zip
+          echo 'a12201d456cf8d9fa36e82a8d19e8bd4bd39780956a24431ea15c855851adbbf  /tmp/active0330.zip' | sha256sum -c -
+          mkdir -p /tmp/active0330
+          unzip -q /tmp/active0330.zip -d /tmp/active0330
+      - run: node research/test-rig-planes-1000-v077.mjs
+      - run: pip install numpy scipy
+      - run: python research/compare-rig-planes-1000.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-rig-planes-1000
+          path: test-results/v077-rig-planes-1000
+          retention-days: 7
