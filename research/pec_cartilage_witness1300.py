@@ -71,7 +71,7 @@ for tag,B in [('common',body),('raw',raw)]:
   w={k:winding(xyz[k][i])for k in xyz};signed={k:float(bone.d.EvaluateFunction(xyz[k][i]))for k in xyz}
   # independent closed mesh sign away from boundary, report ambiguous instead of assuming.
   info={k:('ambiguous'if abs(w[k])>1e-3 and abs(abs(w[k])-1)>1e-3 else 'inside'if abs(w[k])>.5 else 'outside')for k in w}
-  records.append({'sample':int(i),'vertices':ids[i],'allPinned':bool(z['pin'][list(ids[i])].all()),'winding':w,'signed':signed,'windingClass':info,'added':{k:float(added[k][i])for k in added},'coord':{k:xyz[k][i].tolist()for k in xyz}})
+  records.append({'sample':int(i),'vertices':[int(j)for j in ids[i]],'allPinned':bool(z['pin'][list(ids[i])].all()),'winding':w,'signed':signed,'windingClass':info,'added':{k:float(added[k][i])for k in added},'coord':{k:xyz[k][i].tolist()for k in xyz}})
  summary={'type':tag,'samples':len(idx),'sourceSignDisagreement':sum(x['windingClass']['V']!='ambiguous'and (x['signed']['V']<0)!=(x['windingClass']['V']=='inside') and abs(x['signed']['V'])>1e-7 for x in records),'normalSignDisagreement':sum(x['windingClass']['normal']!='ambiguous'and (x['signed']['normal']<0)!=(x['windingClass']['normal']=='inside') and abs(x['signed']['normal'])>1e-7 for x in records),'normalAmbiguous':sum(x['windingClass']['normal']=='ambiguous'for x in records),'normalMax':max(records,key=lambda x:x['added']['normal']),'normalWorst5':sorted(records,key=lambda x:x['added']['normal'],reverse=True)[:5]}
- out.append({'summary':summary,'records':records});print('CARTILAGE_WITNESS',json.dumps({'mesh':mesh,**summary}),flush=True)
-(O/'receipt.json').write_text(json.dumps({'mesh':mesh,'diagnostics':out,'releaseReady':False},indent=2))
+ out.append({'summary':summary,'records':records});print('CARTILAGE_WITNESS',json.dumps({'mesh':mesh,**summary},default=lambda x:x.item()),flush=True)
+(O/'receipt.json').write_text(json.dumps({'mesh':mesh,'diagnostics':out,'releaseReady':False},indent=2,default=lambda x:x.item()))
