@@ -1,0 +1,36 @@
+name: v077 stock levator actual source scapular support distance audit
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/levator_scapula_support1530.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact actual source and rig
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/18059720821/zip > /tmp/stock1500.zip
+          echo '47f1d430a5198b7ae301cf644fbdd33b22d4ff17ea025a938fe1b46e4a59ef80  /tmp/stock1500.zip' | sha256sum -c -
+          mkdir /tmp/stock1500
+          unzip -q /tmp/stock1500.zip -d /tmp/stock1500
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: pip install numpy scipy vtk
+      - run: python research/levator_scapula_support1530.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-levator-scapula-support1530
+          path: test-results/v077-levator-scapula-support1530/
