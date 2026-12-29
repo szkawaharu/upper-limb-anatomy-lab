@@ -1,0 +1,1740 @@
+{
+  "scope": "Four exact simultaneous p90 endpoint triangles, rest-relative static diagnostic.\nConservative complete sphere/AABB broad phase; vectorized SAT and VTK witness.\nNo local material, full body, continuous, or medical/release certification.",
+  "targets": 52,
+  "targetMedianMm": 1.8664648305615328,
+  "baseline": {
+    "edgeRange": [
+      0.4151230573941641,
+      4.045052919411771
+    ],
+    "areaRange": [
+      0.5005829842564495,
+      1.9996572001881958
+    ],
+    "edgeBad": 91,
+    "areaBad": 0,
+    "volumeRatio": 1.0468465913187017
+  },
+  "candidates": [
+    {
+      "radiusMm": 8.0,
+      "regularization": 0.1,
+      "active": 2025,
+      "fullMaxMoveMm": 2.21285057342704,
+      "initialTargetResidualMm": 1.8664648305615328,
+      "scales": [
+        {
+          "scale": 1,
+          "newEdgeBadComparedToBase": 5,
+          "metrics": {
+            "edgeRange": [
+              0.3992569890275614,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.3494806119251205,
+              3.005645130477286
+            ],
+            "edgeBad": 95,
+            "areaBad": 22,
+            "volumeRatio": 1.0521428502915966
+          },
+          "changed": 2025,
+          "maxMoveMm": 2.212846247799533,
+          "medianTargetResidualMm": 0.11499330266624058
+        },
+        {
+          "scale": 0.5,
+          "newEdgeBadComparedToBase": 2,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.3010981908630395,
+              2.3840099148030163
+            ],
+            "edgeBad": 93,
+            "areaBad": 8,
+            "volumeRatio": 1.0495231985982132
+          },
+          "changed": 2025,
+          "maxMoveMm": 1.1064212133903155,
+          "medianTargetResidualMm": 0.9826964965449214
+        },
+        {
+          "scale": 0.25,
+          "newEdgeBadComparedToBase": 1,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.2780694466805439,
+              2.163649705017805
+            ],
+            "edgeBad": 92,
+            "areaBad": 5,
+            "volumeRatio": 1.048192004737759
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.5532209564691188,
+          "medianTargetResidualMm": 1.424406334666334
+        },
+        {
+          "scale": 0.125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.42395587086637226,
+              2.053785161857187
+            ],
+            "edgeBad": 91,
+            "areaBad": 4,
+            "volumeRatio": 1.0475210717105672
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.27660203902130504,
+          "medianTargetResidualMm": 1.6454091153188157
+        },
+        {
+          "scale": 0.0625,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              2.0053338880616876
+            ],
+            "edgeBad": 91,
+            "areaBad": 2,
+            "volumeRatio": 1.0471842777797657
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.13830914906861927,
+          "medianTargetResidualMm": 1.7559318872864083
+        },
+        {
+          "scale": 0.03125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              2.002081235536744
+            ],
+            "edgeBad": 91,
+            "areaBad": 1,
+            "volumeRatio": 1.0470155408173871
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.06915568462657688,
+          "medianTargetResidualMm": 1.8111960359027313
+        },
+        {
+          "scale": 0.015625,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              2.0004337592287245
+            ],
+            "edgeBad": 91,
+            "areaBad": 1,
+            "volumeRatio": 1.0469310959062952
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.03457593199359039,
+          "medianTargetResidualMm": 1.8388283797255789
+        },
+        {
+          "scale": 0.0078125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0468888493399782
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.01727952748398654,
+          "medianTargetResidualMm": 1.8526464152693438
+        }
+      ],
+      "shapeGateBest": {
+        "scale": 0.0078125,
+        "newEdgeBadComparedToBase": 0,
+        "metrics": {
+          "edgeRange": [
+            0.4151230573941641,
+            4.045052919411771
+          ],
+          "areaRange": [
+            0.5005829842564495,
+            1.9996572001881958
+          ],
+          "edgeBad": 91,
+          "areaBad": 0,
+          "volumeRatio": 1.0468888493399782
+        },
+        "changed": 2025,
+        "maxMoveMm": 0.01727952748398654,
+        "medianTargetResidualMm": 1.8526464152693438
+      },
+      "deltaFile": "transport-r8-l0.1-0400.npz",
+      "deltaSHA": "a4fd65bbeb54a115701c3a9ad3c56545469acaa46a3ac5dc68e66d08196a3c8d"
+    },
+    {
+      "radiusMm": 8.0,
+      "regularization": 1.0,
+      "active": 2025,
+      "fullMaxMoveMm": 1.6751601022035034,
+      "initialTargetResidualMm": 1.8664648305615328,
+      "scales": [
+        {
+          "scale": 1,
+          "newEdgeBadComparedToBase": 2,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.4350841034710289,
+              2.8427167238950783
+            ],
+            "edgeBad": 93,
+            "areaBad": 11,
+            "volumeRatio": 1.0505245160680305
+          },
+          "changed": 2025,
+          "maxMoveMm": 1.675157493861752,
+          "medianTargetResidualMm": 0.5915257776637131
+        },
+        {
+          "scale": 0.5,
+          "newEdgeBadComparedToBase": 1,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.08493004095465274,
+              2.327487667995666
+            ],
+            "edgeBad": 92,
+            "areaBad": 6,
+            "volumeRatio": 1.0486945714425506
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.8375875924109534,
+          "medianTargetResidualMm": 1.2288721267907052
+        },
+        {
+          "scale": 0.25,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.2574439674160339,
+              2.134780235468494
+            ],
+            "edgeBad": 91,
+            "areaBad": 3,
+            "volumeRatio": 1.0477728365408385
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.4187958691325583,
+          "medianTargetResidualMm": 1.545569314665841
+        },
+        {
+          "scale": 0.125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.43009832761855016,
+              2.039427568298
+            ],
+            "edgeBad": 91,
+            "areaBad": 3,
+            "volumeRatio": 1.0473102790077784
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.20938834424471964,
+          "medianTargetResidualMm": 1.7059292964421031
+        },
+        {
+          "scale": 0.0625,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0470785762575558
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.10470376251691879,
+          "medianTargetResidualMm": 1.7861789942064261
+        },
+        {
+          "scale": 0.03125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0469626191762762
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.05234303600867869,
+          "medianTargetResidualMm": 1.8263112755834294
+        },
+        {
+          "scale": 0.015625,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0469046143935736
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.026179618924865918,
+          "medianTargetResidualMm": 1.8463917535260885
+        },
+        {
+          "scale": 0.0078125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.046875604946992
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.013088481914864275,
+          "medianTargetResidualMm": 1.8564278085129025
+        }
+      ],
+      "shapeGateBest": {
+        "scale": 0.0625,
+        "newEdgeBadComparedToBase": 0,
+        "metrics": {
+          "edgeRange": [
+            0.4151230573941641,
+            4.045052919411771
+          ],
+          "areaRange": [
+            0.5005829842564495,
+            1.9996572001881958
+          ],
+          "edgeBad": 91,
+          "areaBad": 0,
+          "volumeRatio": 1.0470785762575558
+        },
+        "changed": 2025,
+        "maxMoveMm": 0.10470376251691879,
+        "medianTargetResidualMm": 1.7861789942064261
+      },
+      "deltaFile": "transport-r8-l1-0400.npz",
+      "deltaSHA": "808b1cb37c03a60684ceb7055551e9eee2f74b61dec0d84aafc616bf947ab23a"
+    },
+    {
+      "radiusMm": 8.0,
+      "regularization": 10.0,
+      "active": 2025,
+      "fullMaxMoveMm": 0.468982835324467,
+      "initialTargetResidualMm": 1.8664648305615328,
+      "scales": [
+        {
+          "scale": 1,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.15679588533757638,
+              2.174488875467689
+            ],
+            "edgeBad": 91,
+            "areaBad": 3,
+            "volumeRatio": 1.0478416351952846
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.46899045979421417,
+          "medianTargetResidualMm": 1.5080960456784949
+        },
+        {
+          "scale": 0.5,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.37869348153887233,
+              2.059043528270676
+            ],
+            "edgeBad": 91,
+            "areaBad": 2,
+            "volumeRatio": 1.0473445119007867
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.2344868755614614,
+          "medianTargetResidualMm": 1.6871308758426231
+        },
+        {
+          "scale": 0.25,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.49243796971098724,
+              2.0019006303851654
+            ],
+            "edgeBad": 91,
+            "areaBad": 2,
+            "volumeRatio": 1.0470956519114454
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.11725099432163182,
+          "medianTargetResidualMm": 1.776768147679961
+        },
+        {
+          "scale": 0.125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0469711474389063
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.05861873895246855,
+          "medianTargetResidualMm": 1.8216050338793832
+        },
+        {
+          "scale": 0.0625,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.046908877382044
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.029317422635236963,
+          "medianTargetResidualMm": 1.8440323537221222
+        },
+        {
+          "scale": 0.03125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.046877734078644
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.014649860792520982,
+          "medianTargetResidualMm": 1.855253153134556
+        },
+        {
+          "scale": 0.015625,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0468621637709241
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.007325728971073374,
+          "medianTargetResidualMm": 1.860855321953486
+        },
+        {
+          "scale": 0.0078125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0468543767779315
+          },
+          "changed": 2025,
+          "maxMoveMm": 0.0036717178276854515,
+          "medianTargetResidualMm": 1.8636624699542956
+        }
+      ],
+      "shapeGateBest": {
+        "scale": 0.125,
+        "newEdgeBadComparedToBase": 0,
+        "metrics": {
+          "edgeRange": [
+            0.4151230573941641,
+            4.045052919411771
+          ],
+          "areaRange": [
+            0.5005829842564495,
+            1.9996572001881958
+          ],
+          "edgeBad": 91,
+          "areaBad": 0,
+          "volumeRatio": 1.0469711474389063
+        },
+        "changed": 2025,
+        "maxMoveMm": 0.05861873895246855,
+        "medianTargetResidualMm": 1.8216050338793832
+      },
+      "deltaFile": "transport-r8-l10-0400.npz",
+      "deltaSHA": "ac9ca252ae2352f682d9e31ad1d4792325a3780a1d8ffef1ec8c6644619714ab"
+    },
+    {
+      "radiusMm": 14.0,
+      "regularization": 0.1,
+      "active": 3231,
+      "fullMaxMoveMm": 2.2225484054502718,
+      "initialTargetResidualMm": 1.8664648305615328,
+      "scales": [
+        {
+          "scale": 1,
+          "newEdgeBadComparedToBase": 5,
+          "metrics": {
+            "edgeRange": [
+              0.3880860332913904,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.3877837162816478,
+              3.033779661909928
+            ],
+            "edgeBad": 95,
+            "areaBad": 22,
+            "volumeRatio": 1.0533418128873073
+          },
+          "changed": 3223,
+          "maxMoveMm": 2.222538917198364,
+          "medianTargetResidualMm": 0.1080435815320141
+        },
+        {
+          "scale": 0.5,
+          "newEdgeBadComparedToBase": 2,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.301002653837988,
+              2.358548834597932
+            ],
+            "edgeBad": 93,
+            "areaBad": 11,
+            "volumeRatio": 1.0501245007303768
+          },
+          "changed": 3223,
+          "maxMoveMm": 1.1112705685499595,
+          "medianTargetResidualMm": 0.9811427841052882
+        },
+        {
+          "scale": 0.25,
+          "newEdgeBadComparedToBase": 1,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.2782229684823699,
+              2.15081677831011
+            ],
+            "edgeBad": 92,
+            "areaBad": 9,
+            "volumeRatio": 1.048493111529823
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.5556437225179812,
+          "medianTargetResidualMm": 1.4236227030279616
+        },
+        {
+          "scale": 0.125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.42410490544174134,
+              2.0472719654320484
+            ],
+            "edgeBad": 91,
+            "areaBad": 6,
+            "volumeRatio": 1.0476717437177168
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.2778115121277223,
+          "medianTargetResidualMm": 1.6450168450278173
+        },
+        {
+          "scale": 0.0625,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              2.003621295948601
+            ],
+            "edgeBad": 91,
+            "areaBad": 3,
+            "volumeRatio": 1.0472596364973663
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.13891499532322032,
+          "medianTargetResidualMm": 1.7557375810114242
+        },
+        {
+          "scale": 0.03125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              2.000921722830988
+            ],
+            "edgeBad": 91,
+            "areaBad": 2,
+            "volumeRatio": 1.0470532344153356
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.0694582986187431,
+          "medianTargetResidualMm": 1.8110975830884213
+        },
+        {
+          "scale": 0.015625,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0469499423934452
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.034729458376568385,
+          "medianTargetResidualMm": 1.8387817177922356
+        },
+        {
+          "scale": 0.0078125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0468982739059138
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.01735629227851094,
+          "medianTargetResidualMm": 1.8526228978082788
+        }
+      ],
+      "shapeGateBest": {
+        "scale": 0.015625,
+        "newEdgeBadComparedToBase": 0,
+        "metrics": {
+          "edgeRange": [
+            0.4151230573941641,
+            4.045052919411771
+          ],
+          "areaRange": [
+            0.5005829842564495,
+            1.9996572001881958
+          ],
+          "edgeBad": 91,
+          "areaBad": 0,
+          "volumeRatio": 1.0469499423934452
+        },
+        "changed": 3223,
+        "maxMoveMm": 0.034729458376568385,
+        "medianTargetResidualMm": 1.8387817177922356
+      },
+      "deltaFile": "transport-r14-l0.1-0400.npz",
+      "deltaSHA": "2ed11a5092d3c5b9979e83e8b62393004f34845ebf65153bd05ace3dc3901faa"
+    },
+    {
+      "radiusMm": 14.0,
+      "regularization": 1.0,
+      "active": 3231,
+      "fullMaxMoveMm": 1.738245945501203,
+      "initialTargetResidualMm": 1.8664648305615328,
+      "scales": [
+        {
+          "scale": 1,
+          "newEdgeBadComparedToBase": 3,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.4190101960807282,
+              2.691800118145849
+            ],
+            "edgeBad": 94,
+            "areaBad": 11,
+            "volumeRatio": 1.0515904490134291
+          },
+          "changed": 3223,
+          "maxMoveMm": 1.738240624874864,
+          "medianTargetResidualMm": 0.5576395026981338
+        },
+        {
+          "scale": 0.5,
+          "newEdgeBadComparedToBase": 2,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.08723235903327185,
+              2.315475464025128
+            ],
+            "edgeBad": 93,
+            "areaBad": 8,
+            "volumeRatio": 1.049228529138226
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.8691304831994974,
+          "medianTargetResidualMm": 1.2031895840138458
+        },
+        {
+          "scale": 0.25,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.255666252001875,
+              2.1291390827273853
+            ],
+            "edgeBad": 91,
+            "areaBad": 5,
+            "volumeRatio": 1.0480400661944935
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.4345558215729243,
+          "medianTargetResidualMm": 1.5362320145352724
+        },
+        {
+          "scale": 0.125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.42913051008382735,
+              2.036602322372907
+            ],
+            "edgeBad": 91,
+            "areaBad": 3,
+            "volumeRatio": 1.047443955320884
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.2172867572190406,
+          "medianTargetResidualMm": 1.70124925356772
+        },
+        {
+          "scale": 0.0625,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              2.0009566393217915
+            ],
+            "edgeBad": 91,
+            "areaBad": 1,
+            "volumeRatio": 1.0471454313193382
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.10863585670555023,
+          "medianTargetResidualMm": 1.7838362675542014
+        },
+        {
+          "scale": 0.03125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9998106079612499
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0469960514627727
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.054317177660661214,
+          "medianTargetResidualMm": 1.8251441762514435
+        },
+        {
+          "scale": 0.015625,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.046921330288605
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.027167435703838647,
+          "medianTargetResidualMm": 1.8458034235742193
+        },
+        {
+          "scale": 0.0078125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0468839633151692
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.013582393997375312,
+          "medianTargetResidualMm": 1.8561354389812914
+        }
+      ],
+      "shapeGateBest": {
+        "scale": 0.03125,
+        "newEdgeBadComparedToBase": 0,
+        "metrics": {
+          "edgeRange": [
+            0.4151230573941641,
+            4.045052919411771
+          ],
+          "areaRange": [
+            0.5005829842564495,
+            1.9998106079612499
+          ],
+          "edgeBad": 91,
+          "areaBad": 0,
+          "volumeRatio": 1.0469960514627727
+        },
+        "changed": 3223,
+        "maxMoveMm": 0.054317177660661214,
+        "medianTargetResidualMm": 1.8251441762514435
+      },
+      "deltaFile": "transport-r14-l1-0400.npz",
+      "deltaSHA": "b11a02b6e72fc10ce63bdaa9383d7fa93941801dc32ed92c4228a8d9cdaf955e"
+    },
+    {
+      "radiusMm": 14.0,
+      "regularization": 10.0,
+      "active": 3231,
+      "fullMaxMoveMm": 0.5196893995498112,
+      "initialTargetResidualMm": 1.8664648305615328,
+      "scales": [
+        {
+          "scale": 1,
+          "newEdgeBadComparedToBase": 1,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.12925055660167906,
+              2.185141099806289
+            ],
+            "edgeBad": 92,
+            "areaBad": 5,
+            "volumeRatio": 1.0482360229765153
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.5196910199715311,
+          "medianTargetResidualMm": 1.4709615725152392
+        },
+        {
+          "scale": 0.5,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.36338344359754166,
+              2.0641508114332456
+            ],
+            "edgeBad": 91,
+            "areaBad": 3,
+            "volumeRatio": 1.0475417890304297
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.2598455099857924,
+          "medianTargetResidualMm": 1.6685167084728199
+        },
+        {
+          "scale": 0.25,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.484736356405766,
+              2.0043349113525983
+            ],
+            "edgeBad": 91,
+            "areaBad": 3,
+            "volumeRatio": 1.0471943119340954
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.12992356747272144,
+          "medianTargetResidualMm": 1.7674538748545394
+        },
+        {
+          "scale": 0.125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.999929774230108
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0470204812576733
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.06496178373633388,
+          "medianTargetResidualMm": 1.8169431497706556
+        },
+        {
+          "scale": 0.0625,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0469335438116656
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.032480079463977185,
+          "medianTargetResidualMm": 1.8417020430115714
+        },
+        {
+          "scale": 0.03125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.046890068104866
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.01624003973201205,
+          "medianTargetResidualMm": 1.8540843810156589
+        },
+        {
+          "scale": 0.015625,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0468683323069925
+          },
+          "changed": 3223,
+          "maxMoveMm": 0.008120832572578738,
+          "medianTargetResidualMm": 1.860277883388806
+        },
+        {
+          "scale": 0.0078125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0468574615624855
+          },
+          "changed": 3222,
+          "maxMoveMm": 0.004059136945910196,
+          "medianTargetResidualMm": 1.8633706187586876
+        }
+      ],
+      "shapeGateBest": {
+        "scale": 0.125,
+        "newEdgeBadComparedToBase": 0,
+        "metrics": {
+          "edgeRange": [
+            0.4151230573941641,
+            4.045052919411771
+          ],
+          "areaRange": [
+            0.5005829842564495,
+            1.999929774230108
+          ],
+          "edgeBad": 91,
+          "areaBad": 0,
+          "volumeRatio": 1.0470204812576733
+        },
+        "changed": 3223,
+        "maxMoveMm": 0.06496178373633388,
+        "medianTargetResidualMm": 1.8169431497706556
+      },
+      "deltaFile": "transport-r14-l10-0400.npz",
+      "deltaSHA": "1552b396778c8420d0929d0010104650d7fd914a1ece165b75134d964912d86c"
+    },
+    {
+      "radiusMm": 22.0,
+      "regularization": 0.1,
+      "active": 5091,
+      "fullMaxMoveMm": 2.22734360061665,
+      "initialTargetResidualMm": 1.8664648305615328,
+      "scales": [
+        {
+          "scale": 1,
+          "newEdgeBadComparedToBase": 5,
+          "metrics": {
+            "edgeRange": [
+              0.3853702971500895,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.3837203345864429,
+              3.0434678310673395
+            ],
+            "edgeBad": 95,
+            "areaBad": 24,
+            "volumeRatio": 1.0544274744043103
+          },
+          "changed": 5087,
+          "maxMoveMm": 2.2273516290071154,
+          "medianTargetResidualMm": 0.10474830717156518
+        },
+        {
+          "scale": 0.5,
+          "newEdgeBadComparedToBase": 2,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.3009974498147458,
+              2.3515130489600726
+            ],
+            "edgeBad": 93,
+            "areaBad": 11,
+            "volumeRatio": 1.0506684852060142
+          },
+          "changed": 5086,
+          "maxMoveMm": 1.113666884389448,
+          "medianTargetResidualMm": 0.980481705240273
+        },
+        {
+          "scale": 0.25,
+          "newEdgeBadComparedToBase": 1,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.27827539523312744,
+              2.1472430816605415
+            ],
+            "edgeBad": 92,
+            "areaBad": 9,
+            "volumeRatio": 1.0487653855815888
+          },
+          "changed": 5086,
+          "maxMoveMm": 0.5568423723312844,
+          "medianTargetResidualMm": 1.4232940672525523
+        },
+        {
+          "scale": 0.125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.4241090224531515,
+              2.045490538212866
+            ],
+            "edgeBad": 91,
+            "areaBad": 6,
+            "volumeRatio": 1.0478079516452403
+          },
+          "changed": 5085,
+          "maxMoveMm": 0.27842118616566375,
+          "medianTargetResidualMm": 1.6448480218126238
+        },
+        {
+          "scale": 0.0625,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              2.002765616330411
+            ],
+            "edgeBad": 91,
+            "areaBad": 2,
+            "volumeRatio": 1.0473277591081323
+          },
+          "changed": 5080,
+          "maxMoveMm": 0.1392013543861053,
+          "medianTargetResidualMm": 1.7556501486439857
+        },
+        {
+          "scale": 0.03125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              2.0008517237654644
+            ],
+            "edgeBad": 91,
+            "areaBad": 1,
+            "volumeRatio": 1.0470872982163162
+          },
+          "changed": 5074,
+          "maxMoveMm": 0.06961022470282482,
+          "medianTargetResidualMm": 1.811057423900031
+        },
+        {
+          "scale": 0.015625,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.046966976845896
+          },
+          "changed": 5071,
+          "maxMoveMm": 0.03480400250884108,
+          "medianTargetResidualMm": 1.8387592002363047
+        },
+        {
+          "scale": 0.0078125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0469067907597387
+          },
+          "changed": 5068,
+          "maxMoveMm": 0.01740311118285053,
+          "medianTargetResidualMm": 1.8526150253801876
+        }
+      ],
+      "shapeGateBest": {
+        "scale": 0.015625,
+        "newEdgeBadComparedToBase": 0,
+        "metrics": {
+          "edgeRange": [
+            0.4151230573941641,
+            4.045052919411771
+          ],
+          "areaRange": [
+            0.5005829842564495,
+            1.9996572001881958
+          ],
+          "edgeBad": 91,
+          "areaBad": 0,
+          "volumeRatio": 1.046966976845896
+        },
+        "changed": 5071,
+        "maxMoveMm": 0.03480400250884108,
+        "medianTargetResidualMm": 1.8387592002363047
+      },
+      "deltaFile": "transport-r22-l0.1-0400.npz",
+      "deltaSHA": "72a07846cfa3c9e3d71fd12e13e4cab8bd967c13b07943129fc9674359b54e0d"
+    },
+    {
+      "radiusMm": 22.0,
+      "regularization": 1.0,
+      "active": 5091,
+      "fullMaxMoveMm": 1.7722893267031017,
+      "initialTargetResidualMm": 1.8664648305615328,
+      "scales": [
+        {
+          "scale": 1,
+          "newEdgeBadComparedToBase": 3,
+          "metrics": {
+            "edgeRange": [
+              0.41149605895576535,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.4136092061463298,
+              2.6852092977100948
+            ],
+            "edgeBad": 94,
+            "areaBad": 13,
+            "volumeRatio": 1.0525593000409692
+          },
+          "changed": 5086,
+          "maxMoveMm": 1.772287800511323,
+          "medianTargetResidualMm": 0.5436862971226151
+        },
+        {
+          "scale": 0.5,
+          "newEdgeBadComparedToBase": 2,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.08867601733257965,
+              2.312661133968968
+            ],
+            "edgeBad": 93,
+            "areaBad": 8,
+            "volumeRatio": 1.0497134807086228
+          },
+          "changed": 5086,
+          "maxMoveMm": 0.8861506703763599,
+          "medianTargetResidualMm": 1.1947985586500636
+        },
+        {
+          "scale": 0.25,
+          "newEdgeBadComparedToBase": 1,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.25470802851162494,
+              2.127587842305235
+            ],
+            "edgeBad": 92,
+            "areaBad": 4,
+            "volumeRatio": 1.0482826740904434
+          },
+          "changed": 5086,
+          "maxMoveMm": 0.4430774115250216,
+          "medianTargetResidualMm": 1.5316620226832134
+        },
+        {
+          "scale": 0.125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.42858690249637077,
+              2.0357136395085615
+            ],
+            "edgeBad": 91,
+            "areaBad": 3,
+            "volumeRatio": 1.047565292356713
+          },
+          "changed": 5082,
+          "maxMoveMm": 0.22153738316077762,
+          "medianTargetResidualMm": 1.6989647843778277
+        },
+        {
+          "scale": 0.0625,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9997975791364413
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.047206108046283
+          },
+          "changed": 5077,
+          "maxMoveMm": 0.11077001419447136,
+          "medianTargetResidualMm": 1.7826939394396275
+        },
+        {
+          "scale": 0.03125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0470263940916698
+          },
+          "changed": 5072,
+          "maxMoveMm": 0.05538425342754671,
+          "medianTargetResidualMm": 1.824576294045663
+        },
+        {
+          "scale": 0.015625,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0469365009459324
+          },
+          "changed": 5070,
+          "maxMoveMm": 0.02769155792126078,
+          "medianTargetResidualMm": 1.8455168915156808
+        },
+        {
+          "scale": 0.0078125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0468915455011327
+          },
+          "changed": 5065,
+          "maxMoveMm": 0.013845778960653803,
+          "medianTargetResidualMm": 1.8559871234612857
+        }
+      ],
+      "shapeGateBest": {
+        "scale": 0.0625,
+        "newEdgeBadComparedToBase": 0,
+        "metrics": {
+          "edgeRange": [
+            0.4151230573941641,
+            4.045052919411771
+          ],
+          "areaRange": [
+            0.5005829842564495,
+            1.9997975791364413
+          ],
+          "edgeBad": 91,
+          "areaBad": 0,
+          "volumeRatio": 1.047206108046283
+        },
+        "changed": 5077,
+        "maxMoveMm": 0.11077001419447136,
+        "medianTargetResidualMm": 1.7826939394396275
+      },
+      "deltaFile": "transport-r22-l1-0400.npz",
+      "deltaSHA": "41eb5189c603995580944349f9f11b2efe6ba4e0befa33400cda1cf2283def29"
+    },
+    {
+      "radiusMm": 22.0,
+      "regularization": 10.0,
+      "active": 5091,
+      "fullMaxMoveMm": 0.554657436384609,
+      "initialTargetResidualMm": 1.8664648305615328,
+      "scales": [
+        {
+          "scale": 1,
+          "newEdgeBadComparedToBase": 1,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.11429506497351014,
+              2.1923094408090287
+            ],
+            "edgeBad": 92,
+            "areaBad": 6,
+            "volumeRatio": 1.0486024073845364
+          },
+          "changed": 5086,
+          "maxMoveMm": 0.5546489004147843,
+          "medianTargetResidualMm": 1.449339043670745
+        },
+        {
+          "scale": 0.5,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.35465640324675285,
+              2.0677404974544524
+            ],
+            "edgeBad": 91,
+            "areaBad": 3,
+            "volumeRatio": 1.0477250326499907
+          },
+          "changed": 5082,
+          "maxMoveMm": 0.2773333117971497,
+          "medianTargetResidualMm": 1.6576849011425447
+        },
+        {
+          "scale": 0.25,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.4802672039063023,
+              2.00618116862624
+            ],
+            "edgeBad": 91,
+            "areaBad": 2,
+            "volumeRatio": 1.0472859456050925
+          },
+          "changed": 5079,
+          "maxMoveMm": 0.13866665589857485,
+          "medianTargetResidualMm": 1.7620299643358557
+        },
+        {
+          "scale": 0.125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0470662999047007
+          },
+          "changed": 5072,
+          "maxMoveMm": 0.06932364897739293,
+          "medianTargetResidualMm": 1.8142340695151369
+        },
+        {
+          "scale": 0.0625,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0469564539256118
+          },
+          "changed": 5070,
+          "maxMoveMm": 0.034671503668721494,
+          "medianTargetResidualMm": 1.8403480397207013
+        },
+        {
+          "scale": 0.03125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0469015252555953
+          },
+          "changed": 5065,
+          "maxMoveMm": 0.017335751834360747,
+          "medianTargetResidualMm": 1.853404758516487
+        },
+        {
+          "scale": 0.015625,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0468740545635675
+          },
+          "changed": 5059,
+          "maxMoveMm": 0.008667058780691274,
+          "medianTargetResidualMm": 1.859934732987834
+        },
+        {
+          "scale": 0.0078125,
+          "newEdgeBadComparedToBase": 0,
+          "metrics": {
+            "edgeRange": [
+              0.4151230573941641,
+              4.045052919411771
+            ],
+            "areaRange": [
+              0.5005829842564495,
+              1.9996572001881958
+            ],
+            "edgeBad": 91,
+            "areaBad": 0,
+            "volumeRatio": 1.0468603312298959
+          },
+          "changed": 5045,
+          "maxMoveMm": 0.004325489913642782,
+          "medianTargetResidualMm": 1.8632001010242614
+        }
+      ],
+      "shapeGateBest": {
+        "scale": 0.125,
+        "newEdgeBadComparedToBase": 0,
+        "metrics": {
+          "edgeRange": [
+            0.4151230573941641,
+            4.045052919411771
+          ],
+          "areaRange": [
+            0.5005829842564495,
+            1.9996572001881958
+          ],
+          "edgeBad": 91,
+          "areaBad": 0,
+          "volumeRatio": 1.0470662999047007
+        },
+        "changed": 5072,
+        "maxMoveMm": 0.06932364897739293,
+        "medianTargetResidualMm": 1.8142340695151369
+      },
+      "deltaFile": "transport-r22-l10-0400.npz",
+      "deltaSHA": "79320b7371d8bfdb18ea9c96d362730c162334cae7757a449ff4459876657788"
+    }
+  ],
+  "releaseReady": false
+}
