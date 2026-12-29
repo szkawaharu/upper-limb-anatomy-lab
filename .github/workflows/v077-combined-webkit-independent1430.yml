@@ -1,0 +1,36 @@
+name: v077 independent cross-engine shoulder operation and WebKit actual screenshot verification
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/combined_webkit_independent1430.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify exact WebKit and Chromium artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for row in '18117613926 webkit1430 ab74d7b7321116092802dfbf7f78ba2239dda92c1bb35f3a6b50d16bf5a6b40a' '18116378705 chromium1400 e505c8b3a2d7ad50ffa9dd4bd56feafbe2efe5dfa2e7d393d88c7d7a9f44a7de'; do
+            read -r id dir sha <<< "$row"
+            gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > /tmp/$dir.zip
+            echo "$sha  /tmp/$dir.zip" | sha256sum -c -
+            mkdir /tmp/$dir
+            unzip -q /tmp/$dir.zip -d /tmp/$dir
+          done
+      - run: pip install numpy pillow
+      - run: python research/combined_webkit_independent1430.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-combined-webkit-independent1430
+          path: test-results/v077-combined-webkit-independent1430/
+          if-no-files-found: warn
