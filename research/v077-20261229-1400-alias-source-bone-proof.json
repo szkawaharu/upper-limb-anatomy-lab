@@ -1,0 +1,2084 @@
+{
+  "scope": "Exact vertex aliases, raw/derived provenance distinction, and actual shape bias bone/all-body contact. Not release acceptance.",
+  "logs": [
+    {
+      "run": 52453712262,
+      "artifact": 18116398805,
+      "zip": "ee85e0cb0dffcfe7f8f1dcab2d063be7c08976bd8a95c4216db8d509d3c13c28",
+      "lines": [
+        "2026-12-29T05:06:30.4713700Z EXACT_ALIAS {\"originalVertexRows\": 30135, \"uniqueMaterialVertices\": 30113, \"identicalFaceCoordinates\": true, \"allLabelRows\": 60250, \"maxMovedMm\": 0.0}",
+        "2026-12-29T05:06:37.0398122Z ALIAS_TET_OPTION {\"kind\": \"plainExactAlias\", \"options\": \"-pYV\", \"returnCode\": 0, \"seconds\": 4.945013967999998, \"success\": false, \"vertices\": 30681, \"elements\": 127358, \"exactPinCoordinate\": true, \"exactBoundaryCoordinate\": true, \"sourcePointMappingCollision\": 0, \"sourceOriginalRowsRecoverable\": true, \"maxBoundaryErrMm\": 0.0, \"maxPinErrMm\": 0.0, \"boundaryFaces\": 57438, \"originalFacesRetained\": 57422, \"originalFaceRows\": 60250, \"missingUniqueExpectedFaces\": 2828, \"newBoundaryFaces\": 16, \"lostByRegion\": {\"0\": 1454, \"1\": 734, \"2\": 640}, \"nonmanifoldTetFaceCount\": 0, \"zeroOrTooSmallRestVolume\": 2, \"volumeRatio\": 1.0000157480915204, \"tetVolumeQuantiles\": [8.694987014264429e-17, 4.006795706790348e-08, 1.0244641102528612e-05, 0.0005255915222765296, 0.20645144581794933, 19.57595492362771, 64.92827720016913, 446.13736784453323], \"conditionQuantiles\": [1.3498568904737827, 1.94200848560584, 2.823152119973612, 4.391600336886708, 18.889841284842152, 277.85119733308073, 1257.6409796996822, 473897226848698.06], \"conditionAbove1e4\": 158, \"lostFaceAreaMm2Quantiles\": [1.4666855010367281e-08, 9.195053179394122e-07, 1.7777642320501867e-05, 0.0004859832374711931, 0.048470972753020224, 0.6782367311971416, 1.5715080908741548, 7.546902238588211], \"lostFaceWithExactDuplicateCoordinate\": 0}",
+        "2026-12-29T05:06:42.8756089Z ALIAS_TET_OPTION {\"kind\": \"strictExactAlias\", \"options\": \"-pYMT1e-12V\", \"returnCode\": 0, \"seconds\": 4.231789492999994, \"success\": false, \"vertices\": 30676, \"elements\": 126760, \"exactPinCoordinate\": true, \"exactBoundaryCoordinate\": true, \"sourcePointMappingCollision\": 0, \"sourceOriginalRowsRecoverable\": true, \"maxBoundaryErrMm\": 0.0, \"maxPinErrMm\": 0.0, \"boundaryFaces\": 57438, \"originalFacesRetained\": 57422, \"originalFaceRows\": 60250, \"missingUniqueExpectedFaces\": 2828, \"newBoundaryFaces\": 16, \"lostByRegion\": {\"0\": 1454, \"1\": 734, \"2\": 640}, \"nonmanifoldTetFaceCount\": 0, \"zeroOrTooSmallRestVolume\": 2, \"volumeRatio\": 1.0000157480915204, \"tetVolumeQuantiles\": [8.694987014264429e-17, 3.7691770173474674e-08, 9.746879123099882e-06, 0.0005178269731454201, 0.20831142618655354, 19.69098530336624, 64.85847423909122, 449.30758404127374], \"conditionQuantiles\": [1.3498568904737827, 1.9551549921326277, 2.8287417662889562, 4.388140612133146, 18.779559192570886, 275.87078648458566, 1266.8605110297706, 867403769648114.8], \"conditionAbove1e4\": 165, \"lostFaceAreaMm2Quantiles\": [1.4666855010367281e-08, 9.195053179394122e-07, 1.7777642320501867e-05, 0.0004859832374711931, 0.048470972753020224, 0.6782367311971416, 1.5715080908741548, 7.546902238588211], \"lostFaceWithExactDuplicateCoordinate\": 0}",
+        "2026-12-29T05:06:57.3990842Z ALIAS_TET_OPTION {\"kind\": \"qualityExactAlias\", \"options\": \"-pYMT1e-12q1.4V\", \"returnCode\": 0, \"seconds\": 11.65548183, \"success\": false, \"vertices\": 49751, \"elements\": 232699, \"exactPinCoordinate\": true, \"exactBoundaryCoordinate\": true, \"sourcePointMappingCollision\": 0, \"sourceOriginalRowsRecoverable\": true, \"maxBoundaryErrMm\": 0.0, \"maxPinErrMm\": 0.0, \"boundaryFaces\": 57438, \"originalFacesRetained\": 57422, \"originalFaceRows\": 60250, \"missingUniqueExpectedFaces\": 2828, \"newBoundaryFaces\": 16, \"lostByRegion\": {\"0\": 1454, \"1\": 734, \"2\": 640}, \"nonmanifoldTetFaceCount\": 0, \"zeroOrTooSmallRestVolume\": 2, \"volumeRatio\": 1.0000157480915202, \"tetVolumeQuantiles\": [7.167638154346043e-13, 2.484930656896038e-11, 8.19100644616394e-08, 1.921918568589273e-06, 0.05682968574401973, 8.040120326996483, 39.38923801513596, 747.8354511097197], \"conditionQuantiles\": [1.093143276629626, 1.4369605135219758, 1.7904702901110885, 2.2806375924810256, 5.83918151539883, 76.48459220400106, 374.2212078053606, 5257945.6217827955], \"conditionAbove1e4\": 104, \"lostFaceAreaMm2Quantiles\": [1.4666855010367281e-08, 9.195053179394122e-07, 1.7777642320501867e-05, 0.0004859832374711931, 0.048470972753020224, 0.6782367311971416, 1.5715080908741548, 7.546902238588211], \"lostFaceWithExactDuplicateCoordinate\": 0}",
+        "2026-12-29T05:06:58.2206277Z SHA256 digest of uploaded artifact zip is ee85e0cb0dffcfe7f8f1dcab2d063be7c08976bd8a95c4216db8d509d3c13c28"
+      ]
+    },
+    {
+      "run": 52453747542,
+      "artifact": 18116598139,
+      "zip": "aa68c2df9695d2f92c6db19809d51b3d8f3b52df1772fc1b80766e86226024bd",
+      "lines": [
+        "2026-12-29T05:06:38.9724694Z UNION_PART {\"id\": \"v60PecStern\", \"originalVsDerivedChangedVertices\": 8, \"originalVsDerivedMaxMm\": 0.32658043122112057, \"originalVsDerivedChangedFaces\": 27, \"originalVsDerivedFixedExact\": true, \"rawClosedVolume\": 406354.6240817646, \"derivedClosedVolume\": 406355.0662156946, \"minorPoints\": 1132, \"minorFaces\": 2252, \"volume\": 406354.6240817646, \"manifoldVolume\": 406354.62408176495, \"status\": \"No error\"}",
+        "2026-12-29T05:06:38.9873800Z UNION_PART {\"id\": \"v60PecAbd\", \"originalVsDerivedChangedVertices\": 0, \"originalVsDerivedMaxMm\": 0.0, \"originalVsDerivedChangedFaces\": 0, \"originalVsDerivedFixedExact\": true, \"rawClosedVolume\": 25224.670692235795, \"derivedClosedVolume\": 25224.670692235795, \"minorPoints\": 0, \"minorFaces\": 0, \"volume\": 25224.670692235795, \"manifoldVolume\": 25224.670692235803, \"status\": \"No error\"}",
+        "2026-12-29T05:06:39.0065027Z UNION_PART {\"id\": \"v60PecClav\", \"originalVsDerivedChangedVertices\": 8, \"originalVsDerivedMaxMm\": 0.07250949602889062, \"originalVsDerivedChangedFaces\": 37, \"originalVsDerivedFixedExact\": true, \"rawClosedVolume\": 47758.102879035694, \"derivedClosedVolume\": 47758.12218690332, \"minorPoints\": 91, \"minorFaces\": 86, \"volume\": 47758.102879035694, \"manifoldVolume\": 47758.10287903556, \"status\": \"No error\"}",
+        "2026-12-29T05:06:48.6018901Z UNION_SOURCE_AUDIT {\"label\": \"raw\", \"success\": true, \"vertices\": 30135, \"exactUniqueVertices\": 30113, \"faces\": 60250, \"zeroAreaFaces\": 0, \"minAreaMm2\": 1.4666855010367281e-08, \"volumeMm3\": 479275.195434545, \"boundaryEdges\": 0, \"nonmanifoldEdges\": 0, \"parentAudit\": [{\"region\": \"v60PecStern\", \"faces\": 38341, \"zeroAreaFaces\": 0, \"V\": {\"maxPlaneErrorMm\": 5.778691610284796e-14, \"outsideParentBeyond1e-8\": 0, \"parentPlaneBeyond1e-8\": 0, \"maxOriginalParentNodeDeltaMm\": 0.32658043122112057}, \"derivedV\": {\"maxPlaneErrorMm\": 0.2448866764573031, \"outsideParentBeyond1e-8\": 24, \"parentPlaneBeyond1e-8\": 27, \"maxOriginalParentNodeDeltaMm\": 0.32658043122112057}}, {\"region\": \"v60PecAbd\", \"faces\": 10152, \"zeroAreaFaces\": 0, \"V\": {\"maxPlaneErrorMm\": 2.7839440248857745e-14, \"outsideParentBeyond1e-8\": 0, \"parentPlaneBeyond1e-8\": 0, \"maxOriginalParentNodeDeltaMm\": 0.0}, \"derivedV\": {\"maxPlaneErrorMm\": 2.7839440248857745e-14, \"outsideParentBeyond1e-8\": 0, \"parentPlaneBeyond1e-8\": 0, \"maxOriginalParentNodeDeltaMm\": 0.0}}, {\"region\": \"v60PecClav\", \"faces\": 11757, \"zeroAreaFaces\": 0, \"V\": {\"maxPlaneErrorMm\": 5.22033623597365e-14, \"outsideParentBeyond1e-8\": 0, \"parentPlaneBeyond1e-8\": 0, \"maxOriginalParentNodeDeltaMm\": 0.07250949602889062}, \"derivedV\": {\"maxPlaneErrorMm\": 0.06064595473659334, \"outsideParentBeyond1e-8\": 30, \"parentPlaneBeyond1e-8\": 35, \"maxOriginalParentNodeDeltaMm\": 0.07250949602889062}}], \"fixedPointCopiesUnique\": 3194, \"fixedBoundaryExact\": 2693, \"fixedInteriorWinding\": 501, \"fixedOther\": 0, \"artifactSha\": \"632c07d01df32c4ffc6da19b40ba6d94194d1ee7b06ef6f8508eec0abb6a35a0\"}",
+        "2026-12-29T05:06:48.6027277Z UNION_SOURCE_AUDIT {\"label\": \"derived\", \"success\": true, \"vertices\": 30135, \"exactUniqueVertices\": 30113, \"faces\": 60250, \"zeroAreaFaces\": 0, \"minAreaMm2\": 1.4666855010367281e-08, \"volumeMm3\": 479275.6568763425, \"boundaryEdges\": 0, \"nonmanifoldEdges\": 0, \"parentAudit\": [{\"region\": \"v60PecStern\", \"faces\": 38341, \"zeroAreaFaces\": 0, \"V\": {\"maxPlaneErrorMm\": 0.2496618614915217, \"outsideParentBeyond1e-8\": 24, \"parentPlaneBeyond1e-8\": 27, \"maxOriginalParentNodeDeltaMm\": 0.32658043122112057}, \"derivedV\": {\"maxPlaneErrorMm\": 5.778691610284796e-14, \"outsideParentBeyond1e-8\": 0, \"parentPlaneBeyond1e-8\": 0, \"maxOriginalParentNodeDeltaMm\": 0.32658043122112057}}, {\"region\": \"v60PecAbd\", \"faces\": 10152, \"zeroAreaFaces\": 0, \"V\": {\"maxPlaneErrorMm\": 2.7839440248857745e-14, \"outsideParentBeyond1e-8\": 0, \"parentPlaneBeyond1e-8\": 0, \"maxOriginalParentNodeDeltaMm\": 0.0}, \"derivedV\": {\"maxPlaneErrorMm\": 2.7839440248857745e-14, \"outsideParentBeyond1e-8\": 0, \"parentPlaneBeyond1e-8\": 0, \"maxOriginalParentNodeDeltaMm\": 0.0}}, {\"region\": \"v60PecClav\", \"faces\": 11757, \"zeroAreaFaces\": 0, \"V\": {\"maxPlaneErrorMm\": 0.07028292760492719, \"outsideParentBeyond1e-8\": 33, \"parentPlaneBeyond1e-8\": 35, \"maxOriginalParentNodeDeltaMm\": 0.07250949602889062}, \"derivedV\": {\"maxPlaneErrorMm\": 5.22033623597365e-14, \"outsideParentBeyond1e-8\": 0, \"parentPlaneBeyond1e-8\": 0, \"maxOriginalParentNodeDeltaMm\": 0.07250949602889062}}], \"fixedPointCopiesUnique\": 3194, \"fixedBoundaryExact\": 2693, \"fixedInteriorWinding\": 501, \"fixedOther\": 0, \"artifactSha\": \"c0beced44958240b16cbd4da279ae8bc6557d6cd50f747d2be068af8e954ffcf\"}",
+        "2026-12-29T05:06:49.1991686Z SHA256 digest of uploaded artifact zip is aa68c2df9695d2f92c6db19809d51b3d8f3b52df1772fc1b80766e86226024bd"
+      ]
+    },
+    {
+      "run": 52453847796,
+      "artifact": 18115099476,
+      "zip": "ef09db029203fd4ae83c38e597a16ee7505fc1b479ed2cadcbb8c22da1d6baea",
+      "lines": [
+        "2026-12-29T05:08:30.8803591Z BIAS_BONE_SUMMARY {\"id\": \"v60PecStern\", \"type\": \"common\", \"old\": 45, \"soft\": 251, \"oldMax\": 0.5816210480880234, \"softMax\": 0.7643764350025192, \"improved\": 41, \"worse\": 274, \"fixed\": 0}",
+        "2026-12-29T05:08:30.8806260Z BIAS_BONE_SUMMARY {\"id\": \"v60PecAbd\", \"type\": \"common\", \"old\": 0, \"soft\": 0, \"oldMax\": 9.658885451352059e-06, \"softMax\": 9.658885451352059e-06, \"improved\": 0, \"worse\": 1, \"fixed\": 0}",
+        "2026-12-29T05:08:30.8808289Z BIAS_BONE_SUMMARY {\"id\": \"v60PecClav\", \"type\": \"common\", \"old\": 281, \"soft\": 218, \"oldMax\": 3.7436024903246095, \"softMax\": 2.2647326712531983, \"improved\": 266, \"worse\": 0, \"fixed\": 0}",
+        "2026-12-29T05:08:30.8810556Z BIAS_BONE_SUMMARY {\"id\": \"v60PecStern\", \"type\": \"raw\", \"old\": 109, \"soft\": 337, \"oldMax\": 0.6066886022313126, \"softMax\": 0.8094529923922368, \"improved\": 104, \"worse\": 359, \"fixed\": 0}",
+        "2026-12-29T05:08:30.8812624Z BIAS_BONE_SUMMARY {\"id\": \"v60PecAbd\", \"type\": \"raw\", \"old\": 0, \"soft\": 0, \"oldMax\": 5.30825383648903e-15, \"softMax\": 5.30825383648903e-15, \"improved\": 0, \"worse\": 1, \"fixed\": 0}",
+        "2026-12-29T05:08:30.8814583Z BIAS_BONE_SUMMARY {\"id\": \"v60PecClav\", \"type\": \"raw\", \"old\": 390, \"soft\": 310, \"oldMax\": 4.161692253694749, \"softMax\": 2.5419416656565956, \"improved\": 370, \"worse\": 0, \"fixed\": 0}",
+        "2026-12-29T05:08:33.2345021Z BIAS_BODY_PAIR {\"pair\": [\"v59Lat\", \"v60PecAbd\"], \"newRelative\": 11, \"newUnresolvedRelative\": 0, \"removed\": 15, \"newVsSource\": 186}",
+        "2026-12-29T05:08:34.9760654Z BIAS_BODY_PAIR {\"pair\": [\"v59Lat\", \"v60PecStern\"], \"newRelative\": 13, \"newUnresolvedRelative\": 0, \"removed\": 21, \"newVsSource\": 39}",
+        "2026-12-29T05:08:36.9631207Z BIAS_BODY_PAIR {\"pair\": [\"v60DeltAnt\", \"v60PecClav\"], \"newRelative\": 105, \"newUnresolvedRelative\": 0, \"removed\": 103, \"newVsSource\": 109}",
+        "2026-12-29T05:08:43.6363450Z BIAS_BODY_PAIR {\"pair\": [\"v60PecAbd\", \"v60PecAbd\"], \"newRelative\": 55, \"newUnresolvedRelative\": 0, \"removed\": 17, \"newVsSource\": 57}",
+        "2026-12-29T05:08:48.0103835Z BIAS_BODY_PAIR {\"pair\": [\"v60PecAbd\", \"v60PecStern\"], \"newRelative\": 514, \"newUnresolvedRelative\": 0, \"removed\": 412, \"newVsSource\": 583}",
+        "2026-12-29T05:08:51.2913380Z BIAS_BODY_PAIR {\"pair\": [\"v60PecClav\", \"v60PecClav\"], \"newRelative\": 21, \"newUnresolvedRelative\": 0, \"removed\": 0, \"newVsSource\": 25}",
+        "2026-12-29T05:08:55.4487278Z BIAS_BODY_PAIR {\"pair\": [\"v60PecClav\", \"v60PecStern\"], \"newRelative\": 239, \"newUnresolvedRelative\": 0, \"removed\": 191, \"newVsSource\": 544}",
+        "2026-12-29T05:08:55.5955238Z BIAS_BODY_PAIR {\"pair\": [\"v60PecClav\", \"v60Subclavius\"], \"newRelative\": 8, \"newUnresolvedRelative\": 0, \"removed\": 6, \"newVsSource\": 106}",
+        "2026-12-29T05:09:01.3290449Z BIAS_BODY_PAIR {\"pair\": [\"v60PecMinor\", \"v60PecStern\"], \"newRelative\": 209, \"newUnresolvedRelative\": 0, \"removed\": 0, \"newVsSource\": 209}",
+        "2026-12-29T05:09:24.0639528Z BIAS_BODY_PAIR {\"pair\": [\"v60PecStern\", \"v60PecStern\"], \"newRelative\": 55, \"newUnresolvedRelative\": 0, \"removed\": 26, \"newVsSource\": 60}",
+        "2026-12-29T05:09:24.2074845Z BIAS_BODY_PAIR {\"pair\": [\"v60PecStern\", \"v60Subclavius\"], \"newRelative\": 4, \"newUnresolvedRelative\": 0, \"removed\": 4, \"newVsSource\": 121}",
+        "2026-12-29T05:09:24.2076415Z BIAS_BODY_SUMMARY {\"pairs\": 48, \"newRelative\": 1234, \"newUnresolvedRelative\": 0, \"newVsSource\": 2039}",
+        "2026-12-29T05:09:24.7992823Z SHA256 digest of uploaded artifact zip is ef09db029203fd4ae83c38e597a16ee7505fc1b479ed2cadcbb8c22da1d6baea"
+      ]
+    }
+  ],
+  "cavity": {
+    "run": 52454014522,
+    "artifact": 18116985979,
+    "zip": "9ffd6e1672043767141519886d75916afc92079877d41a0373e67618a233851a",
+    "components": {
+      "components": [
+        {
+          "component": 0,
+          "vertices": 28572,
+          "faces": 57636,
+          "signedVolumeMm3": 479282.74730832566,
+          "regionCounts": {
+            "0": 36998,
+            "1": 9428,
+            "2": 11210
+          }
+        },
+        {
+          "component": 1,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.01808166100541161,
+          "regionCounts": {
+            "0": 4,
+            "2": 4
+          },
+          "holeWitnessMm": [
+            23.166844894423686,
+            299.1757926858217,
+            -56.843409001674296
+          ],
+          "componentWinding": -1.0000000000000024,
+          "fullWinding": -2.6239576122074014e-15
+        },
+        {
+          "component": 2,
+          "vertices": 13,
+          "faces": 20,
+          "signedVolumeMm3": -0.024565046277902642,
+          "regionCounts": {
+            "0": 9,
+            "2": 11
+          },
+          "holeWitnessMm": [
+            24.78883769492859,
+            298.2736421647637,
+            -55.578807481173484
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -5.963540027744094e-16
+        },
+        {
+          "component": 3,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.004668773296165447,
+          "regionCounts": {
+            "0": 2,
+            "2": 2
+          },
+          "holeWitnessMm": [
+            25.67168580015442,
+            298.2082685190562,
+            -56.26570049212087
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -1.766974823035287e-17
+        },
+        {
+          "component": 4,
+          "vertices": 22,
+          "faces": 40,
+          "signedVolumeMm3": -0.07189380878038529,
+          "regionCounts": {
+            "0": 21,
+            "1": 19
+          },
+          "holeWitnessMm": [
+            77.17215217901153,
+            138.32529333195197,
+            -114.91957048632639
+          ],
+          "componentWinding": -1,
+          "fullWinding": -5.300924469105861e-17
+        },
+        {
+          "component": 5,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.0001007248538932214,
+          "regionCounts": {
+            "0": 4,
+            "1": 4
+          },
+          "holeWitnessMm": [
+            79.17176760584164,
+            140.95373532358175,
+            -114.76245996325441
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -1.9436723053388158e-16
+        },
+        {
+          "component": 6,
+          "vertices": 8,
+          "faces": 12,
+          "signedVolumeMm3": -0.012046465698628092,
+          "regionCounts": {
+            "0": 7,
+            "2": 5
+          },
+          "holeWitnessMm": [
+            80.20542588799341,
+            281.8121461665421,
+            -49.802036612612525
+          ],
+          "componentWinding": -1,
+          "fullWinding": -2.1645441582182266e-16
+        },
+        {
+          "component": 7,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.0018001395538460258,
+          "regionCounts": {
+            "0": 4,
+            "1": 4
+          },
+          "holeWitnessMm": [
+            80.31166307295113,
+            142.08197119495898,
+            -114.86896532300294
+          ],
+          "componentWinding": -0.9999999999999989,
+          "fullWinding": 1.4489193548889355e-15
+        },
+        {
+          "component": 8,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.0003129807721730092,
+          "regionCounts": {
+            "0": 4,
+            "1": 4
+          },
+          "holeWitnessMm": [
+            81.22207448557677,
+            143.35329495201822,
+            -114.2005841638261
+          ],
+          "componentWinding": -1,
+          "fullWinding": 0
+        },
+        {
+          "component": 9,
+          "vertices": 14,
+          "faces": 24,
+          "signedVolumeMm3": -0.03420971808106425,
+          "regionCounts": {
+            "0": 14,
+            "1": 10
+          },
+          "holeWitnessMm": [
+            82.52393170209716,
+            145.57119991232173,
+            -112.4292579138635
+          ],
+          "componentWinding": -1.0000000000000004,
+          "fullWinding": -3.8873446106776316e-16
+        },
+        {
+          "component": 10,
+          "vertices": 20,
+          "faces": 36,
+          "signedVolumeMm3": -0.2776748727342954,
+          "regionCounts": {
+            "0": 20,
+            "1": 16
+          },
+          "holeWitnessMm": [
+            83.14132988421764,
+            146.202057119433,
+            -110.77025035622958
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": 2.473764752249402e-16
+        },
+        {
+          "component": 11,
+          "vertices": 10,
+          "faces": 16,
+          "signedVolumeMm3": -0.07372353221571191,
+          "regionCounts": {
+            "0": 9,
+            "1": 7
+          },
+          "holeWitnessMm": [
+            84.25397044317843,
+            147.7650625386699,
+            -111.46732684929069
+          ],
+          "componentWinding": -1.0000000000000022,
+          "fullWinding": -1.9790118017995217e-15
+        },
+        {
+          "component": 12,
+          "vertices": 19,
+          "faces": 34,
+          "signedVolumeMm3": -0.02007813480491824,
+          "regionCounts": {
+            "0": 19,
+            "1": 15
+          },
+          "holeWitnessMm": [
+            85.62169810847362,
+            148.54155996427886,
+            -111.60494797343561
+          ],
+          "componentWinding": -0.9999999999999981,
+          "fullWinding": 1.501928599579994e-15
+        },
+        {
+          "component": 13,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.006878157992687247,
+          "regionCounts": {
+            "0": 4,
+            "1": 4
+          },
+          "holeWitnessMm": [
+            89.01506946022907,
+            155.82566181824657,
+            -106.23552587274318
+          ],
+          "componentWinding": -0.9999999999999994,
+          "fullWinding": 9.54166404439055e-16
+        },
+        {
+          "component": 14,
+          "vertices": 117,
+          "faces": 230,
+          "signedVolumeMm3": -1.3402025529770654,
+          "regionCounts": {
+            "0": 124,
+            "1": 106
+          },
+          "holeWitnessMm": [
+            94.77089156540364,
+            164.77027964532198,
+            -94.47837701436478
+          ],
+          "componentWinding": -0.9999999999999994,
+          "fullWinding": 8.304781668265849e-16
+        },
+        {
+          "component": 15,
+          "vertices": 8,
+          "faces": 12,
+          "signedVolumeMm3": -0.0011452720232608359,
+          "regionCounts": {
+            "0": 7,
+            "1": 5
+          },
+          "holeWitnessMm": [
+            89.57911884602028,
+            157.1660620194689,
+            -105.08083934850043
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -1.4135798584282297e-16
+        },
+        {
+          "component": 16,
+          "vertices": 16,
+          "faces": 28,
+          "signedVolumeMm3": -0.03167464088645666,
+          "regionCounts": {
+            "0": 14,
+            "1": 14
+          },
+          "holeWitnessMm": [
+            91.3673315417869,
+            157.88536634512735,
+            -101.34482214582557
+          ],
+          "componentWinding": -0.999999999999996,
+          "fullWinding": 3.9580236035990435e-15
+        },
+        {
+          "component": 17,
+          "vertices": 8,
+          "faces": 12,
+          "signedVolumeMm3": -0.000011474631975446622,
+          "regionCounts": {
+            "0": 7,
+            "1": 5
+          },
+          "holeWitnessMm": [
+            91.06456702520597,
+            158.92782670252572,
+            -104.55392512772588
+          ],
+          "componentWinding": -1,
+          "fullWinding": 6.007714398319976e-16
+        },
+        {
+          "component": 18,
+          "vertices": 9,
+          "faces": 14,
+          "signedVolumeMm3": -0.00240194838795616,
+          "regionCounts": {
+            "0": 8,
+            "1": 6
+          },
+          "holeWitnessMm": [
+            91.3567206236398,
+            156.671531247361,
+            -106.36302639834092
+          ],
+          "componentWinding": -0.9999999999999999,
+          "fullWinding": 3.1805546814635167e-16
+        },
+        {
+          "component": 19,
+          "vertices": 11,
+          "faces": 18,
+          "signedVolumeMm3": -0.013062220121366477,
+          "regionCounts": {
+            "0": 11,
+            "1": 7
+          },
+          "holeWitnessMm": [
+            92.08573325920828,
+            160.317872984548,
+            -103.430420588775
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -2.1203697876423444e-16
+        },
+        {
+          "component": 20,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.000322915401581706,
+          "regionCounts": {
+            "0": 4,
+            "2": 4
+          },
+          "holeWitnessMm": [
+            93.29689050284811,
+            277.1531996344616,
+            -45.50987870398966
+          ],
+          "componentWinding": -0.9999999999999997,
+          "fullWinding": 2.473764752249402e-16
+        },
+        {
+          "component": 21,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.0000012950697653129437,
+          "regionCounts": {
+            "0": 2,
+            "1": 2
+          },
+          "holeWitnessMm": [
+            93.50149068432178,
+            163.97385242327374,
+            -99.57773031737837
+          ],
+          "componentWinding": -0.9999999999999997,
+          "fullWinding": 3.5339496460705744e-16
+        },
+        {
+          "component": 22,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.015792914990669114,
+          "regionCounts": {
+            "0": 5,
+            "1": 3
+          },
+          "holeWitnessMm": [
+            95.16079044130323,
+            167.4912441642954,
+            -93.77472855979211
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -7.067899292141149e-17
+        },
+        {
+          "component": 23,
+          "vertices": 62,
+          "faces": 120,
+          "signedVolumeMm3": -0.5319863296658826,
+          "regionCounts": {
+            "0": 48,
+            "1": 72
+          },
+          "holeWitnessMm": [
+            96.70215220138316,
+            165.93739241646335,
+            -98.04931137544641
+          ],
+          "componentWinding": -0.9999999999999999,
+          "fullWinding": 2.297067269945873e-16
+        },
+        {
+          "component": 24,
+          "vertices": 11,
+          "faces": 18,
+          "signedVolumeMm3": -0.09540511633166769,
+          "regionCounts": {
+            "0": 11,
+            "1": 7
+          },
+          "holeWitnessMm": [
+            97.03426055627814,
+            170.2849260505803,
+            -92.91842323286802
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -1.236882376124701e-16
+        },
+        {
+          "component": 25,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -9.78650976388703e-9,
+          "regionCounts": {
+            "0": 2,
+            "1": 2
+          },
+          "holeWitnessMm": [
+            96.4996652514763,
+            167.82786782383982,
+            -96.0904840199302
+          ],
+          "componentWinding": -1.0000000000000013,
+          "fullWinding": -1.6609563336531698e-15
+        },
+        {
+          "component": 26,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -7.706914909609479e-7,
+          "regionCounts": {
+            "0": 2,
+            "1": 2
+          },
+          "holeWitnessMm": [
+            98.47778005296482,
+            171.55950644394105,
+            -92.11271236764793
+          ],
+          "componentWinding": -1,
+          "fullWinding": -1.766974823035287e-17
+        },
+        {
+          "component": 27,
+          "vertices": 11,
+          "faces": 18,
+          "signedVolumeMm3": -0.04861881826936723,
+          "regionCounts": {
+            "0": 10,
+            "1": 8
+          },
+          "holeWitnessMm": [
+            100.51609491579603,
+            175.80717189990582,
+            -86.79781522992229
+          ],
+          "componentWinding": -0.9999999999999997,
+          "fullWinding": 4.240739575284689e-16
+        },
+        {
+          "component": 28,
+          "vertices": 10,
+          "faces": 16,
+          "signedVolumeMm3": -0.000017764172959173423,
+          "regionCounts": {
+            "0": 9,
+            "1": 7
+          },
+          "holeWitnessMm": [
+            99.13800959792344,
+            172.74743454326736,
+            -90.83023241307076
+          ],
+          "componentWinding": -1.0000000000000508,
+          "fullWinding": -5.088887490341627e-14
+        },
+        {
+          "component": 29,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.001337000770087534,
+          "regionCounts": {
+            "0": 4,
+            "1": 4
+          },
+          "holeWitnessMm": [
+            100.52670150817715,
+            174.77327888306797,
+            -88.53179437675264
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -1.766974823035287e-17
+        },
+        {
+          "component": 30,
+          "vertices": 25,
+          "faces": 46,
+          "signedVolumeMm3": -0.3131620881561647,
+          "regionCounts": {
+            "0": 24,
+            "1": 22
+          },
+          "holeWitnessMm": [
+            104.99801408182908,
+            182.84989990405734,
+            -79.80812610160928
+          ],
+          "componentWinding": -0.9999999999999997,
+          "fullWinding": 6.184411880623505e-16
+        },
+        {
+          "component": 31,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.0005217538688604535,
+          "regionCounts": {
+            "0": 2,
+            "2": 2
+          },
+          "holeWitnessMm": [
+            102.6588901244652,
+            272.1364371460897,
+            -44.7391398929252
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": 1.4135798584282297e-16
+        },
+        {
+          "component": 32,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.0003805389029581195,
+          "regionCounts": {
+            "0": 2,
+            "2": 2
+          },
+          "holeWitnessMm": [
+            103.12285985181651,
+            272.10423022893264,
+            -44.380881757855114
+          ],
+          "componentWinding": -0.9999999999999968,
+          "fullWinding": 3.3572521637670454e-15
+        },
+        {
+          "component": 33,
+          "vertices": 8,
+          "faces": 12,
+          "signedVolumeMm3": -0.10733761208767212,
+          "regionCounts": {
+            "0": 5,
+            "1": 7
+          },
+          "holeWitnessMm": [
+            104.51204122800755,
+            181.56938405248556,
+            -79.08521393402118
+          ],
+          "componentWinding": -1.0000000000000049,
+          "fullWinding": -5.009373623305039e-15
+        },
+        {
+          "component": 34,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.000004676833578529105,
+          "regionCounts": {
+            "0": 2,
+            "2": 2
+          },
+          "holeWitnessMm": [
+            104.01487519045597,
+            271.6598653077706,
+            -44.23316319800041
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -3.533949646070574e-17
+        },
+        {
+          "component": 35,
+          "vertices": 8,
+          "faces": 12,
+          "signedVolumeMm3": -0.0037876549886964746,
+          "regionCounts": {
+            "0": 6,
+            "2": 6
+          },
+          "holeWitnessMm": [
+            104.92207879515402,
+            271.36313166445694,
+            -43.73924250898982
+          ],
+          "componentWinding": -0.9999999999999999,
+          "fullWinding": 1.0601848938211722e-16
+        },
+        {
+          "component": 36,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.00021675584561794723,
+          "regionCounts": {
+            "0": 2,
+            "2": 2
+          },
+          "holeWitnessMm": [
+            106.89347086438855,
+            270.46830581792636,
+            -43.23301651045807
+          ],
+          "componentWinding": -1.0000000000000435,
+          "fullWinding": -4.346758064666806e-14
+        },
+        {
+          "component": 37,
+          "vertices": 14,
+          "faces": 24,
+          "signedVolumeMm3": -0.0059090542636542785,
+          "regionCounts": {
+            "0": 11,
+            "2": 13
+          },
+          "holeWitnessMm": [
+            109.32872289225365,
+            271.78497587695256,
+            -38.80541299507115
+          ],
+          "componentWinding": -1.0000000000000013,
+          "fullWinding": -1.2722218725854067e-15
+        },
+        {
+          "component": 38,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.017991577642346924,
+          "regionCounts": {
+            "0": 2,
+            "1": 2
+          },
+          "holeWitnessMm": [
+            108.81508453662367,
+            185.6195626668488,
+            -77.85855829655453
+          ],
+          "componentWinding": -1,
+          "fullWinding": 3.6222983872223387e-16
+        },
+        {
+          "component": 39,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.008666974648017458,
+          "regionCounts": {
+            "0": 4,
+            "1": 4
+          },
+          "holeWitnessMm": [
+            108.71209440951091,
+            185.12647322056483,
+            -78.18073713344538
+          ],
+          "componentWinding": -1,
+          "fullWinding": 1.5902773407317583e-16
+        },
+        {
+          "component": 40,
+          "vertices": 14,
+          "faces": 24,
+          "signedVolumeMm3": -0.016647073585674462,
+          "regionCounts": {
+            "0": 11,
+            "1": 13
+          },
+          "holeWitnessMm": [
+            110.11555761775492,
+            186.82265118052874,
+            -76.19946469738568
+          ],
+          "componentWinding": -0.9999999999999997,
+          "fullWinding": 1.5902773407317583e-16
+        },
+        {
+          "component": 41,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.00023453156945208182,
+          "regionCounts": {
+            "0": 2,
+            "1": 2
+          },
+          "holeWitnessMm": [
+            110.82702274224503,
+            188.73788262146144,
+            -74.64183635431846
+          ],
+          "componentWinding": -1,
+          "fullWinding": 4.947529504498804e-16
+        },
+        {
+          "component": 42,
+          "vertices": 9,
+          "faces": 14,
+          "signedVolumeMm3": -0.0007791549101188547,
+          "regionCounts": {
+            "0": 8,
+            "1": 6
+          },
+          "holeWitnessMm": [
+            114.56308446908172,
+            198.3281002132439,
+            -64.85088285842323
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -1.8553235641870515e-16
+        },
+        {
+          "component": 43,
+          "vertices": 10,
+          "faces": 16,
+          "signedVolumeMm3": -0.07894043697367258,
+          "regionCounts": {
+            "0": 7,
+            "1": 9
+          },
+          "holeWitnessMm": [
+            117.42087328370135,
+            203.040171317523,
+            -59.93203395597025
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -4.1303036488449835e-16
+        },
+        {
+          "component": 44,
+          "vertices": 8,
+          "faces": 12,
+          "signedVolumeMm3": -0.008717329898175705,
+          "regionCounts": {
+            "0": 6,
+            "2": 6
+          },
+          "holeWitnessMm": [
+            119.76358257936221,
+            264.98725835904406,
+            -38.85268021854126
+          ],
+          "componentWinding": -0.9999999999999999,
+          "fullWinding": 7.067899292141149e-17
+        },
+        {
+          "component": 45,
+          "vertices": 10,
+          "faces": 16,
+          "signedVolumeMm3": -0.01421036948137902,
+          "regionCounts": {
+            "0": 9,
+            "2": 7
+          },
+          "holeWitnessMm": [
+            120.14733787690113,
+            264.43577920709146,
+            -39.01229836024101
+          ],
+          "componentWinding": -1,
+          "fullWinding": 4.240739575284689e-16
+        },
+        {
+          "component": 46,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.0052975437015856065,
+          "regionCounts": {
+            "0": 4,
+            "1": 4
+          },
+          "holeWitnessMm": [
+            131.79742175346396,
+            231.01617883618974,
+            -30.406007009728373
+          ],
+          "componentWinding": -1.0000000000000004,
+          "fullWinding": -3.5339496460705744e-16
+        },
+        {
+          "component": 47,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.00026412882164095257,
+          "regionCounts": {
+            "0": 2,
+            "1": 2
+          },
+          "holeWitnessMm": [
+            131.9181198692343,
+            231.4947328448763,
+            -30.071575631582917
+          ],
+          "componentWinding": -0.9999999999999997,
+          "fullWinding": 4.240739575284689e-16
+        },
+        {
+          "component": 48,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.000046761567271817385,
+          "regionCounts": {
+            "0": 4,
+            "1": 4
+          },
+          "holeWitnessMm": [
+            132.96175982930436,
+            229.49257450390337,
+            -28.75094158414709
+          ],
+          "componentWinding": -1,
+          "fullWinding": -1.236882376124701e-16
+        },
+        {
+          "component": 49,
+          "vertices": 20,
+          "faces": 36,
+          "signedVolumeMm3": -0.04592390218315746,
+          "regionCounts": {
+            "0": 17,
+            "1": 19
+          },
+          "holeWitnessMm": [
+            135.3117106316464,
+            232.28529975790974,
+            -24.9657346413298
+          ],
+          "componentWinding": -1.0000000000000009,
+          "fullWinding": -1.0866895161667016e-15
+        },
+        {
+          "component": 50,
+          "vertices": 17,
+          "faces": 30,
+          "signedVolumeMm3": -0.05991285451924844,
+          "regionCounts": {
+            "0": 14,
+            "1": 16
+          },
+          "holeWitnessMm": [
+            136.86432717336484,
+            233.89819214476108,
+            -22.687922734662298
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -3.268903422615281e-16
+        },
+        {
+          "component": 51,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.0669552510519093,
+          "regionCounts": {
+            "0": 2,
+            "1": 2
+          },
+          "holeWitnessMm": [
+            137.31514792627155,
+            233.7018279665914,
+            -21.812113097547652
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -3.268903422615281e-16
+        },
+        {
+          "component": 52,
+          "vertices": 8,
+          "faces": 12,
+          "signedVolumeMm3": -0.011749096560865912,
+          "regionCounts": {
+            "0": 6,
+            "1": 6
+          },
+          "holeWitnessMm": [
+            147.16471296003863,
+            238.63376543386235,
+            -12.367668635570828
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -1.3252311172764653e-17
+        },
+        {
+          "component": 53,
+          "vertices": 8,
+          "faces": 12,
+          "signedVolumeMm3": -0.0002146462967396224,
+          "regionCounts": {
+            "0": 7,
+            "1": 5
+          },
+          "holeWitnessMm": [
+            147.6054422395841,
+            239.39073754769157,
+            -13.065969613232557
+          ],
+          "componentWinding": -0.9999999999999999,
+          "fullWinding": 1.1485336349729365e-16
+        },
+        {
+          "component": 54,
+          "vertices": 13,
+          "faces": 22,
+          "signedVolumeMm3": -0.002073966988240459,
+          "regionCounts": {
+            "0": 10,
+            "1": 12
+          },
+          "holeWitnessMm": [
+            148.17011741649014,
+            239.47099183321913,
+            -12.345017877200235
+          ],
+          "componentWinding": -1,
+          "fullWinding": -9.718361526694079e-17
+        },
+        {
+          "component": 55,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.011415874161212432,
+          "regionCounts": {
+            "0": 2,
+            "1": 2
+          },
+          "holeWitnessMm": [
+            147.96918972024966,
+            237.97624490982392,
+            -12.168439055233872
+          ],
+          "componentWinding": -0.9999999999999999,
+          "fullWinding": 1.236882376124701e-16
+        },
+        {
+          "component": 56,
+          "vertices": 7,
+          "faces": 10,
+          "signedVolumeMm3": -0.005790686327374256,
+          "regionCounts": {
+            "0": 4,
+            "1": 6
+          },
+          "holeWitnessMm": [
+            148.2638030306283,
+            238.7417474829696,
+            -11.762453139239547
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -7.50964299789997e-17
+        },
+        {
+          "component": 57,
+          "vertices": 13,
+          "faces": 22,
+          "signedVolumeMm3": -0.02074767215559719,
+          "regionCounts": {
+            "0": 9,
+            "1": 13
+          },
+          "holeWitnessMm": [
+            149.01452541439923,
+            239.56044589015985,
+            -11.552914172017513
+          ],
+          "componentWinding": -1,
+          "fullWinding": -2.8271597168564594e-16
+        },
+        {
+          "component": 58,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.003277437111991057,
+          "regionCounts": {
+            "0": 4,
+            "1": 4
+          },
+          "holeWitnessMm": [
+            149.54900527524035,
+            240.17062281951394,
+            -11.708679215151992
+          ],
+          "componentWinding": -0.999999999999999,
+          "fullWinding": 1.1308638867425838e-15
+        },
+        {
+          "component": 59,
+          "vertices": 7,
+          "faces": 10,
+          "signedVolumeMm3": -0.10667429818098108,
+          "regionCounts": {
+            "0": 6,
+            "1": 4
+          },
+          "holeWitnessMm": [
+            153.46073457170723,
+            248.77506057197604,
+            -8.057562445386301
+          ],
+          "componentWinding": -1.0000000000000007,
+          "fullWinding": -4.1523908341329246e-16
+        },
+        {
+          "component": 60,
+          "vertices": 118,
+          "faces": 232,
+          "signedVolumeMm3": -0.5073780210084413,
+          "regionCounts": {
+            "0": 123,
+            "1": 109
+          },
+          "holeWitnessMm": [
+            156.83797144498058,
+            244.7978288152541,
+            -6.1349163813277166
+          ],
+          "componentWinding": -1.000000000000002,
+          "fullWinding": -1.8023143194959927e-15
+        },
+        {
+          "component": 61,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.001410970160269064,
+          "regionCounts": {
+            "0": 2,
+            "1": 2
+          },
+          "holeWitnessMm": [
+            153.3530480929317,
+            240.5173725469916,
+            -8.47240855461876
+          ],
+          "componentWinding": -0.9999999999999996,
+          "fullWinding": 1.0160105232452901e-16
+        },
+        {
+          "component": 62,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.000027369165320521838,
+          "regionCounts": {
+            "0": 4,
+            "1": 4
+          },
+          "holeWitnessMm": [
+            154.25209027876195,
+            239.54903495140485,
+            -7.756901360073595
+          ],
+          "componentWinding": -0.9999999999999952,
+          "fullWinding": 4.521246828441541e-15
+        },
+        {
+          "component": 63,
+          "vertices": 13,
+          "faces": 22,
+          "signedVolumeMm3": -0.03363025279182788,
+          "regionCounts": {
+            "0": 10,
+            "1": 12
+          },
+          "holeWitnessMm": [
+            155.7036549563971,
+            238.96919378468462,
+            -5.973120118143155
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": 2.4295903816735198e-17
+        },
+        {
+          "component": 64,
+          "vertices": 20,
+          "faces": 36,
+          "signedVolumeMm3": -0.48290354026880244,
+          "regionCounts": {
+            "0": 18,
+            "1": 18
+          },
+          "holeWitnessMm": [
+            156.36828683956074,
+            248.4924560765964,
+            -5.87637041638027
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -3.1805546814635167e-16
+        },
+        {
+          "component": 65,
+          "vertices": 11,
+          "faces": 18,
+          "signedVolumeMm3": -0.09430654529158228,
+          "regionCounts": {
+            "0": 8,
+            "2": 10
+          },
+          "holeWitnessMm": [
+            157.72138853987272,
+            255.18614723346988,
+            -6.098185862475015
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -3.1363803108876345e-16
+        },
+        {
+          "component": 66,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.0000020316720771716684,
+          "regionCounts": {
+            "0": 2,
+            "2": 2
+          },
+          "holeWitnessMm": [
+            156.265080057282,
+            255.8201770610737,
+            -7.589145856262527
+          ],
+          "componentWinding": -1,
+          "fullWinding": -6.184411880623505e-17
+        },
+        {
+          "component": 67,
+          "vertices": 10,
+          "faces": 16,
+          "signedVolumeMm3": -0.00045839892971913935,
+          "regionCounts": {
+            "0": 8,
+            "1": 8
+          },
+          "holeWitnessMm": [
+            156.76037418301527,
+            239.71347636345027,
+            -5.61727790094393
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": 8.834874115176436e-17
+        },
+        {
+          "component": 68,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.001176817424677754,
+          "regionCounts": {
+            "0": 2,
+            "1": 2
+          },
+          "holeWitnessMm": [
+            157.42317526946772,
+            246.2183034855827,
+            -5.425318272367958
+          ],
+          "componentWinding": -0.9999999999999964,
+          "fullWinding": 3.527323490484192e-15
+        },
+        {
+          "component": 69,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -6.402167367626855e-7,
+          "regionCounts": {
+            "0": 2,
+            "1": 2
+          },
+          "holeWitnessMm": [
+            156.8697969858768,
+            246.62574434883484,
+            -5.779041165244152
+          ],
+          "componentWinding": -0.9999999999999993,
+          "fullWinding": 8.834874115176435e-16
+        },
+        {
+          "component": 70,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.0015153882772397057,
+          "regionCounts": {
+            "0": 2,
+            "1": 2
+          },
+          "holeWitnessMm": [
+            158.34573178693074,
+            250.78317389797954,
+            -3.6861390413916033
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -1.3694054878523476e-16
+        },
+        {
+          "component": 71,
+          "vertices": 20,
+          "faces": 36,
+          "signedVolumeMm3": -0.051854454055999644,
+          "regionCounts": {
+            "0": 16,
+            "1": 20
+          },
+          "holeWitnessMm": [
+            158.8786260730103,
+            247.5080611657126,
+            -3.746673006598332
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -7.730514850779381e-17
+        },
+        {
+          "component": 72,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.00011114132801148281,
+          "regionCounts": {
+            "0": 2,
+            "1": 2
+          },
+          "holeWitnessMm": [
+            158.56160903495007,
+            248.58692305519673,
+            -3.7448886887738126
+          ],
+          "componentWinding": -0.9999999999999999,
+          "fullWinding": 1.5681901554438173e-16
+        },
+        {
+          "component": 73,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.0026531911597673526,
+          "regionCounts": {
+            "0": 4,
+            "1": 4
+          },
+          "holeWitnessMm": [
+            159.12348259255495,
+            248.17044415701656,
+            -3.345072485691973
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -6.184411880623505e-17
+        },
+        {
+          "component": 74,
+          "vertices": 11,
+          "faces": 18,
+          "signedVolumeMm3": -0.008444790424297311,
+          "regionCounts": {
+            "0": 10,
+            "1": 8
+          },
+          "holeWitnessMm": [
+            159.110186384558,
+            251.439623579408,
+            -2.8480240675222626
+          ],
+          "componentWinding": -1,
+          "fullWinding": -3.533949646070574e-17
+        },
+        {
+          "component": 75,
+          "vertices": 12,
+          "faces": 20,
+          "signedVolumeMm3": -0.06134950381226017,
+          "regionCounts": {
+            "0": 12,
+            "1": 8
+          },
+          "holeWitnessMm": [
+            159.8655780264537,
+            247.4409658168626,
+            -2.850941830272732
+          ],
+          "componentWinding": -0.9999999999999999,
+          "fullWinding": 1.987846675914698e-16
+        },
+        {
+          "component": 76,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.029253025554817885,
+          "regionCounts": {
+            "0": 2,
+            "1": 2
+          },
+          "holeWitnessMm": [
+            160.217346959584,
+            246.37379131112382,
+            -2.7030385094118445
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": 1.0380977085332311e-16
+        },
+        {
+          "component": 77,
+          "vertices": 5,
+          "faces": 6,
+          "signedVolumeMm3": -0.00034163731189419737,
+          "regionCounts": {
+            "0": 4,
+            "1": 2
+          },
+          "holeWitnessMm": [
+            160.96443102998106,
+            250.71120025156017,
+            -1.176058885708312
+          ],
+          "componentWinding": -1,
+          "fullWinding": -3.975693351829396e-17
+        },
+        {
+          "component": 78,
+          "vertices": 14,
+          "faces": 24,
+          "signedVolumeMm3": -0.021838451697073057,
+          "regionCounts": {
+            "0": 12,
+            "1": 12
+          },
+          "holeWitnessMm": [
+            161.94923201687936,
+            243.59961732304785,
+            -1.400649283359667
+          ],
+          "componentWinding": -0.9999999999999997,
+          "fullWinding": 6.383196548214975e-16
+        },
+        {
+          "component": 79,
+          "vertices": 8,
+          "faces": 12,
+          "signedVolumeMm3": -0.035833648312935916,
+          "regionCounts": {
+            "0": 6,
+            "1": 6
+          },
+          "holeWitnessMm": [
+            163.02809301665988,
+            242.11035612457457,
+            -0.2655010393857416
+          ],
+          "componentWinding": -1,
+          "fullWinding": -7.730514850779381e-17
+        },
+        {
+          "component": 80,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.001007710655855945,
+          "regionCounts": {
+            "0": 4,
+            "2": 4
+          },
+          "holeWitnessMm": [
+            163.8858586092684,
+            242.42589367146306,
+            -6.753723697208781
+          ],
+          "componentWinding": -1,
+          "fullWinding": 4.1523908341329246e-16
+        },
+        {
+          "component": 81,
+          "vertices": 28,
+          "faces": 52,
+          "signedVolumeMm3": -0.027145891634578104,
+          "regionCounts": {
+            "0": 25,
+            "2": 27
+          },
+          "holeWitnessMm": [
+            164.81579077865814,
+            244.89665805183625,
+            -3.7641501740126992
+          ],
+          "componentWinding": -0.9999999999999999,
+          "fullWinding": 1.0601848938211722e-16
+        },
+        {
+          "component": 82,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.002263718770153192,
+          "regionCounts": {
+            "0": 4,
+            "2": 4
+          },
+          "holeWitnessMm": [
+            164.01778673622164,
+            242.64540565616775,
+            -6.278623889319621
+          ],
+          "componentWinding": -0.9999999999999997,
+          "fullWinding": 1.7669748230352872e-16
+        },
+        {
+          "component": 83,
+          "vertices": 14,
+          "faces": 24,
+          "signedVolumeMm3": -0.02288696843485612,
+          "regionCounts": {
+            "0": 14,
+            "2": 10
+          },
+          "holeWitnessMm": [
+            164.59633195452452,
+            244.2363607060181,
+            -4.721836407243927
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": 5.300924469105861e-17
+        },
+        {
+          "component": 84,
+          "vertices": 7,
+          "faces": 10,
+          "signedVolumeMm3": -0.0010137208878276197,
+          "regionCounts": {
+            "0": 6,
+            "2": 4
+          },
+          "holeWitnessMm": [
+            164.25961569128322,
+            242.54795042980828,
+            -5.741085255511327
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": 9.718361526694079e-17
+        },
+        {
+          "component": 85,
+          "vertices": 16,
+          "faces": 28,
+          "signedVolumeMm3": -0.0037023107876629283,
+          "regionCounts": {
+            "0": 13,
+            "2": 15
+          },
+          "holeWitnessMm": [
+            165.1707405394989,
+            241.13486236833154,
+            -5.419772098275393
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -2.6504622345529306e-17
+        },
+        {
+          "component": 86,
+          "vertices": 19,
+          "faces": 34,
+          "signedVolumeMm3": -0.028139934262566762,
+          "regionCounts": {
+            "0": 16,
+            "2": 18
+          },
+          "holeWitnessMm": [
+            165.00983203690816,
+            243.30333501437838,
+            -4.173408061000642
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -9.718361526694079e-17
+        },
+        {
+          "component": 87,
+          "vertices": 9,
+          "faces": 14,
+          "signedVolumeMm3": -0.007947734711170771,
+          "regionCounts": {
+            "0": 6,
+            "2": 8
+          },
+          "holeWitnessMm": [
+            165.36013114485678,
+            239.12716672974324,
+            -5.409351076711188
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": 2.208718528794109e-18
+        },
+        {
+          "component": 88,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.0146539454968221,
+          "regionCounts": {
+            "0": 2,
+            "2": 2
+          },
+          "holeWitnessMm": [
+            166.6627099908772,
+            230.07978532841062,
+            -6.7729590839360005
+          ],
+          "componentWinding": -1.000000000000004,
+          "fullWinding": -4.114842619143425e-15
+        },
+        {
+          "component": 89,
+          "vertices": 11,
+          "faces": 18,
+          "signedVolumeMm3": -0.0922366014335186,
+          "regionCounts": {
+            "0": 10,
+            "2": 8
+          },
+          "holeWitnessMm": [
+            165.74270937276856,
+            236.7566641947723,
+            -6.121276162237515
+          ],
+          "componentWinding": -1,
+          "fullWinding": 6.6261555863823264e-18
+        },
+        {
+          "component": 90,
+          "vertices": 7,
+          "faces": 10,
+          "signedVolumeMm3": -0.00034789006607883214,
+          "regionCounts": {
+            "0": 6,
+            "1": 4
+          },
+          "holeWitnessMm": [
+            165.38722749264593,
+            241.323467807429,
+            2.2294367999076625
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": 6.405283733502916e-17
+        },
+        {
+          "component": 91,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.00018965045779752493,
+          "regionCounts": {
+            "0": 4,
+            "2": 4
+          },
+          "holeWitnessMm": [
+            165.494487167178,
+            244.15755356185514,
+            -3.83293903362702
+          ],
+          "componentWinding": -1,
+          "fullWinding": 3.754821498949985e-17
+        },
+        {
+          "component": 92,
+          "vertices": 34,
+          "faces": 62,
+          "signedVolumeMm3": -0.08514905492185763,
+          "regionCounts": {
+            "0": 34,
+            "2": 28
+          },
+          "holeWitnessMm": [
+            165.99829517366777,
+            241.76887783554199,
+            -3.291662186809215
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -3.754821498949985e-17
+        },
+        {
+          "component": 93,
+          "vertices": 75,
+          "faces": 154,
+          "signedVolumeMm3": -1.0061746070720616,
+          "regionCounts": {
+            "0": 84,
+            "2": 70
+          },
+          "holeWitnessMm": [
+            169.32374336501871,
+            241.34299192231325,
+            0.9645914104500147
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -2.760898160992636e-16
+        },
+        {
+          "component": 94,
+          "vertices": 10,
+          "faces": 16,
+          "signedVolumeMm3": -0.0009351867733769823,
+          "regionCounts": {
+            "0": 9,
+            "2": 7
+          },
+          "holeWitnessMm": [
+            165.92595228123434,
+            244.2806184073008,
+            -2.2568802045886627
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -2.937595643296165e-16
+        },
+        {
+          "component": 95,
+          "vertices": 25,
+          "faces": 42,
+          "signedVolumeMm3": -0.10132421330650408,
+          "regionCounts": {
+            "0": 24,
+            "2": 18
+          },
+          "holeWitnessMm": [
+            167.50239284378452,
+            237.2347470620863,
+            -3.4130113319872994
+          ],
+          "componentWinding": -1.000000000000002,
+          "fullWinding": -1.7205917339306108e-15
+        },
+        {
+          "component": 96,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.005207323427323613,
+          "regionCounts": {
+            "0": 2,
+            "2": 2
+          },
+          "holeWitnessMm": [
+            166.37281916335138,
+            239.7977171583139,
+            -4.247026432040586
+          ],
+          "componentWinding": -1,
+          "fullWinding": 1.1927080055488187e-16
+        },
+        {
+          "component": 97,
+          "vertices": 8,
+          "faces": 12,
+          "signedVolumeMm3": -0.000021094848982415614,
+          "regionCounts": {
+            "0": 5,
+            "2": 7
+          },
+          "holeWitnessMm": [
+            166.0837058515429,
+            243.7077346373812,
+            -3.084204267890402
+          ],
+          "componentWinding": -1,
+          "fullWinding": -1.987846675914698e-17
+        },
+        {
+          "component": 98,
+          "vertices": 16,
+          "faces": 28,
+          "signedVolumeMm3": -0.028333045296010235,
+          "regionCounts": {
+            "0": 12,
+            "2": 16
+          },
+          "holeWitnessMm": [
+            166.42308963436508,
+            242.66526594818126,
+            -2.9282223432508023
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -1.1706208202608776e-16
+        },
+        {
+          "component": 99,
+          "vertices": 22,
+          "faces": 40,
+          "signedVolumeMm3": -0.02977500615128874,
+          "regionCounts": {
+            "0": 22,
+            "2": 18
+          },
+          "holeWitnessMm": [
+            166.82527143648906,
+            240.1991425291767,
+            -3.2630477371537467
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -9.93923337957349e-17
+        },
+        {
+          "component": 100,
+          "vertices": 18,
+          "faces": 32,
+          "signedVolumeMm3": -0.0246180850674298,
+          "regionCounts": {
+            "0": 15,
+            "2": 17
+          },
+          "holeWitnessMm": [
+            168.0121619102508,
+            235.8839426759771,
+            -3.5951289215188442
+          ],
+          "componentWinding": -1.0000000000000013,
+          "fullWinding": -1.1684121017320836e-15
+        },
+        {
+          "component": 101,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.005967593490912246,
+          "regionCounts": {
+            "0": 4,
+            "2": 4
+          },
+          "holeWitnessMm": [
+            166.94092048880393,
+            230.90711277692483,
+            -5.970696089939801
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -1.965759490626757e-16
+        },
+        {
+          "component": 102,
+          "vertices": 14,
+          "faces": 24,
+          "signedVolumeMm3": -0.010982732906353413,
+          "regionCounts": {
+            "0": 11,
+            "2": 13
+          },
+          "holeWitnessMm": [
+            167.54720731007205,
+            232.17683183832384,
+            -5.496571164565886
+          ],
+          "componentWinding": -1,
+          "fullWinding": -2.208718528794109e-18
+        },
+        {
+          "component": 103,
+          "vertices": 7,
+          "faces": 10,
+          "signedVolumeMm3": -0.012423131392723686,
+          "regionCounts": {
+            "0": 6,
+            "2": 4
+          },
+          "holeWitnessMm": [
+            167.0944709517778,
+            239.42181387313246,
+            -3.533437272113398
+          ],
+          "componentWinding": -0.9999999999999999,
+          "fullWinding": 5.963540027744093e-17
+        },
+        {
+          "component": 104,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.0030824367171136493,
+          "regionCounts": {
+            "0": 2,
+            "2": 2
+          },
+          "holeWitnessMm": [
+            167.24814385260316,
+            241.98081906592105,
+            -2.1685131590954425
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": 2.4295903816735198e-17
+        },
+        {
+          "component": 105,
+          "vertices": 41,
+          "faces": 82,
+          "signedVolumeMm3": -0.10880907299214261,
+          "regionCounts": {
+            "0": 39,
+            "2": 43
+          },
+          "holeWitnessMm": [
+            167.991521983612,
+            237.1796773554445,
+            -2.797775696852162
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -3.4456009049188096e-16
+        },
+        {
+          "component": 106,
+          "vertices": 10,
+          "faces": 16,
+          "signedVolumeMm3": -0.00024434788568991134,
+          "regionCounts": {
+            "0": 9,
+            "2": 7
+          },
+          "holeWitnessMm": [
+            167.85844220824848,
+            229.39237845611765,
+            -4.860101181042527
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -6.847027439261738e-17
+        },
+        {
+          "component": 107,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.006847658598838992,
+          "regionCounts": {
+            "0": 4,
+            "2": 4
+          },
+          "holeWitnessMm": [
+            167.66970014623064,
+            241.47904317449843,
+            -1.700999689158263
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -2.981770013872047e-16
+        },
+        {
+          "component": 108,
+          "vertices": 36,
+          "faces": 68,
+          "signedVolumeMm3": -0.08186966418834969,
+          "regionCounts": {
+            "0": 37,
+            "2": 31
+          },
+          "holeWitnessMm": [
+            168.72033439224364,
+            239.7642375528172,
+            -0.11311997736334096
+          ],
+          "componentWinding": -0.9999999999999993,
+          "fullWinding": 6.4052837335029155e-16
+        },
+        {
+          "component": 109,
+          "vertices": 14,
+          "faces": 24,
+          "signedVolumeMm3": -0.02840612928277773,
+          "regionCounts": {
+            "0": 11,
+            "2": 13
+          },
+          "holeWitnessMm": [
+            168.7906564821794,
+            230.4998321127431,
+            -4.319440052394356
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": 5.521796321985272e-17
+        },
+        {
+          "component": 110,
+          "vertices": 13,
+          "faces": 22,
+          "signedVolumeMm3": -0.06106087926724723,
+          "regionCounts": {
+            "0": 12,
+            "2": 10
+          },
+          "holeWitnessMm": [
+            168.61544106361143,
+            232.83214086588882,
+            -3.3865457721709182
+          ],
+          "componentWinding": -1.0000000000000004,
+          "fullWinding": -4.903355133922921e-16
+        },
+        {
+          "component": 111,
+          "vertices": 23,
+          "faces": 42,
+          "signedVolumeMm3": -0.1217179778718822,
+          "regionCounts": {
+            "0": 23,
+            "2": 19
+          },
+          "holeWitnessMm": [
+            169.0798856969606,
+            238.15909392560562,
+            0.02223170387536775
+          ],
+          "componentWinding": -1.0000000000000013,
+          "fullWinding": -1.4047449843130533e-15
+        },
+        {
+          "component": 112,
+          "vertices": 5,
+          "faces": 6,
+          "signedVolumeMm3": -0.0008464338448726643,
+          "regionCounts": {
+            "0": 2,
+            "2": 4
+          },
+          "holeWitnessMm": [
+            168.62660022534862,
+            235.9662987780406,
+            -2.5291099361737035
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": 1.7448876377473461e-16
+        },
+        {
+          "component": 113,
+          "vertices": 8,
+          "faces": 12,
+          "signedVolumeMm3": -0.25022701243941775,
+          "regionCounts": {
+            "0": 7,
+            "2": 5
+          },
+          "holeWitnessMm": [
+            169.72464191698418,
+            233.39678208625284,
+            -1.691149162500122
+          ],
+          "componentWinding": -0.999999999999999,
+          "fullWinding": 8.371043224129673e-16
+        },
+        {
+          "component": 114,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.005546900453713647,
+          "regionCounts": {
+            "0": 2,
+            "2": 2
+          },
+          "holeWitnessMm": [
+            169.7067761570747,
+            241.81767268204612,
+            2.0329387255080014
+          ],
+          "componentWinding": -1,
+          "fullWinding": 5.521796321985272e-17
+        },
+        {
+          "component": 115,
+          "vertices": 4,
+          "faces": 4,
+          "signedVolumeMm3": -0.0010021851723030102,
+          "regionCounts": {
+            "0": 2,
+            "2": 2
+          },
+          "holeWitnessMm": [
+            170.00262923096903,
+            237.69147656025223,
+            1.3787624579220206
+          ],
+          "componentWinding": -0.9999999999999888,
+          "fullWinding": 1.1370482986232072e-14
+        },
+        {
+          "component": 116,
+          "vertices": 12,
+          "faces": 20,
+          "signedVolumeMm3": -0.00793033997377912,
+          "regionCounts": {
+            "0": 11,
+            "2": 9
+          },
+          "holeWitnessMm": [
+            170.2133235290323,
+            235.44996849985156,
+            0.21977015192817226
+          ],
+          "componentWinding": -1,
+          "fullWinding": -4.8591807633470396e-17
+        },
+        {
+          "component": 117,
+          "vertices": 6,
+          "faces": 8,
+          "signedVolumeMm3": -0.018980530222663387,
+          "regionCounts": {
+            "0": 4,
+            "2": 4
+          },
+          "holeWitnessMm": [
+            171.0572104154645,
+            235.5292644811731,
+            2.0240893945675236
+          ],
+          "componentWinding": -1.0000000000000002,
+          "fullWinding": -1.0160105232452901e-16
+        },
+        {
+          "component": 118,
+          "vertices": 9,
+          "faces": 14,
+          "signedVolumeMm3": -0.0010566792871585164,
+          "regionCounts": {
+            "0": 8,
+            "2": 6
+          },
+          "holeWitnessMm": [
+            172.16830497259735,
+            225.85697784426085,
+            0.3657212700066235
+          ],
+          "componentWinding": -1,
+          "fullWinding": 1.501928599579994e-16
+        }
+      ],
+      "verifiedHoles": 118
+    },
+    "warning": "first PLC writer used literal backslash-n and TetGen failed; no mesh evidence. Corrected run separate."
+  }
+}
