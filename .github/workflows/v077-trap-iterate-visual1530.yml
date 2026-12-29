@@ -1,0 +1,42 @@
+name: v077 iterated trapezius exact actual 90 degree four view visual comparison
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/test-trap-iterate-actual-1530-v077.mjs']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore exact accepted local candidate and source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for row in '18120507174 iterate1530 20b05206c9d48160cb970bff2ce52d1edc7d4b5a211bdc28c23683c3e6a5fa17' '18118529774 depth1530 549ea054e1da16395dbe03f1208b13d57c45caba3ae4902300bd7dbe358d7f2c'; do
+            read -r id dir sha <<< "$row"
+            gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > /tmp/$dir.zip
+            echo "$sha  /tmp/$dir.zip" | sha256sum -c -
+            mkdir /tmp/$dir
+            unzip -q /tmp/$dir.zip -d /tmp/$dir
+          done
+      - run: pip install numpy
+      - run: python research/trap_iterate_visual_prep1530.py
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-trap-iterate-actual-1530-v077.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-iterate-actual-1530
+          path: test-results/v077-trap-iterate-actual-1530/
