@@ -88,10 +88,10 @@ for t in [.000625,.02,.12,1.]:
  X[P0idx]=W[P0idx];X[P1idx]=rigid(W[P1idx],t)
  row=tetmetric(X,t);row.update({'fixedOriginErrorMmBeforeExact':err0,'fixedInsertionErrorMmBeforeExact':err1});rows.append(row);print('SCREW_MAP_MATERIAL',json.dumps(row),flush=True)
 # Independent finite derivatives of the analytic map (not a linear material proof).
-rng=np.random.default_rng(1500);idx=rng.choice(len(W),1600,replace=False);P=W[idx]
+rng=np.random.default_rng(1500);idx=rng.choice(len(W),1600,replace=False);sampleP=W[idx]
 val=[]
 for h in [.01,.002]:
- Y=[(mapped(P+np.eye(3)[k]*h,1)-mapped(P-np.eye(3)[k]*h,1))/(2*h)for k in range(3)];Jv=np.linalg.det(np.stack(Y,axis=2));val.append({'hMm':h,'samples':len(P),'minJ':float(Jv.min()),'maxJ':float(Jv.max()),'maximumDeviationFromOne':float(abs(Jv-1).max())})
+ Y=[(mapped(sampleP+np.eye(3)[k]*h,1)-mapped(sampleP-np.eye(3)[k]*h,1))/(2*h)for k in range(3)];Jv=np.linalg.det(np.stack(Y,axis=2));val.append({'hMm':h,'samples':len(sampleP),'minJ':float(Jv.min()),'maxJ':float(Jv.max()),'maximumDeviationFromOne':float(abs(Jv-1).max())})
 print('SCREW_MAP_CONTINUUM',json.dumps(val),flush=True)
 # Compare field geometry and preserve exact raw minor components.
 S=mapped(UV,1);p=O/'screw-union-global.npz';np.savez_compressed(p,sourceMm=UV,positionsMm=S,faces=UF,region=reg,originalFace=par)
