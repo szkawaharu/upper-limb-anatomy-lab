@@ -37,30 +37,30 @@ N=lambda x:np.linalg.norm(x,axis=-1)
 cross=lambda Y:np.cross(Y[F[:,1]]-Y[F[:,0]],Y[F[:,2]]-Y[F[:,0]])
 n=cross(X);normals=np.zeros_like(X)
 for j in range(3):np.add.at(normals,F[:,j],n)
-nv=N(normals);assert (nv>0).all();normal=normals/nv[:,None]
+nv=N(normals);normal=np.divide(normals,nv[:,None],out=np.zeros_like(normals),where=nv[:,None]>0);print('LEV_RELIEF_ZERO_NORMALS',int((nv==0).sum()),flush=True)
 E=np.unique(np.sort(F[:,[[0,1],[1,2],[2,0]]].reshape(-1,2),axis=1),axis=0);edge=N(X[E[:,1]]-X[E[:,0]])
 row=np.r_[E[:,0],E[:,1]];col=np.r_[E[:,1],E[:,0]];G=coo_matrix((np.r_[edge,edge],(row,col)),shape=(len(X),len(X))).tocsr()
 # Original pins are not relocated even if their proximity limits relief.
 seed=np.zeros(len(X))
 np.maximum.at(seed,F[idx[bad]].ravel(),np.repeat(delta[bad],3))
-seed[fixed]=0;reachable=np.flatnonzero(seed>0);assert len(reachable)>0
+seed[fixed|(nv==0)]=0;reachable=np.flatnonzero(seed>0);assert len(reachable)>0
 d,_,src=dijkstra(G,indices=reachable,min_only=True,return_predecessors=True)
 dp=dijkstra(G,indices=np.flatnonzero(fixed),min_only=True)
 def taper(x):
  x=np.clip(x,0,1);return x*x*(3-2*x)
 # Compare metrics to same exact source and unmodified actual pose.
 ar0=N(cross(T));ar1=N(cross(X));e0=N(T[E[:,1]]-T[E[:,0]]);e1=edge
-assert (ar0>0).all() and (e0>0).all()
+areaValid=ar0>0;edgeValid=e0>0;normalValid=N(n)>0
 def shape(Y):
- ar=N(cross(Y))/ar0;er=N(Y[E[:,1]]-Y[E[:,0]])/e0
- return {'areaBandOut':int(((ar<.5)|(ar>2)).sum()),'edgeBandOut':int(((er<.5)|(er>2)).sum()),'normalReversalVsBase':int((np.einsum('ij,ij->i',cross(Y),n)<=0).sum()),'volumeMm3':topology(Y,F)['signedVolumeMm3']}
+ ar=N(cross(Y))[areaValid]/ar0[areaValid];er=N(Y[E[:,1]]-Y[E[:,0]])[edgeValid]/e0[edgeValid]
+ return {'areaBandOut':int(((ar<.5)|(ar>2)).sum()),'edgeBandOut':int(((er<.5)|(er>2)).sum()),'normalReversalVsBase':int((np.einsum('ij,ij->i',cross(Y),n)[normalValid]<=0).sum()),'sourceZeroArea':int((~areaValid).sum()),'sourceZeroEdge':int((~edgeValid).sum()),'baseZeroNormal':int((nv==0).sum()),'volumeMm3':topology(Y,F)['signedVolumeMm3']}
 base=shape(X);print('LEV_RELIEF_BASE',json.dumps({'shape':base,'seeds':len(reachable),'affectedFixedLevator':int(lf[bad].sum()),'fixedTrapVertices':int(fixed.sum()),'seedPinDistanceMm':np.quantile(dp[reachable],[0,.1,.5,.9,1]).tolist(),'depthQuantileMm':np.quantile(delta[bad],[0,.1,.5,.9,1]).tolist()}),flush=True)
 rows=[]
 # Only a local free-side coherent inward deformation. Seed amplitudes come from
 # measured extra penetration, not a global shrink or pin displacement.
 for radius in [3.,6.]:
  field=np.where(np.isfinite(d),seed[np.maximum(src,0)]*taper(1-d/radius),0)*taper(dp/2.)
- field[fixed]=0
+ field[fixed|(nv==0)]=0
  for strength in [.35,.65,1.]:
   Y=X-strength*field[:,None]*normal;Y[fixed]=X[fixed]
   assert np.array_equal(Y[fixed],X[fixed])
