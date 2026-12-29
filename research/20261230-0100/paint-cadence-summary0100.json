@@ -1,0 +1,198 @@
+{
+  "scope": "Actual software Chromium with device-sized profiles. Frame submission observer and explicitly serialized gl.finish run; not physical iOS FPS/latency. All 4 trusted 80px trials final 87 degrees and exact matched return screenshot; high-resolution final redraw can stall despite intermediate frames.",
+  "artifact": 18161961624,
+  "zipSHA256": "3a8e1c9edf4adb7f5e989be776d6a1cfbcd355c14fa839582853ff63cc079808",
+  "rows": [
+    {
+      "profile": "iPhone 13",
+      "trials": [
+        {
+          "mode": "natural",
+          "frames": 17,
+          "angles": [
+            0,
+            8,
+            20,
+            29,
+            36,
+            42,
+            48,
+            53,
+            58,
+            62,
+            67,
+            71,
+            75,
+            79,
+            83,
+            87,
+            87
+          ],
+          "distinctIntermediateAngles": 14,
+          "maxCPUms": 8.8,
+          "medianCPUms": 6.6,
+          "finalCPUms": 8.7,
+          "maxFrameGapMs": 95.6,
+          "maxFenceCallMs": null,
+          "finalRenderFromTraceStartMs": 912,
+          "endToFinalRenderMs": -1.2,
+          "settleHostMs": 3510.25,
+          "inputHostMs": 856.88,
+          "finalFramebuffer": [
+            780,
+            1328
+          ],
+          "finalSHA": "2ec3191dc66aa6533e6d99159b89f6d062ca25d412ad027d0580dbf5c250ab5c"
+        },
+        {
+          "mode": "gpu-fence",
+          "frames": 17,
+          "angles": [
+            0,
+            8,
+            20,
+            29,
+            36,
+            42,
+            48,
+            53,
+            58,
+            62,
+            67,
+            71,
+            75,
+            79,
+            83,
+            87,
+            87
+          ],
+          "distinctIntermediateAngles": 14,
+          "maxCPUms": 16.2,
+          "medianCPUms": 5.2,
+          "finalCPUms": 16.2,
+          "maxFrameGapMs": 7910.1,
+          "maxFenceCallMs": 0.1,
+          "finalRenderFromTraceStartMs": 8810.0,
+          "endToFinalRenderMs": 7917.1,
+          "settleHostMs": 7926.83,
+          "inputHostMs": 844.16,
+          "finalFramebuffer": [
+            780,
+            1328
+          ],
+          "finalSHA": "2ec3191dc66aa6533e6d99159b89f6d062ca25d412ad027d0580dbf5c250ab5c"
+        }
+      ],
+      "exactComparison": [
+        {
+          "name": "natural",
+          "pose": true,
+          "camera": true,
+          "pixels": true
+        },
+        {
+          "name": "gpu-fence",
+          "pose": true,
+          "camera": true,
+          "pixels": true
+        }
+      ]
+    },
+    {
+      "profile": "iPad Pro 11",
+      "trials": [
+        {
+          "mode": "natural",
+          "frames": 17,
+          "angles": [
+            0,
+            8,
+            20,
+            29,
+            36,
+            42,
+            48,
+            53,
+            58,
+            62,
+            67,
+            71,
+            75,
+            79,
+            83,
+            87,
+            87
+          ],
+          "distinctIntermediateAngles": 14,
+          "maxCPUms": 12.6,
+          "medianCPUms": 5.5,
+          "finalCPUms": 7.2,
+          "maxFrameGapMs": 101.2,
+          "maxFenceCallMs": null,
+          "finalRenderFromTraceStartMs": 887.4,
+          "endToFinalRenderMs": 10.8,
+          "settleHostMs": 14.11,
+          "inputHostMs": 828.48,
+          "finalFramebuffer": [
+            1668,
+            2388
+          ],
+          "finalSHA": "db246e31bcdcfa48f91ff29a033602376afe9db8a49defda09216e6baeba1ed9"
+        },
+        {
+          "mode": "gpu-fence",
+          "frames": 17,
+          "angles": [
+            0,
+            8,
+            20,
+            29,
+            36,
+            42,
+            48,
+            53,
+            58,
+            62,
+            67,
+            71,
+            75,
+            79,
+            83,
+            87,
+            87
+          ],
+          "distinctIntermediateAngles": 14,
+          "maxCPUms": 4325.9,
+          "medianCPUms": 3.8,
+          "finalCPUms": 4325.9,
+          "maxFrameGapMs": 8485.4,
+          "maxFenceCallMs": 0.2,
+          "finalRenderFromTraceStartMs": 13649.4,
+          "endToFinalRenderMs": 4327.7,
+          "settleHostMs": 8607.68,
+          "inputHostMs": 807.41,
+          "finalFramebuffer": [
+            1668,
+            2388
+          ],
+          "finalSHA": "db246e31bcdcfa48f91ff29a033602376afe9db8a49defda09216e6baeba1ed9"
+        }
+      ],
+      "exactComparison": [
+        {
+          "name": "natural",
+          "pose": true,
+          "camera": true,
+          "pixels": true
+        },
+        {
+          "name": "gpu-fence",
+          "pose": true,
+          "camera": true,
+          "pixels": true
+        }
+      ]
+    }
+  ],
+  "releaseReady": false
+}
