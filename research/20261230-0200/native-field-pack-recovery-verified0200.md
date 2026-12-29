@@ -1,0 +1,1 @@
+Exact checkout-layout reconstruction verified: original 4 basis chunks + 412-row patch, pinned 877 rows, all 28 runtime typed arrays and manifest byte-identical; 97 calibrated pose references. Fixed SHA corrected to a9f6624f9bf627c9fb00403c4005ebab664d867cc2a93cb9e32b9f9b8a40e18c. Actual dynamic GPU browser integration remains unverified.
