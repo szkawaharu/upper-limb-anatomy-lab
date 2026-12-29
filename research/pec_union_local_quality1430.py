@@ -15,7 +15,12 @@ def faceRows(t):
 def boundary(t):
  a,c=np.unique(faceRows(t),axis=0,return_counts=True);return set(map(tuple,a[c==1])),int((c>2).sum())
 def volcond(t):
- X=W[np.asarray(t,int)];m=np.stack([X[:,k]-X[:,0]for k in [1,2,3]],axis=2);return abs(np.linalg.det(m))/6,np.linalg.cond(m)
+ X=W[np.sort(np.asarray(t,int),axis=1)];vol=[];cond=[]
+ # Condition number of the edge matrix depends on corner choice, so use
+ # the worst of all four anchors, not the incidental tetra row ordering.
+ for j in range(4):
+  cs=[k for k in range(4)if k!=j];m=np.stack([X[:,k]-X[:,j]for k in cs],axis=2);vol.append(abs(np.linalg.det(m))/6);cond.append(np.linalg.cond(m))
+ return np.min(vol,axis=0),np.max(cond,axis=0)
 def qr(x):return tuple(Q(float(v))for v in x)
 def sub(a,b):return tuple(x-y for x,y in zip(a,b))
 def add(a,b):return tuple(x+y for x,y in zip(a,b))
@@ -50,7 +55,7 @@ bary=np.vstack([np.full(4,.25),.15+.4*np.eye(4)])
 def winds(t):
  p=np.einsum('ij,njk->nik',bary,W[np.asarray(t,int)]).reshape(-1,3);return np.array([winding(x)for x in p]).reshape(-1,5)
 w=winds(added);v,c=volcond(E)
-first={'removed':removed,'added':added,'addedWinding':w.tolist(),'allNewSamplesSolid':bool((np.abs(w-1)<1e-5).all()),'bestRestMinVolume':float(v.min()),'countTooSmall':int((v<=1e-12).sum()),'conditionAbove1e4':int((c>1e4).sum()),'boundaryExact':True,'allFixedAndSourceUsed':bool(np.isin(np.r_[pins,src],np.unique(E)).all())}
+first={'removed':removed,'added':added,'addedWinding':w.tolist(),'allNewSamplesSolid':bool((np.abs(w-1)<1e-5).all()),'bestRestMinVolume':float(v.min()),'countTooSmall':int((v<=1e-12).sum()),'conditionAbove1e4':int((c>1e4).sum()),'conditionMetric':'worst of four anchors; invariant to vertex order','boundaryExact':True,'allFixedAndSourceUsed':bool(np.isin(np.r_[pins,src],np.unique(E)).all())}
 print('INDEPENDENT_FLIP',json.dumps(first),flush=True)
 if not first['allNewSamplesSolid']:
  (O/'receipt.json').write_text(json.dumps({'first':first,'releaseReady':False},indent=2));raise SystemExit(0)
@@ -119,7 +124,7 @@ for epoch in range(4):
  if n1==n0:break
 new=np.array(list(T.values()),int);B1,NC1=boundary(new);assert B1==B and NC1==0
 vv,cc=volcond(new);used=np.unique(new);assert np.isin(np.r_[src,pins],used).all()
-assert (vv>1e-12).all()
+assert (vv>1e-12).all();assert int((cc>1e4).sum())==sum(x[1]>1e4 for x in metrics.values())
 out={'first':first,'changes':changes,'summary':{'flips':len(changes),'beforeBad':int((c>1e4).sum()),'afterBad':int((cc>1e4).sum()),'minimumRestVolume':float(vv.min()),'maxCondition':float(cc.max()),'boundaryExact':True,'allSourceAndFixedUsed':True,'volumeDifferenceMm3':float(vv.sum()-v.sum()),'sourcePositionsExact':True},'releaseReady':False}
 f=O/'quality-local-candidate.npz';np.savez_compressed(f,nodesMm=W,elements=new,sourceVertexIndices=src,originalFaces=F,region=reg,parentFace=par,originalPinIndices=pins);out['candidateSha']=H(f.read_bytes())
 print('QUALITY_FINAL',json.dumps(out['summary']),flush=True);(O/'receipt.json').write_text(json.dumps(out,indent=2))
