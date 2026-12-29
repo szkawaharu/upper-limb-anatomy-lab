@@ -1,0 +1,33 @@
+name: v077 rest material free-interior quality optimization with exact local volume
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/pec_union_interior_quality1430.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact quality-local candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/18117548286/zip > /tmp/quality.zip
+          echo "3e540e55be6518cda999bd204c57f0d5971d08e1352346052f388d73ebbb50a4  /tmp/quality.zip" | sha256sum -c -
+          mkdir /tmp/quality
+          unzip -q /tmp/quality.zip -d /tmp/quality
+      - run: pip install numpy scipy
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python research/pec_union_interior_quality1430.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-union-interior-quality1430
+          path: test-results/v077-union-interior-quality1430/
+          if-no-files-found: warn
