@@ -1,0 +1,25 @@
+name: v077 exact actual posterior shoulder visible bone classification
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/test-posterior-bone-1530-v077.mjs']
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-posterior-bone-1530-v077.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-posterior-bone-1530
+          path: test-results/v077-posterior-bone-1530/
