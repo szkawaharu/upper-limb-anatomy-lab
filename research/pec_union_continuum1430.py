@@ -79,12 +79,12 @@ for alpha,hs,steps in [(.000625,[.01,.002],[8,16]),(.02,[.01,.002],[16,32]),(1.,
  row=next(x for x in re['rows']if x['parameter']==alpha);p=D/('union-material-parameter-'+str(alpha)+'.npz');assert H(p.read_bytes())==row['sha256'];z=np.load(p);W=z['sourceMm'];E=z['elements'];X=z['continuumNodePositionsMm']
  def de(P):
   a=P[E];return np.linalg.det(np.stack([a[:,k]-a[:,0]for k in [1,2,3]],axis=2))
- d0=de(W);J=de(X)/d0;bad=np.flatnonzero((J<.5)|(J>2));neg=np.flatnonzero(J<=0)
+ d0=de(W);linearJ=de(X)/d0;bad=np.flatnonzero((linearJ<.5)|(linearJ>2));neg=np.flatnonzero(linearJ<=0)
  if alpha<1:idx=bad
  else:
-  a=neg[np.argsort(J[neg])[:8]];b=neg[np.argsort(abs(d0[neg]))[-8:]];c=rng.choice(neg,min(12,len(neg)),replace=False);idx=np.unique(np.r_[a,b,c])
+  a=neg[np.argsort(linearJ[neg])[:8]];b=neg[np.argsort(abs(d0[neg]))[-8:]];c=rng.choice(neg,min(12,len(neg)),replace=False);idx=np.unique(np.r_[a,b,c])
  bary=np.vstack([np.full(4,.25),.15+.4*np.eye(4)]);P0=np.einsum('ij,njk->nik',bary,W[E[idx]]).reshape(-1,3);vals=[]
  for h,n in zip(hs,steps):
-  X0=np.vstack([P0+np.eye(3)[k]*h for k in range(3)]+[P0-np.eye(3)[k]*h for k in range(3)]);Y=integrate_to(X0,alpha,n);Y=Y.reshape(6,len(P0),3);mat=np.stack([(Y[k]-Y[k+3])/(2*h)for k in range(3)],axis=2);v=np.linalg.det(mat).reshape(len(idx),5);vals.append(v)
- v=vals[-1];row={'parameter':alpha,'linearBadTotal':len(bad),'linearNegativeTotal':len(neg),'sampledTets':len(idx),'sampledLinearNegative':int((J[idx]<=0).sum()),'allFivePositive':int((v>0).all(1).sum()),'allFiveBand':int(((v>=.5)&(v<=2)).all(1).sum()),'minimumContinuumJ':float(v.min()),'maximumContinuumJ':float(v.max()),'maxTwoSettingChange':float(np.max(abs(vals[0]-v))),'sampleTets':[{'tet':int(i),'linearJ':float(J[i]),'continuumJ':v[j].tolist(),'maximumChange':float(abs(vals[0][j]-v[j]).max())}for j,i in enumerate(idx)]};out.append(row)
+  X0=np.vstack([P0+np.eye(3)[k]*h for k in range(3)]+[P0-np.eye(3)[k]*h for k in range(3)]);Y=integrate_to(X0,alpha,n);Y=Y.reshape(6,len(P0),3);mat=np.stack([(Y[k]-Y[k+3])/(2*h)for k in range(3)],axis=2);jacv=np.linalg.det(mat).reshape(len(idx),5);vals.append(jacv)
+ jacv=vals[-1];row={'parameter':alpha,'linearBadTotal':len(bad),'linearNegativeTotal':len(neg),'sampledTets':len(idx),'sampledLinearNegative':int((linearJ[idx]<=0).sum()),'allFivePositive':int((jacv>0).all(1).sum()),'allFiveBand':int(((jacv>=.5)&(jacv<=2)).all(1).sum()),'minimumContinuumJ':float(jacv.min()),'maximumContinuumJ':float(jacv.max()),'maxTwoSettingChange':float(np.max(abs(vals[0]-jacv))),'sampleTets':[{'tet':int(i),'linearJ':float(linearJ[i]),'continuumJ':jacv[j].tolist(),'maximumChange':float(abs(vals[0][j]-jacv[j]).max())}for j,i in enumerate(idx)]};out.append(row)
  print('UNION_CONTINUUM_J',json.dumps(row),flush=True);(O/'receipt.json').write_text(json.dumps({'scope':'Independent point samples, not full-domain bound or release qualification','rows':out,'releaseReady':False},indent=2))
