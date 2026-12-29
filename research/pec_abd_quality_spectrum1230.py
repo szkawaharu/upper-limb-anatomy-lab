@@ -15,7 +15,7 @@ O=P('test-results/v077-abd-quality-spectrum1230');O.mkdir(parents=True,exist_ok=
 tg=(R/'pec_stern_constrained_tets1130.py').read_text()
 tg=tg[:tg.index('delta=json.loads')].replace('seeds=np.empty((0,3),float)','seeds=seed_points')
 exec(compile(tg,'source tetra generator','exec'))
-O=P('test-results/v077-abd-seeded-material1230');O.mkdir(parents=True,exist_ok=True)
+O=P('test-results/v077-abd-quality-spectrum1230');O.mkdir(parents=True,exist_ok=True)
 from determinant_guard0930 import determinant_coefficients,positive_segment
 k='v60PecAbd';i=names.index(k);m=mats[k];W0=m['W'];E0=m['E'];I0=m['I'];V=raw[k]['V'];F=raw[k]['F'];assert np.array_equal(W0[I0],V)
 saved={}
