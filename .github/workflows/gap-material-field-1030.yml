@@ -1,0 +1,36 @@
+name: v077 actual source pectoralis material transport and alternate fields (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths: ['research/gap_material_field1030.py','.github/workflows/gap-material-field-1030.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact source and ray input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/gap1030 /tmp/ray1030
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18105920603/zip > /tmp/gap1030.zip
+          echo '69f86989c2dbdf8ebb6b36dc99bda94ff84818e2987cafcadfb7577723dc22f5  /tmp/gap1030.zip' | sha256sum -c -
+          unzip -q /tmp/gap1030.zip -d /tmp/gap1030
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18103274646/zip > /tmp/ray1030.zip
+          echo '891a885fa003f2a1647943c8e8de39174a9b28e7cbe8ea951c8aef5201480683  /tmp/ray1030.zip' | sha256sum -c -
+          unzip -q /tmp/ray1030.zip -d /tmp/ray1030
+      - run: pip install numpy scipy
+      - run: python research/gap_material_field1030.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-gap-material-field-1030
+          path: test-results/v077-gap-material-field-1030
+          retention-days: 90
