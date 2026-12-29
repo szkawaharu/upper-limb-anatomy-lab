@@ -23,7 +23,7 @@ try{
   for(const mode of ['stock','base','candidate','candidate']){
    const r=await page.evaluate(({view,mode})=>__qa0730.frame(view,mode),{view,mode});const n=report.frames.length;savePNG(view+'-'+mode+'-'+n,r.capture);assert.equal(r.visible.length,17);assert.equal(r.capture.err,0);assert(!r.capture.software&&!r.capture.webgl2);
    if(!first)first=r;else{assert.deepEqual(first.camera,r.camera);assert.deepEqual(first.bones,r.bones);assert.deepEqual(first.fullPose,r.fullPose)}
-   assert(r.guard);assert.deepEqual(r.draws.map(x=>x.kind).sort(),mode==='stock'?[]:['lat','serr']);if(mode==='candidate'){if(expected)assert.equal(r.capture.sha,expected.capture.sha);else expected=r}
+   if(!r.guard){report.failedGuard=r.guardInfo;save();console.log('FAILED_GUARD',JSON.stringify(r.guardInfo));}assert(r.guard);assert.deepEqual(r.draws.map(x=>x.kind).sort(),mode==='stock'?[]:['lat','serr']);if(mode==='candidate'){if(expected)assert.equal(r.capture.sha,expected.capture.sha);else expected=r}
    report.frames.push({view,mode,r});save();console.log('ACTUAL0730',view,mode,r.capture.sha,r.capture.finish)
   }
  }

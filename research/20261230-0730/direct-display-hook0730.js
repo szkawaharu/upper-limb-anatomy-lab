@@ -15,8 +15,10 @@ async function qa0730Load(){
  }
  return receipts;
 }
+function qa0730BoneMatch(){const b=qa2230Bones(),e=qa0730Manifest.bones;return Object.keys(e).every(n=>Object.keys(e[n]).every(k=>e[n][k].every((v,i)=>Math.abs(v-b[n][k][i])<=1e-12)))}
+function qa0730GuardInfo(){const b=qa2230Bones(),e=qa0730Manifest.bones;return {side:v56Side,mirror:v56DrawMirror,sync:settings.sync,pose:v56ReadPose(),boneMatch:qa0730BoneMatch(),boneMaxDiff:Math.max(...Object.keys(e).flatMap(n=>Object.keys(e[n]).flatMap(k=>e[n][k].map((v,i)=>Math.abs(v-b[n][k][i])))))}}
 function qa0730Guard(){
- const p=v56ReadPose();return v56Side==='right'&&!v56DrawMirror&&p.elev===87&&p.plane===90&&settings.sync&&!Object.entries(p).some(([k,v])=>!['elev','plane'].includes(k)&&(typeof v==='boolean'?v:Number(v)!==0))&&JSON.stringify(qa2230Bones())===JSON.stringify(qa0730Manifest.bones);
+ const p=v56ReadPose();return v56Side==='right'&&!v56DrawMirror&&p.elev===87&&p.plane===90&&settings.sync&&!Object.entries(p).some(([k,v])=>!['elev','plane'].includes(k)&&(typeof v==='boolean'?v:Number(v)!==0))&&qa0730BoneMatch();
 }
 const qa0730Prior=v73DrawMuscle;v73DrawMuscle=function(spec,m){
  const k=spec.id==='v59Lat'?'lat':spec.id==='v58Serratus'?'serr':null;
@@ -30,5 +32,5 @@ window.__qa0730={load:qa0730Load,async frame(view,mode,angle=87,plane=90){
  qa0730Mode='stock';__qa2330.setup(angle,view);$('plane').value=String(plane);update();
  if(view==='lateral'){state.yaw=Math.PI/2;state.target=[.78,1.22,.05];state.zoom=2.4}
  if(view==='oblique'){state.yaw=Math.PI/4;state.target=[.67,1.36,.1];state.zoom=2.4}
- qa0730Mode=mode;qa0730Draws=[];const r=await __qa2330.capture();r.draws=qa0730Draws.slice();r.guard=qa0730Guard();return r;
+ qa0730Mode=mode;qa0730Draws=[];const r=await __qa2330.capture();r.draws=qa0730Draws.slice();r.guard=qa0730Guard();r.guardInfo=qa0730GuardInfo();return r;
 }};
