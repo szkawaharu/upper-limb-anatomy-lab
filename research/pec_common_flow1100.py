@@ -48,13 +48,18 @@ def Fvel(x,t,p,gamma,softOn):
  d0p=d0**p;d1p=d1**p;w=(d0p/np.maximum(d0p+d1p,1e-30))**gamma
  return w[:,None]*(np.cross(rv,x)+v)
 def advance(V,n,p,gamma,softOn):
- X=V.copy();dt=1./n
+ # Each trajectory is independent of all other integrated vertices; the
+ # distance field uses exact prescribed support sites. Therefore pinned
+ # trajectories are analytic, not approximated by RK stages. Integrate
+ # only free vertices and evaluate the exact rigid/fixed trajectories.
+ X=V.copy();f=~(allP0|allP1);U=V[f].copy();dt=1./n
  for j in range(n):
-  t=j*dt;k1=Fvel(X,t,p,gamma,softOn);k2=Fvel(X+dt*.5*k1,t+.5*dt,p,gamma,softOn);k3=Fvel(X+dt*.5*k2,t+.5*dt,p,gamma,softOn);k4=Fvel(X+dt*k3,t+dt,p,gamma,softOn)
-  X+=dt*(k1+2*k2+2*k3+k4)/6
+  t=j*dt;k1=Fvel(U,t,p,gamma,softOn);k2=Fvel(U+dt*.5*k1,t+.5*dt,p,gamma,softOn);k3=Fvel(U+dt*.5*k2,t+.5*dt,p,gamma,softOn);k4=Fvel(U+dt*k3,t+dt,p,gamma,softOn)
+  U+=dt*(k1+2*k2+2*k3+k4)/6
+ X[f]=U;X[allP0]=V[allP0];X[allP1]=rigid(V[allP1],1)
  return X
 # Both original raw and current common vertices move through the same space field.
-Vall=np.concatenate([z['V']for z in sets]);offset=np.cumsum([0]+[len(z['V'])for z in sets])
+Vall=np.concatenate([z['V']for z in sets]);allP0=np.concatenate([z['p0']for z in sets]);allP1=np.concatenate([z['p1']for z in sets]);offset=np.cumsum([0]+[len(z['V'])for z in sets])
 def surf(z,X):
  V=z['V'];F=z['F'];E=np.unique(np.sort(F[:,[[0,1],[1,2],[2,0]]].reshape(-1,2),axis=1),axis=0)
  def area(P):return norm(np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]))
