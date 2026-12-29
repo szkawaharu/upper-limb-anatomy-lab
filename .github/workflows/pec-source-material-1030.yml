@@ -1,0 +1,38 @@
+name: v077 exact pectoralis source material inventory (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths: ['research/pec_source_material1030.py','.github/workflows/pec-source-material-1030.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact rendered diagnostic input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/gap1030
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18105920603/zip > /tmp/gap1030.zip
+          echo '69f86989c2dbdf8ebb6b36dc99bda94ff84818e2987cafcadfb7577723dc22f5  /tmp/gap1030.zip' | sha256sum -c -
+          unzip -q /tmp/gap1030.zip -d /tmp/gap1030
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: sudo apt-get update -qq && sudo apt-get install -y tetgen
+      - run: pip install numpy scipy
+      - run: python research/pec_source_material1030.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-pec-material-source-1030
+          path: test-results/v077-pec-material-source-1030
+          retention-days: 90
