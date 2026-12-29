@@ -91,16 +91,16 @@ for k in range(nc):
 print('UNION_COMPONENTS',json.dumps({'components':componentRows,'verifiedHoles':len(holes)}),flush=True)
 def write_with_holes(poly,V,F,holes):
  with poly.open('w')as f:
-  f.write(f'{len(V)} 3 0 0\\n')
-  for j,v in enumerate(V,1):f.write(f'{j} {v[0]:.17g} {v[1]:.17g} {v[2]:.17g}\\n')
-  f.write(f'{len(F)} 0\\n')
-  for t in F+1:f.write(f'1 0\\n3 {t[0]} {t[1]} {t[2]}\\n')
-  f.write(f'{len(holes)}\\n')
-  for j,h in enumerate(holes,1):f.write(f'{j} {h[0]:.17g} {h[1]:.17g} {h[2]:.17g}\\n')
-  f.write('0\\n')
+  f.write(f'{len(V)} 3 0 0\n')
+  for j,v in enumerate(V,1):f.write(f'{j} {v[0]:.17g} {v[1]:.17g} {v[2]:.17g}\n')
+  f.write(f'{len(F)} 0\n')
+  for t in F+1:f.write(f'1 0\n3 {t[0]} {t[1]} {t[2]}\n')
+  f.write(f'{len(holes)}\n')
+  for j,h in enumerate(holes,1):f.write(f'{j} {h[0]:.17g} {h[1]:.17g} {h[2]:.17g}\n')
+  f.write('0\n')
 def check(kind,opts,withHoles):
  with tempfile.TemporaryDirectory() as td:
-  D=P(td);poly=D/'union.poly';write_with_holes(poly,np.vstack([V,inside]),F,holes if withHoles else [])
+  D=P(td);poly=D/'union.poly';write_with_holes(poly,np.vstack([V,inside]),F,holes if withHoles else []);assert len(poly.read_text().splitlines())==1+len(V)+len(inside)+1+2*len(F)+1+(len(holes)if withHoles else 0)+1
   t=time.monotonic()
   try:
    run=subprocess.run(['tetgen',opts,poly.name],cwd=D,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=140)
