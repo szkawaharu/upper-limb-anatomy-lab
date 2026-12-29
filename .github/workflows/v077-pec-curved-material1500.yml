@@ -1,0 +1,42 @@
+name: v077 higher-order curved material numerical Jacobian approximation and Bernstein bounds
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/pec_curved_material1500.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact previous numerical diagnostic
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for row in '18118253587 flow1500 52a2649336f83f49cf533dce409c8403390e482c194618ad1b54963b745deccc' '18105920603 gap1130 69f86989c2dbdf8ebb6b36dc99bda94ff84818e2987cafcadfb7577723dc22f5' '18105960694 pecraw1130 2d8aa4df490f28f902de744d1368cc7448ff3d9316db6d5c12774dd807069adb'; do
+            read -r id dir sha <<< "$row"
+            gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > /tmp/$dir.zip
+            echo "$sha  /tmp/$dir.zip" | sha256sum -c -
+            mkdir /tmp/$dir
+            unzip -q /tmp/$dir.zip -d /tmp/$dir
+          done
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: cp /tmp/upper-limb-atlas/FMA13322.stl /tmp/clavbone1130.stl
+      - run: pip install numpy scipy vtk
+      - run: g++ -std=c++17 -O3 -fPIC -shared -fopenmp research/fixed_support_bvh1130.cpp -o research/fixed_support_bvh1130.so
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 python research/pec_curved_material1500.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-pec-curved-material1500
+          path: test-results/v077-pec-curved-material1500/
+          if-no-files-found: warn
