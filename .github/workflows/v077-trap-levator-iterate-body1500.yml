@@ -1,0 +1,37 @@
+name: v077 iterated trapezius full-body signed depth non-worsening check
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/trap_levator_iterate_body1500.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact actual 17-muscle artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/18059720821/zip > /tmp/stock1500.zip
+          echo "47f1d430a5198b7ae301cf644fbdd33b22d4ff17ea025a938fe1b46e4a59ef80  /tmp/stock1500.zip" | sha256sum -c -
+          mkdir /tmp/stock1500
+          unzip -q /tmp/stock1500.zip -d /tmp/stock1500
+          gh api repos/${{ github.repository }}/actions/artifacts/18120507174/zip > /tmp/iterate1500.zip
+          echo '20b05206c9d48160cb970bff2ce52d1edc7d4b5a211bdc28c23683c3e6a5fa17  /tmp/iterate1500.zip' | sha256sum -c -
+          mkdir /tmp/iterate1500
+          unzip -q /tmp/iterate1500.zip -d /tmp/iterate1500
+      - run: pip install numpy scipy rtree vtk
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python research/trap_levator_iterate_body1500.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-levator-iterate-body1500
+          path: test-results/v077-trap-levator-iterate-body1500/
+          if-no-files-found: warn
