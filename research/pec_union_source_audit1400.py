@@ -19,7 +19,7 @@ for partIndex,k in enumerate(names):
  else:t=np.load(next(P('/tmp/'+('stern'if k=='v60PecStern'else'clav')+'-tets1130').rglob('quality-exact-tets.npz')));major=t['rawMajorIndices']
  W=t['nodesMm'];I=t['boundaryIndices'];E=t['elements'];derivedV=W[I];V=q['positionsMm'][major];mp=np.full(len(q['positionsMm']),-1,int);mp[major]=np.arange(len(major));F=mp[q['faces'][np.isin(q['faces'],major).all(1)]]
  assert (F>=0).all()
- pin=q['rawFixed0'][major]|q['rawFixed1'][major];assert np.array_equal(V[pin],q['positionsMm'][major][pin])
+ pin=q['rawFixed0'][major]|q['rawFixed1'][major];assert np.array_equal(derivedV[pin],q['positionsMm'][major][pin])
  sv=vol(V,F);assert abs(abs(vol(derivedV,F))-t['restVolume'].sum())<1e-6
  if sv<0:F=F[:,[0,2,1]]
  assert hasattr(md,'Mesh64'),'double precision mesh unavailable'
@@ -43,7 +43,7 @@ def analyse(label,parts,baseID,derived):
  region=np.full(len(F),-1,int)
  for a,b,id in zip(start[:-1],start[1:],ids):region[a//3:b//3]=int(id)-int(baseID)
  assert (region>=0).all()and (region<3).all()and len(face)==len(F)
- E=np.sort(F[:,[[0,1],[1,2],[2,0]]].reshape(-1,2),axis=1);_,c=np.unique(E,axis=0,return_counts=True)
+ E=np.sort(F[:,[[0,1],[1,2],[2,0]]].reshape(-1,2),axis=1);_,edgeCount=np.unique(E,axis=0,return_counts=True)
  tri=V[F];area=np.linalg.norm(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]),axis=1)/2
  rows=[]
  for i,x in enumerate(data):
@@ -65,7 +65,7 @@ def analyse(label,parts,baseID,derived):
   a,b,c=(tri-p).transpose(1,0,2);na=np.linalg.norm(a,axis=1);nb=np.linalg.norm(b,axis=1);nc=np.linalg.norm(c,axis=1);num=np.einsum('ij,ij->i',a,np.cross(b,c));den=na*nb*nc+np.einsum('ij,ij->i',a,b)*nc+np.einsum('ij,ij->i',b,c)*na+np.einsum('ij,ij->i',c,a)*nb
   wi.append(float(np.arctan2(num,den).sum()/(2*np.pi)))
  wi=np.array(wi);good=np.abs(wi-1)<1e-4
- res={'label':label,'success':True,'vertices':len(V),'exactUniqueVertices':len(np.unique(V,axis=0)),'faces':len(F),'zeroAreaFaces':int((area==0).sum()),'minAreaMm2':float(area.min()),'volumeMm3':float(u.volume()),'boundaryEdges':int((c==1).sum()),'nonmanifoldEdges':int((c>2).sum()),'parentAudit':rows,'fixedPointCopiesUnique':len(pins),'fixedBoundaryExact':int((d==0).sum()),'fixedInteriorWinding':int(good.sum()),'fixedOther':int((~good).sum())}
+ res={'label':label,'success':True,'vertices':len(V),'exactUniqueVertices':len(np.unique(V,axis=0)),'faces':len(F),'zeroAreaFaces':int((area==0).sum()),'minAreaMm2':float(area.min()),'volumeMm3':float(u.volume()),'boundaryEdges':int((edgeCount==1).sum()),'nonmanifoldEdges':int((edgeCount>2).sum()),'parentAudit':rows,'fixedPointCopiesUnique':len(pins),'fixedBoundaryExact':int((d==0).sum()),'fixedInteriorWinding':int(good.sum()),'fixedOther':int((~good).sum())}
  f=O/(label+'-principal-union.npz');np.savez_compressed(f,positionsMm=V,faces=F,region=region,originalFace=face);res['artifactSha']=hashlib.sha256(f.read_bytes()).hexdigest()
  return res
 a=analyse('raw',parts,startID,False);b=analyse('derived',derivParts,derivedID,True)
