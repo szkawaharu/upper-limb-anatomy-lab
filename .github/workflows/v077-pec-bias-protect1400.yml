@@ -1,0 +1,40 @@
+name: v077 local source-space protection of visually improved chest shape
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/pec_bias_protect1400.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact original source and actual visual artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for row in '18115363512 bias1400 ac2980881c1ceda8ef9f0fe4272cc2c15a1f99f7e6ee74bafb4298f642c064bb' '18113997795 wide1400 f1194bcb0692a155daea95dec029e845e0f32a01568699e32320d3327b30a196' '18105920603 gap1200 69f86989c2dbdf8ebb6b36dc99bda94ff84818e2987cafcadfb7577723dc22f5' '18105960694 raw1200 2d8aa4df490f28f902de744d1368cc7448ff3d9316db6d5c12774dd807069adb' '18108992258 three1200 2e2a69b55dd06948628dac7837bbbc6592245d85ac11b49de8dfd32d387840c0' '18115518156 visual1200 59989a7693ff5337e2e945e49751e29d23f8f53c66b1fd18574c1e03e8c6a8b4'; do
+            read -r id dir sha <<< "$row"
+            gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > /tmp/$dir.zip
+            echo "$sha  /tmp/$dir.zip" | sha256sum -c -
+            mkdir /tmp/$dir
+            unzip -q /tmp/$dir.zip -d /tmp/$dir
+          done
+      - run: pip install numpy scipy vtk pillow
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python research/pec_bias_protect1400.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-pec-bias-protect1400
+          path: test-results/v077-pec-bias-protect1400/
+          if-no-files-found: warn
