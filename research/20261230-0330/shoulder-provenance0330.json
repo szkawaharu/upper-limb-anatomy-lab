@@ -1,0 +1,111 @@
+{
+  "scope": "CPU orthographic diagnostic of the exact visible shoulder ROI in original\nWebGL1 four90 captures. Reproduce app's camera projection and rank source\ntriangles with depth; compare actual pixels. Only modeled 17 right muscles\nand 3 right bones, not a replacement for original renderer or anatomy.",
+  "camera": {
+    "yaw": 5.497787143782138,
+    "pitch": 0.075,
+    "target": [
+      0.67,
+      1.48,
+      0.1
+    ],
+    "zoom": 2.2,
+    "w": 740,
+    "h": 620
+  },
+  "roi": [
+    320,
+    155,
+    450,
+    235
+  ],
+  "rows": [
+    {
+      "mode": "stock",
+      "modeledBonePixels": 566,
+      "actualBeigeMask": 587,
+      "overlap": 541,
+      "precisionAgainstCoarseMask": 0.9558303886925795,
+      "recallAgainstCoarseMask": 0.9216354344122658,
+      "boneCounts": {
+        "scapula": 396,
+        "humerus": 0,
+        "clavicle": 170
+      }
+    },
+    {
+      "mode": "trap",
+      "modeledBonePixels": 1472,
+      "actualBeigeMask": 1527,
+      "overlap": 1410,
+      "precisionAgainstCoarseMask": 0.9578804347826086,
+      "recallAgainstCoarseMask": 0.9233791748526523,
+      "boneCounts": {
+        "scapula": 417,
+        "humerus": 99,
+        "clavicle": 956
+      }
+    },
+    {
+      "mode": "pair",
+      "modeledBonePixels": 552,
+      "actualBeigeMask": 580,
+      "overlap": 532,
+      "precisionAgainstCoarseMask": 0.9637681159420289,
+      "recallAgainstCoarseMask": 0.9172413793103448,
+      "boneCounts": {
+        "scapula": 382,
+        "humerus": 0,
+        "clavicle": 170
+      }
+    },
+    {
+      "mode": "three",
+      "modeledBonePixels": 1458,
+      "actualBeigeMask": 1523,
+      "overlap": 1402,
+      "precisionAgainstCoarseMask": 0.9615912208504801,
+      "recallAgainstCoarseMask": 0.9205515430072226,
+      "boneCounts": {
+        "scapula": 403,
+        "humerus": 99,
+        "clavicle": 956
+      }
+    },
+    {
+      "mode": "lat",
+      "modeledBonePixels": 566,
+      "actualBeigeMask": 587,
+      "overlap": 541,
+      "precisionAgainstCoarseMask": 0.9558303886925795,
+      "recallAgainstCoarseMask": 0.9216354344122658,
+      "boneCounts": {
+        "scapula": 396,
+        "humerus": 0,
+        "clavicle": 170
+      }
+    },
+    {
+      "mode": "four",
+      "modeledBonePixels": 1458,
+      "actualBeigeMask": 1523,
+      "overlap": 1402,
+      "precisionAgainstCoarseMask": 0.9615912208504801,
+      "recallAgainstCoarseMask": 0.9205515430072226,
+      "boneCounts": {
+        "scapula": 403,
+        "humerus": 99,
+        "clavicle": 956
+      }
+    }
+  ],
+  "newVisibleBoneCPUPixelsTrapOnly": 906,
+  "previouslyVisibleLayer": {
+    "v59TrapUpper": 906
+  },
+  "newBoneByID": {
+    "scapula": 21,
+    "humerus": 99,
+    "clavicle": 786
+  },
+  "releaseReady": false
+}
