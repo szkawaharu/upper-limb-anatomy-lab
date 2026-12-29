@@ -1,5 +1,5 @@
 // Static exact prior native pair, guarded to the same 87-degree right p90 bone pose.
-let qa0730Manifest=null,qa0730Mode='stock',qa0730Meshes=new Map(),qa0730Draws=[];
+let qa0730Manifest=null,qa0730Mode='stock',qa0730Meshes=new Map(),qa0730Draws=[],qa0730SetupKey=null;
 async function qa0730Load(){
  const m=await(await fetch('/payload/manifest.json')).json();qa0730Manifest=m;const receipts=[];
  for(const r of m.rows){
@@ -29,8 +29,8 @@ const qa0730Prior=v73DrawMuscle;v73DrawMuscle=function(spec,m){
  return qa0730Prior(spec,m);
 };
 window.__qa0730={load:qa0730Load,async frame(view,mode,angle=87,plane=90){
- qa0730Mode='stock';__qa2330.setup(angle,view);$('plane').value=String(plane);update();
+ const setupKey=[view,angle,plane].join('/');if(qa0730SetupKey!==setupKey){qa0730Mode='stock';__qa2330.setup(angle,view);$('plane').value=String(plane);update();qa0730SetupKey=setupKey;
  if(view==='lateral'){state.yaw=Math.PI/2;state.target=[.78,1.22,.05];state.zoom=2.4}
- if(view==='oblique'){state.yaw=Math.PI/4;state.target=[.67,1.36,.1];state.zoom=2.4}
- qa0730Mode=mode;qa0730Draws=[];const r=await __qa2330.capture();r.draws=qa0730Draws.slice();r.guard=qa0730Guard();r.guardInfo=qa0730GuardInfo();return r;
+ if(view==='oblique'){state.yaw=Math.PI/4;state.target=[.67,1.36,.1];state.zoom=2.4}}
+ qa0730Mode=mode;qa0730Draws=[];const pending=__qa2330.capture();const drawSnapshot=qa0730Draws.slice();const r=await pending;r.draws=drawSnapshot;r.guard=qa0730Guard();r.guardInfo=qa0730GuardInfo();return r;
 }};

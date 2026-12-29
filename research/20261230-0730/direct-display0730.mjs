@@ -20,7 +20,7 @@ try{
  report.uploads=await page.evaluate(()=>__qa0730.load());assert.equal(report.uploads.length,4);save();
  for(const view of ['oblique315','lateral','oblique']){
   let first=null,expected=null;
-  for(const mode of ['stock','base','candidate','candidate']){
+  for(const mode of ['stock','candidate','base','candidate']){
    const r=await page.evaluate(({view,mode})=>__qa0730.frame(view,mode),{view,mode});const n=report.frames.length;savePNG(view+'-'+mode+'-'+n,r.capture);assert.equal(r.visible.length,17);assert.equal(r.capture.err,0);assert(!r.capture.software&&!r.capture.webgl2);
    if(!first)first=r;else{assert.deepEqual(first.camera,r.camera);assert.deepEqual(first.bones,r.bones);assert.deepEqual(first.fullPose,r.fullPose)}
    if(!r.guard){report.failedGuard=r.guardInfo;save();console.log('FAILED_GUARD',JSON.stringify(r.guardInfo));}assert(r.guard);assert.deepEqual(r.draws.map(x=>x.kind).sort(),mode==='stock'?[]:['lat','serr']);if(mode==='candidate'){if(expected)assert.equal(r.capture.sha,expected.capture.sha);else expected=r}
