@@ -1,0 +1,30 @@
+name: v077 exact-source refined levator actual 90 degree two view comparison
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/test-lev-radial-actual-1600-v077.mjs']
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy
+      - run: python research/lev_radial_visual_prep1600.py
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-lev-radial-actual-1600-v077.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-lev-radial-actual-1600
+          path: test-results/v077-lev-radial-actual-1600/
