@@ -1,0 +1,33 @@
+name: v077 residual local sliver exact provenance and convex 2-3/3-2 flips
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/pec_union_sliver_local1430.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact prior material
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/18115918247/zip > /tmp/cell.zip
+          echo "c8c5f1e6c168ed550d2f1cd5579962714abe5e2683e08aac9bc7335b199095d5  /tmp/cell.zip" | sha256sum -c -
+          mkdir /tmp/cell
+          unzip -q /tmp/cell.zip -d /tmp/cell
+      - run: pip install numpy
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python research/pec_union_sliver_local1430.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-union-sliver-local1430
+          path: test-results/v077-union-sliver-local1430/
+          if-no-files-found: warn
