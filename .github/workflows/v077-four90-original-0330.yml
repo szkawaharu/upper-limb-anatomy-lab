@@ -1,0 +1,36 @@
+name: v077 four exact 90 degree endpoints in original WebGL1 (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/four90-original0330.mjs'
+      - 'research/four90-original-hook0330.js'
+      - 'research/four90-prep0330.mjs'
+      - '.github/workflows/v077-four90-original-0330.yml'
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: python research/native-field-prep-repo0200.py /tmp/native-lat-field0200
+      - run: node research/four90-prep0330.mjs /tmp/native-lat-field0200 /tmp/four90-0330
+      - run: node research/four90-original0330.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-four90-original-0330
+          path: test-results/v077-four90-original-0330
+          retention-days: 7
