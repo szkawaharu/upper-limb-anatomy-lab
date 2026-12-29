@@ -54,7 +54,7 @@ for j in badnew:
  a,b=sorted(common);pa,pb=qr(W[a]),qr(W[b]);d=sub(pb,pa);k=max(range(3),key=lambda x:abs(d[x]));t=(Q(float(W[j,k]))-pa[k])/d[k]
  assert 0<t<1
  P0=tuple(pa[k]+t*d[k]for k in range(3));Z[j]=np.array([float(z)for z in P0])
- edgeBindings.append({'node':int(j),'edge':[a,b],'parents':parents,'tExact':str(t),'originalFloatToEdgeMm':float(np.linalg.norm(W[j]-Z[j])),'virtualExactPosition':[str(z)for z in P0],'fixedEdge':bool(a in pins and b in pins)})
+ edgeBindings.append({'node':int(j),'edge':[int(a),int(b)],'parents':parents,'tExact':str(t),'originalFloatToEdgeMm':float(np.linalg.norm(W[j]-Z[j])),'virtualExactPosition':[str(z)for z in P0],'fixedEdge':bool(a in pins and b in pins)})
 assert np.array_equal(Z[src],W[src])and np.array_equal(Z[pins],W[pins])
 print('EDGE_BINDINGS',json.dumps(edgeBindings),flush=True)
 v,_=vol(Z[T]);ii=np.flatnonzero(v<=1e-12);details=[]
