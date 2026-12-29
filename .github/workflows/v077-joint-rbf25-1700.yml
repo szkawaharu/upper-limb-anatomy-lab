@@ -1,0 +1,60 @@
+name: v077 joint 1700 research visual and body audit
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/20261229-1700/joint-rbf25.npz.part*'
+      - 'research/joint-rbf25-prep1700.py'
+      - 'research/joint-rbf25-actual1700.mjs'
+      - 'research/joint-rbf25-body1700.py'
+      - '.github/workflows/v077-joint-rbf25-1700.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy
+      - run: python research/joint-rbf25-prep1700.py
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/joint-rbf25-actual1700.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-joint-rbf25-actual-1700
+          path: test-results/v077-joint-rbf25-actual-1700/
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact actual 17-muscle artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18059720821/zip > /tmp/stock1500.zip
+          echo "47f1d430a5198b7ae301cf644fbdd33b22d4ff17ea025a938fe1b46e4a59ef80  /tmp/stock1500.zip" | sha256sum -c -
+          mkdir /tmp/stock1500
+          unzip -q /tmp/stock1500.zip -d /tmp/stock1500
+      - run: pip install numpy scipy rtree vtk
+      - run: python research/joint-rbf25-prep1700.py
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python research/joint-rbf25-body1700.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-joint-rbf25-body-1700
+          path: test-results/v077-joint-rbf25-body1700/
