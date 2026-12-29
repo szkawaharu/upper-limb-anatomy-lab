@@ -1,0 +1,100 @@
+{
+  "scope": "Four exact simultaneous p90 endpoint triangles, rest-relative static diagnostic.\nConservative complete sphere/AABB broad phase; vectorized SAT and VTK witness.\nNo local material, full body, continuous, or medical/release certification.",
+  "baselineMetrics": [
+    {
+      "edgeRange": [
+        0.46674633146848654,
+        2.721395500083774
+      ],
+      "areaRange": [
+        0.5123681720401453,
+        1.9869934242813267
+      ],
+      "edgeBad": 24,
+      "areaBad": 0,
+      "volumeRatio": 1.043150212759743
+    },
+    {
+      "edgeRange": [
+        0.37673748057068934,
+        2.5706095575325576
+      ],
+      "areaRange": [
+        0.5001226131942684,
+        1.9895177915939444
+      ],
+      "edgeBad": 8,
+      "areaBad": 0,
+      "volumeRatio": 1.029342394767474
+    }
+  ],
+  "newMetrics": [
+    {
+      "muscle": "mid",
+      "originalBadEdges": 24,
+      "active": 872,
+      "changed": 51,
+      "maxMoveMm": 0.13152561981590705,
+      "optSuccess": false,
+      "cost": 1.3899627976438567e-08,
+      "nfev": 160,
+      "metrics": {
+        "edgeRange": [
+          0.5014812305371257,
+          1.9985361816687677
+        ],
+        "areaRange": [
+          0.5015343274575842,
+          1.9869934242813267
+        ],
+        "edgeBad": 0,
+        "areaBad": 0,
+        "volumeRatio": 1.0431496525498953
+      }
+    },
+    {
+      "muscle": "post",
+      "originalBadEdges": 8,
+      "active": 437,
+      "changed": 24,
+      "maxMoveMm": 0.16452967290299,
+      "optSuccess": false,
+      "cost": 8.830216552722437e-09,
+      "nfev": 160,
+      "metrics": {
+        "edgeRange": [
+          0.5014797407874069,
+          1.9985307513598032
+        ],
+        "areaRange": [
+          0.5001226131942684,
+          1.9985537493875687
+        ],
+        "edgeBad": 0,
+        "areaBad": 0,
+        "volumeRatio": 1.029342482744016
+      }
+    }
+  ],
+  "restIntersections": 955,
+  "baseNew": 139,
+  "candidateNew": 139,
+  "candidatePose": 353,
+  "candidateNewRelativePose": 0,
+  "candidateUncertain": 0,
+  "releaseReady": false,
+  "anteriorWitness": {
+    "pair": [
+      17657,
+      4455
+    ],
+    "oldGap": 0.009584408071077632,
+    "guardedGap": 0.003001015889253722,
+    "axis": [
+      0.9938418108363474,
+      0.05503144767691722,
+      0.09617689327542589
+    ]
+  },
+  "deltaSHA": "6129cc8155feaedf155ca333f52d8570103eb3506411c138455ac2464051780d"
+}
