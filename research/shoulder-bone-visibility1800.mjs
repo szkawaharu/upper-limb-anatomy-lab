@@ -1,0 +1,44 @@
+/** Research-only, ordinary WebKit output at same known right shoulder pose and camera.
+ * Hide one real bone at a time to attribute the visible rim. This does not
+ * impose muscle coverage or claim anatomical abnormality; no production change.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+let src=fs.readFileSync('research/test-lev-radial-actual-1600-v077.mjs','utf8');
+const a=src.indexOf('const trapManifest='),b=src.indexOf('const expected90Modes=');
+assert(a>=0&&b>a&&src.slice(a,b).includes('exact90.push(lev)'));
+src=src.slice(0,a)+`const joint=JSON.parse(fs.readFileSync('/tmp/jointvisual1700/receipt.json'));assert.equal(joint.length,2);for(const r of joint){for(const k of ['v','f']){const b=fs.readFileSync('/tmp/jointvisual1700/'+r[k]);assert.equal(H(b),r[k+'SHA']);payload.set(r[k],b)}exact90.push(r)}payload.set('deltoid-compare.json',Buffer.from(JSON.stringify({repaired:exact90})));\n`+src.slice(b);
+const hook=`window.__qaExposure1800={async hidden(id){
+ if(!['scapula','clavicle','humerus','none'].includes(id)||!realReady||settings.scapulaDisplay!=='opaque')throw Error('unexpected bone state');
+ const original={...boneShown},cam=__qa2330.camera(),pose=v56ReadPose();if(!Object.values(original).every(Boolean))throw Error('expected all bones visible');
+ if(id!=='none')boneShown[id]=false;
+ try{qa2330DeltDraw=[];const c=await __qa2330.capture(false);c.hidden=id;c.boneShown={...boneShown};c.beforeCamera=cam;c.beforePose=pose;c.deltoidDraw=qa2330DeltDraw.slice();c.exactBoneMatch=JSON.stringify(c.bones)===JSON.stringify(qa0030BoneExpected);return c}
+ finally{Object.assign(boneShown,original)}
+}};`;
+const h=src.indexOf('const html2=inject('),e=src.indexOf('\nconst rb=',h);assert(h>=0&&e>h);
+src=src.slice(0,h)+src.slice(h,e).replace('const html2=','const html2ExposureBase=')+'\nconst html2=inject(html2ExposureBase,'+JSON.stringify(hook)+');\n'+src.slice(e);
+const start=src.indexOf(" for(const view of ['oblique315','lateral'])"),end=src.indexOf(' report.complete=report.frames.length===6',start);
+assert(start>=0&&end>start);
+src=src.slice(0,start)+`
+ report.scope='Actual ordinary WebKit, same pose, camera, exact masks by hiding an individual bone. Not clinical or publication acceptance.';
+ for(const view of ['oblique315','lateral'])for(const mode of ['stock','all-lev']){
+  const ref=await page.evaluate(({view,mode})=>__qa2330.compareDelt(view,mode,false),{view,mode});
+  savePNG(view+'-'+mode+'-all',ref.capture);
+  assert.equal(ref.capture.err,0);assert(ref.exactBoneMatch);assert.equal(ref.visible.length,17);
+  const row={view,mode,reference:ref,removed:[]};
+  for(const id of ['scapula','clavicle','humerus','none']){
+   const a=await page.evaluate(id=>__qaExposure1800.hidden(id),id);
+   savePNG(view+'-'+mode+'-'+id,a.capture);
+   assert.deepEqual(a.camera,ref.camera);assert.deepEqual(a.fullPose,ref.fullPose);assert.deepEqual(a.bones,ref.bones);assert.equal(a.visible.length,17);assert(a.exactBoneMatch);assert.equal(a.capture.err,0);
+   if(id==='none')assert.equal(a.capture.sha,ref.capture.sha,'return image differs');
+   else assert.equal(a.boneShown[id],false);
+   row.removed.push(a);console.log('EXPOSURE1800',JSON.stringify({view,mode,id,sha:a.capture.sha}));
+  }
+  report.frames.push(row);save();
+ }
+`+src.slice(end).replace('report.frames.length===6','report.frames.length===4');
+src=src.replace('test-results/v077-lev-radial-actual-1600','test-results/v077-shoulder-bone-visibility1800');
+const target='research/.generated-exposure1800.mjs';fs.writeFileSync(target,src);
+try{await import(pathToFileURL(path.resolve(target)).href)}finally{fs.unlinkSync(target)}
