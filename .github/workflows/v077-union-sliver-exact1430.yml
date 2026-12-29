@@ -1,0 +1,36 @@
+name: v077 exact source-plane partition proof of residual sliver replacement
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/pec_union_sliver_exact1430.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact flip and parent witnesses
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for row in '18115918247 cell c8c5f1e6c168ed550d2f1cd5579962714abe5e2683e08aac9bc7335b199095d5' '18116089580 flip 5ad6ff3c176002cb68fabfc87a4a5aa669bf366e56a92d4461e26d94ab516ad8' '18116903973 parent 63853a7938e1f9e1b7977064de0bbc120114c17d6f941760c562484a4d9b5dab'; do
+            read -r id dir sha <<< "$row"
+            gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > /tmp/$dir.zip
+            echo "$sha  /tmp/$dir.zip" | sha256sum -c -
+            mkdir /tmp/$dir
+            unzip -q /tmp/$dir.zip -d /tmp/$dir
+          done
+      - run: pip install numpy
+      - run: python research/pec_union_sliver_exact1430.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-sliver-exact-reconstruction1430
+          path: test-results/v077-sliver-exact-reconstruction1430/
+          if-no-files-found: warn
