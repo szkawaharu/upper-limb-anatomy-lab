@@ -8,6 +8,8 @@ import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 let src=fs.readFileSync('research/test-lev-radial-actual-1600-v077.mjs','utf8');
 const hookRead="fs.readFileSync('research/lev-radial-actual-hook-1600-v077.js','utf8')";assert.equal(src.split(hookRead).length,2);src=src.replace(hookRead,hookRead+".replace(\"qa2330DeltMode==='all-lev'||\",\"qa2330DeltMode==='all-lev'||qa2330DeltMode==='only-'+k||\")");
+
+
 const a=src.indexOf('const trapManifest='),b=src.indexOf('const expected90Modes=');
 assert(a>=0&&b>a&&src.slice(a,b).includes('exact90.push(lev)'));
 src=src.slice(0,a)+`const joint=JSON.parse(fs.readFileSync('/tmp/jointvisual1700/receipt.json'));assert.equal(joint.length,2);for(const r of joint){for(const k of ['v','f']){const b=fs.readFileSync('/tmp/jointvisual1700/'+r[k]);assert.equal(H(b),r[k+'SHA']);payload.set(r[k],b)}exact90.push(r)}payload.set('deltoid-compare.json',Buffer.from(JSON.stringify({repaired:exact90})));\n`+src.slice(b);
@@ -18,6 +20,10 @@ const hook=`window.__qaExposure1800={async hidden(id){
  try{qa2330DeltDraw=[];const c=await __qa2330.capture(false);c.hidden=id;c.boneShown={...boneShown};c.beforeCamera=cam;c.beforePose=pose;c.deltoidDraw=qa2330DeltDraw.slice();c.exactBoneMatch=JSON.stringify(c.bones)===JSON.stringify(qa0030BoneExpected);return c}
  finally{Object.assign(boneShown,original)}
 }};`;
+const oldHookString="fs.readFileSync('research/lev-radial-actual-hook-1600-v077.js','utf8')";
+const beforeIndex="if(ix.length!==b.length||ix.some((x,i)=>x!==b[i]))throw Error('deltoid index mismatch');";
+const afterIndex="if(ix.length!==b.length||ix.some((x,i)=>x!==b[i])){const i=ix.findIndex((x,i)=>x!==b[i]);throw Error('deltoid index mismatch '+JSON.stringify({kind:r.kind,vertices:r.vertices,actualLength:ix.length,expectedLength:b.length,indexType:g.indexType,unsignedInt:gl.UNSIGNED_INT,sentLengths:sent.map(s=>s.length),first:i,actual:ix[i],expected:b[i]}))}";
+src=src.replace(oldHookString,oldHookString+'.replace('+JSON.stringify(beforeIndex)+','+JSON.stringify(afterIndex)+')');
 const h=src.indexOf('const html2=inject('),e=src.indexOf('\nconst rb=',h);assert(h>=0&&e>h);
 src=src.slice(0,h)+src.slice(h,e).replace('const html2=','const html2ExposureBase=')+'\nconst html2=inject(html2ExposureBase,'+JSON.stringify(hook)+');\n'+src.slice(e);
 const start=src.indexOf(" for(const view of ['oblique315','lateral'])"),end=src.indexOf(' report.complete=report.frames.length===6',start);
