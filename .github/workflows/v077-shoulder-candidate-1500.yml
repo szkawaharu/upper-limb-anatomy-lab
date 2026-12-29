@@ -1,0 +1,36 @@
+name: v077 deterministic shoulder UI candidate extraction and actual entry point parity
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/test-shoulder-candidate-1500-v077.mjs']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  actual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore exact prior trusted shoulder result
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/18116378705/zip > /tmp/prior1500.zip
+          echo "e505c8b3a2d7ad50ffa9dd4bd56feafbe2efe5dfa2e7d393d88c7d7a9f44a7de  /tmp/prior1500.zip" | sha256sum -c -
+          mkdir /tmp/prior1500
+          unzip -q /tmp/prior1500.zip -d /tmp/prior1500
+          p=$(find /tmp/prior1500 -name receipt.json -print -quit); if [ "$p" != "/tmp/prior1500/receipt.json" ]; then cp "$p" /tmp/prior1500/receipt.json; fi
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-shoulder-candidate-1500-v077.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-shoulder-candidate-1500
+          path: test-results/v077-shoulder-candidate-1500/
+          if-no-files-found: warn
