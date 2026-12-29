@@ -1,0 +1,583 @@
+{
+  "scope": "Actual stock levator support and visible scapula source proximity diagnosis. No new anatomical attachment claim, no geometry edit or release.",
+  "releaseReady": false,
+  "runs": [
+    {
+      "id": 52467855038,
+      "artifacts": [
+        {
+          "id": 18122206998,
+          "digest": "sha256:0c34858f7fc50076be24ae19ad675c4aa3bad50d7cf62f62fdd841074aa9e5b7",
+          "bytes": 5254,
+          "head": "e4ffb8874f33ab00d43a725140daef9c3fcde282"
+        }
+      ],
+      "rows": [
+        {
+          "tag": "LEV_STOCK_SUPPORT",
+          "result": {
+            "vertices": 6250,
+            "weightMinMax": [
+              0,
+              0.9246312379837036
+            ],
+            "exactTrunk": 1436,
+            "exactScapula": 0,
+            "over.9": 481,
+            "weightQuantiles": [
+              0,
+              0,
+              0.24220861494541168,
+              0.8923222839832307,
+              0.9212014603614808,
+              0.9246312379837036
+            ],
+            "nearestBoneDistanceQuantilesMm": [
+              0.000042828118469112386,
+              0.011002473752178034,
+              1.8508258992365447,
+              5.5182849430185605,
+              59.55414706653107,
+              144.3012317439678
+            ],
+            "definition": {
+              "originBones": [
+                "C1",
+                "C2",
+                "C3",
+                "C4"
+              ],
+              "insertionBones": [
+                "scapula"
+              ],
+              "attachments": [
+                {
+                  "bone": "trunk",
+                  "kind": "surface-region",
+                  "confidence": "estimated",
+                  "indicesCount": 1436
+                },
+                {
+                  "bone": "scapula",
+                  "kind": "surface-region",
+                  "confidence": "estimated",
+                  "indicesCount": 0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tag": "LEV_SCAPULA_NEAR",
+          "result": {
+            "sourceDistanceToScapulaMm": 1,
+            "samples": 235,
+            "exactTrunk": 0,
+            "exactScapula": 0,
+            "over.9": 77,
+            "weightRange": [
+              0.8653931021690369,
+              0.9135017395019531
+            ],
+            "scapularRigidErrorQuantilesMm": [
+              3.9149900694252895,
+              4.778392657311917,
+              9.507135655454734,
+              22.795829724926893,
+              29.148692729545928
+            ],
+            "actualMotionQuantilesMm": [
+              18.67039862419267,
+              28.921109275550215,
+              45.38901813926534
+            ],
+            "sourceNearestBoneBoundsMm": [
+              [
+                48.61638240143126,
+                294.8670570185147,
+                59.67528909294868
+              ],
+              [
+                69.82256768383347,
+                317.40413983565566,
+                80.61390236971519
+              ]
+            ]
+          }
+        },
+        {
+          "tag": "LEV_SCAPULA_NEAR",
+          "result": {
+            "sourceDistanceToScapulaMm": 2,
+            "samples": 328,
+            "exactTrunk": 0,
+            "exactScapula": 0,
+            "over.9": 114,
+            "weightRange": [
+              0.864783763885498,
+              0.9156185388565063
+            ],
+            "scapularRigidErrorQuantilesMm": [
+              3.2946906882531803,
+              4.699365168407858,
+              9.819521677375981,
+              22.473450852737145,
+              29.148692729545928
+            ],
+            "actualMotionQuantilesMm": [
+              18.67039862419267,
+              29.025936420887206,
+              45.98708837658379
+            ],
+            "sourceNearestBoneBoundsMm": [
+              [
+                48.61638240143126,
+                294.8670570185147,
+                59.67528909294868
+              ],
+              [
+                69.82256768383347,
+                317.40413983565566,
+                80.61390236971519
+              ]
+            ]
+          }
+        },
+        {
+          "tag": "LEV_SCAPULA_NEAR",
+          "result": {
+            "sourceDistanceToScapulaMm": 3,
+            "samples": 414,
+            "exactTrunk": 0,
+            "exactScapula": 0,
+            "over.9": 143,
+            "weightRange": [
+              0.8631131052970886,
+              0.9181549549102783
+            ],
+            "scapularRigidErrorQuantilesMm": [
+              2.673046413304416,
+              4.343146107770463,
+              9.751813377500103,
+              22.655687397629578,
+              29.148692729545928
+            ],
+            "actualMotionQuantilesMm": [
+              18.67039862419267,
+              29.160456811670432,
+              45.98708837658379
+            ],
+            "sourceNearestBoneBoundsMm": [
+              [
+                48.61638240143126,
+                294.8670570185147,
+                59.67528909294868
+              ],
+              [
+                69.82256768383347,
+                317.40413983565566,
+                80.61390236971519
+              ]
+            ]
+          }
+        },
+        {
+          "tag": "LEV_SCAPULA_NEAR",
+          "result": {
+            "sourceDistanceToScapulaMm": 5,
+            "samples": 592,
+            "exactTrunk": 0,
+            "exactScapula": 0,
+            "over.9": 200,
+            "weightRange": [
+              0.8609996438026428,
+              0.9211044907569885
+            ],
+            "scapularRigidErrorQuantilesMm": [
+              1.7838850949701175,
+              3.824204233945598,
+              9.164596863930488,
+              21.72479995353926,
+              29.148692729545928
+            ],
+            "actualMotionQuantilesMm": [
+              18.67039862419267,
+              29.452190055555587,
+              45.98708837658379
+            ],
+            "sourceNearestBoneBoundsMm": [
+              [
+                48.61638240143126,
+                294.8670570185147,
+                59.67528909294868
+              ],
+              [
+                69.82256768383347,
+                317.40413983565566,
+                80.61390236971519
+              ]
+            ]
+          }
+        },
+        {
+          "tag": "LEV_SCAPULA_NEAR",
+          "result": {
+            "sourceDistanceToScapulaMm": 10,
+            "samples": 981,
+            "exactTrunk": 0,
+            "exactScapula": 0,
+            "over.9": 342,
+            "weightRange": [
+              0.8526737093925476,
+              0.9246312379837036
+            ],
+            "scapularRigidErrorQuantilesMm": [
+              0.6744996128906783,
+              3.2875504843703767,
+              8.880256792022733,
+              18.4022745458311,
+              29.148692729545928
+            ],
+            "actualMotionQuantilesMm": [
+              18.67039862419267,
+              28.617037756395888,
+              45.98708837658379
+            ],
+            "sourceNearestBoneBoundsMm": [
+              [
+                48.61638240143126,
+                294.8670570185147,
+                59.67528909294868
+              ],
+              [
+                69.82256768383347,
+                317.40413983565566,
+                80.61390236971519
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 52468059436,
+      "artifacts": [
+        {
+          "id": 18122416627,
+          "digest": "sha256:23e825975cb5e688636b5beb9f4f19c3b7956b06392809330fa98b4ba5f68bcb",
+          "bytes": 1479,
+          "head": "f3528ebe89e4e383adbde709ad5134c34e4f85cc"
+        }
+      ],
+      "rows": [
+        {
+          "tag": "SCAP_STRIP_SOURCE_MUSCLE",
+          "result": {
+            "muscle": "v58RhomboidMajor",
+            "sourceWithin2Mm": 0,
+            "sourceWithin5Mm": 0,
+            "posedWithin2Mm": 0,
+            "posedWithin5Mm": 0,
+            "sourceNearPoseFar": 0,
+            "sourceMinMm": 111.53657541881357,
+            "poseMinMm": 104.03651107437739
+          }
+        },
+        {
+          "tag": "SCAP_STRIP_SOURCE_MUSCLE",
+          "result": {
+            "muscle": "v58RhomboidMinor",
+            "sourceWithin2Mm": 0,
+            "sourceWithin5Mm": 0,
+            "posedWithin2Mm": 0,
+            "posedWithin5Mm": 0,
+            "sourceNearPoseFar": 0,
+            "sourceMinMm": 100.91043008691216,
+            "poseMinMm": 102.28953515671923
+          }
+        },
+        {
+          "tag": "SCAP_STRIP_SOURCE_MUSCLE",
+          "result": {
+            "muscle": "v58Levator",
+            "sourceWithin2Mm": 0,
+            "sourceWithin5Mm": 0,
+            "posedWithin2Mm": 0,
+            "posedWithin5Mm": 0,
+            "sourceNearPoseFar": 0,
+            "sourceMinMm": 75.06001935696116,
+            "poseMinMm": 69.89325873822693
+          }
+        },
+        {
+          "tag": "SCAP_STRIP_SOURCE_MUSCLE",
+          "result": {
+            "muscle": "v58Serratus",
+            "sourceWithin2Mm": 0,
+            "sourceWithin5Mm": 0,
+            "posedWithin2Mm": 0,
+            "posedWithin5Mm": 0,
+            "sourceNearPoseFar": 0,
+            "sourceMinMm": 51.244820792708644,
+            "poseMinMm": 58.846741276472514
+          }
+        },
+        {
+          "tag": "SCAP_STRIP_SOURCE_MUSCLE",
+          "result": {
+            "muscle": "v58Subscap",
+            "sourceWithin2Mm": 0,
+            "sourceWithin5Mm": 0,
+            "posedWithin2Mm": 0,
+            "posedWithin5Mm": 0,
+            "sourceNearPoseFar": 0,
+            "sourceMinMm": 28.59364520172278,
+            "poseMinMm": 13.69448416105204
+          }
+        },
+        {
+          "tag": "SCAP_STRIP_SOURCE_MUSCLE",
+          "result": {
+            "muscle": "v59TrapUpper",
+            "sourceWithin2Mm": 0,
+            "sourceWithin5Mm": 0,
+            "posedWithin2Mm": 0,
+            "posedWithin5Mm": 0,
+            "sourceNearPoseFar": 0,
+            "sourceMinMm": 27.38709729388523,
+            "poseMinMm": 25.689708870612783
+          }
+        },
+        {
+          "tag": "SCAP_STRIP_SOURCE_MUSCLE",
+          "result": {
+            "muscle": "v59TrapMiddle",
+            "sourceWithin2Mm": 41,
+            "sourceWithin5Mm": 97,
+            "posedWithin2Mm": 41,
+            "posedWithin5Mm": 97,
+            "sourceNearPoseFar": 0,
+            "sourceMinMm": 0.10595062177360409,
+            "poseMinMm": 0.181553066772365
+          }
+        },
+        {
+          "tag": "SCAP_STRIP_SOURCE_MUSCLE",
+          "result": {
+            "muscle": "v59TrapLower",
+            "sourceWithin2Mm": 0,
+            "sourceWithin5Mm": 0,
+            "posedWithin2Mm": 0,
+            "posedWithin5Mm": 0,
+            "sourceNearPoseFar": 0,
+            "sourceMinMm": 25.60137583533941,
+            "poseMinMm": 25.675284982590913
+          }
+        },
+        {
+          "tag": "SCAP_STRIP_SOURCE_MUSCLE",
+          "result": {
+            "muscle": "v59Lat",
+            "sourceWithin2Mm": 0,
+            "sourceWithin5Mm": 0,
+            "posedWithin2Mm": 0,
+            "posedWithin5Mm": 0,
+            "sourceNearPoseFar": 0,
+            "sourceMinMm": 71.65532070698069,
+            "poseMinMm": 56.50570738498543
+          }
+        },
+        {
+          "tag": "SCAP_STRIP_SOURCE_MUSCLE",
+          "result": {
+            "muscle": "v60PecClav",
+            "sourceWithin2Mm": 0,
+            "sourceWithin5Mm": 0,
+            "posedWithin2Mm": 0,
+            "posedWithin5Mm": 0,
+            "sourceNearPoseFar": 0,
+            "sourceMinMm": 51.281407048599036,
+            "poseMinMm": 29.308748924710937
+          }
+        },
+        {
+          "tag": "SCAP_STRIP_SOURCE_MUSCLE",
+          "result": {
+            "muscle": "v60PecStern",
+            "sourceWithin2Mm": 0,
+            "sourceWithin5Mm": 0,
+            "posedWithin2Mm": 0,
+            "posedWithin5Mm": 0,
+            "sourceNearPoseFar": 0,
+            "sourceMinMm": 69.20114802261833,
+            "poseMinMm": 31.390536394720897
+          }
+        },
+        {
+          "tag": "SCAP_STRIP_SOURCE_MUSCLE",
+          "result": {
+            "muscle": "v60PecAbd",
+            "sourceWithin2Mm": 0,
+            "sourceWithin5Mm": 0,
+            "posedWithin2Mm": 0,
+            "posedWithin5Mm": 0,
+            "sourceNearPoseFar": 0,
+            "sourceMinMm": 69.13833396132652,
+            "poseMinMm": 50.72197735225414
+          }
+        },
+        {
+          "tag": "SCAP_STRIP_SOURCE_MUSCLE",
+          "result": {
+            "muscle": "v60PecMinor",
+            "sourceWithin2Mm": 0,
+            "sourceWithin5Mm": 0,
+            "posedWithin2Mm": 0,
+            "posedWithin5Mm": 0,
+            "sourceNearPoseFar": 0,
+            "sourceMinMm": 35.06894242471062,
+            "poseMinMm": 34.138971551501164
+          }
+        },
+        {
+          "tag": "SCAP_STRIP_SOURCE_MUSCLE",
+          "result": {
+            "muscle": "v60Subclavius",
+            "sourceWithin2Mm": 0,
+            "sourceWithin5Mm": 0,
+            "posedWithin2Mm": 0,
+            "posedWithin5Mm": 0,
+            "sourceNearPoseFar": 0,
+            "sourceMinMm": 56.10764379355327,
+            "poseMinMm": 53.92964148178232
+          }
+        },
+        {
+          "tag": "SCAP_STRIP_SOURCE_MUSCLE",
+          "result": {
+            "muscle": "v60DeltAnt",
+            "sourceWithin2Mm": 6,
+            "sourceWithin5Mm": 14,
+            "posedWithin2Mm": 4,
+            "posedWithin5Mm": 14,
+            "sourceNearPoseFar": 0,
+            "sourceMinMm": 0.5646285396607695,
+            "poseMinMm": 0.4078433758662319
+          }
+        },
+        {
+          "tag": "SCAP_STRIP_SOURCE_MUSCLE",
+          "result": {
+            "muscle": "v60DeltMid",
+            "sourceWithin2Mm": 25,
+            "sourceWithin5Mm": 64,
+            "posedWithin2Mm": 25,
+            "posedWithin5Mm": 64,
+            "sourceNearPoseFar": 0,
+            "sourceMinMm": 0.33303777807146095,
+            "poseMinMm": 0.3330376548847784
+          }
+        },
+        {
+          "tag": "SCAP_STRIP_SOURCE_MUSCLE",
+          "result": {
+            "muscle": "v60DeltPost",
+            "sourceWithin2Mm": 17,
+            "sourceWithin5Mm": 31,
+            "posedWithin2Mm": 17,
+            "posedWithin5Mm": 31,
+            "sourceNearPoseFar": 0,
+            "sourceMinMm": 0.46631826559060335,
+            "poseMinMm": 0.46632147910053584
+          }
+        },
+        {
+          "tag": "SCAP_STRIP_SOURCE_SUMMARY",
+          "result": {
+            "raySamples": 119,
+            "actualScapulaHit": 119,
+            "sourceBoneFaceCount": 116,
+            "sourceBoundsMm": [
+              [
+                137.86793747908078,
+                310.957790783445,
+                14.0597319746162
+              ],
+              [
+                153.45323067588419,
+                325.1288636979447,
+                54.29039478145752
+              ]
+            ],
+            "poseBoundsMm": [
+              [
+                125.72653298459751,
+                327.4633404395242,
+                24.297504350865893
+              ],
+              [
+                150.79192095321127,
+                352.6038470831312,
+                53.75176246018691
+              ]
+            ],
+            "sourceNearestCounts": {
+              "v58RhomboidMajor": 0,
+              "v58RhomboidMinor": 0,
+              "v58Levator": 0,
+              "v58Serratus": 0,
+              "v58Subscap": 0,
+              "v59TrapUpper": 0,
+              "v59TrapMiddle": 58,
+              "v59TrapLower": 0,
+              "v59Lat": 0,
+              "v60PecClav": 0,
+              "v60PecStern": 0,
+              "v60PecAbd": 0,
+              "v60PecMinor": 0,
+              "v60Subclavius": 0,
+              "v60DeltAnt": 11,
+              "v60DeltMid": 33,
+              "v60DeltPost": 17
+            },
+            "poseNearestCounts": {
+              "v58RhomboidMajor": 0,
+              "v58RhomboidMinor": 0,
+              "v58Levator": 0,
+              "v58Serratus": 0,
+              "v58Subscap": 0,
+              "v59TrapUpper": 0,
+              "v59TrapMiddle": 58,
+              "v59TrapLower": 0,
+              "v59Lat": 0,
+              "v60PecClav": 0,
+              "v60PecStern": 0,
+              "v60PecAbd": 0,
+              "v60PecMinor": 0,
+              "v60Subclavius": 0,
+              "v60DeltAnt": 11,
+              "v60DeltMid": 33,
+              "v60DeltPost": 17
+            },
+            "nearestSourceDistanceQuantilesMm": [
+              0.10595062177360409,
+              0.4978010541399113,
+              1.3747774874612557,
+              3.062695017016779,
+              4.204013794105604
+            ],
+            "nearestPoseDistanceQuantilesMm": [
+              0.181553066772365,
+              0.46545553190244304,
+              1.3515759309552875,
+              3.171274281960365,
+              4.340695510308561
+            ],
+            "sourceWithin2PoseOver5": 0,
+            "sourceAlreadyOver5": 0
+          }
+        }
+      ]
+    }
+  ]
+}
