@@ -11,7 +11,9 @@ A=P('/tmp/upper-limb-atlas');R=json.load(open(D/'receipt.json'));assert R['compl
 fr=next(x for x in R['frames']if x['pose']['tag']=='plane90');s=.00555
 def H(b):return hashlib.sha256(b).hexdigest()
 def read(x,dt):b=(D/x['path']).read_bytes();assert H(b)==x['sha'];return np.frombuffer(b,dt).copy()
-def world(x):return np.array([-(x[0]+14)*s,1.70+(x[2]-1341)*s,(x[1]+72)*s+.08],float)
+def world(x):
+ x,y,z=map(float,x) # promote IEEE32 STL values before JS-style double arithmetic
+ return np.array([-(x+14)*s,1.70+(z-1341)*s,(y+72)*s+.08],float)
 def rawmap(path):
  b=path.read_bytes();n=int.from_bytes(b[80:84],'little');assert len(b)==84+50*n
  dt=np.dtype([('normal','<f4',(3,)),('v','<f4',(3,3)),('attr','<u2')]);tri=np.frombuffer(b,dtype=dt,offset=84,count=n)['v']
@@ -75,6 +77,7 @@ for row in fr['pose']['targetRows']:
  filename=next(q['file']for q in R['source']if q['id']==id)
  b,V,F,M,C,CF=rawmap(A/filename)
  Y=read(row['positions'],'<f4').reshape(-1,3).astype(float)/s;CR=read(row['rest'],'<f4').reshape(-1,3);faces=read(row['faces'],'<u4').reshape(-1,3);w=read(row['weights'],'<f4')
+ print('COMMON_MAP',id,json.dumps({'recreatedVertices':len(C),'actualVertices':len(CR),'recreatedFaces':len(CF),'actualFaces':len(faces),'restExact':bool(np.array_equal(C,CR)),'faceExact':bool(np.array_equal(CF,faces)),'maxRestError':float(np.max(abs(C-CR)))if C.shape==CR.shape else None}),flush=True)
  assert np.array_equal(C,CR) and np.array_equal(CF,faces),f'common mapping mismatch {id}'
  assert H(b)==next(q['sourceSHA']for q in R['source']if q['id']==id)
  q=fr['prep']['bones']['humerus'];Rh=Rotation.from_quat(q['q']);origin=fr['prep']['bones']['clavicle']if id=='v60PecClav'else {'q':[0,0,0,1],'rest':[0,0,0],'p':[0,0,0]};Ro=Rotation.from_quat(origin['q'])
