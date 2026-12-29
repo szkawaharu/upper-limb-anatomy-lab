@@ -1,0 +1,1066 @@
+{
+  "scope": "Observed successful CI log JSON and exact artifact IDs/ZIP sha. Independent binary readback is separate. Research only.",
+  "artifactRefs": {
+    "guard": {
+      "id": 18101542586,
+      "digest": "sha256:2cf0d4990778d10daac86be8c2c2214fee6b72d5881ec2bd499761eb33c8ab11",
+      "size": 928,
+      "run": 52417911559
+    },
+    "gain": {
+      "id": 18100379100,
+      "digest": "sha256:e973cd784d1960acfba25bea04c632c9e77c7155e10c8ef711c26a1a56eb1186",
+      "size": 1686,
+      "run": 52418069576
+    },
+    "bone": {
+      "id": 18101965686,
+      "digest": "sha256:4a2d09441b5f3e26e3b10a0f1f15aa2897fe62772a6987957e5919cadea094dc",
+      "size": 4426881,
+      "run": 52415029804
+    },
+    "boneIndependent": {
+      "id": 18102795215,
+      "digest": "sha256:aff0a5f1fde75b6bf953cea41cc16568f0e6742e67a065edc0e11f53c3a70877",
+      "size": 20507,
+      "run": 52418380124
+    },
+    "boneVisual": {
+      "id": 18101532239,
+      "digest": "sha256:14381767047e412e3dd0ffe91e81cf6033dbbd81a22b8d371405f46aca1468d3",
+      "size": 6990081,
+      "run": 52418438616
+    },
+    "neighbor": {
+      "id": 18101197285,
+      "digest": "sha256:c11806f439bc6b115343c978d205ba0d0c8764f0eb7b80cbba3cc372fc1c418c",
+      "size": 1007,
+      "run": 52418868943
+    }
+  },
+  "guard": {
+    "scope": "Conservative positive-det certificate for straight static numerical step only; no candidate accepted",
+    "synthetic": [
+      {
+        "name": "double-root",
+        "coeff": [
+          [
+            1,
+            -4,
+            4,
+            0
+          ]
+        ],
+        "fullSafe": false,
+        "certifiedAlpha": 0.487265625,
+        "checks": 8,
+        "endpointDet": [
+          1
+        ],
+        "acceptedEndDet": [
+          0.0006486572265625022
+        ]
+      },
+      {
+        "name": "two-crossings",
+        "coeff": [
+          [
+            1,
+            -4.5,
+            4.5,
+            0
+          ]
+        ],
+        "fullSafe": false,
+        "certifiedAlpha": 0.32484375,
+        "checks": 8,
+        "endpointDet": [
+          1
+        ],
+        "acceptedEndDet": [
+          0.01305870361328127
+        ]
+      },
+      {
+        "name": "uniform-small",
+        "coeff": [
+          [
+            1,
+            0.2,
+            -0.010000000000000002,
+            -0.0020000000000000005
+          ]
+        ],
+        "fullSafe": true,
+        "certifiedAlpha": 1,
+        "checks": 0,
+        "endpointDet": [
+          1.1880000000000002
+        ],
+        "acceptedEndDet": [
+          1.1880000000000002
+        ]
+      }
+    ],
+    "random": {
+      "count": 300,
+      "maxPolynomialError": 7.105427357601002e-15,
+      "acceptedAlpha": 0.004833984375,
+      "sampledMin": 0.000034650219302107556,
+      "checks": 14
+    },
+    "fixedPinToy": {
+      "iter": 7,
+      "finalDet": 0.0000010000046370972622,
+      "minAcceptedDet": 0.0000010000046370972622,
+      "checks": 191,
+      "termination": "no certified material step",
+      "finalEnergy": 1.0000020000102743
+    },
+    "actual": [
+      {
+        "label": "prior-positive-fields",
+        "materials": 356299,
+        "sourceMinDet": 0.9999999999708962,
+        "candidateMinDet": 0.011849372170831271,
+        "candidateNonpositive": 0,
+        "fullSegmentCertified": false,
+        "acceptedAlpha": 0.085078125,
+        "acceptedEndMin": 0.023019401376248687,
+        "sampledMin": 0.023019401376248687,
+        "maxPolynomialEndpointError": 2.4636577222736378e-9,
+        "checks": 10
+      },
+      {
+        "label": "near-contact-rejected",
+        "materials": 356299,
+        "sourceMinDet": 0.9999999999708962,
+        "candidateMinDet": -0.14160373715654292,
+        "candidateNonpositive": 1,
+        "fullSegmentCertified": false,
+        "acceptedAlpha": 0.100546875,
+        "acceptedEndMin": 0.01972478995484541,
+        "sampledMin": 0.01972478995484541,
+        "maxPolynomialEndpointError": 6.3434413277718704e-9,
+        "checks": 10
+      }
+    ],
+    "releaseReady": false
+  },
+  "gain": {
+    "profiles": [
+      {
+        "profile": "iPhone 13",
+        "edgeExact": 504,
+        "changedCap": 1008,
+        "elevation": {
+          "n": 1008,
+          "beforeMinMedianP95Max": [
+            1,
+            2,
+            6,
+            7
+          ],
+          "afterMinMedianP95Max": [
+            1,
+            2,
+            3,
+            5
+          ],
+          "improved": 171,
+          "worsened": 0,
+          "unchanged": 837,
+          "largestWorse": 0
+        },
+        "plane": {
+          "n": 1008,
+          "beforeMinMedianP95Max": [
+            0,
+            0,
+            2,
+            6
+          ],
+          "afterMinMedianP95Max": [
+            0,
+            0,
+            2,
+            5
+          ],
+          "improved": 69,
+          "worsened": 11,
+          "unchanged": 928,
+          "largestWorse": 1
+        },
+        "maxSampleAngleDifference": [
+          4,
+          2
+        ]
+      },
+      {
+        "profile": "iPad Pro 11",
+        "edgeExact": 504,
+        "changedCap": 1008,
+        "elevation": {
+          "n": 1008,
+          "beforeMinMedianP95Max": [
+            0,
+            2,
+            7,
+            8
+          ],
+          "afterMinMedianP95Max": [
+            0,
+            2,
+            3,
+            6
+          ],
+          "improved": 180,
+          "worsened": 0,
+          "unchanged": 828,
+          "largestWorse": 0
+        },
+        "plane": {
+          "n": 1008,
+          "beforeMinMedianP95Max": [
+            0,
+            0,
+            4,
+            6
+          ],
+          "afterMinMedianP95Max": [
+            0,
+            0,
+            2.6499999999999773,
+            3
+          ],
+          "improved": 76,
+          "worsened": 7,
+          "unchanged": 925,
+          "largestWorse": 1
+        },
+        "maxSampleAngleDifference": [
+          5,
+          5
+        ]
+      }
+    ],
+    "touchCount": 12,
+    "pixelExact": 12,
+    "poseExact": 12,
+    "cameraExact": 12
+  },
+  "bone": {
+    "scope": "Source three-muscle joint augmented Lagrangian plus actual signed bone obstacle support, rechecked samples; research only",
+    "final": {
+      "teresMinor": {
+        "areaBad": 28,
+        "edgeBad": 5,
+        "volumes": {
+          "boundary": {
+            "nonpositive": 0,
+            "bandOut": 7087,
+            "bandOutFrac": 0.1614925241010965,
+            "minJ": 0.0029200327354660955,
+            "maxJ": 36.21664166583428,
+            "totalVolumeRatio": 0.9816678065660916
+          },
+          "volume20": {
+            "nonpositive": 0,
+            "bandOut": 6488,
+            "bandOutFrac": 0.09636607228800886,
+            "minJ": 0.24695219367396568,
+            "maxJ": 8.684922440616232,
+            "totalVolumeRatio": 0.9816678065660915
+          }
+        }
+      },
+      "infraspinatus": {
+        "areaBad": 110,
+        "edgeBad": 34,
+        "volumes": {
+          "boundary": {
+            "nonpositive": 0,
+            "bandOut": 10448,
+            "bandOutFrac": 0.07300080813193156,
+            "minJ": 0.06309362925131276,
+            "maxJ": 34.936130287082044,
+            "totalVolumeRatio": 0.9919909934550094
+          },
+          "volume20": {
+            "nonpositive": 0,
+            "bandOut": 10135,
+            "bandOutFrac": 0.03030882368878135,
+            "minJ": 0.2638813436684085,
+            "maxJ": 5.884989384591423,
+            "totalVolumeRatio": 0.9919909934550094
+          }
+        }
+      },
+      "posteriorDeltoid": {
+        "areaBad": 145,
+        "edgeBad": 152,
+        "volumes": {
+          "boundary": {
+            "nonpositive": 2,
+            "bandOut": 14864,
+            "bandOutFrac": 0.06348514331692685,
+            "minJ": -3.0925015601579418,
+            "maxJ": 120.29036253470046,
+            "totalVolumeRatio": 0.9912717417519835
+          },
+          "volume20": {
+            "nonpositive": 0,
+            "bandOut": 14324,
+            "bandOutFrac": 0.04309954063228142,
+            "minJ": 0.15757873046730766,
+            "maxJ": 8.281885827508974,
+            "totalVolumeRatio": 0.9912717417519834
+          }
+        }
+      }
+    },
+    "groups": [
+      {
+        "group": "teresMinor/infraspinatus",
+        "restPairs": 679,
+        "DQS": 671,
+        "candidate": 662,
+        "newVersusRest": 128,
+        "newVersusDQS": 325,
+        "unresolved": 0,
+        "planes": 11998,
+        "noRestPlane": 0,
+        "pinInfeasible": 6
+      },
+      {
+        "group": "teresMinor/posteriorDeltoid",
+        "restPairs": 0,
+        "DQS": 0,
+        "candidate": 19,
+        "newVersusRest": 19,
+        "newVersusDQS": 19,
+        "unresolved": 0,
+        "planes": 7787,
+        "noRestPlane": 0,
+        "pinInfeasible": 0
+      },
+      {
+        "group": "infraspinatus/posteriorDeltoid",
+        "restPairs": 787,
+        "DQS": 693,
+        "candidate": 818,
+        "newVersusRest": 244,
+        "newVersusDQS": 486,
+        "unresolved": 0,
+        "planes": 13072,
+        "noRestPlane": 0,
+        "pinInfeasible": 0
+      }
+    ],
+    "bone": [
+      {
+        "name": "teresMinor/scapula",
+        "newDepthOver.1": 0,
+        "fullyFixedOver.1": 0,
+        "maxAdditionalMm": 0.000007503393314483263
+      },
+      {
+        "name": "teresMinor/humerus",
+        "newDepthOver.1": 0,
+        "fullyFixedOver.1": 0,
+        "maxAdditionalMm": 0.000009909756523262224
+      },
+      {
+        "name": "teresMinor/clavicle",
+        "newDepthOver.1": 0,
+        "fullyFixedOver.1": 0,
+        "maxAdditionalMm": 0
+      },
+      {
+        "name": "infraspinatus/scapula",
+        "newDepthOver.1": 0,
+        "fullyFixedOver.1": 0,
+        "maxAdditionalMm": 0.000009683597650998917
+      },
+      {
+        "name": "infraspinatus/humerus",
+        "newDepthOver.1": 0,
+        "fullyFixedOver.1": 0,
+        "maxAdditionalMm": 0.000005859301553313989
+      },
+      {
+        "name": "infraspinatus/clavicle",
+        "newDepthOver.1": 0,
+        "fullyFixedOver.1": 0,
+        "maxAdditionalMm": 0
+      },
+      {
+        "name": "posteriorDeltoid/scapula",
+        "newDepthOver.1": 0,
+        "fullyFixedOver.1": 0,
+        "maxAdditionalMm": 0.02139201809277458
+      },
+      {
+        "name": "posteriorDeltoid/humerus",
+        "newDepthOver.1": 0,
+        "fullyFixedOver.1": 0,
+        "maxAdditionalMm": 0.0010160680490961455
+      },
+      {
+        "name": "posteriorDeltoid/clavicle",
+        "newDepthOver.1": 0,
+        "fullyFixedOver.1": 0,
+        "maxAdditionalMm": 0
+      }
+    ],
+    "sourceSurfaces": {
+      "teresMinor": {
+        "sha256": "1bba2e692f016913e43456707ed1bb73c3c4511bbc6113c9eac48cb4e3829fe5",
+        "anatomicalProxyPins": 1792,
+        "surfaceOnlyNumericalPins": 0,
+        "numericalPins": 1792
+      },
+      "infraspinatus": {
+        "sha256": "9539e0bce0da00b050fb6de2e4da5da1b3808919d77390579ff8c6ba32db12c5",
+        "anatomicalProxyPins": 4315,
+        "surfaceOnlyNumericalPins": 0,
+        "numericalPins": 4315
+      },
+      "posteriorDeltoid": {
+        "sha256": "95d181eff61975bf528624b0feffec00c4e6f2c49742740ecbae32d2dbfe08d2",
+        "anatomicalProxyPins": 1067,
+        "surfaceOnlyNumericalPins": 18,
+        "numericalPins": 1070
+      }
+    },
+    "nodesSHA": "122ad0f7c80e02e129ad1ecc5c0e7790ae55dd9dfa00c7b829e34015073cdf24",
+    "releaseReady": false
+  },
+  "boneIndependent": {
+    "material": [
+      {
+        "name": "teresMinor",
+        "volume": [
+          {
+            "variant": "boundary",
+            "mode": "exact",
+            "nonpositive": 0,
+            "bandOut": 7087,
+            "badVolumeFrac": 0.1614925241010965,
+            "total": 0.9816678065660916,
+            "min": 0.002920032736618886,
+            "max": 36.21664166594986
+          },
+          {
+            "variant": "boundary",
+            "mode": "harmonic",
+            "nonpositive": 0,
+            "bandOut": 7140,
+            "badVolumeFrac": 0.16121159439845056,
+            "total": 0.9816678065660916,
+            "min": 0.002920032736618886,
+            "max": 36.21664166594986
+          },
+          {
+            "variant": "volume20",
+            "mode": "exact",
+            "nonpositive": 0,
+            "bandOut": 6488,
+            "badVolumeFrac": 0.09636607228800886,
+            "total": 0.9816678065660916,
+            "min": 0.24695219367388785,
+            "max": 8.684922440601412
+          },
+          {
+            "variant": "volume20",
+            "mode": "harmonic",
+            "nonpositive": 4,
+            "bandOut": 9380,
+            "badVolumeFrac": 0.1872075838049328,
+            "total": 0.9816678065660916,
+            "min": -0.9389940415066192,
+            "max": 8.684922440601412
+          }
+        ],
+        "bone": {
+          "scapula": {
+            "oldMax": 0.014430706423049021,
+            "newMax": 0.000007503393314483263,
+            "newOver.1": 0,
+            "newViolations": 0,
+            "worse": 0
+          },
+          "humerus": {
+            "oldMax": 0.000009909756523262224,
+            "newMax": 0.000009909756523262224,
+            "newOver.1": 0,
+            "newViolations": 0,
+            "worse": 0
+          },
+          "clavicle": {
+            "oldMax": 0,
+            "newMax": 0,
+            "newOver.1": 0,
+            "newViolations": 0,
+            "worse": 0
+          }
+        },
+        "selfVersusSource": {
+          "baseIntersections": 0,
+          "candidateIntersections": 0,
+          "newIntersections": 0,
+          "removedIntersections": 0,
+          "baseUnresolved": 0,
+          "candidateUnresolved": 0,
+          "newUnresolved": 0,
+          "baseAabb": 44193,
+          "candidateAabb": 42119,
+          "newIntersectionPairs": [],
+          "newUnresolvedPairs": []
+        },
+        "exactPins": 1792
+      },
+      {
+        "name": "infraspinatus",
+        "volume": [
+          {
+            "variant": "boundary",
+            "mode": "exact",
+            "nonpositive": 0,
+            "bandOut": 10448,
+            "badVolumeFrac": 0.07300080813193155,
+            "total": 0.9919909934550095,
+            "min": 0.06309362925132043,
+            "max": 34.93613028698852
+          },
+          {
+            "variant": "boundary",
+            "mode": "harmonic",
+            "nonpositive": 0,
+            "bandOut": 10448,
+            "badVolumeFrac": 0.07300080813193155,
+            "total": 0.9919909934550095,
+            "min": 0.06309362925132043,
+            "max": 34.93613028698852
+          },
+          {
+            "variant": "volume20",
+            "mode": "exact",
+            "nonpositive": 0,
+            "bandOut": 10135,
+            "badVolumeFrac": 0.03030882368878135,
+            "total": 0.9919909934550095,
+            "min": 0.2638813436683734,
+            "max": 5.884989384591875
+          },
+          {
+            "variant": "volume20",
+            "mode": "harmonic",
+            "nonpositive": 2,
+            "bandOut": 15513,
+            "badVolumeFrac": 0.08060171948316268,
+            "total": 0.9919909934550095,
+            "min": -0.4542745722828938,
+            "max": 6.124631442845539
+          }
+        ],
+        "bone": {
+          "scapula": {
+            "oldMax": 0.000009683597650998917,
+            "newMax": 0.000009683597650998917,
+            "newOver.1": 0,
+            "newViolations": 0,
+            "worse": 0
+          },
+          "humerus": {
+            "oldMax": 0.000005859301549091672,
+            "newMax": 0.000005859301549091672,
+            "newOver.1": 0,
+            "newViolations": 0,
+            "worse": 0
+          },
+          "clavicle": {
+            "oldMax": 0,
+            "newMax": 0,
+            "newOver.1": 0,
+            "newViolations": 0,
+            "worse": 0
+          }
+        },
+        "selfVersusSource": {
+          "baseIntersections": 0,
+          "candidateIntersections": 0,
+          "newIntersections": 0,
+          "removedIntersections": 0,
+          "baseUnresolved": 0,
+          "candidateUnresolved": 0,
+          "newUnresolved": 0,
+          "baseAabb": 80188,
+          "candidateAabb": 76835,
+          "newIntersectionPairs": [],
+          "newUnresolvedPairs": []
+        },
+        "exactPins": 4315
+      },
+      {
+        "name": "posteriorDeltoid",
+        "volume": [
+          {
+            "variant": "boundary",
+            "mode": "exact",
+            "nonpositive": 2,
+            "bandOut": 14864,
+            "badVolumeFrac": 0.06348514331692685,
+            "total": 0.9912717417519835,
+            "min": -3.092501560017344,
+            "max": 120.29036253777785
+          },
+          {
+            "variant": "boundary",
+            "mode": "harmonic",
+            "nonpositive": 2,
+            "bandOut": 14864,
+            "badVolumeFrac": 0.06348514331692685,
+            "total": 0.9912717417519835,
+            "min": -3.092501560017344,
+            "max": 120.29036253777785
+          },
+          {
+            "variant": "volume20",
+            "mode": "exact",
+            "nonpositive": 0,
+            "bandOut": 14324,
+            "badVolumeFrac": 0.04309954063228142,
+            "total": 0.9912717417519835,
+            "min": 0.15757873046726537,
+            "max": 8.281885827507672
+          },
+          {
+            "variant": "volume20",
+            "mode": "harmonic",
+            "nonpositive": 14,
+            "bandOut": 21957,
+            "badVolumeFrac": 0.08679742204231325,
+            "total": 0.9912717417519834,
+            "min": -1.8809004083128813,
+            "max": 8.281885827507672
+          }
+        ],
+        "bone": {
+          "scapula": {
+            "oldMax": 0.3477887315809443,
+            "newMax": 0.021392018092777573,
+            "newOver.1": 0,
+            "newViolations": 0,
+            "worse": 0
+          },
+          "humerus": {
+            "oldMax": 0.000004638763916415753,
+            "newMax": 0.0010160680490961455,
+            "newOver.1": 0,
+            "newViolations": 0,
+            "worse": 0
+          },
+          "clavicle": {
+            "oldMax": 0,
+            "newMax": 0,
+            "newOver.1": 0,
+            "newViolations": 0,
+            "worse": 0
+          }
+        },
+        "selfVersusSource": {
+          "baseIntersections": 1,
+          "candidateIntersections": 6,
+          "newIntersections": 5,
+          "removedIntersections": 0,
+          "baseUnresolved": 1,
+          "candidateUnresolved": 1,
+          "newUnresolved": 0,
+          "baseAabb": 131527,
+          "candidateAabb": 153570,
+          "newIntersectionPairs": [
+            [
+              23646,
+              23649
+            ],
+            [
+              23646,
+              24467
+            ],
+            [
+              23647,
+              24467
+            ],
+            [
+              23649,
+              23650
+            ],
+            [
+              23650,
+              24467
+            ]
+          ],
+          "newUnresolvedPairs": []
+        },
+        "exactPins": 1067
+      }
+    ],
+    "final": {
+      "muscles": {
+        "teresMinor": {
+          "actualNew": 68,
+          "sourcePeerNew": 395
+        },
+        "infraspinatus": {
+          "actualNew": 65,
+          "sourcePeerNew": 74
+        },
+        "posteriorDeltoid": {
+          "actualNew": 508,
+          "sourcePeerNew": 0
+        }
+      },
+      "mutual": {
+        "teresMinor/infraspinatus": {
+          "versusSource": {
+            "baseIntersections": 679,
+            "candidateIntersections": 662,
+            "newIntersections": 128,
+            "removedIntersections": 145,
+            "baseUnresolved": 0,
+            "candidateUnresolved": 0,
+            "newUnresolved": 0,
+            "baseAabb": 33746,
+            "candidateAabb": 34128
+          },
+          "versusDQS": {
+            "baseIntersections": 671,
+            "candidateIntersections": 662,
+            "newIntersections": 325,
+            "removedIntersections": 334,
+            "baseUnresolved": 0,
+            "candidateUnresolved": 0,
+            "newUnresolved": 0,
+            "baseAabb": 33569,
+            "candidateAabb": 34128
+          }
+        },
+        "teresMinor/posteriorDeltoid": {
+          "versusSource": {
+            "baseIntersections": 0,
+            "candidateIntersections": 19,
+            "newIntersections": 19,
+            "removedIntersections": 0,
+            "baseUnresolved": 0,
+            "candidateUnresolved": 0,
+            "newUnresolved": 0,
+            "baseAabb": 2953,
+            "candidateAabb": 26690
+          },
+          "versusDQS": {
+            "baseIntersections": 0,
+            "candidateIntersections": 19,
+            "newIntersections": 19,
+            "removedIntersections": 0,
+            "baseUnresolved": 0,
+            "candidateUnresolved": 0,
+            "newUnresolved": 0,
+            "baseAabb": 1295,
+            "candidateAabb": 26690
+          }
+        },
+        "infraspinatus/posteriorDeltoid": {
+          "versusSource": {
+            "baseIntersections": 787,
+            "candidateIntersections": 818,
+            "newIntersections": 244,
+            "removedIntersections": 213,
+            "baseUnresolved": 0,
+            "candidateUnresolved": 0,
+            "newUnresolved": 0,
+            "baseAabb": 15900,
+            "candidateAabb": 43262
+          },
+          "versusDQS": {
+            "baseIntersections": 693,
+            "candidateIntersections": 818,
+            "newIntersections": 486,
+            "removedIntersections": 361,
+            "baseUnresolved": 0,
+            "candidateUnresolved": 0,
+            "newUnresolved": 0,
+            "baseAabb": 15710,
+            "candidateAabb": 43262
+          }
+        }
+      }
+    }
+  },
+  "neighbor": [
+    {
+      "muscle": "posteriorDeltoid",
+      "neighbor": "v60DeltMid",
+      "DQS": 726,
+      "candidate": 285,
+      "newVersusDQS": 284,
+      "newUnresolved": 0,
+      "wholeTargetPins": 1067,
+      "neighborFixed": 220,
+      "neighborOriginProxy": 220,
+      "neighborInsertionProxy": 0,
+      "sourceRestPairs": 852,
+      "sourceRestUnresolved": 0,
+      "newVersusSourceRest": 281,
+      "candidateVersusRestMasks": {
+        "pairs": 281,
+        "targetByFixedVertices": [
+          281,
+          0,
+          0,
+          0
+        ],
+        "targetFullyFixedFaces": 0,
+        "neighborByFixedVertices": [
+          281,
+          0,
+          0,
+          0
+        ],
+        "fullyFixedBoth": 0,
+        "targetAllFixedNeighborFree": 0,
+        "neighborAllFixedTargetFree": 0,
+        "bothAllFree": 281
+      },
+      "newVersusDqsMasks": {
+        "pairs": 284,
+        "targetByFixedVertices": [
+          284,
+          0,
+          0,
+          0
+        ],
+        "targetFullyFixedFaces": 0,
+        "neighborByFixedVertices": [
+          284,
+          0,
+          0,
+          0
+        ],
+        "fullyFixedBoth": 0,
+        "targetAllFixedNeighborFree": 0,
+        "neighborAllFixedTargetFree": 0,
+        "bothAllFree": 284
+      },
+      "restMasks": {
+        "pairs": 852,
+        "targetByFixedVertices": [
+          852,
+          0,
+          0,
+          0
+        ],
+        "targetFullyFixedFaces": 0,
+        "neighborByFixedVertices": [
+          852,
+          0,
+          0,
+          0
+        ],
+        "fullyFixedBoth": 0,
+        "targetAllFixedNeighborFree": 0,
+        "neighborAllFixedTargetFree": 0,
+        "bothAllFree": 852
+      }
+    },
+    {
+      "muscle": "posteriorDeltoid",
+      "neighbor": "v59TrapLower",
+      "DQS": 588,
+      "candidate": 644,
+      "newVersusDQS": 213,
+      "newUnresolved": 0,
+      "wholeTargetPins": 1067,
+      "neighborFixed": 1042,
+      "neighborOriginProxy": 1042,
+      "neighborInsertionProxy": 0,
+      "sourceRestPairs": 593,
+      "sourceRestUnresolved": 0,
+      "newVersusSourceRest": 208,
+      "candidateVersusRestMasks": {
+        "pairs": 208,
+        "targetByFixedVertices": [
+          187,
+          18,
+          3,
+          0
+        ],
+        "targetFullyFixedFaces": 0,
+        "neighborByFixedVertices": [
+          208,
+          0,
+          0,
+          0
+        ],
+        "fullyFixedBoth": 0,
+        "targetAllFixedNeighborFree": 0,
+        "neighborAllFixedTargetFree": 0,
+        "bothAllFree": 187
+      },
+      "newVersusDqsMasks": {
+        "pairs": 213,
+        "targetByFixedVertices": [
+          190,
+          21,
+          2,
+          0
+        ],
+        "targetFullyFixedFaces": 0,
+        "neighborByFixedVertices": [
+          213,
+          0,
+          0,
+          0
+        ],
+        "fullyFixedBoth": 0,
+        "targetAllFixedNeighborFree": 0,
+        "neighborAllFixedTargetFree": 0,
+        "bothAllFree": 190
+      },
+      "restMasks": {
+        "pairs": 593,
+        "targetByFixedVertices": [
+          275,
+          54,
+          54,
+          210
+        ],
+        "targetFullyFixedFaces": 100,
+        "neighborByFixedVertices": [
+          593,
+          0,
+          0,
+          0
+        ],
+        "fullyFixedBoth": 0,
+        "targetAllFixedNeighborFree": 210,
+        "neighborAllFixedTargetFree": 0,
+        "bothAllFree": 275
+      }
+    },
+    {
+      "muscle": "posteriorDeltoid",
+      "neighbor": "v59TrapMiddle",
+      "DQS": 88,
+      "candidate": 82,
+      "newVersusDQS": 11,
+      "newUnresolved": 0,
+      "wholeTargetPins": 1067,
+      "neighborFixed": 163,
+      "neighborOriginProxy": 0,
+      "neighborInsertionProxy": 163,
+      "sourceRestPairs": 88,
+      "sourceRestUnresolved": 0,
+      "newVersusSourceRest": 10,
+      "candidateVersusRestMasks": {
+        "pairs": 10,
+        "targetByFixedVertices": [
+          10,
+          0,
+          0,
+          0
+        ],
+        "targetFullyFixedFaces": 0,
+        "neighborByFixedVertices": [
+          10,
+          0,
+          0,
+          0
+        ],
+        "fullyFixedBoth": 0,
+        "targetAllFixedNeighborFree": 0,
+        "neighborAllFixedTargetFree": 0,
+        "bothAllFree": 10
+      },
+      "newVersusDqsMasks": {
+        "pairs": 11,
+        "targetByFixedVertices": [
+          11,
+          0,
+          0,
+          0
+        ],
+        "targetFullyFixedFaces": 0,
+        "neighborByFixedVertices": [
+          11,
+          0,
+          0,
+          0
+        ],
+        "fullyFixedBoth": 0,
+        "targetAllFixedNeighborFree": 0,
+        "neighborAllFixedTargetFree": 0,
+        "bothAllFree": 11
+      },
+      "restMasks": {
+        "pairs": 88,
+        "targetByFixedVertices": [
+          31,
+          18,
+          10,
+          29
+        ],
+        "targetFullyFixedFaces": 10,
+        "neighborByFixedVertices": [
+          88,
+          0,
+          0,
+          0
+        ],
+        "fullyFixedBoth": 0,
+        "targetAllFixedNeighborFree": 29,
+        "neighborAllFixedTargetFree": 0,
+        "bothAllFree": 31
+      }
+    },
+    {
+      "muscle": "teresMinor",
+      "neighbor": "tendonT2",
+      "DQS": 115,
+      "candidate": 126,
+      "newVersusDQS": 68,
+      "newUnresolved": 0,
+      "wholeTargetPins": 1792,
+      "newVersusDqsMasks": {
+        "pairs": 68,
+        "targetByFixedVertices": [
+          62,
+          4,
+          2,
+          0
+        ],
+        "targetFullyFixedFaces": 0
+      }
+    },
+    {
+      "muscle": "infraspinatus",
+      "neighbor": "tendonSupraspinatus",
+      "DQS": 175,
+      "candidate": 178,
+      "newVersusDQS": 60,
+      "newUnresolved": 0,
+      "wholeTargetPins": 4315,
+      "newVersusDqsMasks": {
+        "pairs": 60,
+        "targetByFixedVertices": [
+          60,
+          0,
+          0,
+          0
+        ],
+        "targetFullyFixedFaces": 0
+      }
+    }
+  ],
+  "releaseReady": false
+}
