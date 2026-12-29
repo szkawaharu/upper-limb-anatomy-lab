@@ -1,0 +1,33 @@
+name: v077 independent boundary subdivision and carved principal material audit
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/pec_union_overlay1400.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact diagnostic material
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/18115918247/zip > /tmp/cell1400.zip
+          echo "c8c5f1e6c168ed550d2f1cd5579962714abe5e2683e08aac9bc7335b199095d5  /tmp/cell1400.zip" | sha256sum -c -
+          mkdir /tmp/cell1400
+          unzip -q /tmp/cell1400.zip -d /tmp/cell1400
+      - run: pip install numpy shapely
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python research/pec_union_overlay1400.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-pec-union-overlay1400
+          path: test-results/v077-pec-union-overlay1400/
+          if-no-files-found: warn
