@@ -50,13 +50,14 @@ def cyl(x):
 # globally bounded unwrapped angle. No nearest-distance extrapolation or new pins.
 # For any point, theta coordinate in [-pi,pi], so |pitch*theta| <= |pitch|pi.
 z0=cyl(P0.reshape(-1,3))[2];z1=cyl(P1.reshape(-1,3))[2]
-margin=abs(pitch)*np.pi
-low=float(z0.max()+margin);high=float(z1.min()-margin);direction=1
+# Pure axial weight removes the branch cut. With the actual small screw pitch,
+# axial blend has exact det=1+direction*pitch*theta*t*w'(s).
+# Conservatively bound this tiny volume change, not claim exact incompressibility.
+low=float(z0.max());high=float(z1.min());direction=1
 if high<=low:
- low=float(-z0.min()+margin);high=float(-z1.max()-margin);direction=-1
+ low=float(-z0.min());high=float(-z1.max());direction=-1
 assert high>low,(low,high)
-def invariant(x):
- r,a,z=cyl(x);return direction*(z-pitch*a)
+def invariant(x):return direction*((x-center)@axis)
 def smooth(x):
  x=np.clip(x,0,1);return x*x*(3-2*x)
 def weight(x):return smooth((invariant(x)-low)/(high-low))
@@ -70,17 +71,10 @@ assert np.max(norm(mapped(one,1)-rigid(one,1)))<1e-8 and np.max(norm(mapped(zero
 def folder(n):return next(x.parent for x in P('/tmp/'+n).rglob('receipt.json'))
 D=folder('interior1500');rr=json.load(open(D/'receipt.json'));p=D/'interior-quality-candidate.npz';assert H(p.read_bytes())==rr['candidateSha'];q=np.load(p);W=q['nodesMm'];E=q['elements'];src=q['sourceVertexIndices'];F=q['originalFaces'];pins=q['originalPinIndices']
 U=folder('union1500')/'raw-principal-union.npz';assert H(U.read_bytes())=='632c07d01df32c4ffc6da19b40ba6d94194d1ee7b06ef6f8508eec0abb6a35a0';ur=np.load(U);UV,mp=np.unique(ur['positionsMm'],axis=0,return_inverse=True);UF=mp[ur['faces']];reg=ur['region'];par=ur['originalFace']
-allX=np.vstack([*[z['V']for z in sets],W,UV]);rad,ang,z=cyl(allX);w=weight(allX)
-# Since every active point follows the same angular chart, validate no point
-# can cross its cut during the entire analytic trajectory.
-chartMin=float(ang.min());chartMax=float((ang+theta*w).max());chartMargin=float(min(chartMin+np.pi,np.pi-chartMax));assert chartMargin>0
-# All original source surface triangle angular spans are strictly < pi.
-angularSpans=[]
-for d in sets:
- a=cyl(d['V'])[1];angularSpans.append(float(np.ptp(a[d['F']],axis=1).max()))
-# Whole actual source support lies in single angular sector < pi, and its
-# transformed points stay away from the cut (for samples; chart checks below).
-print('SCREW_MAP_CONSTRAINT',json.dumps({'direction':direction,'originConservativeHigh':low,'insertionConservativeLow':high,'gapMm':high-low,'pitchMmPerRad':pitch,'minRadiusMm':float(rad.min()),'angleMinRad':chartMin,'movingAngleMaxRad':chartMax,'chartMarginRad':chartMargin,'maxSourceFaceAngularSpanRad':max(angularSpans),'originMaxWeight':float(weight(zero).max()),'insertionMinWeight':float(weight(one).min())}),flush=True)
+allX=np.vstack([*[z['V']for z in sets],W,UV]);w=weight(allX)
+Jdev=abs(pitch*theta)*1.5/(high-low)
+assert 1-Jdev>=.5 and 1+Jdev<=2
+print('SCREW_MAP_CONSTRAINT',json.dumps({'direction':direction,'originConservativeHigh':low,'insertionConservativeLow':high,'gapMm':high-low,'pitchMmPerRad':pitch,'analyticDetLower':1-Jdev,'analyticDetUpper':1+Jdev,'originMaxWeight':float(weight(zero).max()),'insertionMinWeight':float(weight(one).min())}),flush=True)
 def tensor(X):
  Q=X[E];return np.stack([Q[:,k]-Q[:,0]for k in [1,2,3]],axis=2)
 d0=np.linalg.det(tensor(W));wt=abs(d0)/6;assert (wt>1e-12).all()
@@ -106,9 +100,9 @@ for i,k in enumerate(names):
  d=raw[k];Y=mapped(d['V'],1);Y[d['p0']]=d['V'][d['p0']];Y[d['p1']]=rigid(d['V'][d['p1']],1)
  if i==1:major=np.arange(len(d['V']))
  else:major=np.load(next(P('/tmp/'+('stern'if i==0 else'clav')+'1500').rglob('quality-exact-tets.npz')))['rawMajorIndices']
- mask=np.ones(len(Y),bool);mask[major]=False;mids=np.flatnonzero(mask);mf=d['F'][mask[d['F']].all(1)];rem=np.full(len(Y),-1,int);rem[mids]=np.arange(len(mids));ff=UF[reg==i];ids=np.unique(ff);rmap=np.full(len(UV),-1,int);rmap[ids]=np.arange(len(ids));v=np.vstack([S[ids],Y[mids]]);f=np.vstack([rmap[ff],rem[mf]+len(ids)])
- for tag,Ps,Fs in [('screwRaw',Y,d['F']),('screwUnion',v,f)]:
+ mask=np.ones(len(Y),bool);mask[major]=False;mids=np.flatnonzero(mask);mf=d['F'][mask[d['F']].all(1)];rem=np.full(len(Y),-1,int);rem[mids]=np.arange(len(mids));ff=UF[reg==i];ids=np.unique(ff);rmap=np.full(len(UV),-1,int);rmap[ids]=np.arange(len(ids));pv=np.vstack([S[ids],Y[mids]]);pf=np.vstack([rmap[ff],rem[mf]+len(ids)])
+ for tag,Ps,Fs in [('screwRaw',Y,d['F']),('screwUnion',pv,pf)]:
   p=O/(tag+'-'+k+'.npz');np.savez_compressed(p,positionsMm=Ps,faces=Fs);files.append({'variant':tag,'id':k,'name':p.name,'sha256':H(p.read_bytes()),'vertices':len(Ps),'faces':len(Fs),'minorIncluded':len(mf)if tag.endswith('Union')else None})
 # The clavicular screw is deliberately not applied in this baseline. Bone
 # contact and visual appearance must be separately checked before any reuse.
-(O/'receipt.json').write_text(json.dumps({'scope':'Single analytic screw field, source support preserved; clavicular soft guidance omitted. Material and appearance not accepted.','constraints':{'gapMm':high-low,'chartMarginRad':chartMargin},'material':rows,'continuum':val,'files':files,'releaseReady':False},indent=2))
+(O/'receipt.json').write_text(json.dumps({'scope':'Single chart-free axial screw field with bounded determinant, source support preserved; clavicular soft guidance omitted. Material and appearance not accepted.','constraints':{'gapMm':high-low,'analyticDetLower':1-Jdev,'analyticDetUpper':1+Jdev},'material':rows,'continuum':val,'files':files,'releaseReady':False},indent=2))
