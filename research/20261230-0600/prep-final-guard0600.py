@@ -10,9 +10,9 @@ C=a['classes'];R=B.copy();R[:,b['index']]=b['position'];I=z['baseIndices'];ids=z
 rows=[];baseDir=p.parent;bm=json.load(open(baseDir/'trap-manifest.json'));old={r['angle']:r for r in bm['rows']}
 for e in [87,87.5,88,88.5,89,89.5,89.96875,90]:
  i=np.searchsorted(A,e);assert A[i]==e
- rb=B[i].tobytes();fb=f'trap-{e:g}.f32';(baseDir/fb).write_bytes(rb)
+ rb=B[i].tobytes();fb=f'trap-{e:.8g}.f32';(baseDir/fb).write_bytes(rb)
  if e in old:assert old[e]['sha']==H(rb)
  else:old[e]={'angle':e,'sha':H(rb),'bytes':len(rb)}
- raw=Z[i].tobytes();f=f'corrected-{e:g}.f32';(O/f).write_bytes(raw);rows.append({'angle':e,'file':f,'sha':H(raw),'baseSHA':H(rb),'relativeSHA':H(R[i].tobytes())})
+ raw=Z[i].tobytes();f=f'corrected-{e:.8g}.f32';(O/f).write_bytes(raw);rows.append({'angle':e,'file':f,'sha':H(raw),'baseSHA':H(rb),'relativeSHA':H(R[i].tobytes())})
 bm['rows']=sorted(old.values(),key=lambda r:r['angle']);(baseDir/'trap-manifest.json').write_text(json.dumps(bm,indent=2));(O/'corrected-manifest.json').write_text(json.dumps({'scope':'exact final guard discrete research only; 87 join unresolved','sourceSHA':str(z['sourceSHA']),'candidateSHA':str(z['candidateSHA']),'rows':rows},indent=2))
 print('exact guard frames',len(rows),'90 exact relative',rows[-1]['sha']==rows[-1]['relativeSHA'])
