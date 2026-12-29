@@ -1,0 +1,32 @@
+name: v077 trap levator coherent smooth vector relief diagnostic
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/trap_levator_coherent1500.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact actual native depth diagnostic
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/18118529774/zip > /tmp/depth1500.zip
+          echo '549ea054e1da16395dbe03f1208b13d57c45caba3ae4902300bd7dbe358d7f2c  /tmp/depth1500.zip' | sha256sum -c -
+          mkdir /tmp/depth1500
+          unzip -q /tmp/depth1500.zip -d /tmp/depth1500
+      - run: pip install numpy scipy vtk
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python research/trap_levator_coherent1500.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-levator-coherent1500
+          path: test-results/v077-trap-levator-coherent1500/
