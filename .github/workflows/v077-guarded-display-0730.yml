@@ -1,0 +1,49 @@
+name: v077 87 degree guarded triple actual visual audit (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/20261230-0730/guarded-display0730.mjs'
+      - 'research/20261230-0730/prep-guarded-triple0730.py'
+      - '.github/workflows/v077-guarded-display-0730.yml'
+permissions:
+  contents: read
+jobs:
+  display:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy zstandard
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: python research/native-field-prep-repo0200.py /tmp/native-lat-field0200
+      - run: mkdir -p ../results && python research/20261230-0630/lat-lower-native0630.py
+      - run: python research/20261230-0500/decode_native_high0500.py /tmp/dual-trap0500 --all
+      - run: python research/20261230-0500/decode_ramp_candidate0500.py /tmp/dual-trap0500/native-trap-p90-87-90-exact.npz /tmp/ramp-lattice0500.npz
+      - name: Restore exact guarded research pair
+        run: |
+          cat research/20261230-0700/diagnostic-recovery0700.zip.part* > /tmp/diagnostic-recovery0700.zip
+          echo '831b8a78f9d54847e5eb2819e67cff1ab205d9faee4215fdd42396822f74ac77  /tmp/diagnostic-recovery0700.zip' | sha256sum -c -
+          mkdir -p /tmp/baseline0700 /tmp/guarded0730
+          unzip -q /tmp/diagnostic-recovery0700.zip serratus-native-repaired-870700.npz -d /tmp/baseline0700
+          cat research/20261230-0730/recovery0730.zip.part* > /tmp/recovery0730.zip
+          echo 'f0737deb7c92b85fafd939f432ec8b1fdc0ce69d60113bc164a03549d747a249  /tmp/recovery0730.zip' | sha256sum -c -
+          unzip -q /tmp/recovery0730.zip combined-guarded0730.npz -d /tmp/guarded0730
+          echo '3d2ce41c307e8c159aeb596fa4d8237f228de033fcea773c0bcf6e8531774e08  /tmp/guarded0730/combined-guarded0730.npz' | sha256sum -c -
+          QA_CAND_DIR=/tmp/guarded0730 QA_BASE_DIR=/tmp/baseline0700 python research/20261230-0730/prep-direct-display0730.py combined-guarded0730.npz
+      - run: python research/20261230-0730/prep-guarded-triple0730.py
+      - run: QA_SCRIPTS=research/20261230-0730 ATLAS_CACHE=/tmp/atlas0530 node research/20261230-0730/guarded-display0730.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guarded-triple-display-0730
+          path: test-results/v077-guarded-triple-display-0730/
+          retention-days: 7
