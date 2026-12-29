@@ -160,4 +160,4 @@ for alpha,n in [(.02,32),(1.,64)]:
   active=remain
   if len(active)>6000:break
  row={'parameter':alpha,'sampledParents':len(idx),'fullNumericalQuadraticBandBoundParents':int((passed>1-1e-10).sum()),'meanCertifiedParentFraction':float(passed.mean()),'minimumCertifiedParentFraction':float(passed.min()),'levels':counts,'remainingParents':sorted({int(idx[i])for i,_ in active})}
- out.append(row);print('ADAPTIVE_CURVED_FINAL',json.dumps(row),flush=True);(O/'receipt.json').write_text(json.dumps({'scope':'Adaptive quadratic approximation of known space field, per-cell numerical bounds; not rigorous continuum or product approval','rows':out,'releaseReady':False},indent=2))
+ rows.append(row);print('ADAPTIVE_CURVED_FINAL',json.dumps(row),flush=True);(O/'receipt.json').write_text(json.dumps({'scope':'Adaptive quadratic approximation of known space field, per-cell numerical bounds; not rigorous continuum or product approval','rows':rows,'releaseReady':False},indent=2))
