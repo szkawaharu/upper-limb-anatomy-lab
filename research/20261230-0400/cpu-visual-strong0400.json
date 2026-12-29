@@ -1,0 +1,84 @@
+{
+  "scope": "CPU orthographic diagnostic of the exact visible shoulder ROI in original\nWebGL1 four90 captures. Reproduce app's camera projection and rank source\ntriangles with depth; compare actual pixels. Only modeled 17 right muscles\nand 3 right bones, not a replacement for original renderer or anatomy.",
+  "rows": [
+    {
+      "mode": "stock",
+      "visibleBonePixels": 566,
+      "boneByID": {
+        "scapula": 396,
+        "humerus": 0,
+        "clavicle": 170
+      },
+      "stillExposedAll906": 0,
+      "stillExposedSource52": 0,
+      "stillExposedSource73": 0,
+      "nowTrapSource52": 52
+    },
+    {
+      "mode": "prior-four",
+      "visibleBonePixels": 1458,
+      "boneByID": {
+        "scapula": 403,
+        "humerus": 99,
+        "clavicle": 956
+      },
+      "stillExposedAll906": 906,
+      "stillExposedSource52": 52,
+      "stillExposedSource73": 73,
+      "nowTrapSource52": 0
+    },
+    {
+      "mode": "trap-edge-guarded-0.75-0400.npz",
+      "visibleBonePixels": 1458,
+      "boneByID": {
+        "scapula": 403,
+        "humerus": 99,
+        "clavicle": 956
+      },
+      "stillExposedAll906": 906,
+      "stillExposedSource52": 52,
+      "stillExposedSource73": 73,
+      "nowTrapSource52": 0
+    },
+    {
+      "mode": "divfree-repaired-0.15-0400.npz",
+      "visibleBonePixels": 1450,
+      "boneByID": {
+        "scapula": 403,
+        "humerus": 99,
+        "clavicle": 948
+      },
+      "stillExposedAll906": 896,
+      "stillExposedSource52": 44,
+      "stillExposedSource73": 65,
+      "nowTrapSource52": 8
+    },
+    {
+      "mode": "divfree075-repaired-0.15-0400.npz",
+      "visibleBonePixels": 1441,
+      "boneByID": {
+        "scapula": 403,
+        "humerus": 99,
+        "clavicle": 939
+      },
+      "stillExposedAll906": 887,
+      "stillExposedSource52": 36,
+      "stillExposedSource73": 57,
+      "nowTrapSource52": 16
+    },
+    {
+      "mode": "divfree100-repaired-0.35-0400.npz",
+      "visibleBonePixels": 1429,
+      "boneByID": {
+        "scapula": 403,
+        "humerus": 99,
+        "clavicle": 927
+      },
+      "stillExposedAll906": 874,
+      "stillExposedSource52": 23,
+      "stillExposedSource73": 44,
+      "nowTrapSource52": 29
+    }
+  ],
+  "releaseReady": false
+}

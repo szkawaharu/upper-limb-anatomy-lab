@@ -1,0 +1,139 @@
+{
+  "scope": "Four exact simultaneous p90 endpoint triangles, rest-relative static diagnostic.\nConservative complete sphere/AABB broad phase; vectorized SAT and VTK witness.\nNo local material, full body, continuous, or medical/release certification.",
+  "flow075Before": {
+    "edgeBad": 0,
+    "areaBad": 32,
+    "edgeRange": [
+      0.5014896183763332,
+      1.9985549100582958
+    ],
+    "areaRange": [
+      0.47268503044866456,
+      7.221312211021358
+    ],
+    "volumeRatio": 1.0468329408203532
+  },
+  "flow100Before": {
+    "edgeBad": 0,
+    "areaBad": 49,
+    "edgeRange": [
+      0.5014896183763332,
+      1.9985549100582958
+    ],
+    "areaRange": [
+      0.4136261397649452,
+      9.976720085653824
+    ],
+    "volumeRatio": 1.0468304091084013
+  },
+  "trials": [
+    {
+      "label": "divfree075",
+      "before": {
+        "edgeBad": 0,
+        "areaBad": 32,
+        "edgeRange": [
+          0.5014896183763332,
+          1.9985549100582958
+        ],
+        "areaRange": [
+          0.47268503044866456,
+          7.221312211021358
+        ],
+        "volumeRatio": 1.0468329408203532
+      },
+      "active": 550,
+      "trials": [
+        {
+          "limitMm": 0.15,
+          "metrics": {
+            "edgeBad": 0,
+            "areaBad": 0,
+            "edgeRange": [
+              0.5014896183763332,
+              1.9985549100582958
+            ],
+            "areaRange": [
+              0.5007529352763084,
+              1.9988893825143983
+            ],
+            "volumeRatio": 1.046826063214428
+          },
+          "maxLocalRepairMm": 0.2217663851675245,
+          "maxTotalTargetMoveMm": 2.0111566353759103,
+          "changedTotal": 4266,
+          "targetMedianMm": 1.0148532840574707,
+          "nfev": 160,
+          "file": "divfree075-repaired-0.15-0400.npz",
+          "deltaSHA": "7e393b195ffbbe41d6c5fccfc23e6dfb6ba8c74428c30d60606dbbb0739c8564"
+        }
+      ]
+    },
+    {
+      "label": "divfree100",
+      "before": {
+        "edgeBad": 0,
+        "areaBad": 49,
+        "edgeRange": [
+          0.5014896183763332,
+          1.9985549100582958
+        ],
+        "areaRange": [
+          0.4136261397649452,
+          9.976720085653824
+        ],
+        "volumeRatio": 1.0468304091084013
+      },
+      "active": 707,
+      "trials": [
+        {
+          "limitMm": 0.15,
+          "metrics": {
+            "edgeBad": 0,
+            "areaBad": 4,
+            "edgeRange": [
+              0.5014896183763332,
+              1.9985549100582958
+            ],
+            "areaRange": [
+              0.5007529352763084,
+              2.9279948107656804
+            ],
+            "volumeRatio": 1.0468220600869143
+          },
+          "maxLocalRepairMm": 0.2598132205800198,
+          "maxTotalTargetMoveMm": 2.633888971085971,
+          "changedTotal": 4266,
+          "targetMedianMm": 0.8368377347968972,
+          "nfev": 160,
+          "file": "divfree100-repaired-0.15-0400.npz",
+          "deltaSHA": "bc16868226946ce6d0cbab82aa5c7f728851b7f4f6aa63b7380e3b3b65127c93"
+        },
+        {
+          "limitMm": 0.35,
+          "metrics": {
+            "edgeBad": 0,
+            "areaBad": 0,
+            "edgeRange": [
+              0.5014896183763332,
+              1.9985549100582958
+            ],
+            "areaRange": [
+              0.5007529352763084,
+              1.9988893825143983
+            ],
+            "volumeRatio": 1.046821900621118
+          },
+          "maxLocalRepairMm": 0.3321025384910059,
+          "maxTotalTargetMoveMm": 2.633888971085971,
+          "changedTotal": 4266,
+          "targetMedianMm": 0.8368377347968972,
+          "nfev": 160,
+          "file": "divfree100-repaired-0.35-0400.npz",
+          "deltaSHA": "e49965f978839656e9257b06c7a73b361331defe8702303e0849c25040c7611d"
+        }
+      ]
+    }
+  ],
+  "releaseReady": false
+}
