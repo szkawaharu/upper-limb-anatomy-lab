@@ -21,12 +21,17 @@ function apply(snapshot){
 }
 function replay(packet){
  const t0=performance.now();if(canvas.width!==packet.width||canvas.height!==packet.height){canvas.width=packet.width;canvas.height=packet.height}
- for(const row of packet.commands){const [name,...args]=row;
+ for(let ix=0;ix<packet.commands.length;ix++){const row=packet.commands[ix], [name,...args]=row;try{
+  if(name==='createShader'){const o=gl.createShader(args[1]);objects.set(args[0],o);shaderIds.add(args[0]);continue}
+  if(name==='createProgram'){const o=gl.createProgram();objects.set(args[0],o);programIds.add(args[0]);continue}
+  if(name==='getUniformLocation'){const v=gl.getUniformLocation(obj(args[0]),args[1]);if(v===null)throw Error('new inactive uniform '+args[1]);objects.set(args[2],v);continue}
+  if(name==='getAttribLocation'){const v=gl.getAttribLocation(obj(args[0]),args[1]);const m=attribs.get(args[0])||new Map();m.set(args[2],v);attribs.set(args[0],m);continue}
   if(name==='createBuffer'){if(objects.has(args[0]))throw Error('duplicate worker create '+args[0]);objects.set(args[0],gl.createBuffer());continue}
   if(name==='deleteBuffer'){if(objects.has(args[0])){gl.deleteBuffer(obj(args[0]));objects.delete(args[0])}continue}
   if(name==='useProgram'){setProgram(args[0]?.id??0);continue}
   if(name==='enableVertexAttribArray'||name==='disableVertexAttribArray'||name==='vertexAttribPointer'){const loc=attribs.get(currentProgram)?.get(args[0])??args[0];gl[name](loc,...args.slice(1));continue}
   gl[name](...args.map(decode))
+ }catch(err){throw Error('command '+ix+' '+name+' args '+JSON.stringify(args.map(a=>a&&a.id!==undefined?{id:a.id}:ArrayBuffer.isView(a)?{type:a.constructor.name,size:a.byteLength}:a)).slice(0,400)+' '+String(err))}
  }
  const submitMs=performance.now()-t0;gl.finish();const finishMs=performance.now()-t0;const raw=new Uint8Array(packet.width*packet.height*4);gl.readPixels(0,0,packet.width,packet.height,gl.RGBA,gl.UNSIGNED_BYTE,raw);let readMs=performance.now()-t0;const err=gl.getError();if(err)throw Error('worker render GL error '+err);
  const bm=canvas.transferToImageBitmap();return {width:packet.width,height:packet.height,raw,bitmap:bm,submitMs,finishMs,readMs,bitmapMs:performance.now()-t0,info:glInfo()}

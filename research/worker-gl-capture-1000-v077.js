@@ -25,14 +25,14 @@ for(const name of methods){
    case 'createBuffer': {const id=ident(out);d.buffers.set(id,{id,target:null,usage:null,src:null,version:++d.version});if(d.frame)d.frame.push(['createBuffer',id]);break}
    case 'deleteBuffer':{const id=ident(args[0]);d.buffers.delete(id);d.mutations.push({delete:id,version:++d.version});if(d.frame)d.frame.push(['deleteBuffer',id]);break}
    case 'bindBuffer':d.bound.set(args[0],ident(args[1]));rec(d,name,args);break;
-   case 'createShader':{let id=ident(out);d.shaders.set(id,{id,type:args[0],source:null});break}
-   case 'shaderSource':d.shaders.get(ident(args[0])).source=args[1];break;
-   case 'compileShader':break;
-   case 'createProgram':{let id=ident(out);d.programs.set(id,{id,shaders:[],uniforms:[],attribs:[]});break}
-   case 'attachShader':d.programs.get(ident(args[0])).shaders.push(ident(args[1]));break;
-   case 'linkProgram':break;
-   case 'getUniformLocation':{if(out!==null){const id=ident(out);d.programs.get(ident(args[0])).uniforms.push({id,name:args[1]});d.uniforms.set(id,args[1])}break}
-   case 'getAttribLocation':d.programs.get(ident(args[0])).attribs.push({loc:out,name:args[1]});break;
+   case 'createShader':{let id=ident(out);d.shaders.set(id,{id,type:args[0],source:null});if(d.frame)d.frame.push(['createShader',id,args[0]]);break}
+   case 'shaderSource':d.shaders.get(ident(args[0])).source=args[1];rec(d,name,args);break;
+   case 'compileShader':rec(d,name,args);break;
+   case 'createProgram':{let id=ident(out);d.programs.set(id,{id,shaders:[],uniforms:[],attribs:[]});if(d.frame)d.frame.push(['createProgram',id]);break}
+   case 'attachShader':d.programs.get(ident(args[0])).shaders.push(ident(args[1]));rec(d,name,args);break;
+   case 'linkProgram':rec(d,name,args);break;
+   case 'getUniformLocation':{if(out!==null){const id=ident(out);d.programs.get(ident(args[0])).uniforms.push({id,name:args[1]});d.uniforms.set(id,args[1]);if(d.frame)d.frame.push(['getUniformLocation',ident(args[0]),args[1],id])}break}
+   case 'getAttribLocation':d.programs.get(ident(args[0])).attribs.push({loc:out,name:args[1]});if(d.frame)d.frame.push(['getAttribLocation',ident(args[0]),args[1],out]);break;
    case 'getExtension':if(out)d.extensions.add(args[0]);break;
    case 'useProgram':d.currentProgram=ident(args[0]);rec(d,name,args);break;
    case 'enable':case 'disable':d.states.set('cap:'+args[0],[name,...args]);rec(d,name,args);break;
