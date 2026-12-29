@@ -7,7 +7,7 @@ from scipy.spatial import cKDTree
 O=P('test-results/v077-union-locked-quality1430');O.mkdir(parents=True,exist_ok=True)
 def folder(n):return next(x.parent for x in P('/tmp/'+n).rglob('receipt.json'))
 H=lambda b:hashlib.sha256(b).hexdigest();D=folder('quality');re=json.load(open(D/'receipt.json'));file=D/'interior-quality-candidate.npz';assert H(file.read_bytes())==re['candidateSha']
-q=np.load(file);W=q['nodesMm'];src=q['sourceVertexIndices'];F=q['originalFaces'];region=q['sourceFaceRegion'];parent=q['parentFace'];pins=q['originalPinIndices'];V=W[src]
+q=np.load(file);W=q['nodesMm'];src=q['sourceVertexIndices'];F=q['originalFaces'];region=q['region'];parent=q['parentFace'];pins=q['originalPinIndices'];V=W[src]
 names=['v60PecStern','v60PecAbd','v60PecClav'];A=folder('raw');data=[]
 def signedVolume(V,F):
  z=V-V.mean(0);return np.einsum('ij,ij->i',z[F[:,0]],np.cross(z[F[:,1]],z[F[:,2]])).sum()/6
