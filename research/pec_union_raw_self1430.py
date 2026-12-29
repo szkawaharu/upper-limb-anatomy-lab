@@ -1,4 +1,4 @@
-"""Exact parent-plane provenance of four union-material sliver vertices.
+"""VTK-backed exact parent-plane provenance of four union-material sliver vertices.
 No geometry mutation. Source raw and derived-rest references are separate."""
 from pathlib import Path as P
 import numpy as np,json,hashlib,itertools
