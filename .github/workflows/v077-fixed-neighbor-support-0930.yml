@@ -1,0 +1,59 @@
+name: v077 actual fixed neighboring muscle support gradient proof (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths: ['research/fixed_neighbor_support_test0930.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  solve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/body0800/p53
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18080408614/zip > /tmp/18080408614.zip
+          echo '1130c607a8446bd8e138d6a38eb9972b952d7f7ee9948fa523fc7ac23fe38e30  /tmp/18080408614.zip' | sha256sum -c -
+          unzip -q /tmp/18080408614.zip -d /tmp/body0800/p53
+          mkdir -p /tmp/body0800/procedural
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18092496696/zip > /tmp/18092496696.zip
+          echo 'e01bb347bab0103c265edcd9dc611fb6bbb1f1acdffbe266393a7da779ebb57b  /tmp/18092496696.zip' | sha256sum -c -
+          unzip -q /tmp/18092496696.zip -d /tmp/body0800/procedural
+          mkdir -p /tmp/infra0800
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18096101825/zip > /tmp/18096101825.zip
+          echo '79f59349b2e02e6afd1fb155ee9e029e70fb83e49fcbf931446c3bc69e01ed75  /tmp/18096101825.zip' | sha256sum -c -
+          unzip -q /tmp/18096101825.zip -d /tmp/infra0800
+          mkdir -p /tmp/post0830/tetra
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18096254972/zip > /tmp/18096254972.zip
+          echo 'ed82b7a872fe7894d2d790030d80cbec31787111cffa000456d9104f75b7735b  /tmp/18096254972.zip' | sha256sum -c -
+          unzip -q /tmp/18096254972.zip -d /tmp/post0830/tetra
+          mkdir -p /tmp/post0830/map
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18098740438/zip > /tmp/18098740438.zip
+          echo '746958e3951bef165aae5e9c4b95c3f3d214057d17b0b61d1502a4b9586d77c7  /tmp/18098740438.zip' | sha256sum -c -
+          unzip -q /tmp/18098740438.zip -d /tmp/post0830/map
+          mkdir -p /tmp/three0830
+          gh api repos/szkawaharu/upper-limb-anatomy-lab/actions/artifacts/18101965686/zip > /tmp/three0830.zip
+          echo '4a2d09441b5f3e26e3b10a0f1f15aa2897fe62772a6987957e5919cadea094dc  /tmp/three0830.zip' | sha256sum -c -
+          unzip -q /tmp/three0830.zip -d /tmp/three0830
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - name: Check exact stock neighboring muscle supports and analytic gradient
+        run: |
+          pip install numpy scipy vtk
+          OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 python research/fixed_neighbor_support_test0930.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-fixed-neighbor-support-0930
+          path: test-results/v077-fixed-neighbor-support-0930/
