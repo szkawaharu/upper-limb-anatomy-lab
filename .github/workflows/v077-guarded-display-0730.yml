@@ -3,7 +3,7 @@ on:
   push:
     branches: [redesign/v077-muscle]
     paths:
-      - 'research/20261230-0730/guarded-display0730.mjs'
+      - 'research/20261230-0730/guarded-display-v2-0730.mjs'
       - 'research/20261230-0730/prep-guarded-triple0730.py'
       - '.github/workflows/v077-guarded-display-0730.yml'
 permissions:
@@ -34,13 +34,13 @@ jobs:
           echo '831b8a78f9d54847e5eb2819e67cff1ab205d9faee4215fdd42396822f74ac77  /tmp/diagnostic-recovery0700.zip' | sha256sum -c -
           mkdir -p /tmp/baseline0700 /tmp/guarded0730
           unzip -q /tmp/diagnostic-recovery0700.zip serratus-native-repaired-870700.npz -d /tmp/baseline0700
-          cat research/20261230-0730/recovery0730.zip.part* > /tmp/recovery0730.zip
-          echo 'f0737deb7c92b85fafd939f432ec8b1fdc0ce69d60113bc164a03549d747a249  /tmp/recovery0730.zip' | sha256sum -c -
-          unzip -q /tmp/recovery0730.zip combined-guarded0730.npz -d /tmp/guarded0730
-          echo '3d2ce41c307e8c159aeb596fa4d8237f228de033fcea773c0bcf6e8531774e08  /tmp/guarded0730/combined-guarded0730.npz' | sha256sum -c -
-          QA_CAND_DIR=/tmp/guarded0730 QA_BASE_DIR=/tmp/baseline0700 python research/20261230-0730/prep-direct-display0730.py combined-guarded0730.npz
+          cat research/20261230-0730/final-self-recovery0730.zip.part* > /tmp/recovery0730.zip
+          echo 'bd93bf828d5b41c33482b3363c53f1abc36afc41c334217594689756846c1337  /tmp/recovery0730.zip' | sha256sum -c -
+          unzip -q /tmp/recovery0730.zip combined-serr-self0730.npz -d /tmp/guarded0730
+          echo '181dc5569bbc5d92d1de0f8e63be54160210fa06e91f87f3506718ed2148df38  /tmp/guarded0730/combined-serr-self0730.npz' | sha256sum -c -
+          QA_CAND_DIR=/tmp/guarded0730 QA_BASE_DIR=/tmp/baseline0700 python research/20261230-0730/prep-direct-display0730.py combined-serr-self0730.npz
       - run: python research/20261230-0730/prep-guarded-triple0730.py
-      - run: QA_SCRIPTS=research/20261230-0730 ATLAS_CACHE=/tmp/atlas0530 node research/20261230-0730/guarded-display0730.mjs
+      - run: QA_SCRIPTS=research/20261230-0730 ATLAS_CACHE=/tmp/atlas0530 node research/20261230-0730/guarded-display-v2-0730.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
