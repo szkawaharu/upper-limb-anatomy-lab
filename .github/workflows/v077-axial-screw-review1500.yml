@@ -1,0 +1,31 @@
+name: v077 axial screw exact screenshot review sheet
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/axial_screw_review1500.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact actual screenshot evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/18120013693/zip > /tmp/visual1500.zip
+          echo 'efd459f5ccc4807b06bdd5e8951a4b1cf48bb3395be0b6ead13bfed62fd6ddb2  /tmp/visual1500.zip' | sha256sum -c -
+          mkdir /tmp/visual1500
+          unzip -q /tmp/visual1500.zip -d /tmp/visual1500
+      - run: pip install pillow
+      - run: python research/axial_screw_review1500.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v077-axial-screw-review1500
+          path: test-results/v077-axial-screw-review1500/
