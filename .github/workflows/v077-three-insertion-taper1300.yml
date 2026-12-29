@@ -1,0 +1,47 @@
+name: v077 joint original insertion-local taper material and contact path
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/pec_three_insertion_taper1300.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact source and conforming derived clav material
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for row in '18105920603 gap1130 69f86989c2dbdf8ebb6b36dc99bda94ff84818e2987cafcadfb7577723dc22f5' '18105960694 pecraw1130 2d8aa4df490f28f902de744d1368cc7448ff3d9316db6d5c12774dd807069adb' '18107775942 clav-tets1130 d04d3d7ddbac383ce6d3c14a6a9c102fa0e31b97e8c3aa82e4e1ae7231b706c4' '18109055800 stern-tets1130 ddc414c39c3b8c7c9fc9a2a2251a18629c7bc842003ab33987e58ecd73ed4b55'; do
+            read -r id dir sha <<< "$row"
+            gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > /tmp/$dir.zip
+            echo "$sha  /tmp/$dir.zip" | sha256sum -c -
+            mkdir /tmp/$dir
+            unzip -q /tmp/$dir.zip -d /tmp/$dir
+          done
+      - name: Fetch exact original clavicle Git object
+        run: |
+          d=$(mktemp -d); git -C "$d" init -q
+          git -C "$d" remote add origin https://github.com/Kevin-Mattheus-Moerman/BodyParts3D.git
+          git -C "$d" config remote.origin.promisor true
+          git -C "$d" config remote.origin.partialclonefilter blob:none
+          git -C "$d" -c protocol.version=2 fetch --no-tags --depth=1 --filter=blob:none origin 2c83c698788cff57f6317bddcf712e7acfbea7d8
+          git -C "$d" ls-tree -r FETCH_HEAD -- assets/BodyParts3D_data/stl | grep 'FMA13322.stl$' | grep 'a6a28a8836a5774ba6583e0ddb2a7ac50527bce2'
+          git -C "$d" cat-file blob a6a28a8836a5774ba6583e0ddb2a7ac50527bce2 > /tmp/clavbone1130.stl
+          echo 'f340050375ea4397a85082fb7bd68ea553d52f4718656599804ecf8f4c7768be  /tmp/clavbone1130.stl' | sha256sum -c -
+      - run: pip install numpy scipy vtk
+      - run: g++ -std=c++17 -O3 -fPIC -shared -fopenmp research/fixed_support_bvh1130.cpp -o research/fixed_support_bvh1130.so
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4 python research/pec_three_insertion_taper1300.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-three-insertion-taper1300
+          path: test-results/v077-three-insertion-taper1300/
+          if-no-files-found: warn
