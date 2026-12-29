@@ -1,0 +1,44 @@
+name: v077 static reserve and neighboring 89-degree stock-body visual diagnostic (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/lat-reserve2-prep0030.py'
+      - 'research/lat-reserve289-visual0030.mjs'
+      - 'research/lat-reserve290-visual0030.mjs'
+      - 'research/lat89-probe-hook-0030.js'
+      - 'research/20261230-0030/lat89-reserve2-display0030.npz'
+      - 'research/20261230-0030/lat90-reserve2-display0030.npz'
+      - '.github/workflows/v077-lat-reserve2-pair-0030.yml'
+permissions:
+  contents: read
+jobs:
+  visual:
+    strategy:
+      fail-fast: false
+      matrix:
+        angle: [89, 90]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy
+      - run: python research/joint-rbf25-prep1700.py
+      - run: python research/serratus-contact90-prep1900.py
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: python research/lat-reserve2-prep0030.py
+      - run: node research/lat-reserve2${{ matrix.angle }}-visual0030.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-lat-reserve2${{ matrix.angle }}-visual0030
+          path: test-results/v077-lat-reserve2${{ matrix.angle }}-visual0030/
+          retention-days: 7
