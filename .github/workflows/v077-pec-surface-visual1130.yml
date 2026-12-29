@@ -1,0 +1,44 @@
+name: v077 actual fixed surface smooth candidate same body comparison
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/test-pec-surface-visual1130-v077.mjs']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  actual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact source, previous fields and source visibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for row in '18105377095 field1030 6ac0a871981f374f8feb906d079702e40321c27e25463078cb9d6088295f97e3' '18106652689 flow1100 8aa60bdb15c8d7fb7402b51a33f8d17fb96db861a8276dff65ac2a3bfd4c66a4' '18105920603 gap1030 69f86989c2dbdf8ebb6b36dc99bda94ff84818e2987cafcadfb7577723dc22f5'; do
+            read -r id dir sha <<< "$row"
+            gh api repos/${{ github.repository }}/actions/artifacts/$id/zip > /tmp/$dir.zip
+            echo "$sha  /tmp/$dir.zip" | sha256sum -c -
+            mkdir /tmp/$dir
+            unzip -q /tmp/$dir.zip -d /tmp/$dir
+          done
+          python research/pec_surface_visual_prep1130.py
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-pec-surface-visual1130-v077.mjs
+      - run: pip install numpy scipy pillow
+      - run: python research/pec_surface_visual1130.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-pec-surface-visual1130
+          path: test-results/v077-pec-surface-visual-1130/
+          if-no-files-found: warn
