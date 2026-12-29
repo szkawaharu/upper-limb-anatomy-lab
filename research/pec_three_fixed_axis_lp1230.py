@@ -171,15 +171,15 @@ if len(targets)<=200 and targets:
      # fixed-only row before the LP. Never move a pin to get feasibility.
      rot=Rotation.from_rotvec(rv*a);qopts=[(gap,n,strict,False)for gap,n,strict in opts]+[(gap,rot.apply(n),strict,True)for gap,n,strict in opts]
      o=Y[x[0]];fixedA=Y[x[pin[x]]]-o;fixedB=Y[y[pin[y]]]-o
-     def margin(z):
+     def fixed_margin(z):
       gap,n,strict,rotated=z;need=max(gap,1e-8) if strict else 0.
       fp=float((fixedA@n).min()-(fixedB@n).max()) if len(fixedA) and len(fixedB) else float('inf')
       return fp-need
      def score(z):
       gap,n,strict,rotated=z;return float(((Y[x]-o)@n).min()-((Y[y]-o)@n).max())
-     feasible=[z for z in qopts if margin(z)>=-1e-10]
+     feasible=[z for z in qopts if fixed_margin(z)>=-1e-10]
      if not feasible:
-      stats['fixedBlocked']+=1;stats['fixedBlockedPairs'].append({'pair':[a0,b0],'faces':[i,j],'fixed':[len(fixedA),len(fixedB)],'bestFixedMarginMm':max(margin(z)for z in qopts),'status':p});continue
+      stats['fixedBlocked']+=1;stats['fixedBlockedPairs'].append({'pair':[a0,b0],'faces':[i,j],'fixed':[len(fixedA),len(fixedB)],'bestFixedMarginMm':max(fixed_margin(z)for z in qopts),'status':p});continue
      gap,n,strict,rotated=max(feasible,key=score);sep(x,y,n,max(gap,1e-8) if strict else 0.);stats['target']+=1;stats['strict' if strict else 'tangent']+=1;stats['fixedAxisRotated']+=int(rotated)
     elif gap[0]>1e-7:
      sep(x,y,n[0],min(float(gap[0]),.0002));stats['protected']+=1
