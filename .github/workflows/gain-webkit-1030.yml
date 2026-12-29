@@ -1,0 +1,26 @@
+name: v077 actual WebKit gain guard and trusted pointer (research)
+on:
+  push:
+    branches: ['redesign/v077-muscle']
+    paths: ['research/test-gain-webkit-1030-v077.mjs','.github/workflows/gain-webkit-1030.yml']
+permissions:
+  contents: read
+jobs:
+  actual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: node research/test-gain-webkit-1030-v077.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-gain-webkit-1030
+          path: test-results/v077-gain-webkit-1030
+          retention-days: 90
