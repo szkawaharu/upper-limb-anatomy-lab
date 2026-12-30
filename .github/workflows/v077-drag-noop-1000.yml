@@ -1,0 +1,28 @@
+name: v077 direct drag redundant render guard (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/20261230-1000/test-drag-noop1000.mjs'
+      - '.github/workflows/v077-drag-noop-1000.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/20261230-1000/test-drag-noop1000.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: drag-noop-1000
+          path: test-results/v077-drag-noop-1000/
+          retention-days: 7
