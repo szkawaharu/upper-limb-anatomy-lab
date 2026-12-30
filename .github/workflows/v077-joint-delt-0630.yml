@@ -1,0 +1,32 @@
+name: v077 guarded multi-angle joint contour comparison (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/20261231-0630/joint0630.mjs'
+      - '.github/workflows/v077-joint-delt-0630.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python research/20261231-0630/restore-joint0630.py research/20261231-0630 /tmp/joint-render0630
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/20261231-0630/joint0630.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: joint-0630
+          path: test-results/v077-joint-delt-0630/
+          retention-days: 7
