@@ -1,0 +1,9 @@
+# Research-only recovery, 19:00 JST
+
+Restore prior research 18:30 following its RESTORE.md first (common exact source partition, base/fine charts, native stock reference and actual rig atlas, actual .8125 tent field, intermediate coefficient archive). Restore selected higher diagnostic coefficient arrays using `python restore-advance1900.py <archive directory> <workspace root>`. Verifies archive/parts/source/pins/array SHA. 18 arrays verified on a fresh local restore. Do not substitute rounded mesh or release branch.
+
+Concatenate evidence1900.partNN in lexical order; validate exact bytes/SHA against evidence1900.json, unzip to workspace root. Archive contains scripts/receipts, selected exact delta NPZ, six sample independent proofs, native precision witnesses, linear interval certificates and higher diagnostics. Solver witness arrays in large JSON only are omitted with original SHA/count and reproducible scripts. The original common source, real measured stock positions, and exact owner values are from the previously archived research files.
+
+For .84375, the fixed grid is disjunctive, use work1900hybrida/vertex-delta-fixed.npz by exact generic tent at 1/20 mm. The sliding grid is minslack, use work1900axis/vertex-delta-slide.npz and patch-prism1900.py at 2/5 mm. Reconstruct paths as indicated by scripts; both corrections bind exact base source coordinates rather than nudging split float positions. The rank-one composed material proof is higher-composition-proof1900.json with its script. Do not publish. Verify remaining checks separately. For five-pose actual rendering, run 52727639815, existing scripts in the same folder; if success check 34 raw PNG and decoded/normal/rig hashes with work1900render/verify-normal-near1900.mjs and verify-actual-near1900.py. Fallback .875 must exactly equal stock.
+
+No ChatGPT Library copies created. Recovery files retained in GitHub research only.
