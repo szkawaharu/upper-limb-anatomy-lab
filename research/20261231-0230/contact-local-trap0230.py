@@ -20,6 +20,13 @@ if mode.startswith('local-'):
  man=json.load(open(D/('local-trap-mask-strength0230.json' if radius>100 else 'local-trap-mask0230.json')));expected=next(y['sha']for x in man['candidates']if x['radiusMm']==radius for y in x['rows']if y['angle']==a)
  assert H(P.read_bytes())==expected
  V=np.fromfile(P,'<f4').astype('<f8').reshape(-1,3)
+if mode=='regularize-guard':
+ P=D/f'regularize-guard-{a:g}.f32';man=json.load(open(D/'regularize-guard0230.json'));assert H(P.read_bytes())==next(x['sha']for x in man['rows']if x['angle']==a);V=np.fromfile(P,'<f4').astype('<f8').reshape(-1,3)
+elif mode.startswith('regularize-'):
+ radius=int(mode.split('-')[1]);P=D/f'regularize-{radius}-{a:g}.f32'
+ man=json.load(open(D/'regularize-fan0230.json'));expected=next(y['sha']for x in man['candidates']if x['thresholdMm']==radius for y in x['rows']if y['angle']==a)
+ assert H(P.read_bytes())==expected
+ V=np.fromfile(P,'<f4').astype('<f8').reshape(-1,3)
 vf=O/'trap-f64.bin';ff=O/'faces.u32';V.tofile(vf);F.tofile(ff)
 s=Path('work0700/repo/research/pec_three_exact_contact1230.py').read_text();exec(compile(s[s.index('def add('):s.index('def fixtures(')].replace('def classify(T,U):','def classifyQ(T,U):').replace('A=exact(T);B=exact(U)','A=T;B=U'),'exact','exec'))
 @lru_cache(None)
