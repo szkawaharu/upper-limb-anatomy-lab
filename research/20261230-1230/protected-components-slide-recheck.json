@@ -1,0 +1,34 @@
+{
+  "scope": "Independent localized contact and shape recheck of Float32 encoding\nchanges. Complete actual-candidate AABB+projection scan, exact predicate\nfor every possible pair involving a changed triangle, plus direct old\nwitness retest. Unchanged pairs retain previous exact audit; no release.",
+  "mode": "slide",
+  "candidateSHA": "e2273f81c9795fc43ef15d4189a5bf19f872606a7678e3c134ec0fae050ca13e",
+  "priorSHA": "b4ec50c52abb0ca06cf9bfe02f5064f22af645790b1ac5e34eab5729910c1a9b",
+  "changedVertices": 222,
+  "changedFaces": 1316,
+  "completeBroad": {
+    "aabbPairs": 4805407,
+    "sharedExcluded": 3117990,
+    "projectionCertifiedSeparated": 1636897,
+    "exactCandidates": 50520,
+    "nodeVisits": 2520166
+  },
+  "exactAffectedOrOldPairs": 2859,
+  "actualClassifications": {
+    "segment": 2707,
+    "point": 140,
+    "separated": 12
+  },
+  "newSourceSeparatedChildPairs": 1,
+  "newSourceSeparatedParentPairs": 1,
+  "increasedDimension": 309,
+  "nonsharedUnresolved": 0,
+  "sharedPairs": 13240,
+  "sharedNew": 0,
+  "sharedUnresolved": 0,
+  "affectedShapeViolations": {
+    "edge": 0,
+    "area": 0,
+    "direction": 0
+  },
+  "releaseReady": false
+}

@@ -1,0 +1,247 @@
+{
+  "scope": "Constrained shared piecewise-affine map of source geometry.\nFit prior bone-safe target with exact owner corners. Convex Frobenius and trace constraints\nper-tetra bound on displacement gradient is imposed by ADMM;\nindependent actual gradient/positive determinant and shape checks.\nBone contact remains a separate reference-relative audit.",
+  "mode": "slide",
+  "step": 8.0,
+  "lambda": 0.2,
+  "rho": 300.0,
+  "limit": 0.49,
+  "gridShape": [
+    21,
+    28,
+    21
+  ],
+  "phaseMm": [
+    2.41748046875,
+    4.955078125,
+    3.87548828125
+  ],
+  "tetCount": 64800,
+  "fixedHumNodes": 47,
+  "geometricWitnessFaces": [
+    178536,
+    178979,
+    178980,
+    178983,
+    178984
+  ],
+  "addedGeometricNodes": [
+    8008,
+    8029,
+    8596
+  ],
+  "fixedStaticNodes": 34,
+  "geometricStationaryWitnessFaces": [
+    208960,
+    214870
+  ],
+  "addedStationaryGeometricNodes": [
+    3579,
+    3580,
+    3600,
+    3601,
+    3621,
+    3622,
+    4167,
+    4168,
+    4188,
+    4189,
+    4209,
+    4210,
+    4755,
+    4756,
+    4776,
+    4777,
+    4797,
+    4798,
+    4817,
+    4818,
+    4838,
+    4839,
+    4859,
+    4860,
+    4880,
+    4881,
+    5405,
+    5406,
+    5426,
+    5427,
+    5447,
+    5448,
+    5468,
+    5469
+  ],
+  "tetMinDet": 0.7369601740193685,
+  "tetMaxDet": 1.2591813750287433,
+  "tetNonpositive": 0,
+  "tetVolumeBad": 0,
+  "tetDirectionBad": 0,
+  "tetMinSingular": 0.5970319023207858,
+  "tetMaxSingular": 1.4682488170096728,
+  "actualFrobeniusMax": 0.6233837877483857,
+  "traceMaxAbs": 0.2855272043373225,
+  "traceLimit": 0.17,
+  "actualSpectralDisplacementMax": 0.6210468928896041,
+  "exactOuterBoundary": true,
+  "edgeBad": 0,
+  "areaBad": 88,
+  "directionBad": 91,
+  "targetErrorQuantileMm": [
+    0.0,
+    0.33709832245269766,
+    1.9239641378256105,
+    8.51125715133713
+  ],
+  "maxPinRoundoffMm": 0.0,
+  "sha": "7353d9b392b169dd3ccce77548fcf6f6425bd726be32ebf63ecdea71228d95f1",
+  "mappedSHA": "737b79d1e21fc3a6d79baa357cbc3e50e486ae5ac5de93d7bf03b1aedf14ff2b",
+  "history": [
+    {
+      "iteration": 1,
+      "frobeniusMaximum": 1.7757196197697889,
+      "primalMax": 1.2857196197697889,
+      "dualMax": 0.432453500671836,
+      "weightedRms": 0.7456807727123174
+    },
+    {
+      "iteration": 11,
+      "frobeniusMaximum": 1.0733704222642928,
+      "primalMax": 0.5845237763733157,
+      "dualMax": 0.06869270476477321,
+      "weightedRms": 0.7459562012127556
+    },
+    {
+      "iteration": 21,
+      "frobeniusMaximum": 0.9615034605219981,
+      "primalMax": 0.4723282728225417,
+      "dualMax": 0.024269126640976482,
+      "weightedRms": 0.88907158521599
+    },
+    {
+      "iteration": 31,
+      "frobeniusMaximum": 0.8904605866063151,
+      "primalMax": 0.4012397634885564,
+      "dualMax": 0.014160753734787257,
+      "weightedRms": 0.9892648529756509
+    },
+    {
+      "iteration": 41,
+      "frobeniusMaximum": 0.8436068624249268,
+      "primalMax": 0.3544120617107628,
+      "dualMax": 0.02367820710339341,
+      "weightedRms": 1.0650929226586496
+    },
+    {
+      "iteration": 51,
+      "frobeniusMaximum": 0.8073864709664347,
+      "primalMax": 0.31835249730038373,
+      "dualMax": 0.01664704192479849,
+      "weightedRms": 1.1279169834281328
+    },
+    {
+      "iteration": 61,
+      "frobeniusMaximum": 0.7782460548611061,
+      "primalMax": 0.28933610920468505,
+      "dualMax": 0.005702772717082527,
+      "weightedRms": 1.1793336578338676
+    },
+    {
+      "iteration": 71,
+      "frobeniusMaximum": 0.7546077675917116,
+      "primalMax": 0.26574373285125924,
+      "dualMax": 0.003604262496995775,
+      "weightedRms": 1.2217127014425953
+    },
+    {
+      "iteration": 81,
+      "frobeniusMaximum": 0.7353811969279304,
+      "primalMax": 0.2465152937350958,
+      "dualMax": 0.008832225232344948,
+      "weightedRms": 1.2578897306235755
+    },
+    {
+      "iteration": 91,
+      "frobeniusMaximum": 0.7188338623263969,
+      "primalMax": 0.23004582835015797,
+      "dualMax": 0.012921809841278664,
+      "weightedRms": 1.2894520756483507
+    },
+    {
+      "iteration": 101,
+      "frobeniusMaximum": 0.7035623636478948,
+      "primalMax": 0.21480909556148103,
+      "dualMax": 0.0027441823492269923,
+      "weightedRms": 1.3172470340033124
+    },
+    {
+      "iteration": 111,
+      "frobeniusMaximum": 0.6908330856485689,
+      "primalMax": 0.2020775877892056,
+      "dualMax": 0.015320093114860156,
+      "weightedRms": 1.3412871501064023
+    },
+    {
+      "iteration": 121,
+      "frobeniusMaximum": 0.6803452265896637,
+      "primalMax": 0.1915104145318431,
+      "dualMax": 0.0022843869306658215,
+      "weightedRms": 1.3634490508654797
+    },
+    {
+      "iteration": 131,
+      "frobeniusMaximum": 0.6704474313498191,
+      "primalMax": 0.1815767886453093,
+      "dualMax": 0.003178384884399754,
+      "weightedRms": 1.382788551967703
+    },
+    {
+      "iteration": 141,
+      "frobeniusMaximum": 0.6618822922438056,
+      "primalMax": 0.17296142128124925,
+      "dualMax": 0.0017059865665463025,
+      "weightedRms": 1.3999060905208638
+    },
+    {
+      "iteration": 151,
+      "frobeniusMaximum": 0.6541276638778879,
+      "primalMax": 0.16503897386572267,
+      "dualMax": 0.0015614042839280362,
+      "weightedRms": 1.4158785720107472
+    },
+    {
+      "iteration": 161,
+      "frobeniusMaximum": 0.64672801936527,
+      "primalMax": 0.15759820592200088,
+      "dualMax": 0.002079609997813092,
+      "weightedRms": 1.4303863737717493
+    },
+    {
+      "iteration": 171,
+      "frobeniusMaximum": 0.6401902120309111,
+      "primalMax": 0.15104216069247564,
+      "dualMax": 0.006528611850200983,
+      "weightedRms": 1.4436888945575073
+    },
+    {
+      "iteration": 181,
+      "frobeniusMaximum": 0.6339058643103435,
+      "primalMax": 0.14475428977630708,
+      "dualMax": 0.0021650193408037297,
+      "weightedRms": 1.456565677676823
+    },
+    {
+      "iteration": 191,
+      "frobeniusMaximum": 0.6281689660935185,
+      "primalMax": 0.13900903344842203,
+      "dualMax": 0.0015257226374969513,
+      "weightedRms": 1.468586786449951
+    },
+    {
+      "iteration": 200,
+      "frobeniusMaximum": 0.6233837877483861,
+      "primalMax": 0.13421625819636024,
+      "dualMax": 0.003311097340300495,
+      "weightedRms": 1.4785333814392556
+    }
+  ],
+  "releaseReady": false
+}
