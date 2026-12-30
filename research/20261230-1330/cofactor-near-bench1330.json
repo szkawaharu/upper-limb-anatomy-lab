@@ -1,0 +1,55 @@
+{
+  "scope": "Node CPU feasibility only: source area vectors aggregated per vertex and common tetra, transformed by exact-map cofactor. Comparison with direct actual Float32 face normal accumulation; no renderer/phone or valid motion claim.",
+  "vertices": 241950,
+  "faces": 483880,
+  "usedTets": 4667,
+  "normalTerms": 379068,
+  "dynamicTerms": 310008,
+  "dynamicVertices": 175417,
+  "rows": [
+    {
+      "mode": "fixed",
+      "maxOptimizedComponent": 0,
+      "zeroNormalsEither": 3,
+      "angleDegrees": {
+        "p50": 0.00016021398586312904,
+        "p95": 0.0011427163044610564,
+        "p99": 0.0028320918892233,
+        "max": 0.8848110256205467
+      },
+      "angleOver1": 0,
+      "maxComponent": 0.011124134063720703
+    },
+    {
+      "mode": "slide",
+      "maxOptimizedComponent": 0,
+      "zeroNormalsEither": 3,
+      "angleDegrees": {
+        "p50": 0.00016026175084645316,
+        "p95": 0.001144700657857022,
+        "p99": 0.0028319471081545916,
+        "max": 0.8848110994349019
+      },
+      "angleOver1": 0,
+      "maxComponent": 0.011124253273010254
+    }
+  ],
+  "timingMs": {
+    "analytic": {
+      "p50": 18.592441000000235,
+      "p95": 24.12558799999988,
+      "max": 25.690816999999697
+    },
+    "optimized": {
+      "p50": 9.728877000000011,
+      "p95": 12.32537000000002,
+      "max": 13.361855000000105
+    },
+    "direct": {
+      "p50": 29.487379000000146,
+      "p95": 36.43707100000029,
+      "max": 36.71165000000019
+    }
+  },
+  "releaseReady": false
+}
