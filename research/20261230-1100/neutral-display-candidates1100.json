@@ -1,0 +1,57 @@
+{
+  "scope": "Exact source-relative sparse XOR recovery of selected neutral diagnostic\nmeshes. No geometry, contact, or release approval.",
+  "sourceSHA": "ae5aa58080d399996e8467b2f4a409acafd7e3e5352161b2e03788df0511e174",
+  "archiveSHA": "ab21410fa23008197bf9c7d313a380e5be596786c6724a2bf106a4c19b7d19de",
+  "bytes": 527873,
+  "parts": [
+    {
+      "file": "neutral-display-recovery1100.zip.part00",
+      "sha": "60bec6249135c2488932ea59f44afe806fd11f06baac53c098964b2488a3313c",
+      "bytes": 295000
+    },
+    {
+      "file": "neutral-display-recovery1100.zip.part01",
+      "sha": "cd9ab3687d4060fe30b298b9305018cd00ced3a7f4a2a2aa0b0cb9f71f4be52a",
+      "bytes": 232873
+    }
+  ],
+  "rows": [
+    {
+      "mode": "fixed-shape",
+      "reference": "source",
+      "file": "fixed-shape-delta1100.npz",
+      "deltaSHA": "32334ea62308b7be107519ffb1cd908f28404d2a64a6b53086b5a6803e6ae269",
+      "positionSHA": "26a747ef176920ced322d98595a3051e92a3b4f8277d0ed69db0d8fbac32d652",
+      "vertices": 113999,
+      "changed": 23211
+    },
+    {
+      "mode": "fixed-transport",
+      "reference": "fixed-shape",
+      "file": "fixed-transport-delta1100.npz",
+      "deltaSHA": "8f58308dd2ea9aa40fea6e28ddfc51868d44b47adbc05fc81c32b8a6bc1ebc3d",
+      "positionSHA": "e0ecc29211be86d70916da18bdc3eab114c5ef4234a3f28ada93357b34f0f51c",
+      "vertices": 113999,
+      "changed": 13581
+    },
+    {
+      "mode": "fixed-joint32",
+      "reference": "fixed-transport",
+      "file": "fixed-joint32-delta1100.npz",
+      "deltaSHA": "b6849b6e79a27eabdd45ff91e0827f6c2da01ada1ae7c78978358424e8cf0cb2",
+      "positionSHA": "b8fc79e2c6855ac44b5a123c2aa1d3d99c1b0b8146ddd8f879a885077db725ce",
+      "vertices": 113999,
+      "changed": 16174
+    },
+    {
+      "mode": "slide-joint32",
+      "reference": "fixed-joint32",
+      "file": "slide-joint32-delta1100.npz",
+      "deltaSHA": "6309a9041b84a7a91338256f29740e3cb7c3b3b0fee293c5aff3dd976139d445",
+      "positionSHA": "c2622536a947b580fa1b08720460b34a29cdf3241bbd49d88de1218173f1c9c7",
+      "vertices": 113999,
+      "changed": 7180
+    }
+  ],
+  "releaseReady": false
+}
