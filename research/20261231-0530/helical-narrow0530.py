@@ -1,0 +1,127 @@
+"""Research-only local helical-coordinate common scalar-weight chart on original source mesh.
+C2 Wendland bumps in invariants of actual 135-degree screw with smooth angular taper; fixed owner and soft source-near motion retained.
+LP uses source vertex weights, exact SE(3) screw velocity and discrete edge /
+face ratio Jacobians at four verified rig poses. Guarded nonlinear line
+search checks shape and sampled determinant; pointwise R7 clearance interval
+only. This is not an adopted geometry or a continuous tissue certificate."""
+from pathlib import Path
+import numpy as np,json,sys,itertools
+from scipy.optimize import linprog,brentq
+from scipy.spatial import cKDTree
+from scipy.sparse import csr_matrix,coo_matrix,eye,hstack,vstack
+src=Path('work0500/scap-common-chart0500.py').read_text();exec(compile(src[:src.index('fits=[];rows=[]')],'common-chart','exec'))
+old=O;O=Path('work0530/results');O.mkdir(exist_ok=True,parents=True)
+orb=json.load(open(old/'chart-orbit-feasibility0500.json'));rows=orb['rows'];ids=np.array([r['id']for r in rows])+regions[2].start
+base=json.load(open(old/'chartbest0500.json'))['selected'];terms=np.array(base['terms']);A,G=evalmat(z,terms);c0=np.array(base['params']);p0=A@c0;g0=np.stack([g@c0 for g in G],1)
+radii=[float(v) for v in sys.argv[1].split(',')];spacing=float(sys.argv[2]);mode=sys.argv[3];tag='helical-narrow-scalar-'+sys.argv[1].replace(',','_')+'-'+sys.argv[2]+'-'+mode
+# invariant coordinates of the actual 135-degree scapular screw:
+# rho = distance from screw axis; h = axial z minus pitch times angle.
+# Angular taper prevents seam/axis discontinuity; plateau covers all R7 targets.
+b=rigs[135];rot=Rotation.from_quat(b['q']);r0=np.array(b['rest'])/S;p=np.array(b['p'])/S;om=rot.as_rotvec();d=p-r0;theta=N(om);T=np.array([[0,-om[2],om[1]],[om[2],0,-om[0]],[-om[1],om[0],0.]]);T2=T@T;V=np.eye(3)+(1-np.cos(theta))/theta**2*T+(theta-np.sin(theta))/theta**3*T2;vel=np.linalg.solve(V,d);axis=om/theta;pitch=np.dot(vel,axis)/theta;center=r0+np.cross(om,vel)/theta**2;Q=X-center;ax=Q@axis;rv=Q-ax[:,None]*axis;rho=N(rv);ex=rv[ids].mean(0);ex/=N(ex);ey=np.cross(axis,ex);aa=np.arctan2(rv@ey,rv@ex);hh=ax-pitch*aa;uv=np.c_[rho,hh]
+def invariant_coords(P):
+ q=P-center;z=q@axis;rv=q-z[:,None]*axis;rho=N(rv);angle=np.arctan2(rv@ey,rv@ex);rg=np.divide(rv,rho[:,None],out=np.zeros_like(rv),where=rho[:,None]>0);ag=np.divide(-np.sin(angle)[:,None]*ex+np.cos(angle)[:,None]*ey,rho[:,None],out=np.zeros_like(rv),where=rho[:,None]>0);hg=axis-pitch*ag
+ plateau=.30;width=.65;v=np.clip((np.abs(angle)-plateau)/(width-plateau),0,1);psi=1-v**3*(10-15*v+6*v*v);dp=-30*v*v*(1-v)**2/(width-plateau)*np.sign(angle);pg=dp[:,None]*ag;return np.c_[rho,z-pitch*angle],rg,hg,psi,pg,angle
+uv,rg,hg,psi,pg,aa=invariant_coords(X);Q=uv[ids];cell=np.floor(Q/spacing).astype(int);_,inv=np.unique(cell,axis=0,return_inverse=True);centers=[]
+for i in range(inv.max()+1):
+ p=Q[inv==i];centers.append(p[np.argmin(N(p-p.mean(0)))])
+centers=np.array(centers);CR=[(c,r)for r in radii for c in centers];C=np.array([q[0]for q in CR]);rad=np.array([q[1]for q in CR]);K=len(C);tree=cKDTree(uv);rr=[];cc=[];vv=[];gg=[[],[],[]]
+for j,(c,r)in enumerate(CR):
+ ix=np.array(tree.query_ball_point(c,r),int);d=uv[ix]-c;q=N(d)/r;m=(q<1)&(psi[ix]>0);ix=ix[m];d=d[m];q=q[m];phi=(1-q)**4*(1+4*q);rr.extend(ix);cc.extend([j]*len(ix));vv.extend(phi*psi[ix]);g=-20*(1-q[:,None])**3*(d[:,0,None]*rg[ix]+d[:,1,None]*hg[ix])/r**2*psi[ix,None]+phi[:,None]*pg[ix]
+ for a in range(3):gg[a].extend(g[:,a])
+B=csr_matrix((vv,(rr,cc)),shape=(len(X),K));BG=[csr_matrix((v,(rr,cc)),shape=B.shape)for v in gg];active=np.flatnonzero(np.asarray(B.getnnz(1))>0);frame={'axis':axis.tolist(),'pitchMm':float(pitch),'centerMm':center.tolist(),'ex':ex.tolist(),'ey':ey.tolist(),'plateauRad':.30,'widthRad':.65};print('helical basis',K,'active',len(active),'pins',int(pin[active].sum()),'soft',len(np.intersect1d(active,soft)),frame,flush=True)
+def unclip(v,lower):
+ if v==0:return -np.inf if lower else 0.
+ if v==1:return 1. if lower else np.inf
+ if v<.015:return brentq(lambda u:.015*(6*u**3-8*u**4+3*u**5)-v,0,1)*.015
+ if v>.985:return 1-unclip(1-v,not lower)
+ return v
+lo=[];hi=[]
+for r in rows:
+ w0=r['nearestSampledClearWeight'];s=next(q for q in r['sampledClearWeightSegments']if q[0]-1e-9<=w0<=q[1]+1e-9);lo.append(unclip(s[0],True));hi.append(unclip(s[1],False))
+lo=np.array(lo);hi=np.array(hi);tids=ids
+# exact original vertex constraints and motion floor in true clipped weight
+ap=active[pin[active]];asf=np.intersect1d(active,soft);low=np.array([unclip(.5*w[i],True)for i in asf]);pinm=np.r_[ap[w[ap]==0],ap[w[ap]==1],asf];pmat=vstack([B[ap[w[ap]==0]],-B[ap[w[ap]==1]],-B[asf]],format='csr');prhs=np.r_[-p0[ap[w[ap]==0]],p0[ap[w[ap]==1]]-1,p0[asf]-low]
+# global edge and face IDs, affected subset.
+E=np.concatenate([e+s.start for e,s in zip(es,regions)]);F=np.concatenate([f+s.start for f,s in zip(fs,regions)]);LE=np.concatenate(ls);AR=np.concatenate(ars);am=np.zeros(len(X),bool);am[active]=True;ei=np.flatnonzero(am[E].any(1));fi=np.flatnonzero(am[F].any(1));EE=E[ei];FF=F[fi];le=LE[ei];ar0=AR[fi]
+# actual rigid screw velocity for each angle gives det exactly by rank-one update.
+poses={}
+for angle,b in rigs.items():
+ q=Rotation.from_quat(b['q']);r0=np.array(b['rest'])/S;p=np.array(b['p'])/S;om=q.as_rotvec();d=p-r0;theta=N(om);T=np.array([[0,-om[2],om[1]],[om[2],0,-om[0]],[-om[1],om[0],0.]]);T2=T@T;V=np.eye(3)+(1-np.cos(theta))/theta**2*T+(theta-np.sin(theta))/theta**3*T2;vel=np.linalg.solve(V,d);u=np.cross(om,X-r0)+vel
+ # derivative raw with respect to local coefficients
+ Dm=sum(BG[j].multiply(u[:,j,None])for j in range(3)).tocsr()
+ poses[angle]=(r0,om,theta,T,T2,vel,u,Dm)
+def field(c):
+ raw=p0+B@c;t,fac=smoothclip(raw);grad=g0+np.stack([b@c for b in BG],1);return raw,t,fac,grad
+def pos(t,a):
+ r0,om,theta,T,T2,vel,u,Dm=poses[a];q=Rotation.from_rotvec(t[:,None]*om);ta=t[:,None,None];tv=(ta*np.eye(3)+(1-np.cos(theta*ta))/theta**2*T+(theta*ta-np.sin(theta*ta))/theta**3*T2)@vel;Y=q.apply(X-r0)+r0+tv;return Y,np.cross(om,Y-r0)+vel
+def shape(Y,dY=None):
+ d=Y[EE[:,1]]-Y[EE[:,0]];l=N(d);er=l/le;p=Y[FF];u=p[:,1]-p[:,0];v=p[:,2]-p[:,0];cr=np.cross(u,v);ar=N(cr);rat=ar/ar0
+ if dY is None:return np.r_[er,rat]
+ # derivative per vertex scalar weight, composed with B. 
+ ed=d/l[:,None]/le[:,None];eg=np.stack([-ed,ed],1);nn=cr/ar[:,None];b=np.cross(v,nn)/ar0[:,None];c=np.cross(nn,u)/ar0[:,None];ag=np.stack([-b-c,b,c],1)
+ def comp(face,g):
+  h=np.sum(g*dY[face],2);return sum(B[face[:,i]].multiply(h[:,i,None])for i in range(face.shape[1])).tocsr()
+ return np.r_[er,rat],vstack([comp(EE,eg),comp(FF,ag)],format='csr')
+def evaluate(c,wantjac=False):
+ raw,t,fac,gr=field(c);out={}
+ for a in poses:
+  Y,V=pos(t,a);r0,om,theta,T,T2,vel,u,Dm=poses[a];det=1+fac*np.sum(gr*u,1)
+  # pose values use F32 for exact guard; derivatives F64
+  y=(Y*S).astype('<f4').astype(float)/S
+  if wantjac:
+   q,J=shape(Y,V*fac[:,None]);q=shape(y)
+   # true clip derivative derivative, exact polynomial derivative with eps=.015
+   s=np.zeros(len(raw))
+   for upper in (False,True):
+    x=1-raw if upper else raw;m=(x>0)&(x<.015);z=x[m]/.015;s[m]=(36*z-96*z*z+60*z*z*z)/.015*(-1 if upper else 1)
+   Jd=Dm.multiply(fac[:,None])+B.multiply((s*np.sum(gr*u,1))[:,None]);out[a]=(y,q,det,J,Jd)
+  else:out[a]=(y,shape(y),det)
+ return raw,t,out
+zero=np.zeros(K);_,t0,ref=evaluate(zero);lims={a:(np.minimum(.5,v[1]),np.maximum(2,v[1]))for a,v in ref.items()}
+def assess(c):
+ raw,t,r=evaluate(c);err=float(np.maximum(.5*w[asf]-t[asf],0).max(initial=0));per=[];hard=0
+ for a,(Y,q,d)in r.items():
+  low,high=lims[a];g=int(((q<low-1e-5)|(q>high+1e-5)).sum());new=int((((q<.5)|(q>2))&((ref[a][1]>=.5)&(ref[a][1]<=2))).sum());db=int(((d<.5)|(d>2)).sum());per.append(dict(angle=a,shapeBad=int(((q<.5)|(q>2)).sum()),shapeGuard=g,newShape=new,detBad=db,detMin=float(d.min()),detMax=float(d.max())));hard+=g+db+new
+ pe=float(np.abs(t[pin]-w[pin]).max(initial=0));loss=np.maximum(lo-raw[ids],0)+np.maximum(raw[ids]-hi,0)
+ return dict(targetSlack=float(loss.sum()),targetOutside=int((loss>1e-7).sum()),maxSlack=float(loss.max()),shapeDetGuard=hard,pinError=pe,softError=err,rows=per,maxWeightDelta=float(np.max(np.abs(t-t0)))),r
+baseq,_=assess(zero);print('base',baseq,flush=True)
+# Linearized LP with per-target slack and coefficient L1. Iterative nonlinear guard.
+c=zero.copy();best=baseq;hist=[];nT=len(ids);I=eye(K,format='csr');IT=eye(nT,format='csr');empty=lambda n,m:csr_matrix((n,m));stale=0
+# shape constraints generated for all near-bound elements, not just existing bad.
+for it in range(12):
+ raw,t,ev=evaluate(c,True);hardm=[pmat];hardrhs=[prhs-pmat@c]
+ trust=.04 if it<4 else .065
+ for a,(Y,rat,det,J,Jd)in ev.items():
+  if mode!='orbit':
+   # require analytic determinant positive sampled range. Already-passing
+   # values retain 0.001 reserve where present.
+   d=det[active];j=Jd[active].tocsr();rd=np.asarray(abs(j).sum(1)).ravel();l=np.minimum(np.maximum(d-.5,0),.02);h=np.minimum(np.maximum(2-d,0),.02);ml=(rd>0)&(d-.5<rd*trust+.001);mh=(rd>0)&(2-d<rd*trust+.001)
+   hardm.extend([-j[ml],j[mh]]);hardrhs.extend([d[ml]-.5-l[ml],2-d[mh]-h[mh]])
+  if mode=='guard':
+   L,U=lims[a];rr=np.asarray(abs(J).sum(1)).ravel();ml=(rr>0)&(rat-L<rr*trust+.002);mh=(rr>0)&(U-rat<rr*trust+.002);l=np.minimum(np.maximum(rat-L,0),.0002);h=np.minimum(np.maximum(U-rat,0),.0002)
+   hardm.extend([-J[ml],J[mh]]);hardrhs.extend([np.maximum(rat[ml]-L[ml]-l[ml],0),np.maximum(U[mh]-rat[mh]-h[mh],0)])
+ M=vstack(hardm,format='csr');rhs=np.concatenate(hardrhs);hn=np.isfinite(hi);ln=np.isfinite(lo)
+ mat=vstack([hstack([M,empty(M.shape[0],K+nT)]),hstack([B[ids[hn]],empty(hn.sum(),K),-IT[hn]]),hstack([-B[ids[ln]],empty(ln.sum(),K),-IT[ln]]),hstack([I,-I,empty(K,nT)]),hstack([-I,-I,empty(K,nT)])],format='csr')
+ br=np.r_[rhs,hi[hn]-raw[ids[hn]],raw[ids[ln]]-lo[ln],np.zeros(2*K)];obj=np.r_[np.zeros(K),np.full(K,.025),np.ones(nT)]
+ sol=linprog(obj,A_ub=mat,b_ub=br,bounds=[(-trust,trust)]*K+[(0,None)]*(K+nT),method='highs-ipm',options={'time_limit':25})
+ if not sol.success:print('lp fail',it,sol.message,flush=True);break
+ accepted=False
+ for step in (1,.5,.25,.125,.0625,.03125):
+  trial=c+step*sol.x[:K];q,r=assess(trial)
+  if q['pinError']>0 or q['softError']>1e-9:continue
+  if mode!='orbit' and any(v['detBad'] for v in q['rows']):continue
+  if mode=='guard' and q['shapeDetGuard']:continue
+  if q['targetSlack']>=best['targetSlack']-1e-6:continue
+  c=trial;best=q;hist.append(dict(iteration=it,step=step,**q));print('ACCEPT',it,step,q,flush=True);accepted=True;break
+ if not accepted:
+  print('REJECT',it,'last',q,flush=True);stale+=1
+  if stale>=2:break
+ else:stale=0
+ if best['targetSlack']<1e-5:break
+q,r=assess(c);report={'scope':__doc__,'tag':tag,'radiusMm':radii,'spacingMm':spacing,'mode':mode,'centersInvariantMm':C.tolist(),'coordinateFrame':frame,'radiiMm':rad.tolist(),'coefs':c.tolist(),'baseline':baseq,'history':hist,'final':q,'releaseReady':False}
+out=[]
+for a,(Y,rat,det)in r.items():
+ # calc independently checks full mesh, original pins & source motion.
+ loss,ro=calc(Y,det,a,tag);out.append({'angle':a,'loss':loss,'shapeBad':sum(v['edgeBad']+v['areaBad']for v in ro),'nearStationary':sum(v['nearStationary']for v in ro),'rows':ro})
+report['allGeometry']=out
+(O/(tag+'.json')).write_text(json.dumps(report,indent=2));print('FINAL',tag,q,[(x['angle'],x['shapeBad'],x['nearStationary'])for x in out],flush=True)
