@@ -1,0 +1,20 @@
+/** Exact-map area vector cofactor CPU feasibility, not GPU/phone speed. */
+const fs=require('fs'),crypto=require('crypto'),path=require('path'),assert=require('assert');
+const D=path.resolve('work1300/results/cofactor-bench'),m=JSON.parse(fs.readFileSync(D+'/manifest.json')),H=b=>crypto.createHash('sha256').update(b).digest('hex');
+function get(f,C){let b=fs.readFileSync(D+'/'+f);assert.equal(H(b),m.files[f]);return new C(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength))}
+const vi=get('termVertex.u32',Uint32Array),ti=get('termTet.u32',Uint32Array),nv=get('termNormal.f64',Float64Array),nodes=get('nodes.i32',Int32Array),F=get('faces.u32',Uint32Array),nt=m.usedTetsIncludingOutside;
+const C=new Float64Array(nt*9),normal=new Float64Array(m.vertices*3),out=new Float32Array(m.vertices*3),direct=new Float32Array(m.vertices*3),raw=new Float64Array(m.vertices*3),h=m.stepMm;
+function cofactor(g){
+ for(let i=0;i<nt;i++){let k=i*6,j=i*9;if(nodes[k]<0){C[j]=1;C[j+1]=0;C[j+2]=0;C[j+3]=0;C[j+4]=1;C[j+5]=0;C[j+6]=0;C[j+7]=0;C[j+8]=1;continue}
+ let a=nodes[k]*3,b=nodes[k+1]*3,c=nodes[k+2]*3,d=nodes[k+3]*3,e=nodes[k+4]*3,f=nodes[k+5]*3;
+ let x0=(g[d]-g[a])/h,x1=(g[d+1]-g[a+1])/h,x2=(g[d+2]-g[a+2])/h,y0=(g[e]-g[b])/h,y1=(g[e+1]-g[b+1])/h,y2=(g[e+2]-g[b+2])/h,z0=(g[f]-g[c])/h,z1=(g[f+1]-g[c+1])/h,z2=(g[f+2]-g[c+2])/h;
+ C[j]=y1*z2-y2*z1;C[j+1]=y2*z0-y0*z2;C[j+2]=y0*z1-y1*z0;C[j+3]=z1*x2-z2*x1;C[j+4]=z2*x0-z0*x2;C[j+5]=z0*x1-z1*x0;C[j+6]=x1*y2-x2*y1;C[j+7]=x2*y0-x0*y2;C[j+8]=x0*y1-x1*y0;
+ }}
+function normalize(a,b){for(let i=0;i<a.length;i+=3){let d=Math.hypot(a[i],a[i+1],a[i+2])||1;b[i]=a[i]/d;b[i+1]=a[i+1]/d;b[i+2]=a[i+2]/d;}}
+function aggregate(g){cofactor(g);normal.fill(0);for(let i=0;i<vi.length;i++){let k=vi[i]*3,j=ti[i]*9,l=i*3,x=nv[l],y=nv[l+1],z=nv[l+2];normal[k]+=C[j]*x+C[j+3]*y+C[j+6]*z;normal[k+1]+=C[j+1]*x+C[j+4]*y+C[j+7]*z;normal[k+2]+=C[j+2]*x+C[j+5]*y+C[j+8]*z;}normalize(normal,out)}
+function directNormals(pos){raw.fill(0);for(let i=0;i<F.length;i+=3){let a=F[i]*3,b=F[i+1]*3,c=F[i+2]*3,ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2],vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;raw[a]+=x;raw[a+1]+=y;raw[a+2]+=z;raw[b]+=x;raw[b+1]+=y;raw[b+2]+=z;raw[c]+=x;raw[c+1]+=y;raw[c+2]+=z;}normalize(raw,direct)}
+const modes=['fixed','slide'],rows=[],gs=[],ps=[];
+for(const mode of modes){let g=get(mode+'-grid.f64',Float64Array),p=get(mode+'-pose.f32',Float32Array);gs.push(g);ps.push(p);aggregate(g);directNormals(p);let angle=[],zero=0,maxComponent=0;for(let i=0;i<out.length;i+=3){let a=Math.hypot(out[i],out[i+1],out[i+2]),b=Math.hypot(direct[i],direct[i+1],direct[i+2]);for(let j=0;j<3;j++)maxComponent=Math.max(maxComponent,Math.abs(out[i+j]-direct[i+j]));if(!a||!b){zero++;continue}let dot=(out[i]*direct[i]+out[i+1]*direct[i+1]+out[i+2]*direct[i+2])/(a*b);angle.push(Math.acos(Math.max(-1,Math.min(1,dot)))*180/Math.PI)}angle.sort((a,b)=>a-b);rows.push({mode,zeroNormalsEither:zero,angleDegrees:{p50:angle[Math.floor(.5*angle.length)],p95:angle[Math.floor(.95*angle.length)],p99:angle[Math.floor(.99*angle.length)],max:angle.at(-1)},angleOver1:angle.filter(x=>x>1).length,maxComponent});fs.writeFileSync(D+'/'+mode+'-analytic-normals.f32',Buffer.from(out.buffer));}
+let elapsed=[];for(let i=0;i<45;i++){let t=performance.now();aggregate(gs[i%2]);let a=performance.now();directNormals(ps[i%2]);let b=performance.now();if(i>=5)elapsed.push({analytic:a-t,direct:b-a})}
+const stat=k=>{let a=elapsed.map(x=>x[k]).sort((a,b)=>a-b);return {p50:a[Math.floor(.5*a.length)],p95:a[Math.floor(.95*a.length)],max:a.at(-1)}};
+let r={scope:'Node CPU feasibility only: source area vectors aggregated per vertex and common tetra, transformed by exact-map cofactor. Comparison with direct actual Float32 face normal accumulation; no renderer/phone or valid motion claim.',vertices:m.vertices,faces:m.faces,usedTets:m.usedTetsIncludingOutside,normalTerms:m.normalTerms,rows,timingMs:{analytic:stat('analytic'),direct:stat('direct')},releaseReady:false};fs.writeFileSync('work1300/results/cofactor-bench1300.json',JSON.stringify(r,null,2));console.log(r)

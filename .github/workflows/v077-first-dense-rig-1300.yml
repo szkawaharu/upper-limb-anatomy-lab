@@ -1,0 +1,28 @@
+name: v077 first dense actual rig samples (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/20261230-1300/first-dense-rig1300.mjs'
+      - '.github/workflows/v077-first-dense-rig-1300.yml'
+permissions:
+  contents: read
+jobs:
+  dense:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/20261230-1300/first-dense-rig1300.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: first-dense-rig-1300
+          path: test-results/v077-first-dense-rig-1300/
+          retention-days: 7

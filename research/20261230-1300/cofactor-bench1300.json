@@ -1,0 +1,46 @@
+{
+  "scope": "Node CPU feasibility only: source area vectors aggregated per vertex and common tetra, transformed by exact-map cofactor. Comparison with direct actual Float32 face normal accumulation; no renderer/phone or valid motion claim.",
+  "vertices": 237406,
+  "faces": 474792,
+  "usedTets": 4578,
+  "normalTerms": 372000,
+  "rows": [
+    {
+      "mode": "fixed",
+      "zeroNormalsEither": 3,
+      "angleDegrees": {
+        "p50": 0.00015468625590444725,
+        "p95": 0.0011278550221048695,
+        "p99": 0.0027703206439926736,
+        "max": 0.8848133108613848
+      },
+      "angleOver1": 0,
+      "maxComponent": 0.011123955249786377
+    },
+    {
+      "mode": "slide",
+      "zeroNormalsEither": 3,
+      "angleDegrees": {
+        "p50": 0.0001550651327843262,
+        "p95": 0.0011300609389517078,
+        "p99": 0.0028078598183483706,
+        "max": 0.8848133133996838
+      },
+      "angleOver1": 0,
+      "maxComponent": 0.011123955249786377
+    }
+  ],
+  "timingMs": {
+    "analytic": {
+      "p50": 12.726674999999886,
+      "p95": 21.644307000000026,
+      "max": 22.03302699999972
+    },
+    "direct": {
+      "p50": 16.416037999999844,
+      "p95": 26.919336000000385,
+      "max": 39.8459969999999
+    }
+  },
+  "releaseReady": false
+}
