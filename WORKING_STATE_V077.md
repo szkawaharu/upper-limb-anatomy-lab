@@ -1,3 +1,6 @@
+# Latest research 2026-12-30 13:30 JST
+See [13:30 working state](research/20261230-1330/WORKING_STATE.md): fixed and sliding 0/0.25° scoped numerical and ordinary WebKit endpoint passes; 1/32° interior contact correction pending; no public deployment or real phone acceptance.
+
 ## 2026-12-30 13:00–13:15 JST (research only)
 Both neutral fixed/slide source contact-conforming variants: original point contacts explicitly split along both edges, 172 prior original-parent point extensions →0; whole actual F32 shape, new source-separated parent/child, shared extras, all82 bone added depth and other16 stock contact all0. Actual neutral same-body CI52676547056 pixel-identical before/after in 3 views, 17 muscles. Neutral scoped numeric/ordinary WebKit reference only, no physical/continuous release. First .25° grid exact volume/direction/injection and linear coefficient path exact bound passed; actual sampled rig dense CI and endpoint contact/shape/bone audits not complete. [Working state, recovery and performance](research/20261230-1300/WORKING_STATE.md). Public main untouched.
 
