@@ -1,0 +1,70 @@
+name: v077 fast exact source recovery cache (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/20261230-2230/prepare-fast2230.sh'
+      - '.github/workflows/v077-fast-source-2230.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work0700/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy scipy zstandard
+      - uses: actions/download-artifact@v4
+        with:
+          name: phase-partition-1200
+          run-id: 52670670885
+          github-token: ${{ github.token }}
+          path: work1230/phase-artifact
+      - run: bash work0700/repo/research/20261230-2230/prepare-fast2230.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-cache2230-manifest
+          path: work2230fast/source-cache2230.json
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-cache2230-part00
+          path: work2230fast/source-cache2230.part00
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-cache2230-part01
+          path: work2230fast/source-cache2230.part01
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-cache2230-part02
+          path: work2230fast/source-cache2230.part02
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-cache2230-part03
+          path: work2230fast/source-cache2230.part03
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-cache2230-part04
+          path: work2230fast/source-cache2230.part04
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-cache2230-part05
+          path: work2230fast/source-cache2230.part05
+          if-no-files-found: ignore
+          retention-days: 7
