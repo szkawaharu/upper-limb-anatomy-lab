@@ -3,3 +3,7 @@ Research only. Latest old public main 4d2fc76e412d450d60b12b8ced82258353e3b0f4. 
 The full raw candidate SHA and all exact witness IDs, source and neighbor/bone/shape readbacks are in static-audits-30/60-0300.json.gz and selected coupled-v4-rest-8 files. Run strict-triangle-broad1230.cpp from prior Git folder using g++ -O3, audit scripts at workspace work0300 (path and data pinned), not a production app modification. No additional Library copies. Keep original recovery archives.
 
 Selected additional trap 30° sparse delta: restore-levpin0300.py with exact historical trap-30.f32 as source. All protected source classes and whole static surface ratios verified; levpin-exact-audits0300.json.gz includes prior coupled and new selected audit witness arrays. 60° no accepted delta. No rendering extrapolation.
+
+Actual coupled V4 artifact 18266720949, CI 52810799312, ZIP SHA dbd72e4700649267b1729ca980f73e676a1a55e2b36e9448dc890f1cb7bd15a4. Independent raw frame/normal verification in coupled-actual0300-*; no duplicate rerun. V4 and additional trap delta later fail stricter closed-trap signed sample comparison, not accepted.
+
+Latest source-bound V7 30° / V8 60° sparse candidates are in rhomb-signed-guard-deltas0300.json, restore-rhomb-signed0300.py independently rebuilds exact candidate from stock F32 SHA. Do not substitute V4 rejected diagnostic or combine rejected levpin delta as if accepted.
