@@ -1,0 +1,99 @@
+{
+  "scope": "Rigid SLERP plus linear pivot path, corrected true owner nodes; all 82 rigid bone bounds and 16 stored-linear stock-muscle sweeps pass with conservative owner envelope. Actual nonlinear app stock motion at measured higher intermediate poses still produces two new child contacts each and is NOT certified.",
+  "rows": [
+    {
+      "mode": "fixed",
+      "interval": [
+        1.0625,
+        1.125
+      ],
+      "allTrueOwners": true,
+      "maxAdjustmentMm": 1.1875783e-05,
+      "correctedDetLower": 0.6487694016728978,
+      "correctedSingularLower": 0.5000948043449375,
+      "rigidBoneCount": 82,
+      "rigidBoneCells": 761865,
+      "boneFailures": 0,
+      "stockMuscles": 16,
+      "stockRobustPairs": 35,
+      "stockRobustUnresolved": 0,
+      "storedLinearDimensionReceipt": {
+        "scope": "Exact normal-cross Bernstein certificate: for source segment-contact pairs\nnot strictly separated by the linear sweep, nonparallel nonzero normals\nthroughout the LINEAR endpoint trajectories imply no area contact.\nNot a nonlinear actual rig or penetration-depth guarantee.",
+        "mode": "fixed",
+        "interval": [
+          1.0625,
+          1.125
+        ],
+        "rows": [
+          {
+            "muscle": "v58Serratus",
+            "sourceSegmentPairs": 1864,
+            "directNonparallel": 1864,
+            "subdivisionNonparallel": 0,
+            "unresolved": []
+          },
+          {
+            "muscle": "v59TrapLower",
+            "sourceSegmentPairs": 4084,
+            "directNonparallel": 4084,
+            "subdivisionNonparallel": 0,
+            "unresolved": []
+          }
+        ],
+        "sourceSegmentPairs": 5948,
+        "unresolved": 0,
+        "seconds": 1.5917680263519287,
+        "releaseReady": false
+      },
+      "releaseReady": false
+    },
+    {
+      "mode": "slide",
+      "interval": [
+        1.0625,
+        1.125
+      ],
+      "allTrueOwners": true,
+      "maxAdjustmentMm": 1.1875783e-05,
+      "correctedDetLower": 0.5385221523713258,
+      "correctedSingularLower": 0.5000948043449375,
+      "rigidBoneCount": 82,
+      "rigidBoneCells": 2736316,
+      "boneFailures": 0,
+      "stockMuscles": 16,
+      "stockRobustPairs": 0,
+      "stockRobustUnresolved": 0,
+      "storedLinearDimensionReceipt": {
+        "scope": "Exact normal-cross Bernstein certificate: for source segment-contact pairs\nnot strictly separated by the linear sweep, nonparallel nonzero normals\nthroughout the LINEAR endpoint trajectories imply no area contact.\nNot a nonlinear actual rig or penetration-depth guarantee.",
+        "mode": "slide",
+        "interval": [
+          1.0625,
+          1.125
+        ],
+        "rows": [
+          {
+            "muscle": "v58Serratus",
+            "sourceSegmentPairs": 1866,
+            "directNonparallel": 1866,
+            "subdivisionNonparallel": 0,
+            "unresolved": []
+          },
+          {
+            "muscle": "v59TrapLower",
+            "sourceSegmentPairs": 4084,
+            "directNonparallel": 4084,
+            "subdivisionNonparallel": 0,
+            "unresolved": []
+          }
+        ],
+        "sourceSegmentPairs": 5950,
+        "unresolved": 0,
+        "seconds": 0.9463334083557129,
+        "releaseReady": false
+      },
+      "releaseReady": false
+    }
+  ],
+  "actualAppPathCertified": false,
+  "releaseReady": false
+}
