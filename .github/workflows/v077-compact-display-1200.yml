@@ -1,0 +1,34 @@
+name: v077 compact common surface visual and timing comparison (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/20261230-1200/compact-display1200.mjs'
+      - '.github/workflows/v077-compact-display-1200.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy zstandard
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: python research/native-field-prep-repo0200.py /tmp/native-lat-field0200
+      - run: python research/20261230-1200/prep-compact-display1200.py
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/20261230-1200/compact-display1200.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compact-display-1200
+          path: test-results/v077-compact-display-1200/
+          retention-days: 7

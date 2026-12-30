@@ -4,7 +4,7 @@ source parent identity and edge partitions are retained. The same source
 partition may be evaluated using distinct candidate grid maps. No source
 face is deleted; output is a diagnostic, not an acceptance claim."""
 from pathlib import Path
-import numpy as np,json,hashlib,itertools,sys,time,gzip
+import numpy as np,json,hashlib,itertools,sys,time,gzip,io
 from fractions import Fraction as Q
 from functools import lru_cache
 from collections import Counter,defaultdict
@@ -186,6 +186,6 @@ stem='common-source-partition1200';out=D/(stem+'.npz');np.savez_compressed(out,s
 # Preserve rational source geometry in compact text for exact recertification;
 # each coordinate stored as numerator/denominator. Original values not duplicated.
 zp=D/(stem+'-exact.json.gz')
-with gzip.open(zp,'wt',compresslevel=6)as f:json.dump([[str(x)for x in q]for q in newcoords],f,separators=(',',':'))
-r={'scope':__doc__,'sourceSHA':H(X.tobytes()),'sourceFacesSHA':H(rd('faces').tobytes()),'sourceVertices':len(X),'sourceFaces':len(F),'simple':int(simple.sum()),'outside':int(outside.sum()),'cutParents':cutfaces,'preexistingDegenerateParents':deg,'newVertices':len(new),'childFaces':len(faces),'maxChildren':maxchildren,'exactAreaConservedAllNondegenerateCutParents':True,'originalVerticesExact':np.array_equal(X,np.concatenate([X,new])[:len(X)]),'parentCoverage':int(np.unique(par).size),'parentEdgePartitionIssues':internal_bad,'edgeVerticesSharedBySourceIndex':len(edge_ids),'newInteriorVertices':len(parent_ids),'facesSHA':H(faces.tobytes()),'parentsSHA':H(par.tobytes()),'tetSHA':H(tk.tobytes()),'exactCoordinatesGzipSHA':H(zp.read_bytes()),'arraySHA':H(out.read_bytes()),'releaseReady':False}
+with zp.open('wb') as rawz, gzip.GzipFile(filename='',mode='wb',fileobj=rawz,compresslevel=6,mtime=0) as gz, io.TextIOWrapper(gz,encoding='utf-8') as f:json.dump([[str(x)for x in q]for q in newcoords],f,separators=(',',':'))
+r={'scope':__doc__,'sourceSHA':H(X.tobytes()),'sourceFacesSHA':H(rd('faces').tobytes()),'sourceVertices':len(X),'sourceFaces':len(F),'simple':int(simple.sum()),'outside':int(outside.sum()),'cutParents':cutfaces,'preexistingDegenerateParents':deg,'newVertices':len(new),'childFaces':len(faces),'maxChildren':maxchildren,'exactAreaConservedAllNondegenerateCutParents':True,'originalVerticesExact':np.array_equal(X,np.concatenate([X,new])[:len(X)]),'parentCoverage':int(np.unique(par).size),'parentEdgePartitionIssues':internal_bad,'edgeVerticesSharedBySourceIndex':len(edge_ids),'newInteriorVertices':len(parent_ids),'facesSHA':H(faces.tobytes()),'parentsSHA':H(par.tobytes()),'tetSHA':H(tk.tobytes()),'exactCoordinatesGzipSHA':H(zp.read_bytes()),'exactCoordinatesDecodedSHA':H(gzip.decompress(zp.read_bytes())),'arraySHA':H(out.read_bytes()),'releaseReady':False}
 (D/(stem+'.json')).write_text(json.dumps(r,indent=2));print(r,flush=True)
