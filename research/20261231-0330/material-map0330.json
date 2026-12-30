@@ -1,0 +1,66 @@
+{
+  "scope": "Independent numerical local Jacobian and return check of analytic\ndivergence-free artificial flow, including selected high-angle compact\ncurl composition. Volume determinant is analytic for exact ODE; RK4 point\nsamples and F32 surface remain separate, not actual joint-time continuum.",
+  "rows": [
+    {
+      "angle": 30,
+      "mode": "curl",
+      "samples": 1212,
+      "interiorSamples": 522,
+      "RK4_16vs32MaxMm": 2.7928662598437936e-06,
+      "return32MaxMm": 1.8980563597286448e-11,
+      "finiteDiffStepMm": 0.002,
+      "jacobianDetMin": 0.9999999994421672,
+      "jacobianDetMax": 1.0000000004640504,
+      "maxDetDeviation": 5.57832779968237e-10,
+      "detOutside0.5to2": 0,
+      "singularValueMin": 0.7522312031071233,
+      "singularValueMax": 1.234111554082092
+    },
+    {
+      "angle": 60,
+      "mode": "curl",
+      "samples": 1212,
+      "interiorSamples": 522,
+      "RK4_16vs32MaxMm": 9.216411650122231e-06,
+      "return32MaxMm": 1.7664512500816952e-10,
+      "finiteDiffStepMm": 0.002,
+      "jacobianDetMin": 0.9999999961773615,
+      "jacobianDetMax": 1.0000000008929226,
+      "maxDetDeviation": 3.822638539041634e-09,
+      "detOutside0.5to2": 0,
+      "singularValueMin": 0.6640492636580354,
+      "singularValueMax": 1.3479657940604663
+    },
+    {
+      "angle": 90,
+      "mode": "dynamic",
+      "samples": 1212,
+      "interiorSamples": 522,
+      "RK4_16vs32MaxMm": 1.6340013679401908e-08,
+      "return32MaxMm": 2.247616496166517e-11,
+      "finiteDiffStepMm": 0.002,
+      "jacobianDetMin": 0.999999994918319,
+      "jacobianDetMax": 1.000000010172252,
+      "maxDetDeviation": 1.0172251929674303e-08,
+      "detOutside0.5to2": 0,
+      "singularValueMin": 0.6635349267262103,
+      "singularValueMax": 1.3034480065753182
+    },
+    {
+      "angle": 135,
+      "mode": "high",
+      "samples": 1212,
+      "interiorSamples": 522,
+      "RK4_16vs32MaxMm": 8.212269269630499e-05,
+      "return32MaxMm": 1.3660369821359277e-08,
+      "finiteDiffStepMm": 0.002,
+      "jacobianDetMin": 0.9998837142819648,
+      "jacobianDetMax": 1.0000003234155304,
+      "maxDetDeviation": 0.00011628571803523613,
+      "detOutside0.5to2": 0,
+      "singularValueMin": 0.4853370978916186,
+      "singularValueMax": 1.7281787522121632
+    }
+  ],
+  "releaseReady": false
+}
