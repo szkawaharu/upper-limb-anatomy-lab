@@ -1,0 +1,727 @@
+{
+  "scope": "Analytic divergence-free slab flow. The original owner masks have a wide\nseparating source-axis interval. Blend rigid velocity with a transverse\nPoisson correction so div(v)=0, flat exactly rigid on clavicle trajectory\nand zero on trunk. Static artificial integration, not actual joint time.",
+  "softmaxTauMm": 0.15,
+  "rows": [
+    {
+      "angle": 30,
+      "axisMode": "fixed",
+      "gauge": "clavicle",
+      "minTransitionMm": 74.90942502646145,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 1.4145569300297878e-11,
+      "pinBeforeOverwriteMm": 0.0,
+      "metrics": {
+        "edgeRange": [
+          0.8057286934272858,
+          1.1225230116755054
+        ],
+        "areaRange": [
+          0.7344559029081598,
+          1.1352381744062308
+        ],
+        "edgeBad": 0,
+        "areaBad": 0,
+        "volumeRatio": 1.000006384212217
+      },
+      "sha": "b9d0693476d11076cfffb71e3db34557b5992ad5ef1338664b9d9cd837ede045",
+      "file": "dynslab-fixed-clavicle-30.f32"
+    },
+    {
+      "angle": 30,
+      "axisMode": "fixed",
+      "gauge": "middle",
+      "minTransitionMm": 74.90942502646145,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 1.4145569300297878e-11,
+      "pinBeforeOverwriteMm": 0.0,
+      "metrics": {
+        "edgeRange": [
+          0.8059778169868743,
+          1.1225441386971748
+        ],
+        "areaRange": [
+          0.7252791057836273,
+          1.1362224072458296
+        ],
+        "edgeBad": 0,
+        "areaBad": 0,
+        "volumeRatio": 1.0000062754488424
+      },
+      "sha": "a7f6d5ad30611c4d59953b2e125d188b65069198d601049400d2568fd1849415",
+      "file": "dynslab-fixed-middle-30.f32"
+    },
+    {
+      "angle": 30,
+      "axisMode": "fixed",
+      "gauge": "free-centroid",
+      "minTransitionMm": 74.90942502646145,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 1.4145569300297878e-11,
+      "pinBeforeOverwriteMm": 0.0,
+      "metrics": {
+        "edgeRange": [
+          0.8062237445452974,
+          1.1225796029141712
+        ],
+        "areaRange": [
+          0.7159159929545923,
+          1.1370741667169033
+        ],
+        "edgeBad": 0,
+        "areaBad": 0,
+        "volumeRatio": 1.0000061444338233
+      },
+      "sha": "fef57d5ad8f92178acd81503e5edf3249500e417d0b7bd583e7300b4e697f176",
+      "file": "dynslab-fixed-free-centroid-30.f32"
+    },
+    {
+      "angle": 30,
+      "axisMode": "centroids",
+      "gauge": "clavicle",
+      "minTransitionMm": 68.15855022873833,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 1.4145569300297878e-11,
+      "pinBeforeOverwriteMm": 0.0,
+      "metrics": {
+        "edgeRange": [
+          0.776629596244934,
+          1.156215509856827
+        ],
+        "areaRange": [
+          0.6609218272301961,
+          1.2619775334930101
+        ],
+        "edgeBad": 0,
+        "areaBad": 0,
+        "volumeRatio": 0.9999996875007375
+      },
+      "sha": "93c31e648514b12993d1d0d1ed95c8406dd0fe7e682e9f5699b2e7e2d8653f38",
+      "file": "dynslab-centroids-clavicle-30.f32"
+    },
+    {
+      "angle": 30,
+      "axisMode": "centroids",
+      "gauge": "middle",
+      "minTransitionMm": 68.15855022873833,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 1.4145569300297878e-11,
+      "pinBeforeOverwriteMm": 0.0,
+      "metrics": {
+        "edgeRange": [
+          0.7796139899592439,
+          1.1492052886145134
+        ],
+        "areaRange": [
+          0.6225625384951872,
+          1.223036895970322
+        ],
+        "edgeBad": 0,
+        "areaBad": 0,
+        "volumeRatio": 1.0000102081667264
+      },
+      "sha": "2195f70478d8b327be8dd38919303c17c3c566049ee2d259ad20a48a27c121b2",
+      "file": "dynslab-centroids-middle-30.f32"
+    },
+    {
+      "angle": 30,
+      "axisMode": "centroids",
+      "gauge": "free-centroid",
+      "minTransitionMm": 68.15855022873833,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 1.4145569300297878e-11,
+      "pinBeforeOverwriteMm": 0.0,
+      "metrics": {
+        "edgeRange": [
+          0.7803164324631422,
+          1.144872236819473
+        ],
+        "areaRange": [
+          0.596748514752572,
+          1.2020350264686608
+        ],
+        "edgeBad": 0,
+        "areaBad": 0,
+        "volumeRatio": 1.0000207756913349
+      },
+      "sha": "3e2302c815dc7eacd23a7b4532060adc72a2a63d31cfc28452e79fbb008dd8c1",
+      "file": "dynslab-centroids-free-centroid-30.f32"
+    },
+    {
+      "angle": 60,
+      "axisMode": "fixed",
+      "gauge": "clavicle",
+      "minTransitionMm": 70.6879483650744,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 3.69151438562726e-10,
+      "pinBeforeOverwriteMm": 0.0,
+      "metrics": {
+        "edgeRange": [
+          0.7210171604350079,
+          1.1973859796261552
+        ],
+        "areaRange": [
+          0.5255944347177041,
+          1.2768394013076585
+        ],
+        "edgeBad": 0,
+        "areaBad": 0,
+        "volumeRatio": 1.0000103540349938
+      },
+      "sha": "36328d7c4d3f17338d1f1be148c0aaa2bcd7d539f6d3c9014f0c3397daeff963",
+      "file": "dynslab-fixed-clavicle-60.f32"
+    },
+    {
+      "angle": 60,
+      "axisMode": "fixed",
+      "gauge": "middle",
+      "minTransitionMm": 70.6879483650744,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 3.69151438562726e-10,
+      "pinBeforeOverwriteMm": 0.0,
+      "metrics": {
+        "edgeRange": [
+          0.7213421127176126,
+          1.1943380239217536
+        ],
+        "areaRange": [
+          0.49873186975522993,
+          1.2785067018422749
+        ],
+        "edgeBad": 0,
+        "areaBad": 1,
+        "volumeRatio": 1.0000121194365608
+      },
+      "sha": "18e30b50b447293eb268a5a0a8526d3789d8ce85f8d61b8fc75d2e256ec50b07",
+      "file": "dynslab-fixed-middle-60.f32"
+    },
+    {
+      "angle": 60,
+      "axisMode": "fixed",
+      "gauge": "free-centroid",
+      "minTransitionMm": 70.6879483650744,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 3.69151438562726e-10,
+      "pinBeforeOverwriteMm": 0.0,
+      "metrics": {
+        "edgeRange": [
+          0.7216604018565371,
+          1.1913123347393288
+        ],
+        "areaRange": [
+          0.47296348777348546,
+          1.2802400784374197
+        ],
+        "edgeBad": 0,
+        "areaBad": 1,
+        "volumeRatio": 1.0000139251713445
+      },
+      "sha": "2601457236913473e1ef3ae57c124150a80c8de90e607c8d7266aae67642a893",
+      "file": "dynslab-fixed-free-centroid-60.f32"
+    },
+    {
+      "angle": 60,
+      "axisMode": "centroids",
+      "gauge": "clavicle",
+      "minTransitionMm": 63.1448776031348,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 3.69151438562726e-10,
+      "pinBeforeOverwriteMm": 0.0,
+      "metrics": {
+        "edgeRange": [
+          0.7109495272993602,
+          1.20394603693868
+        ],
+        "areaRange": [
+          0.5969631015958959,
+          1.330300245916434
+        ],
+        "edgeBad": 0,
+        "areaBad": 0,
+        "volumeRatio": 0.9999943203818018
+      },
+      "sha": "8a9d7a646f709e9acf2ecd7ac34377cfde995c3bc6c2e8c738150d52d9263047",
+      "file": "dynslab-centroids-clavicle-60.f32"
+    },
+    {
+      "angle": 60,
+      "axisMode": "centroids",
+      "gauge": "middle",
+      "minTransitionMm": 63.1448776031348,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 3.69151438562726e-10,
+      "pinBeforeOverwriteMm": 0.0,
+      "metrics": {
+        "edgeRange": [
+          0.7090967597264645,
+          1.1998128545681237
+        ],
+        "areaRange": [
+          0.5912723580919682,
+          1.262846981635158
+        ],
+        "edgeBad": 0,
+        "areaBad": 0,
+        "volumeRatio": 1.0000157399843819
+      },
+      "sha": "6272ac07b89a6a150bb0e42068b190893fe8de95c0af4d4a0284517c6403e96d",
+      "file": "dynslab-centroids-middle-60.f32"
+    },
+    {
+      "angle": 60,
+      "axisMode": "centroids",
+      "gauge": "free-centroid",
+      "minTransitionMm": 63.1448776031348,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 3.69151438562726e-10,
+      "pinBeforeOverwriteMm": 0.0,
+      "metrics": {
+        "edgeRange": [
+          0.7070816250767897,
+          1.198416771753473
+        ],
+        "areaRange": [
+          0.5228194818024355,
+          1.2445265900147644
+        ],
+        "edgeBad": 0,
+        "areaBad": 0,
+        "volumeRatio": 1.000036222569145
+      },
+      "sha": "d73345a544dcb17b29c5bb981f16000b2f5d320502984adad75e91ef63943bec",
+      "file": "dynslab-centroids-free-centroid-60.f32"
+    },
+    {
+      "angle": 90,
+      "axisMode": "fixed",
+      "gauge": "clavicle",
+      "minTransitionMm": 67.34121722087556,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 3.910026242611021e-09,
+      "pinBeforeOverwriteMm": null,
+      "metrics": {
+        "edgeRange": [
+          0.6585345242595088,
+          1.2862363135093025
+        ],
+        "areaRange": [
+          0.28713163970390004,
+          1.4488897958863929
+        ],
+        "edgeBad": 0,
+        "areaBad": 1,
+        "volumeRatio": 1.0000114041242734
+      },
+      "sha": "f3a10fb731fab66d6c48678274dac2087ecae9989296cbb22d5b07d7f62ad83e",
+      "file": "dynslab-fixed-clavicle-90.f32"
+    },
+    {
+      "angle": 90,
+      "axisMode": "fixed",
+      "gauge": "middle",
+      "minTransitionMm": 67.34121722087556,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 3.910026242611021e-09,
+      "pinBeforeOverwriteMm": null,
+      "metrics": {
+        "edgeRange": [
+          0.6586831671597632,
+          1.2941090769212356
+        ],
+        "areaRange": [
+          0.21229213467276997,
+          1.4477393167026593
+        ],
+        "edgeBad": 0,
+        "areaBad": 1,
+        "volumeRatio": 1.0000170181126162
+      },
+      "sha": "767c73ade34924c2087d796d2f9ba79c6c6a6accc64a57acfe4be07011850bd1",
+      "file": "dynslab-fixed-middle-90.f32"
+    },
+    {
+      "angle": 90,
+      "axisMode": "fixed",
+      "gauge": "free-centroid",
+      "minTransitionMm": 67.34121722087556,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 3.910026242611021e-09,
+      "pinBeforeOverwriteMm": null,
+      "metrics": {
+        "edgeRange": [
+          0.6587912484607615,
+          1.3026803949778267
+        ],
+        "areaRange": [
+          0.14024851938697758,
+          1.4466600465724222
+        ],
+        "edgeBad": 0,
+        "areaBad": 1,
+        "volumeRatio": 1.0000225466017993
+      },
+      "sha": "e4d09023e425517e3584aca24452b22399b5afe62e7ebd70e641606e83dc0a9a",
+      "file": "dynslab-fixed-free-centroid-90.f32"
+    },
+    {
+      "angle": 90,
+      "axisMode": "centroids",
+      "gauge": "clavicle",
+      "minTransitionMm": 59.05897444366809,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 3.910026242611021e-09,
+      "pinBeforeOverwriteMm": null,
+      "metrics": {
+        "edgeRange": [
+          0.6729661397982287,
+          1.278339367408376
+        ],
+        "areaRange": [
+          0.5550654642857655,
+          1.459238472231365
+        ],
+        "edgeBad": 0,
+        "areaBad": 0,
+        "volumeRatio": 0.9999864929281803
+      },
+      "sha": "0ef4497d4afdb9ae66e48d69a704b54d9770a7023e44f319d8f5a9382f207de3",
+      "file": "dynslab-centroids-clavicle-90.f32"
+    },
+    {
+      "angle": 90,
+      "axisMode": "centroids",
+      "gauge": "middle",
+      "minTransitionMm": 59.05897444366809,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 3.910026242611021e-09,
+      "pinBeforeOverwriteMm": null,
+      "metrics": {
+        "edgeRange": [
+          0.6758325746507885,
+          1.2858783806720078
+        ],
+        "areaRange": [
+          0.630149786592501,
+          1.4475677361854387
+        ],
+        "edgeBad": 0,
+        "areaBad": 0,
+        "volumeRatio": 1.0000164180856068
+      },
+      "sha": "5a53f698f6a520e024309b9c143abb5af4bc9622f03926b3d4368ded15d8f7be",
+      "file": "dynslab-centroids-middle-90.f32"
+    },
+    {
+      "angle": 90,
+      "axisMode": "centroids",
+      "gauge": "free-centroid",
+      "minTransitionMm": 59.05897444366809,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 3.910026242611021e-09,
+      "pinBeforeOverwriteMm": null,
+      "metrics": {
+        "edgeRange": [
+          0.6697128584650038,
+          1.3090422544957365
+        ],
+        "areaRange": [
+          0.5849157447455934,
+          1.434262266973185
+        ],
+        "edgeBad": 0,
+        "areaBad": 0,
+        "volumeRatio": 1.0000433948287257
+      },
+      "sha": "f4aab3503ef92469477149d873cd8f4e42d23798521fcd8a6234ab1a97b2d206",
+      "file": "dynslab-centroids-free-centroid-90.f32"
+    },
+    {
+      "angle": 135,
+      "axisMode": "fixed",
+      "gauge": "clavicle",
+      "minTransitionMm": 54.488226293259316,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 9.28302809335137e-08,
+      "pinBeforeOverwriteMm": null,
+      "metrics": {
+        "edgeRange": [
+          0.3812239245424001,
+          1.7817572312225214
+        ],
+        "areaRange": [
+          0.3527126159194135,
+          2.3974337212292056
+        ],
+        "edgeBad": 1058,
+        "areaBad": 75,
+        "volumeRatio": 1.0000566334211154
+      },
+      "sha": "f5581aa259c518842c9ad2ecca1fce93644ad56e89b256826a9e3a73cedd4c98",
+      "file": "dynslab-fixed-clavicle-135.f32"
+    },
+    {
+      "angle": 135,
+      "axisMode": "fixed",
+      "gauge": "middle",
+      "minTransitionMm": 54.488226293259316,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 9.28302809335137e-08,
+      "pinBeforeOverwriteMm": null,
+      "metrics": {
+        "edgeRange": [
+          0.378712058708035,
+          1.7982435013368816
+        ],
+        "areaRange": [
+          0.25645796722112985,
+          2.3845895191455533
+        ],
+        "edgeBad": 1102,
+        "areaBad": 57,
+        "volumeRatio": 1.0000850564165809
+      },
+      "sha": "f233d0fb440d48764d78d4ddfd25399f3d5e44539e2e3766ade96a105b3bc690",
+      "file": "dynslab-fixed-middle-135.f32"
+    },
+    {
+      "angle": 135,
+      "axisMode": "fixed",
+      "gauge": "free-centroid",
+      "minTransitionMm": 54.488226293259316,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 9.28302809335137e-08,
+      "pinBeforeOverwriteMm": null,
+      "metrics": {
+        "edgeRange": [
+          0.3807269873491037,
+          1.8335474622849792
+        ],
+        "areaRange": [
+          0.17041953722762068,
+          2.3711978841222145
+        ],
+        "edgeBad": 1280,
+        "areaBad": 50,
+        "volumeRatio": 1.000111894796449
+      },
+      "sha": "45b43192f4beda6e0ef6132ce0164fe8afaf22c111c19daad4d5b15fac3f3493",
+      "file": "dynslab-fixed-free-centroid-135.f32"
+    },
+    {
+      "angle": 135,
+      "axisMode": "centroids",
+      "gauge": "clavicle",
+      "minTransitionMm": 42.522865991570285,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 9.28302809335137e-08,
+      "pinBeforeOverwriteMm": null,
+      "metrics": {
+        "edgeRange": [
+          0.40702802242711716,
+          1.745519700691841
+        ],
+        "areaRange": [
+          0.15527153431082943,
+          2.674770265300571
+        ],
+        "edgeBad": 677,
+        "areaBad": 12,
+        "volumeRatio": 0.9999802573359966
+      },
+      "sha": "b7b394b06442f95b2e433e9fa400c8763e2cb52a40a0204e57215326202d2846",
+      "file": "dynslab-centroids-clavicle-135.f32"
+    },
+    {
+      "angle": 135,
+      "axisMode": "centroids",
+      "gauge": "middle",
+      "minTransitionMm": 42.522865991570285,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 9.28302809335137e-08,
+      "pinBeforeOverwriteMm": null,
+      "metrics": {
+        "edgeRange": [
+          0.4184815740965128,
+          1.807794217437297
+        ],
+        "areaRange": [
+          0.336142019725489,
+          2.3948700868697026
+        ],
+        "edgeBad": 642,
+        "areaBad": 6,
+        "volumeRatio": 1.0000532651860692
+      },
+      "sha": "64acd91aa9fb9bf26f5343b6f81eaa2e672aa7fe13c5a7a77423385f125932dc",
+      "file": "dynslab-centroids-middle-135.f32"
+    },
+    {
+      "angle": 135,
+      "axisMode": "centroids",
+      "gauge": "free-centroid",
+      "minTransitionMm": 42.522865991570285,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 9.28302809335137e-08,
+      "pinBeforeOverwriteMm": null,
+      "metrics": {
+        "edgeRange": [
+          0.4202300662687672,
+          1.8832187302111192
+        ],
+        "areaRange": [
+          0.28737647724871573,
+          2.1090685077157962
+        ],
+        "edgeBad": 726,
+        "areaBad": 3,
+        "volumeRatio": 1.0001158773608487
+      },
+      "sha": "a7041aa7af8292ca63bec8d444ee2a921fac936228872e47cc041b08271786fb",
+      "file": "dynslab-centroids-free-centroid-135.f32"
+    },
+    {
+      "angle": 171,
+      "axisMode": "fixed",
+      "gauge": "clavicle",
+      "minTransitionMm": 54.488226293259316,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 9.28302809335137e-08,
+      "pinBeforeOverwriteMm": null,
+      "metrics": {
+        "edgeRange": [
+          0.3812239245424001,
+          1.7817572312225214
+        ],
+        "areaRange": [
+          0.3527126159194135,
+          2.3974337212292056
+        ],
+        "edgeBad": 1058,
+        "areaBad": 75,
+        "volumeRatio": 1.0000566334211154
+      },
+      "sha": "f5581aa259c518842c9ad2ecca1fce93644ad56e89b256826a9e3a73cedd4c98",
+      "file": "dynslab-fixed-clavicle-171.f32"
+    },
+    {
+      "angle": 171,
+      "axisMode": "fixed",
+      "gauge": "middle",
+      "minTransitionMm": 54.488226293259316,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 9.28302809335137e-08,
+      "pinBeforeOverwriteMm": null,
+      "metrics": {
+        "edgeRange": [
+          0.378712058708035,
+          1.7982435013368816
+        ],
+        "areaRange": [
+          0.25645796722112985,
+          2.3845895191455533
+        ],
+        "edgeBad": 1102,
+        "areaBad": 57,
+        "volumeRatio": 1.0000850564165809
+      },
+      "sha": "f233d0fb440d48764d78d4ddfd25399f3d5e44539e2e3766ade96a105b3bc690",
+      "file": "dynslab-fixed-middle-171.f32"
+    },
+    {
+      "angle": 171,
+      "axisMode": "fixed",
+      "gauge": "free-centroid",
+      "minTransitionMm": 54.488226293259316,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 9.28302809335137e-08,
+      "pinBeforeOverwriteMm": null,
+      "metrics": {
+        "edgeRange": [
+          0.3807269873491037,
+          1.8335474622849792
+        ],
+        "areaRange": [
+          0.17041953722762068,
+          2.3711978841222145
+        ],
+        "edgeBad": 1280,
+        "areaBad": 50,
+        "volumeRatio": 1.000111894796449
+      },
+      "sha": "45b43192f4beda6e0ef6132ce0164fe8afaf22c111c19daad4d5b15fac3f3493",
+      "file": "dynslab-fixed-free-centroid-171.f32"
+    },
+    {
+      "angle": 171,
+      "axisMode": "centroids",
+      "gauge": "clavicle",
+      "minTransitionMm": 42.522865991570285,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 9.28302809335137e-08,
+      "pinBeforeOverwriteMm": null,
+      "metrics": {
+        "edgeRange": [
+          0.40702802242711716,
+          1.745519700691841
+        ],
+        "areaRange": [
+          0.15527153431082943,
+          2.674770265300571
+        ],
+        "edgeBad": 677,
+        "areaBad": 12,
+        "volumeRatio": 0.9999802573359966
+      },
+      "sha": "b7b394b06442f95b2e433e9fa400c8763e2cb52a40a0204e57215326202d2846",
+      "file": "dynslab-centroids-clavicle-171.f32"
+    },
+    {
+      "angle": 171,
+      "axisMode": "centroids",
+      "gauge": "middle",
+      "minTransitionMm": 42.522865991570285,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 9.28302809335137e-08,
+      "pinBeforeOverwriteMm": null,
+      "metrics": {
+        "edgeRange": [
+          0.4184815740965128,
+          1.807794217437297
+        ],
+        "areaRange": [
+          0.336142019725489,
+          2.3948700868697026
+        ],
+        "edgeBad": 642,
+        "areaBad": 6,
+        "volumeRatio": 1.0000532651860692
+      },
+      "sha": "64acd91aa9fb9bf26f5343b6f81eaa2e672aa7fe13c5a7a77423385f125932dc",
+      "file": "dynslab-centroids-middle-171.f32"
+    },
+    {
+      "angle": 171,
+      "axisMode": "centroids",
+      "gauge": "free-centroid",
+      "minTransitionMm": 42.522865991570285,
+      "trunkTrajectoryErrorMm": 0.0,
+      "clavicleTrajectoryErrorMm": 9.28302809335137e-08,
+      "pinBeforeOverwriteMm": null,
+      "metrics": {
+        "edgeRange": [
+          0.4202300662687672,
+          1.8832187302111192
+        ],
+        "areaRange": [
+          0.28737647724871573,
+          2.1090685077157962
+        ],
+        "edgeBad": 726,
+        "areaBad": 3,
+        "volumeRatio": 1.0001158773608487
+      },
+      "sha": "a7041aa7af8292ca63bec8d444ee2a921fac936228872e47cc041b08271786fb",
+      "file": "dynslab-centroids-free-centroid-171.f32"
+    }
+  ],
+  "releaseReady": false
+}
