@@ -1,0 +1,29 @@
+name: v077 exact stock replay recovery cache (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['research/20261231-0000/pack-stock-cache0000.py']
+permissions:
+  contents: read
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: work0700/repo}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: bash work0700/repo/research/20261231-0000/prepare-stock-cache0000.sh
+      - uses: actions/upload-artifact@v4
+        with: {name: stock-cache0000-manifest, path: stock-cache0000/stock-cache0000.json, retention-days: 7}
+      - uses: actions/upload-artifact@v4
+        with: {name: stock-cache0000-part00, path: stock-cache0000/stock-cache0000.part00, retention-days: 7}
+      - uses: actions/upload-artifact@v4
+        with: {name: stock-cache0000-part01, path: stock-cache0000/stock-cache0000.part01, retention-days: 7, if-no-files-found: ignore}
+      - uses: actions/upload-artifact@v4
+        with: {name: stock-cache0000-part02, path: stock-cache0000/stock-cache0000.part02, retention-days: 7, if-no-files-found: ignore}
+      - uses: actions/upload-artifact@v4
+        with: {name: stock-cache0000-part03, path: stock-cache0000/stock-cache0000.part03, retention-days: 7, if-no-files-found: ignore}
