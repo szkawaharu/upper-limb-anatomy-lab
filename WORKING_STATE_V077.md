@@ -1,3 +1,6 @@
+# Latest research 2026-12-30 14:30 JST
+See [14:30 working state](research/20261230-1430/WORKING_STATE.md): all 9 sampled rig poses both modes numeric pass, actual first dense frame passes; dynamic typed WebGL exact pixel pass; native swept linear subinterval proof partial. 0.09375→0.125 has two source-child contacts inside an existing parent contact, not continuous acceptance. No public deployment or physical device acceptance.
+
 # Latest research 2026-12-30 13:30 JST
 See [13:30 working state](research/20261230-1330/WORKING_STATE.md): fixed and sliding 0/0.25° scoped numerical and ordinary WebKit endpoint passes; 1/32° interior contact correction pending; no public deployment or real phone acceptance.
 
