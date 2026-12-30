@@ -1,0 +1,7 @@
+S=$R/20261230-2130/restore-evidence2130.py;ROOT=work0000renderfast/recover;mkdir -p "$ROOT"
+python "$S" "$R/20261230-2230" fields2230 "$ROOT"
+python "$S" "$R/20261230-2300" higher2300 "$ROOT"
+python "$ROOT/work2300archive/sparse-field2300.py" restore "$ROOT/work2300archive/sparse-field2300.json" "$ROOT"
+python "$S" "$R/20261230-2330" cycle2330 "$ROOT"
+python "$ROOT/work2330archive/restore-aliases2330.py" "$ROOT"
+python "$ROOT/work2330archive/xor-field2330.py" restore "$ROOT/work2330archive/xor-fields2330.zip" "$ROOT"

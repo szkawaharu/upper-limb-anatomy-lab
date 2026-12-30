@@ -7,3 +7,6 @@ Actual fixed/slide WebKit render of new low-angle samples queued separately, not
 
 ## Critical visual isolation result (02:22 JST)
 Actual stock same-body per-muscle ablation, 11 independent WebKit RGBA frames. Identical camera and rig, repeat baseline byte-identical. At 30° hiding upper trapezius only removes the prominent jagged superior edge (1267 foreground pixels in predefined crop; all six other individual hide tests remove zero). At 60° upper trapezius removes 749 pixels, middle deltoid36 and main edge remains. Upper trapezius is the main displayed contributor to this particular stock flap. Removing the muscle exposes bone and is not a fix. Next cycle prioritize comparison of the existing upper trapezius research correction with all muscles ON at the same actual 30°/60° and camera, together with numerical full-body gates. Do not treat latissimus low-angle progress as resolution of this user-reported visual problem.
+
+## 2026-12-31 02:30 JST
+See [cycle result](20261231-0230/WORKING_STATE.md) and [recovery](20261231-0230/RESTORE.md). Historical trap and local attenuation both rejected for simultaneous contact and/or shape; original source fan diagnostic narrowed root cause. Public unchanged.
