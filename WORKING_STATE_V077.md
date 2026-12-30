@@ -1,3 +1,9 @@
+# Latest research checkpoint — 2026-12-30 09:52 JST
+
+See [20261230-0930 working state](research/20261230-0930/WORKING_STATE.md). Current research: three native muscle diagnostic over 86–87°, 33 exact knots, candidate edge/area diagnostic zero, no additional directional failures; five static native pair identities unchanged relative prior (preexisting >5,500 remain), relative linear chord diagnostic only. At 86 and 86.5 changed-face checks against 15 stock muscles, self/shared features and 82 bones remain nonworse. CI52648987721 on commit 5c0b8afd is checking actual same-body WebKit; not approved. Prior actual 87° guard CI52645782061 complete. Public main remains 4d2fc76e (v0.76). No real iPhone/iPad, actual continuous nonlinear trajectory, absolute contact or clinical validation. For exact restoration see research/20261230-0930/restore-static0930.sh.
+
+---
+
 ### 2026-12-30 08:30〜08:48 JST 自律研究（公開版未変更）
 
 - **実WebGL1で、局所補正の元から露出した骨38画素の回復を独立確認。** 16生RGBA画像、17筋、3往復と2姿勢ガード、6実転送一致、新規骨色0。実機ではない。 [CI52636111478](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/52636111478)
