@@ -39,13 +39,14 @@ def compare(a,b,self_):
  return {'affectedFirst':len(ia),'affectedSecond':len(ib),'before':len(a0),'after':len(a1),'removed':len(a0-a1),'added':len(a1-a0),'uncertainBefore':len(u0),'uncertainAfter':len(u1),'addedPairs':sorted(a1-a0),'removedPairs':sorted(a0-a1),'broadBefore':n0,'broadAfter':n1}
 res={'scope':__doc__,'candidate':p.name,'candidateSHA':H(p.read_bytes()),'rows':[],'releaseReady':False}
 for k,f in parts.items():
+ if len(sys.argv)>2 and k!=sys.argv[2]:continue
  active=(orig[f]!=z[f]).any((1,2))
  if not active.any():continue
  ids=np.flatnonzero(active);r=compare(f,f,True);spairs=shared.pair_list(f,active);old=shared.audit(orig,f,spairs);new=shared.audit(z,f,spairs);a={tuple(x['pair']) for x in old['witnesses']};b={tuple(x['pair']) for x in new['witnesses']}
  row={'part':k,'nonadjacent':r,'shared':{'pairs':len(spairs),'before':len(a),'after':len(b),'added':len(b-a),'removed':len(a-b),'addedPairs':sorted(b-a),'removedPairs':sorted(a-b)}};res['rows'].append(row);print('SELF',k,{u:v for u,v in r.items() if not u.endswith('Pairs')},{u:v for u,v in row['shared'].items()if not u.endswith('Pairs')},flush=True)
  (D/(p.stem+'-self-sheet1100.json')).write_text(json.dumps(res,indent=2))
 # Exact between native lat sheets. Pair with serratus already independently audited.
-keys=list(parts)
+keys=list(parts) if len(sys.argv)==2 else (['0','7','8','9'] if sys.argv[2]=='pairs' else [])
 for i,k in enumerate(keys):
  for l in keys[i+1:]:
   a,b=parts[k],parts[l]

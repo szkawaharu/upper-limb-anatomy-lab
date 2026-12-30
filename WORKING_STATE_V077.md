@@ -1,3 +1,6 @@
+## Latest research checkpoint — 2026-12-30 11:24 JST
+Original 0–10° low-angle rig verified; neutral fixed/slide same-body ordinary WebKit compared. Coherent humeral transport gives 0 new source-relative bone-depth faces across 82 bones, but shape/internal intersections fail; joint shape improved yet exact contacts remain. [Current verified results and recovery](research/20261230-1100/WORKING_STATE.md). No qualified neutral seed, public v0.76 unchanged. Prior record preserved below.
+
 ## Latest research checkpoint — 2026-12-30 10:53 JST
 Fixed and separate sliding hypothesis compared at matched 87°; see [research/20261230-1030/WORKING_STATE.md](research/20261230-1030/WORKING_STATE.md) for verified results, CI and recovery. Material/contact tests remain unqualified, public main v0.76 unchanged. Next exact neutral-to-low-angle rig extraction and staged continuous source-relative contacts. Prior record preserved below.
 
