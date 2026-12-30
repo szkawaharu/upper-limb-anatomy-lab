@@ -1,0 +1,163 @@
+{
+  "scope": "Research continuous owner-preserving interpolation prototype for a\nrigid SLERP interpolant, not the actual app rig path. Blend endpoint\nambient maps and add a source-domain PL correction on the true-owner\nmain-lattice nodes; the owner stencil is entirely on its rigid group\nand no fine correction acts on it. Rigid node target is exact affine\nin source position. Bound the adjustment uniformly by rotation chord\ncurvature plus endpoint errors, and its PL Jacobian by 2sqrt(3)*delta/h.\nCombine with prior exact material bounds; nonlinear stock/bone contact\nfor this adjusted interpolant still must be independently tested.",
+  "rows": [
+    {
+      "mode": "fixed",
+      "interval": [
+        1.21875,
+        1.234375
+      ],
+      "groups": [
+        {
+          "role": "scapula",
+          "ownerCount": 38,
+          "mainNodeCount": 31,
+          "endpointNodeErrorMm": 0.0,
+          "rigidChordCorrectionBoundMm": 5.172602769684769e-08
+        },
+        {
+          "role": "humerus",
+          "ownerCount": 220,
+          "mainNodeCount": 47,
+          "endpointNodeErrorMm": 0.0,
+          "rigidChordCorrectionBoundMm": 7.431738782984113e-07
+        }
+      ],
+      "sampledOwnerResults": [
+        {
+          "ownerRole": "scapula",
+          "fraction": 0,
+          "maxOwnerErrorMm": 6.355287432313019e-14,
+          "maxNodeCorrectionMm": 0.0
+        },
+        {
+          "ownerRole": "scapula",
+          "fraction": 0.25,
+          "maxOwnerErrorMm": 5.859285502108464e-14,
+          "maxNodeCorrectionMm": 3.67369392858599e-08
+        },
+        {
+          "ownerRole": "scapula",
+          "fraction": 0.5,
+          "maxOwnerErrorMm": 5.859285502108464e-14,
+          "maxNodeCorrectionMm": 4.898256959440523e-08
+        },
+        {
+          "ownerRole": "scapula",
+          "fraction": 0.75,
+          "maxOwnerErrorMm": 6.51223174224333e-14,
+          "maxNodeCorrectionMm": 3.67369165030522e-08
+        },
+        {
+          "ownerRole": "scapula",
+          "fraction": 1,
+          "maxOwnerErrorMm": 5.684341886080802e-14,
+          "maxNodeCorrectionMm": 6.029155041345696e-14
+        },
+        {
+          "ownerRole": "humerus",
+          "fraction": 0,
+          "maxOwnerErrorMm": 8.038996050998429e-14,
+          "maxNodeCorrectionMm": 0.0
+        },
+        {
+          "ownerRole": "humerus",
+          "fraction": 0.25,
+          "maxOwnerErrorMm": 6.370784376638489e-14,
+          "maxNodeCorrectionMm": 5.561831915077116e-07
+        },
+        {
+          "ownerRole": "humerus",
+          "fraction": 0.5,
+          "maxOwnerErrorMm": 6.36288565103958e-14,
+          "maxNodeCorrectionMm": 7.415775774968973e-07
+        },
+        {
+          "ownerRole": "humerus",
+          "fraction": 0.75,
+          "maxOwnerErrorMm": 8.038996050998429e-14,
+          "maxNodeCorrectionMm": 5.561831926059347e-07
+        },
+        {
+          "ownerRole": "humerus",
+          "fraction": 1,
+          "maxOwnerErrorMm": 8.04083576451566e-14,
+          "maxNodeCorrectionMm": 4.0351070721557915e-14
+        }
+      ],
+      "maxNodeAdjustmentMm": "29727/40000000000",
+      "sourceCorrectionJacobianUpper": "208089/640000000000",
+      "correctedDetLower": "4905200327389215275885158050327534132971134792346994915958198402145932318860431388512431983/8365580241533328479666782811371970200217982134564471820763457493401600000000000000000000000",
+      "correctedDetUpper": "20023984321278886729635824068013711477360371003854191072479959765700034539621862462048742692201392998375803787678864607/13305481823342437397036729345617307889613115399965079109249532478314634582566964822016000000000000000000000000000000000",
+      "correctedSingularLower": "320063791911/640000000000",
+      "correctedSingularUpper": "1279936208089/640000000000",
+      "correctedGlobalDisplacementLipschitzUpper": "451977762009/640000000000",
+      "materialPass": true,
+      "stockAndBoneContactRecheckRequired": true,
+      "actualAppRigNotCertified": true,
+      "releaseReady": false
+    },
+    {
+      "mode": "slide",
+      "interval": [
+        1.21875,
+        1.234375
+      ],
+      "groups": [
+        {
+          "role": "humerus",
+          "ownerCount": 220,
+          "mainNodeCount": 47,
+          "endpointNodeErrorMm": 0.0,
+          "rigidChordCorrectionBoundMm": 7.431738782984113e-07
+        }
+      ],
+      "sampledOwnerResults": [
+        {
+          "ownerRole": "humerus",
+          "fraction": 0,
+          "maxOwnerErrorMm": 8.038996050998429e-14,
+          "maxNodeCorrectionMm": 0.0
+        },
+        {
+          "ownerRole": "humerus",
+          "fraction": 0.25,
+          "maxOwnerErrorMm": 6.370784376638489e-14,
+          "maxNodeCorrectionMm": 5.561831915077116e-07
+        },
+        {
+          "ownerRole": "humerus",
+          "fraction": 0.5,
+          "maxOwnerErrorMm": 6.36288565103958e-14,
+          "maxNodeCorrectionMm": 7.415775774968973e-07
+        },
+        {
+          "ownerRole": "humerus",
+          "fraction": 0.75,
+          "maxOwnerErrorMm": 8.038996050998429e-14,
+          "maxNodeCorrectionMm": 5.561831926059347e-07
+        },
+        {
+          "ownerRole": "humerus",
+          "fraction": 1,
+          "maxOwnerErrorMm": 8.04083576451566e-14,
+          "maxNodeCorrectionMm": 4.0351070721557915e-14
+        }
+      ],
+      "maxNodeAdjustmentMm": "29727/40000000000",
+      "sourceCorrectionJacobianUpper": "208089/640000000000",
+      "correctedDetLower": "190097848714121630880614261040752176976926180961821787143404765534438878316328545597/303308177657372730943147589920772010624709068965824222881382400000000000000000000000",
+      "correctedDetUpper": "1244050264475180022195958547739801805462606379708044801417155465907805072920964149989400901579721000023629889788732861/870732263103963065500499847266986026451830806631514797670879054791504040316745095244152832000000000000000000000000000",
+      "correctedSingularLower": "320063791911/640000000000",
+      "correctedSingularUpper": "1279936208089/640000000000",
+      "correctedGlobalDisplacementLipschitzUpper": "451904288729/640000000000",
+      "materialPass": true,
+      "stockAndBoneContactRecheckRequired": true,
+      "actualAppRigNotCertified": true,
+      "releaseReady": false
+    }
+  ],
+  "maxNodeAdjustmentMm": 7.43175e-07,
+  "maxSampledOwnerErrorMm": 8.04083576451566e-14,
+  "releaseReady": false
+}

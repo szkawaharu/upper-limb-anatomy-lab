@@ -1,0 +1,140 @@
+{
+  "scope": "Stored linear ambient interpolation, exact local component material proof.\nFor each source tetra, certify base determinant and Gram Bernstein.\nIf endpoint correction support intersects mapped tetra AABB, use local\ncomponent Frobenius bound c and row rank r. Let J=(1-t)J0+tJ1 and\nE=(1-t)C0 J0+t C1 J1. Then ||E J^-1||_F <= max(c_i)*(1+||J0-J1||_F/sigma_min(J)).\nIts nuclear norm <= max(sqrt(r_i)*c_i)*(same factor), by nuclear norm\nconvexity. This avoids union-rank pessimism, without relaxing the\noriginal 0.5..2 determinant/singular bounds. Exact rational arithmetic\nand upward integer square-root ceilings; outside supports use original\nbounds plus 0.0001 reserve. Stored artificial path, not actual app rig.\n",
+  "mode": "slide",
+  "block": "fine",
+  "interval": [
+    1.21875,
+    1.234375
+  ],
+  "rows": [
+    {
+      "permutation": [
+        0,
+        1,
+        2
+      ],
+      "tetrahedra": 10240,
+      "supportTetrahedra": 125,
+      "failures": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "detLower": "78796860996169271959258859662087996234004740627089/124884173111771489592600022326830824433490329600000",
+      "detUpper": "4644116158261459233206671384077414465294051373557007723753153957/3304435220537473614620196590767943614510154121216000000000000000",
+      "singularLower": "5001/10000",
+      "singularUpper": "19999/10000",
+      "globalDisplacementLipschitzUpper": "313308781433351/1000000000000000"
+    },
+    {
+      "permutation": [
+        0,
+        2,
+        1
+      ],
+      "tetrahedra": 10240,
+      "supportTetrahedra": 123,
+      "failures": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "detLower": "78796860996169271959258859662087996234004740627089/124884173111771489592600022326830824433490329600000",
+      "detUpper": "4644116158261459233206671384077414465294051373557007723753153957/3304435220537473614620196590767943614510154121216000000000000000",
+      "singularLower": "5001/10000",
+      "singularUpper": "19999/10000",
+      "globalDisplacementLipschitzUpper": "313308781433351/1000000000000000"
+    },
+    {
+      "permutation": [
+        1,
+        0,
+        2
+      ],
+      "tetrahedra": 10240,
+      "supportTetrahedra": 129,
+      "failures": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "detLower": "78796860996169271959258859662087996234004740627089/124884173111771489592600022326830824433490329600000",
+      "detUpper": "116919839273138937635477570952233979902118935170966258458763741/82610880513436840365504914769198590362753853030400000000000000",
+      "singularLower": "5001/10000",
+      "singularUpper": "19999/10000",
+      "globalDisplacementLipschitzUpper": "313308781433351/1000000000000000"
+    },
+    {
+      "permutation": [
+        1,
+        2,
+        0
+      ],
+      "tetrahedra": 10240,
+      "supportTetrahedra": 126,
+      "failures": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "detLower": "5623538381798747948661414853439083423733926922469/8920298079412249256614287309059344602392166400000",
+      "detUpper": "116919839273138937635477570952233979902118935170966258458763741/82610880513436840365504914769198590362753853030400000000000000",
+      "singularLower": "5001/10000",
+      "singularUpper": "19999/10000",
+      "globalDisplacementLipschitzUpper": "313308781433351/1000000000000000"
+    },
+    {
+      "permutation": [
+        2,
+        0,
+        1
+      ],
+      "tetrahedra": 10240,
+      "supportTetrahedra": 122,
+      "failures": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "detLower": "5623538381798747948661414853439083423733926922469/8920298079412249256614287309059344602392166400000",
+      "detUpper": "4644116158261459233206671384077414465294051373557007723753153957/3304435220537473614620196590767943614510154121216000000000000000",
+      "singularLower": "5001/10000",
+      "singularUpper": "19999/10000",
+      "globalDisplacementLipschitzUpper": "42597459630661/125000000000000"
+    },
+    {
+      "permutation": [
+        2,
+        1,
+        0
+      ],
+      "tetrahedra": 10240,
+      "supportTetrahedra": 124,
+      "failures": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "detLower": "5623538381798747948661414853439083423733926922469/8920298079412249256614287309059344602392166400000",
+      "detUpper": "116919839273138937635477570952233979902118935170966258458763741/82610880513436840365504914769198590362753853030400000000000000",
+      "singularLower": "5001/10000",
+      "singularUpper": "19999/10000",
+      "globalDisplacementLipschitzUpper": "313308781433351/1000000000000000"
+    }
+  ],
+  "failedTotal": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "firstFailures": [],
+  "seconds": 49.015061140060425,
+  "releaseReady": false
+}
