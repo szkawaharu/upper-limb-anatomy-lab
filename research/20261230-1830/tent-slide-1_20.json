@@ -1,0 +1,44 @@
+{
+  "scope": "Source-topology-preserving volumetric extension for vertical vertex-star repair.\nOn each incident triangle projected to xy, lambda is the center barycentric\nhat and z0 its plane height. Continuous piecewise-affine correction\ndelta * max(0,lambda-|z-z0|/h) is zero outside its double-tetra support.\nExact rational clipping checks no nonincident source triangle enters any\nsupport interior. Sum of corrections remains vertical; derivative bound\ncertifies global injection. This is a research certificate, not release.",
+  "mode": "slide",
+  "heightMm": 0.05,
+  "centers": [
+    {
+      "center": 86996,
+      "shiftZMm": -0.0004215132771335131,
+      "incidentFaces": 13,
+      "testedClips": 97,
+      "nonIncidentInteriorIntersections": [],
+      "gradFrobeniusUpper": 0.011228,
+      "verticalDerivativeAbsUpper": 0.008430265542670262
+    },
+    {
+      "center": 88553,
+      "shiftZMm": -0.00042151327714902426,
+      "incidentFaces": 6,
+      "testedClips": 60,
+      "nonIncidentInteriorIntersections": [],
+      "gradFrobeniusUpper": 0.01823,
+      "verticalDerivativeAbsUpper": 0.008430265542980485
+    },
+    {
+      "center": 234263,
+      "shiftZMm": -0.0010575772667950321,
+      "incidentFaces": 5,
+      "testedClips": 39,
+      "nonIncidentInteriorIntersections": [],
+      "gradFrobeniusUpper": 0.027976,
+      "verticalDerivativeAbsUpper": 0.02115154533590064
+    }
+  ],
+  "projectionOverlapFailures": [],
+  "nonincidentIntersections": 0,
+  "globalCorrectionGradientFrobeniusUpper": 0.057434,
+  "globalVerticalDerivativeAbsUpper": 0.03801207642155139,
+  "correctionDeterminantLower": 0.9619879235784486,
+  "correctionDeterminantUpper": 1.0380120764215515,
+  "correctionSingularLower": 0.942566,
+  "correctionSingularUpper": 1.057434,
+  "tentInjectionSufficient": true,
+  "releaseReady": false
+}
