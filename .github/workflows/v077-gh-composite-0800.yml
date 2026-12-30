@@ -1,0 +1,29 @@
+name: v077 selected composite articular model actual WebKit (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/20261231-0800/gh-composite-render0800.mjs'
+      - '.github/workflows/v077-gh-composite-0800.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/20261231-0800/gh-composite-render0800.mjs
+        timeout-minutes: 10
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gh-composite-0800
+          path: test-results/v077-gh-composite-0800/
+          retention-days: 7
