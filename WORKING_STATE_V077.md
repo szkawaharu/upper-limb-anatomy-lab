@@ -1,3 +1,6 @@
+## 2026-12-30 11:30–11:55 JST (research only)
+Common ambient map: fixed vs separate 38-restraint sliding hypothesis, true pins and source preserved. Fixed axis sheet internal new crossings 0, inter-sheet 2357→678 after source-preserving refinement; bones still fail. Fixed 3,666,060 tetrahedra positive with roundoff certificate; selected exact source parent pairs 139/139 mapped without new intersections, not full model proof. Slide 3,876,372 positive in numerical scan, bone-safe target unconstrained fit failed 18 tetrahedra. [Detailed results and restore manifests](research/20261230-1130/WORKING_STATE.md). Ordinary WebKit CI [52666300369](https://github.com/szkawaharu/upper-limb-anatomy-lab/actions/runs/52666300369) in progress at 11:55. Main unchanged, release false.
+
 ## Latest research checkpoint — 2026-12-30 11:24 JST
 Original 0–10° low-angle rig verified; neutral fixed/slide same-body ordinary WebKit compared. Coherent humeral transport gives 0 new source-relative bone-depth faces across 82 bones, but shape/internal intersections fail; joint shape improved yet exact contacts remain. [Current verified results and recovery](research/20261230-1100/WORKING_STATE.md). No qualified neutral seed, public v0.76 unchanged. Prior record preserved below.
 
