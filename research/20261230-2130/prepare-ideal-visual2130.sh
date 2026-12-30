@@ -4,7 +4,9 @@ export OPENBLAS_NUM_THREADS=1
 R=work0700/repo/research/20261230-2130
 Q=work0700/repo/research/20261230-2100
 T=work0700/repo/research/20261230-2030
-bash "$Q/prepare-ci-forward2100.sh"
+bash "$R/prepare-midpoint-ci2130.sh"
+mkdir -p work1300/results
+cp "$R"/low-grid-owner-*.npz work1300/results/
 mkdir -p work2130visualci/recovery work2000advance work2030advance work2100advance work2100interp work2100idealruntime work2030a1_046875 work2030linearfix work2000h106disj work2000bonefix106
 ln -s "$(realpath work1730adaptexact/expanded-source)" work2000advance/expanded-source
 python "$T/restore-bridge2030.py" "$T" work2130visualci/recovery
