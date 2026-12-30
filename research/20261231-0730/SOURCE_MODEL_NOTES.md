@@ -1,0 +1,11 @@
+# Shoulder joint source-model notes (research only)
+The original atlas files and muscle source attachment coordinates are retained. The current SC and AC pivots are geometric estimates, not measured functional joint centers. The existing linkage is a point constraint; actual joint surfaces and their cartilage/ligament constraints are not encoded. Do not confuse a numerical separation trial with a patient measurement.
+
+Primary studies relevant to an eventual separate articular model:
+- Dynamic biplanar fluoroscopy/CT of 19 healthy shoulders, multiplanar elevation (PMID 38197156, DOI 10.1177/03635465231216116): measured angle-/plane-dependent AC translations and movement of the closest articular location. [PubMed](https://pubmed.ncbi.nlm.nih.gov/38197156/)
+- Upright 4D CT of 12 healthy volunteers during 10–140° elevation (PMID 37406603, DOI 10.1016/j.jbiomech.2023.111697): mean SC / AC surface distances 2.2 ± 1.1 and 1.6 ± 0.9 mm, respectively; closest points moved with elevation. [PubMed](https://pubmed.ncbi.nlm.nih.gov/37406603/)
+- Open-MRI abduction study (14 shoulders, 7 volunteers; PMID 16838361): reported relative rotation about a screw axis and millimetre-scale clavicular translations. [PubMed](https://pubmed.ncbi.nlm.nih.gov/16838361/)
+- Direct bone-pin/CT center comparison (three participants; PMID 26774672): different methods did not agree on all joint centers; the recommended landmarks differ for SC, AC and GH. [PubMed](https://pubmed.ncbi.nlm.nih.gov/26774672/)
+- Original shoulder rotation prior source: Ludewig et al., 2009, [PMCID PMC2657311](https://pmc.ncbi.nlm.nih.gov/articles/PMC2657311/). Group-derived trajectories do not define the geometry of this specific atlas.
+
+These support investigating explicit articular sliding and calibration, not selecting arbitrary translations or replacing the user's fixed-attachment model. The experimental alternate AC point and surface-normal translation are kept separate, original point-connection check is explicitly reported as not satisfied, and all muscle rest attachment coordinates remain unchanged. Current source neutral bones already have exact overlapping triangle pairs. No clinical or public-release validation is claimed.
