@@ -1,0 +1,46 @@
+name: v077 actual .875-.9375 corrected scapula two-pose fixed/slide comparison (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/20261230-2000/actual-93752000.mjs'
+      - '.github/workflows/v077-actual-9375-2000.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work0700/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy zstandard
+      - uses: actions/download-artifact@v4
+        with:
+          name: phase-partition-1200
+          run-id: 52670670885
+          github-token: ${{ github.token }}
+          path: work1230/phase-artifact
+      - run: bash work0700/repo/research/20261230-2000/prepare-ci-93752000.sh
+      - run: npm ci
+        working-directory: work0700/repo
+      - run: npx playwright install --with-deps webkit
+        working-directory: work0700/repo
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+        working-directory: work0700/repo
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/20261230-2000/actual-93752000.mjs
+        working-directory: work0700/repo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-9375-2000
+          path: work0700/repo/test-results/v077-9375-2000/
+          retention-days: 7
