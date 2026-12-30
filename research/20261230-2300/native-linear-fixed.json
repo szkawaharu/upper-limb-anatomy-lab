@@ -1,0 +1,86 @@
+{
+  "scope": "Same-time motion of linearly interpolated native decoded surface vertices.\nNonshared pairs only. Complete swept AABB and conservative SAT projections;\nsource-separated children get exact rational source labels and recursive\nsame-time separation. Existing source contacts/shared topology and actual\nnonlinear rig require separate gates. No new numerical claim from caches.",
+  "mode": "fixed",
+  "interval": [
+    1.1875,
+    1.21875
+  ],
+  "positionSHA": [
+    "bc29988e99e77cb34928d11c8d80f370433a043372f42023650d41e58d95a4bd",
+    "5991c174293d67689da23c24b9240b2dd9b751c81729d6398cab87832369ad74"
+  ],
+  "broad": {
+    "sweptAabbPairs": 5874558,
+    "fixedAxisCertified": 2025727,
+    "sharedExcluded": 3789058,
+    "unresolved": 59773,
+    "nodeVisits": 4762311
+  },
+  "sourceLabelCacheHits": 56995,
+  "sourceLabelsFresh": 2778,
+  "sourceClassifications": [
+    {
+      "child": "segment",
+      "parent": "segment",
+      "pairs": 43976
+    },
+    {
+      "child": "point",
+      "parent": "segment",
+      "pairs": 10838
+    },
+    {
+      "child": "point",
+      "parent": "point",
+      "pairs": 4631
+    },
+    {
+      "child": "area",
+      "parent": "area",
+      "pairs": 12
+    },
+    {
+      "child": "point",
+      "parent": "area",
+      "pairs": 36
+    },
+    {
+      "child": "segment",
+      "parent": "area",
+      "pairs": 18
+    },
+    {
+      "child": "separated",
+      "parent": "separated",
+      "pairs": 128
+    },
+    {
+      "child": "separated",
+      "parent": "segment",
+      "pairs": 133
+    },
+    {
+      "child": "separated",
+      "parent": "area",
+      "pairs": 1
+    }
+  ],
+  "separatedPairsSubdivision": {
+    "subdivCertified": 262,
+    "unresolved": 0,
+    "calls": 12574
+  },
+  "unresolvedClassifications": [],
+  "exactDyadicNewWitnesses": [],
+  "dyadicSamplingPerformed": true,
+  "sharedAndExistingSourceContactNotCertifiedByThisAudit": true,
+  "releaseReady": false,
+  "seconds": 27.929057598114014,
+  "artifacts": {
+    "swept": "375e71e8e039ee73e34f975043636de146bbb8ceab3a76b91301e196346e6c22",
+    "source-separated": "99b9b5bcfc8965513f2e2956b080c10ee008e402d678fd3353207a055482cf0f",
+    "unresolved": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "sourceCacheSHA": "61819517cff25c8a2f2d482df7e7de763fec0e554f078463b145aa1b9d9610ed",
+  "sweepProgramSHA": "89d857723b0ee206219ba05e74e20d2081fbc9debf8348978a7a33bea457198b"
+}
