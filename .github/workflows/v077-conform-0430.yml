@@ -1,0 +1,32 @@
+name: v077 source-conforming five-neighbor diagnostic actual render (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/20261231-0430/conform0430.mjs'
+      - '.github/workflows/v077-conform-0430.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python research/20261231-0430/restore-conform0430.py research/20261231-0430 /tmp/conform-render0430
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/20261231-0430/conform0430.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conform-0430
+          path: test-results/v077-conform-0430/
+          retention-days: 7
