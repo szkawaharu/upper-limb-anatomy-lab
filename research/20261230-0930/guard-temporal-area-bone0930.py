@@ -1,0 +1,54 @@
+"""All 82 fixed atlas bones, changed native pair faces, independently
+adaptive paired barycentric depth enclosure. Rest-relative and prior-posed
+increment distinguished; no continuous/clinical qualification."""
+from pathlib import Path
+import numpy as np,json,hashlib,sys,re
+from scipy.spatial.transform import Rotation
+import vtk
+from vtk.util.numpy_support import vtk_to_numpy,numpy_to_vtk
+R=Path('research');D=Path('../../work0930/results');BAS=Path('../../work0800/results');O=Path('../results');P=Path('/tmp/native-lat-field0200');S=.00555;s=S;N=lambda x:np.linalg.norm(x,axis=-1);H=lambda b:hashlib.sha256(b).hexdigest();AT=Path('/tmp/atlas0530')
+m=json.load(open(P/'manifest.json'))
+def read(k):
+ f=m['files'][k];b=(P/f['file']).read_bytes();assert H(b)==f['sha256'];return np.frombuffer(b,dtype=f['dtype']).reshape(f['shape'])
+X=read('sourceFloat32').astype(float)/S;F=read('faces').astype(int).reshape(-1,3);L=np.fromfile('/tmp/native-lat-lower0630/87.f32','<f4').reshape(-1,3);q=np.load(O/'serratus-native-repaired-870700.npz');Y=q['restF32'].astype(float)/S;G=q['faces'].astype(int);B=q['positionsF32'];nlat=len(L);xx=np.r_[X,Y];orig=np.r_[L,B];ang=float(sys.argv[1]);K=Path(sys.argv[2])if len(sys.argv)>2 else D/'temporal-knots';p=K/f'candidate-{ang:g}.f32';z=np.fromfile(p,'<f4').reshape(-1,3);ff=np.r_[F,G+nlat];base=np.fromfile(K/f'base-{ang:g}.f32','<f4').reshape(-1,3);changed=np.flatnonzero((base[ff]!=z[ff]).any((1,2)));rest=xx[ff[changed]];old=base[ff[changed]].astype(float)/S;new=z[ff[changed]].astype(float)/S;print('changedFaces',len(changed),'native lat',int((changed<len(F)).sum()),flush=True)
+atlas=json.load(open(R/'20261230-0330/atlas-receipt0330.json'));ids0={r['id']:r for r in atlas['verified']};assert atlas['allPassed']
+bcode=(R/'fixed_contact0530.py').read_text();exec(compile(bcode[bcode.index('class Bone:'):bcode.index('rows=[]')],'bone helper','exec'))
+bones={'scapula':'FMA13395.stl','humerus':'FMA23130.stl','clavicle':'FMA13322.stl'};html=Path('index.html').read_text();man=json.loads(re.search(r'const V57_MANIFEST=Object.freeze\((\[.*?\])\);',html).group(1));bones.update({r['id']:r['file']for r in man});assert len(bones)==82
+rig=json.load(open(R/'20261230-0630/rig-native85-87.json'))[f'{ang:g}'];identity={'q':[0,0,0,1],'p':[0,0,0],'rest':[0,0,0]}
+def sd(b,pts):
+ if not len(pts):return np.empty(0)
+ u=vtk.vtkDoubleArray();u.SetNumberOfComponents(1);u.SetNumberOfTuples(len(pts));b.d.EvaluateFunction(numpy_to_vtk(np.ascontiguousarray(pts),deep=False),u);return vtk_to_numpy(u).copy()
+def split(t,edge):
+ i=np.arange(len(t));j=edge;k=(edge+1)%3;l=(edge+2)%3;a=t[i,j];b=t[i,k];c=t[i,l];m=(a+b)*.5;return np.stack([np.stack([a,m,c],1),np.stack([m,b,c],1)],1).reshape(-1,3,3)
+def audit(b,T,U,I):
+ bad=set();unc=set();cells=0;maxObs=0.;maxBound=0.;tol=.1;reserve=.00001
+ for depth in range(25):
+  if not len(I):break
+  cells+=len(I)
+  if cells>800000:unc.update(I.tolist());break
+  # Lipschitz bound on pointwise displacement gives rigorous numerical
+  # sufficient condition independent of signed distance sampling.
+  disp=N(U-T).max(1)+reserve;easy=disp<=tol;maxBound=max(maxBound,float(disp[easy].max(initial=0)));T,U,I,disp=T[~easy],U[~easy],I[~easy],disp[~easy]
+  if not len(I):break
+  c=T.mean(1);d=U.mean(1);rt=N(T-c[:,None]).max(1);ru=N(U-d[:,None]).max(1);d1=sd(b,d);d0=sd(b,c);obs=np.maximum(-d1,0)-np.maximum(-d0,0);mx=np.minimum(np.maximum(-d1+ru+reserve,0)-np.maximum(-d0-rt-reserve,0),disp);maxObs=max(maxObs,float(obs.max(initial=0)));good=mx<=tol;maxBound=max(maxBound,float(mx[good].max(initial=0)));fail=obs>tol+reserve;bad.update(I[fail].tolist());keep=~(good|fail)&~np.isin(I,list(bad))
+  if not keep.any():break
+  if depth==24:unc.update(I[keep].tolist());break
+  T=T[keep];U=U[keep];I=I[keep];edge=np.argmax(N(T[:,[1,2,0]]-T)+N(U[:,[1,2,0]]-U),1);T=split(T,edge);U=split(U,edge);I=np.repeat(I,2)
+ return {'violating':len(bad),'unresolved':len(unc-bad),'violationIDs':sorted(bad),'unresolvedIDs':sorted(unc-bad),'cells':cells,'maxObservedExtraMm':maxObs,'maxCertifiedUpperMm':maxBound}
+res={'scope':__doc__,'candidate':p.name,'candidateSHA':H(p.read_bytes()),'changedFaces':len(changed),'rows':[],'releaseReady':False}
+for name,fn in bones.items():
+ data=(AT/fn).read_bytes();rr=ids0[fn[:-4]];assert H(data)==rr['sha256'] and hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()==rr['gitBlobSha1']
+ num=int(np.frombuffer(data,'<u4',count=1,offset=80)[0]);dt=np.dtype([('n','<f4',(3,)),('v','<f4',(3,3)),('flag','<u2')]);v=np.frombuffer(data,dt,count=num,offset=84)['v'].reshape(-1,3).astype(float);v=np.c_[-(v[:,0]+14),1.70/S+v[:,2]-1341,v[:,1]+72+.08/S];lo=v.min(0);hi=v.max(0)
+ r=rig.get(name,identity);rot=Rotation.from_quat(r['q']);p0=np.asarray(r['p'])/S;r0=np.asarray(r['rest'])/S
+ def tr(a):return (rot.inv().apply(a.reshape(-1,3)-p0)+r0).reshape(-1,3,3)
+ u=tr(new);o=tr(old);mask=((u.min(1)<=hi)&(lo<=u.max(1))).all(1);row={'bone':name,'sourceSHA':H(data),'candidateOverlap':int(mask.sum())}
+ if mask.any():
+  b=Bone(fn,identity);assert np.array_equal(lo,b.lo)and np.array_equal(hi,b.hi);ed=vtk.vtkFeatureEdges();ed.SetInputData(b.poly);ed.BoundaryEdgesOn();ed.NonManifoldEdgesOn();ed.FeatureEdgesOff();ed.ManifoldEdgesOff();ed.Update();closed=ed.GetOutput().GetNumberOfCells()==0
+  row['closedManifold']=closed
+  if closed:
+   row['restRelative']=audit(b,rest[mask],u[mask],changed[mask]);row['priorPoseRelative']=audit(b,o[mask],u[mask],changed[mask])
+  else:row['restRelative']=row['priorPoseRelative']={'violating':0,'unresolved':int(mask.sum()),'unresolvedIDs':changed[mask].tolist(),'cells':0}
+  print(name,'overlap',row['candidateOverlap'],'rest',row['restRelative']['violating'],row['restRelative']['unresolved'],'prior',row['priorPoseRelative']['violating'],row['priorPoseRelative']['unresolved'],flush=True)
+ else:row['restRelative']=row['priorPoseRelative']={'violating':0,'unresolved':0,'cells':0}
+ res['rows'].append(row);(D/(('area-'+p.stem)+'-bone0730.json')).write_text(json.dumps(res,indent=2))
+res['summary']={key:{k:sum(r[key][k]for r in res['rows'])for k in ['violating','unresolved','cells']}for key in ['restRelative','priorPoseRelative']};print('COMPLETE',res['summary'],len(res['rows']),flush=True);(D/(('area-'+p.stem)+'-bone0730.json')).write_text(json.dumps(res,indent=2))
