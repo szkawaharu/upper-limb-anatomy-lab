@@ -1,0 +1,83 @@
+name: v077 source-linked visible middle trapezius edge review
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-middle-visible-0600.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work1000/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-deltoid-h3-0530-payload
+          path: work1000/grid0600/prior-h3-payload
+          run-id: 53035622124
+          github-token: ${{ github.token }}
+      - run: |
+          set -euo pipefail
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+          mkdir -p /tmp/atlas0530 ../grid1400 ../grid0100 ../grid0600
+          ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+          python - <<'PY'
+          import json,gzip,hashlib
+          from pathlib import Path
+          a=json.load(gzip.open('research/20261231-0300/atlas-receipt0300.json.gz'));assert a['allPassed']and len(a['verified'])==156
+          for q in a['verified']:
+              b=(Path('/tmp/atlas0530')/(q['id']+'.stl')).read_bytes()
+              assert len(b)==q['bytes']and hashlib.sha256(b).hexdigest()==q['sha256']
+              assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==q['gitBlobSha1']
+          Path('research/20261231-0330/atlas-receipt0330.json').write_text(json.dumps(a))
+          PY
+          node research/20270101-0300/stock-broad0300.cjs
+          ln -s /tmp/stock-broad0300 /tmp/stock-component1000
+          node research/20261231-1430/neighbor-raw1430.mjs
+          python research/20261231-1430/partition-middle-canonical1430.py 4 000 4
+          cp research/20270101-0100/middle-trap-localh2-base0100.npz ../grid0100/
+          python research/20270101-0100/local-h2-source0100.py
+          tag=middle-visible-clavicle0600-b
+          python research/20270101-0600/restore-middle-visible-field0600.py "$tag"
+          cp research/20270101-0100/middle-trap-localh2-depth-edges0100.npz ../grid0100/$tag-hybrid.npz
+          cp research/20270101-0600/$tag-hybrid.json ../grid0100/
+          python research/20261231-1000/exact-grid-material1000.py ../grid1400/$tag.npz
+          python research/20261231-1200/exact-common-monotone1200.py ../grid1400/$tag.npz
+          python research/20261231-1830/evaluate-middle-high4-1830.py "$tag"
+          python research/20270101-0100/local-h2-exact-field0100.py "$tag-hybrid"
+          python research/20270101-0100/local-h2-exact-material0100.py "$tag-hybrid"
+          python research/20270101-0100/local-h2-exact-mono0100.py "$tag-hybrid"
+          python research/20270101-0100/local-h2-evaluate0100.py "$tag-hybrid"
+          python research/20270101-0600/prepare-middle-visible-actual0600.py ../grid0600/prior-h3-payload "$tag-hybrid"
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v077-middle-visible-0600-payload
+          path: work1000/grid0600/middle-visible-payload0600/
+          retention-days: 7
+      - run: npm ci
+        working-directory: work1000/repo
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libgtk-4-1 libgraphene-1.0-0 libevent-2.1-7t64 libopus0 libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0 libavif16 libharfbuzz-icu0 libsoup-3.0-0 libwayland-server0 libmanette-0.2-0 libsecret-1-0 libhyphen0 libgles2 gstreamer1.0-libav
+          npx playwright install webkit
+        working-directory: work1000/repo
+      - run: QA_PAYLOAD=../grid0600/middle-visible-payload0600 QA_OUT=test-results/v077-middle-visible-0600 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20270101-0600/middle-visible-actual0600.mjs
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-middle-visible-0600-actual
+          path: work1000/repo/test-results/v077-middle-visible-0600/
+          retention-days: 7

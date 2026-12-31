@@ -103,14 +103,53 @@ for p in active:
    if mark[q]and q<p:continue
    for ax in np.eye(3):cut(np.array([p,q]),np.array([1.,-1.]),ax,trust*.5);cut(np.array([p,q]),np.array([-1.,1.]),ax,trust*.5)
 M1=coo_matrix((vv,(rows,cols)),shape=(len(rhs),nv)).tocsr();rhs=np.asarray(rhs);ke=rhs<np.asarray(abs(M1).sum(1)).ravel()*trust+1e-10;M1=M1[ke];rhs=rhs[ke]
+ball=[]
+if os.environ.get('QA_BALL'):
+ rec=json.load(open(os.environ['QA_BALL']));assert rec['base']==base+'-hybrid'
+ for q in rec['rows']:
+  p=np.asarray(q['source']);jj,ww=weights(p[None,:],z['lo'],n,h)
+  if not (mark[jj]&(ww>1e-12)).any():continue
+  rv0=np.array(q['r']);radius=float(q['radius']);assert np.linalg.norm(rv0)<=radius+1e-8 and radius>0
+  ball.append((jj[0],ww[0],rv0,radius))
+ print('active reciprocal clavicle balls',len(ball),flush=True)
+def ball_cuts(dd):
+ rr=[];cc=[];vv=[];rhs=[];worst=0.
+ for j0,w0,r0,rad0 in ball:
+  u=r0-np.sum(dd[j0]*w0[:,None],axis=0);L=np.linalg.norm(u)
+  if L<=rad0+1e-9:continue
+  ax=-u/L;bound=rad0-float(u@r0)/L;assert bound>=-1e-8
+  z0=loc[j0];mask=z0>=0;coef=(w0[mask,None]*ax[None,:]).ravel();cols=(3*z0[mask,None]+np.arange(3)).ravel();good=np.abs(coef)>1e-14
+  if not good.any():continue
+  rr.extend([len(rhs)]*int(good.sum()));cc.extend(cols[good].tolist());vv.extend(coef[good].tolist());rhs.append(max(0,bound));worst=max(worst,L-rad0)
+ return coo_matrix((vv,(rr,cc)),shape=(len(rhs),nv)).tocsr(),np.array(rhs),worst
+def nonlinear_material_cuts(dd):
+ A=J(Y+dd,ia[aff],ib[aff],h);values,grad=scalar(A,True)
+ bad=values<lim+1e-7
+ if not bad.any():return csr_matrix((0,nv)),np.empty(0),0
+ # Build -derivative at the proposed interior field. Add only constraints
+ # that still admit the exact original zero move, preserving rollback.
+ gg=grad.transpose(0,1,3,2).reshape(-1,9)/h
+ M=coo_matrix((np.r_[gg[la],-gg[lb]],(np.r_[rv[la.ravel()],rv[lb.ravel()]],np.r_[ca[la],cb[lb]])),shape=(len(aff)*7,nv)).tocsr()
+ rr0=(values-lim-1e-7).ravel()+M@dd[active].ravel()
+ choose=bad.ravel()&(rr0>=0)
+ return M[choose],rr0[choose],int(bad.sum())
+
 obj=np.zeros((N,3))
 for i,t in enumerate(target):np.add.at(obj,gj[i],gw[i,:,None]*t/max(np.linalg.norm(t),1e-12)*gt[i])
-v=obj[active].ravel();v/=max(np.abs(v).max(initial=0),1e-12);A0=vstack([M0,M1],format='csr');b0=np.r_[rh0,rhs];I=eye(nv,format='csr');Z=csr_matrix((A0.shape[0],nv));mat=vstack([hstack([A0,Z]),hstack([I,-I]),hstack([-I,-I])],format='csr')
-ans=linprog(np.r_[-v,np.full(nv,.008)],A_ub=mat,b_ub=np.r_[b0,np.zeros(2*nv)],bounds=[(-trust,trust)]*nv+[(0,trust)]*nv,method='highs-ipm',options={'time_limit':90,'primal_feasibility_tolerance':1e-8,'dual_feasibility_tolerance':1e-8});assert ans.success,ans.message
-dd=np.zeros_like(Y);dd[active]=ans.x[:nv].reshape(-1,3);assert np.array_equal(dd[owners],np.zeros_like(dd[owners]))
+v=obj[active].ravel();v/=max(np.abs(v).max(initial=0),1e-12);I=eye(nv,format='csr');history=[]
+for it in range(10):
+ A0=vstack([M0,M1],format='csr');b0=np.r_[rh0,rhs];Z=csr_matrix((A0.shape[0],nv));mat=vstack([hstack([A0,Z]),hstack([I,-I]),hstack([-I,-I])],format='csr')
+ ans=linprog(np.r_[-v,np.full(nv,.008)],A_ub=mat,b_ub=np.r_[b0,np.zeros(2*nv)],bounds=[(-trust,trust)]*nv+[(0,trust)]*nv,method='highs-ipm',options={'time_limit':90,'primal_feasibility_tolerance':1e-8,'dual_feasibility_tolerance':1e-8});assert ans.success,ans.message
+ dd=np.zeros_like(Y);dd[active]=ans.x[:nv].reshape(-1,3);assert np.array_equal(dd[owners],np.zeros_like(dd[owners]))
+ B,BR,worst=ball_cuts(dd);C,CR,nviol=nonlinear_material_cuts(dd) if os.environ.get('QA_MATERIAL_CUTS') else (csr_matrix((0,nv)),np.empty(0),0)
+ hist=dict(iteration=it,ballCuts=len(BR),worstBallMm=float(worst),materialCuts=len(CR),materialNearViolation=nviol)
+ history.append(hist);print(hist,flush=True)
+ if not len(BR) and not len(CR):break
+ M1=vstack([M1,B,C],format='csr');rhs=np.r_[rhs,BR,CR]
 for scale in [1,.5,.25,.125]:
  new=Y+scale*dd;val=scalar(J(new,ia,ib,h));viol=int((val<lim-1e-12).any(1).sum());progress=np.sum(np.einsum('ij,ijk->ik',gw,(new-Y)[gj])*target,axis=1)/np.maximum(np.linalg.norm(target,axis=1),1e-12);print('ALPHA',scale,'viol',viol,'guide progress',float(progress.mean()),flush=True)
- if not viol:
+ B0,BR0,worst0=ball_cuts(scale*dd)
+ if not viol and not len(BR0):
   a=dict(z);a['field']=new;np.savez_compressed(D/(tag+'.npz'),**a)
-  q=dict(scope=__doc__,tag=tag,base=base,guidePoints=len(guides),activeNodes=len(active),temporaryFeedbackLocks=extra.tolist(),trust=trust,alpha=scale,guideMeanProgressMm=float(progress.mean()),guideImproved=int((progress>0).sum()),maxDeltaMm=float(np.linalg.norm(new-Y,axis=1).max()),constraintRows=int(A0.shape[0]),nearStats=nearStats,depthChecks=checks,fieldSHA=H(new.tobytes()),releaseReady=False);(G/(tag+'.json')).write_text(json.dumps(q,indent=2));print('CANDIDATE',tag,flush=True);break
+  q=dict(scope=__doc__,tag=tag,base=base,guidePoints=len(guides),activeNodes=len(active),temporaryFeedbackLocks=extra.tolist(),trust=trust,alpha=scale,guideMeanProgressMm=float(progress.mean()),guideImproved=int((progress>0).sum()),maxDeltaMm=float(np.linalg.norm(new-Y,axis=1).max()),constraintRows=int(A0.shape[0]),ballHistory=history,activeClavicleBalls=len(ball),nearStats=nearStats,depthChecks=checks,fieldSHA=H(new.tobytes()),releaseReady=False);(G/(tag+'.json')).write_text(json.dumps(q,indent=2));print('CANDIDATE',tag,flush=True);break
 else:raise RuntimeError('no material-valid trial')
