@@ -1,0 +1,50 @@
+{
+  "scope": "Reusable harmonic owner correction basis for common-grid interpolation.\nAt each measured bone rig, affine correction maps are computed from true\nowner transforms, no owner remapping or numerical guess. Eight scalar\nbasis fields replace solving 65 boundary vectors per pose. At source pin\nnodes exact rigid values are snapped. No claim of material/contact/time\ncontinuity or browser speed; test separate at real measured poses.",
+  "rows": [
+    {
+      "muscle": "v60DeltMid",
+      "vertices": 99857,
+      "faces": 199710,
+      "basisFloat32Bytes": 3195424,
+      "humerusOnlyFloat32Bytes": 1597712,
+      "sparseGridResidualNodes": 6,
+      "affectedSourceVertices": 1261,
+      "residualDenseFloat32Bytes": 1198284,
+      "pred64MaxPositionErrorMm": 1.2845087899555073e-12,
+      "pred32BasisMaxPositionErrorMm": 3.39929443193977e-10,
+      "sourceOwners": 387,
+      "ownerRoundedHighEqual": true,
+      "highMismatchedVertices": 2,
+      "lowMismatchedVertices": 96927,
+      "cloudCpuInterpolationAndSplitPackMs": [
+        2.7819629999612516,
+        2.855513999975301,
+        2.994473000057951,
+        2.9453090000970406
+      ]
+    },
+    {
+      "muscle": "v60DeltPost",
+      "vertices": 146299,
+      "faces": 292574,
+      "basisFloat32Bytes": 4681568,
+      "humerusOnlyFloat32Bytes": 2340784,
+      "sparseGridResidualNodes": 6,
+      "affectedSourceVertices": 0,
+      "residualDenseFloat32Bytes": 1755588,
+      "pred64MaxPositionErrorMm": 1.2804134534064669e-12,
+      "pred32BasisMaxPositionErrorMm": 4.1273885838577646e-11,
+      "sourceOwners": 558,
+      "ownerRoundedHighEqual": true,
+      "highMismatchedVertices": 2,
+      "lowMismatchedVertices": 146274,
+      "cloudCpuInterpolationAndSplitPackMs": [
+        4.198311999971338,
+        3.7093230000664335,
+        4.825380000056612,
+        4.594871999984207
+      ]
+    }
+  ],
+  "releaseReady": false
+}

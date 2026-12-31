@@ -1,0 +1,224 @@
+{
+  "scope": "Direct local 3D guide displacement with conservative near-contact\nand source-relative numerical bone-depth constraints included from outset.\nExact material, original owner, full source-parent contact and all-bone\ntests are independent postconditions; no clinical or release claims.",
+  "base": "midpoint-group-opt0030",
+  "mode": "both",
+  "active": 313,
+  "realOwnerNodes": 65,
+  "trust": 0.08,
+  "radius": 1,
+  "guidePoints": 31,
+  "guideFocus": "near",
+  "rayDistanceMm": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "constraints": 21776,
+  "hardGroups": 10,
+  "hardChildren": 13,
+  "axisOptions": 72,
+  "phaseOne": {
+    "status": 1,
+    "solver": "Time limit reached. (HiGHS Status 13: Time limit reached)",
+    "objective": -1.99997466031754,
+    "mipGap": 3.500047024205099,
+    "selected": 2,
+    "axesSelected": 4
+  },
+  "chosenHardGroups": [
+    [
+      "v60DeltMid",
+      "v60DeltAnt",
+      4373,
+      113
+    ],
+    [
+      "v60DeltPost",
+      "v59Lat",
+      38803,
+      42997
+    ]
+  ],
+  "chosenAxes": [
+    [
+      "v60DeltMid",
+      "v60DeltAnt",
+      27551,
+      113,
+      3
+    ],
+    [
+      "v60DeltMid",
+      "v60DeltAnt",
+      27554,
+      113,
+      3
+    ],
+    [
+      "v60DeltPost",
+      "v59Lat",
+      262037,
+      42997,
+      0
+    ],
+    [
+      "v60DeltPost",
+      "v59Lat",
+      262040,
+      42997,
+      1
+    ]
+  ],
+  "contact": [
+    {
+      "A": "v60DeltMid",
+      "B": "v60DeltAnt",
+      "near": 3776,
+      "priorChildParent": 2204,
+      "ambiguous": 0,
+      "protected": 1561,
+      "cuts": 4854
+    },
+    {
+      "A": "v60DeltPost",
+      "B": "v59Lat",
+      "near": 1150,
+      "priorChildParent": 656,
+      "ambiguous": 0,
+      "protected": 492,
+      "cuts": 1512
+    }
+  ],
+  "bone": [
+    {
+      "muscle": "v60DeltMid",
+      "bone": "humerus",
+      "points": 53972,
+      "nearThreshold": 7987,
+      "adverseBase": 7504,
+      "uncertain": 0,
+      "cuts": 7941
+    },
+    {
+      "muscle": "v60DeltPost",
+      "bone": "scapula",
+      "points": 15943,
+      "nearThreshold": 0,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 0
+    },
+    {
+      "muscle": "v60DeltPost",
+      "bone": "humerus",
+      "points": 6696,
+      "nearThreshold": 0,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 0
+    }
+  ],
+  "creaseGuards": [],
+  "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+  "releaseReady": false,
+  "trials": [
+    {
+      "scale": 1.0,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [],
+      "maxDeltaMm": 0.060732487081343677,
+      "guideProgress": 0.2100772562135022,
+      "unweightedProgress": 0.26499522740333536,
+      "maxLinearGuardViolation": 1.1136924715771102e-14,
+      "feedbackHistory": [],
+      "sampleChecks": [
+        {
+          "muscle": "v60DeltMid",
+          "bone": "humerus",
+          "points": 53972,
+          "adverseBase": 7504,
+          "adverseNow": 7504,
+          "worsened": 0,
+          "maxExtra": 4.845568536639073,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v60DeltPost",
+          "bone": "scapula",
+          "points": 15943,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v60DeltPost",
+          "bone": "humerus",
+          "points": 6696,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        }
+      ],
+      "samplePass": true
+    }
+  ],
+  "candidate": {
+    "scale": 1.0,
+    "materialUnionBad": 0,
+    "materialSeverity": 0.0,
+    "materialWorst": 0.0,
+    "polish": [],
+    "maxDeltaMm": 0.060732487081343677,
+    "guideProgress": 0.2100772562135022,
+    "unweightedProgress": 0.26499522740333536,
+    "maxLinearGuardViolation": 1.1136924715771102e-14,
+    "feedbackHistory": [],
+    "sampleChecks": [
+      {
+        "muscle": "v60DeltMid",
+        "bone": "humerus",
+        "points": 53972,
+        "adverseBase": 7504,
+        "adverseNow": 7504,
+        "worsened": 0,
+        "maxExtra": 4.845568536639073,
+        "maxWorsening": 0.0,
+        "witnesses": []
+      },
+      {
+        "muscle": "v60DeltPost",
+        "bone": "scapula",
+        "points": 15943,
+        "adverseBase": 0,
+        "adverseNow": 0,
+        "worsened": 0,
+        "maxExtra": 0.0,
+        "maxWorsening": 0.0,
+        "witnesses": []
+      },
+      {
+        "muscle": "v60DeltPost",
+        "bone": "humerus",
+        "points": 6696,
+        "adverseBase": 0,
+        "adverseNow": 0,
+        "worsened": 0,
+        "maxExtra": 0.0,
+        "maxWorsening": 0.0,
+        "witnesses": []
+      }
+    ],
+    "samplePass": true
+  },
+  "fileSHA": "73c6243df0e70fc38f72ce7cf396d5e3a4e21600fa735b7272f36d4e6d74fc61",
+  "seconds": 75.9389374256134
+}

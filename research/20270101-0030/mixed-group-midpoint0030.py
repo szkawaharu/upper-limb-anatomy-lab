@@ -58,7 +58,7 @@ E=coo_matrix((eqv,(eqr,eqc)),shape=(len(childOptions),nb0)).tocsr();mat=vstack([
 upper=np.r_[ub,np.zeros(2*nv),np.zeros(len(childOptions))];lower=np.r_[np.full(len(ub)+2*nv,-np.inf),np.zeros(len(childOptions))]
 integ=np.r_[np.zeros(2*nv,dtype=int),np.ones(nb0,dtype=int)];cost=np.r_[np.zeros(nv),np.full(nv,.0001),np.zeros(na),-np.ones(ng)]
 br=Bounds(np.r_[np.full(nv,-trust),np.zeros(nv+nb0)],np.r_[np.full(2*nv,trust),np.ones(nb0)])
-phase=milp(cost,integrality=integ,bounds=br,constraints=LinearConstraint(mat,lower,upper),options={'time_limit':100,'mip_rel_gap':.03})
+phase=milp(cost,integrality=integ,bounds=br,constraints=LinearConstraint(mat,lower,upper),options={'time_limit':float(os.environ.get('QA_MILP_LIMIT','100')),'mip_rel_gap':.03})
 phaseInfo=dict(status=int(phase.status),solver=str(phase.message),objective=float(phase.fun)if phase.fun is not None else None,mipGap=float(getattr(phase,'mip_gap',0)or 0))
 chosen=set();selectedAxes=set()
 if phase.x is not None:
