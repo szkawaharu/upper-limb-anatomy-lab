@@ -1,0 +1,102 @@
+{
+  "scope": "Exact shared-feature audit of all four decoded common-chart\ncandidate surfaces, with original exact source child comparison of any\nnon-OK. Nonadjacent self checked separately. No acceptance claim.",
+  "rows": [
+    {
+      "id": "v59TrapUpper",
+      "pairs": 1595871,
+      "counts": {
+        "ok-edge-noncoplanar": 339033,
+        "ok-vertex-separated-plane": 1160576,
+        "ok-vertex-opposite": 91535,
+        "ok-edge-coplanar": 2745,
+        "ok-vertex-coplanar": 1982
+      },
+      "actualNonOK": 0,
+      "newSourceNonOK": 0,
+      "witnesses": [],
+      "seconds": 16.9178147315979
+    },
+    {
+      "id": "v58RhomboidMajor",
+      "pairs": 680184,
+      "counts": {
+        "ok-edge-noncoplanar": 147548,
+        "ok-vertex-separated-plane": 498190,
+        "ok-vertex-opposite": 34443,
+        "extra-vertex-noncoplanar": 2,
+        "ok-edge-coplanar": 1
+      },
+      "actualNonOK": 2,
+      "newSourceNonOK": 0,
+      "witnesses": [
+        {
+          "pair": [
+            6780,
+            6796
+          ],
+          "kind": "extra-vertex-noncoplanar",
+          "sourceExactRelation": "extra-vertex-noncoplanar",
+          "newSourceSeparatedSharedFeature": false
+        },
+        {
+          "pair": [
+            6783,
+            6795
+          ],
+          "kind": "extra-vertex-noncoplanar",
+          "sourceExactRelation": "extra-vertex-noncoplanar",
+          "newSourceSeparatedSharedFeature": false
+        }
+      ],
+      "seconds": 7.107206106185913
+    },
+    {
+      "id": "v58RhomboidMinor",
+      "pairs": 215238,
+      "counts": {
+        "ok-edge-noncoplanar": 46459,
+        "ok-vertex-separated-plane": 158657,
+        "ok-vertex-opposite": 10120,
+        "ok-edge-coplanar": 2
+      },
+      "actualNonOK": 0,
+      "newSourceNonOK": 0,
+      "witnesses": [],
+      "seconds": 2.0248005390167236
+    },
+    {
+      "id": "v58Levator",
+      "pairs": 459019,
+      "counts": {
+        "ok-edge-noncoplanar": 99168,
+        "ok-vertex-separated-plane": 337243,
+        "ok-vertex-opposite": 22606,
+        "extra-vertex-noncoplanar": 2
+      },
+      "actualNonOK": 2,
+      "newSourceNonOK": 0,
+      "witnesses": [
+        {
+          "pair": [
+            5165,
+            5168
+          ],
+          "kind": "extra-vertex-noncoplanar",
+          "sourceExactRelation": "extra-vertex-coplanar",
+          "newSourceSeparatedSharedFeature": false
+        },
+        {
+          "pair": [
+            5167,
+            5172
+          ],
+          "kind": "extra-vertex-noncoplanar",
+          "sourceExactRelation": "extra-vertex-coplanar",
+          "newSourceSeparatedSharedFeature": false
+        }
+      ],
+      "seconds": 4.267196178436279
+    }
+  ],
+  "releaseReady": false
+}

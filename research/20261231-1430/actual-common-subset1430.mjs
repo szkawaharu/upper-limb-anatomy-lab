@@ -20,15 +20,15 @@ try{
  await page.waitForFunction(()=>document.querySelector('#v63Loading')?.hidden&&window.__labMuscles?.()?.realReady&&window.__labDeepMuscles?.()?.loaded?.length===17&&window.__qa83?.status()?.torso===79&&window.__qa83?.status()?.head===22&&window.__qa83?.status()?.neckParts===6,{},{timeout:120000});
 
  report.uploads=await page.evaluate(()=>__qa1400.load());save();
- const cases=[];for(const yaw of [315,270,225])for(const mode of ['stock','upper','common4'])cases.push({a:30,yaw,mode});
- cases.push({a:30,yaw:315,mode:'common4'},{a:60,yaw:315,mode:'common4'},{a:60,yaw:315,mode:'stock'});
+ const cases=[];for(const yaw of [315,270,225])for(const mode of ['stock','upper','common3','common4'])cases.push({a:30,yaw,mode});
+ cases.push({a:30,yaw:315,mode:'common3'},{a:60,yaw:315,mode:'common3'},{a:60,yaw:315,mode:'stock'});
  for(let i=0;i<cases.length;i++){
    const {a,yaw,mode}=cases[i],r=await page.evaluate(({a,yaw,mode})=>__qa1400.frame(a,yaw,mode),{a,yaw,mode});
    assert(r.fullPose.elev===a&&r.fullPose.plane===90&&r.visible.length===17&&r.capture.err===0&&!r.capture.software&&!r.capture.webgl2);
    assert.equal(r.guard,a===30);
-   assert.equal(r.draws.length,a===30?(mode==='common4'?4:mode==='upper'?1:0):0);
-   if(r.draws.length){assert(r.draws.every(x=>x.mode===mode));assert.deepEqual(r.draws.map(x=>x.kind).sort(),mode==='upper'?['v59TrapUpper']:['v58Levator','v58RhomboidMajor','v58RhomboidMinor','v59TrapUpper'])}
+   assert.equal(r.draws.length,a===30?(mode==='common4'?4:mode==='common3'?3:mode==='upper'?1:0):0);
+   if(r.draws.length){assert(r.draws.every(x=>x.mode===mode));assert.deepEqual(r.draws.map(x=>x.kind).sort(),mode==='upper'?['v59TrapUpper']:mode==='common3'?['v58Levator','v58RhomboidMinor','v59TrapUpper']:['v58Levator','v58RhomboidMajor','v58RhomboidMinor','v59TrapUpper'])}
    savePNG('trap-compare-'+i,r.capture);report.frames.push(r);save();console.log('TRAP_AMBIENT',i,a,yaw,mode,r.capture.sha)
  }
- assert.equal(report.frames[2].capture.sha,report.frames[9].capture.sha);assert.equal(report.frames[10].capture.sha,report.frames[11].capture.sha);report.complete=report.frames.length===12&&!report.errors.length;save();assert(report.complete);
+ assert.equal(report.frames[2].capture.sha,report.frames[12].capture.sha);assert.equal(report.frames[13].capture.sha,report.frames[14].capture.sha);report.complete=report.frames.length===15&&!report.errors.length;save();assert(report.complete);
 }finally{save();if(browser)await browser.close();server.close()}

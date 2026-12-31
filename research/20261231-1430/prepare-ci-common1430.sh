@@ -9,7 +9,14 @@ python -u "$R/partition-trap1400.py" 24 001 4
 python research/20261231-1000/exact-grid-material1000.py "$D/trap-sampled-30.npz"
 python research/20261231-1200/exact-common-monotone1200.py "$D/trap-sampled-30.npz"
 python -u "$R/evaluate-trap-sampled1400.py" 30
-ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs > "$D/atlas-common1430.log"
+python - <<'PY2'
+import json
+from pathlib import Path
+p=Path('../grid1400/atlas-common1430.log')
+r=json.loads(next(x.split(' ',1)[1]for x in p.read_text().splitlines()if x.startswith('V077_PINNED_ATLAS_PREFETCH ')));assert r['allPassed']
+Path('research/20261231-0330/atlas-receipt0330.json').write_text(json.dumps(r))
+PY2
 node research/20261231-1000/stock-broad1000.cjs
 node "$N/neighbor-raw1430.mjs"
 python -u "$N/partition-neighbor-canonical1430.py" 24 001 4
