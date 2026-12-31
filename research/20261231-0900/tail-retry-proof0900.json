@@ -1,0 +1,294 @@
+{
+  "scope": "Independent raw RGBA and actual input comparison, trusted Chromium touch/mouse and WebKit delivered mouse; no physical phone or release. Partial runs retained explicitly.",
+  "rows": [
+    {
+      "browser": "chromium",
+      "runs": [
+        {
+          "directory": "tail-base-chromium",
+          "complete": false,
+          "scenarios": [
+            "cameraDelivered",
+            "cameraTail"
+          ]
+        },
+        {
+          "directory": "tail-retry-chromium-base",
+          "complete": false,
+          "scenarios": [
+            "headDelivered"
+          ]
+        },
+        {
+          "directory": "tail-retry-chromium-candidate",
+          "complete": false,
+          "scenarios": [
+            "cameraDelivered",
+            "cameraTail",
+            "headDelivered",
+            "headTail",
+            "twist",
+            "triple"
+          ]
+        }
+      ],
+      "comparisons": [
+        {
+          "scenario": "cameraDelivered",
+          "baseTailOnly": false,
+          "candidateTailOnly": false,
+          "baseYawDelta": -0.2799999999999998,
+          "candidateYawDelta": -0.2799999999999998,
+          "baseNeckDelta": 0,
+          "candidateNeckDelta": 0,
+          "poseExact": true,
+          "cameraExact": true,
+          "neckExact": true,
+          "pixels": {
+            "pixelsDifferent": 0,
+            "maxChannelDiff": 0,
+            "exact": true
+          }
+        },
+        {
+          "scenario": "cameraTail",
+          "baseTailOnly": true,
+          "candidateTailOnly": true,
+          "baseYawDelta": 0.0,
+          "candidateYawDelta": -0.2799999999999998,
+          "baseNeckDelta": 0,
+          "candidateNeckDelta": 0,
+          "poseExact": true,
+          "cameraExact": false,
+          "neckExact": true,
+          "pixels": {
+            "pixelsDifferent": 233434,
+            "maxChannelDiff": 185,
+            "exact": false
+          }
+        },
+        {
+          "scenario": "headDelivered",
+          "baseTailOnly": false,
+          "candidateTailOnly": false,
+          "baseYawDelta": 0.0,
+          "candidateYawDelta": 0.0,
+          "baseNeckDelta": 0,
+          "candidateNeckDelta": 11.666666666666666,
+          "poseExact": true,
+          "cameraExact": true,
+          "neckExact": false,
+          "pixels": {
+            "pixelsDifferent": 40167,
+            "maxChannelDiff": 186,
+            "exact": false
+          }
+        }
+      ],
+      "candidateTailVsDelivered": [
+        {
+          "kind": "camera",
+          "tailOnly": true,
+          "poseExact": true,
+          "cameraExact": true,
+          "neckExact": true,
+          "pixels": {
+            "pixelsDifferent": 0,
+            "maxChannelDiff": 0,
+            "exact": true
+          }
+        },
+        {
+          "kind": "head",
+          "tailOnly": true,
+          "poseExact": true,
+          "cameraExact": true,
+          "neckExact": true,
+          "pixels": {
+            "pixelsDifferent": 0,
+            "maxChannelDiff": 0,
+            "exact": true
+          }
+        }
+      ],
+      "duplicates": [
+        {
+          "mode": "base",
+          "scenario": "cameraDelivered",
+          "extraFinish": 1,
+          "extraRender": 1
+        },
+        {
+          "mode": "base",
+          "scenario": "cameraTail",
+          "extraFinish": 1,
+          "extraRender": 1
+        },
+        {
+          "mode": "base",
+          "scenario": "headDelivered",
+          "extraFinish": 1,
+          "extraRender": 1
+        },
+        {
+          "mode": "candidate",
+          "scenario": "cameraDelivered",
+          "extraFinish": 0,
+          "extraRender": 0
+        },
+        {
+          "mode": "candidate",
+          "scenario": "cameraTail",
+          "extraFinish": 0,
+          "extraRender": 0
+        },
+        {
+          "mode": "candidate",
+          "scenario": "headDelivered",
+          "extraFinish": 0,
+          "extraRender": 0
+        },
+        {
+          "mode": "candidate",
+          "scenario": "headTail",
+          "extraFinish": 0,
+          "extraRender": 0
+        },
+        {
+          "mode": "candidate",
+          "scenario": "twist",
+          "extraFinish": 0,
+          "extraRender": 0
+        },
+        {
+          "mode": "candidate",
+          "scenario": "triple",
+          "extraFinish": 0,
+          "extraRender": 0
+        }
+      ]
+    },
+    {
+      "browser": "webkit",
+      "runs": [
+        {
+          "directory": "tail-base-webkit",
+          "complete": false,
+          "scenarios": [
+            "cameraDelivered"
+          ]
+        },
+        {
+          "directory": "tail-retry-webkit-base",
+          "complete": true,
+          "scenarios": [
+            "headDelivered",
+            "untrusted"
+          ]
+        },
+        {
+          "directory": "tail-retry-webkit-candidate",
+          "complete": true,
+          "scenarios": [
+            "cameraDelivered",
+            "headDelivered",
+            "untrusted"
+          ]
+        }
+      ],
+      "comparisons": [
+        {
+          "scenario": "cameraDelivered",
+          "baseTailOnly": false,
+          "candidateTailOnly": false,
+          "baseYawDelta": -0.2799999999999998,
+          "candidateYawDelta": -0.2799999999999998,
+          "baseNeckDelta": 0,
+          "candidateNeckDelta": 0,
+          "poseExact": true,
+          "cameraExact": true,
+          "neckExact": true,
+          "pixels": {
+            "pixelsDifferent": 0,
+            "maxChannelDiff": 0,
+            "exact": true
+          }
+        },
+        {
+          "scenario": "headDelivered",
+          "baseTailOnly": false,
+          "candidateTailOnly": false,
+          "baseYawDelta": 0.0,
+          "candidateYawDelta": 0.0,
+          "baseNeckDelta": 11.666666666666666,
+          "candidateNeckDelta": 11.666666666666666,
+          "poseExact": true,
+          "cameraExact": true,
+          "neckExact": true,
+          "pixels": {
+            "pixelsDifferent": 0,
+            "maxChannelDiff": 0,
+            "exact": true
+          }
+        },
+        {
+          "scenario": "untrusted",
+          "baseTailOnly": false,
+          "candidateTailOnly": false,
+          "baseYawDelta": 0.0,
+          "candidateYawDelta": 0.0,
+          "baseNeckDelta": 0,
+          "candidateNeckDelta": 0,
+          "poseExact": true,
+          "cameraExact": true,
+          "neckExact": true,
+          "pixels": {
+            "pixelsDifferent": 0,
+            "maxChannelDiff": 0,
+            "exact": true
+          }
+        }
+      ],
+      "candidateTailVsDelivered": [],
+      "duplicates": [
+        {
+          "mode": "base",
+          "scenario": "cameraDelivered",
+          "extraFinish": 1,
+          "extraRender": 1
+        },
+        {
+          "mode": "base",
+          "scenario": "headDelivered",
+          "extraFinish": 1,
+          "extraRender": 1
+        },
+        {
+          "mode": "base",
+          "scenario": "untrusted",
+          "extraFinish": 1,
+          "extraRender": 1
+        },
+        {
+          "mode": "candidate",
+          "scenario": "cameraDelivered",
+          "extraFinish": 0,
+          "extraRender": 0
+        },
+        {
+          "mode": "candidate",
+          "scenario": "headDelivered",
+          "extraFinish": 0,
+          "extraRender": 0
+        },
+        {
+          "mode": "candidate",
+          "scenario": "untrusted",
+          "extraFinish": 0,
+          "extraRender": 0
+        }
+      ]
+    }
+  ],
+  "releaseReady": false
+}
