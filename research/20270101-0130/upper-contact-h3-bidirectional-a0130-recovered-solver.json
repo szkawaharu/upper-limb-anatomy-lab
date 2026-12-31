@@ -1,0 +1,232 @@
+{
+  "scope": "Recover logged candidate summary from solver that wrote NPZ but failed\nJSON serialization because of variable-name collision. Independent gates\nremain mandatory; no missing internal trial history fabricated.",
+  "tag": "upper-contact-h3-bidirectional-a0130",
+  "trust": 0.08,
+  "radius": 1,
+  "ballHistory": [
+    {
+      "iteration": 0,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 0.17410156125715398,
+      "ballViolation": 949,
+      "maxBallViolationMm": 0.01850729020253113,
+      "maxShiftMm": 0.13856406460551018,
+      "rows": 77237
+    },
+    {
+      "iteration": 1,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 0.16064041754248745,
+      "ballViolation": 146,
+      "maxBallViolationMm": 0.005060459510274239,
+      "maxShiftMm": 0.13524984135974644,
+      "rows": 78186
+    },
+    {
+      "iteration": 2,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 0.15750620619069555,
+      "ballViolation": 66,
+      "maxBallViolationMm": 0.0014181670727585974,
+      "maxShiftMm": 0.13570710778084735,
+      "rows": 78332
+    },
+    {
+      "iteration": 3,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 0.15578913832018212,
+      "ballViolation": 48,
+      "maxBallViolationMm": 0.00041194762862638724,
+      "maxShiftMm": 0.13544043155090504,
+      "rows": 78398
+    },
+    {
+      "iteration": 4,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 0.15485248407281407,
+      "ballViolation": 28,
+      "maxBallViolationMm": 0.00036748283380564663,
+      "maxShiftMm": 0.13511294774380156,
+      "rows": 78446
+    },
+    {
+      "iteration": 5,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 0.1546428787884619,
+      "ballViolation": 32,
+      "maxBallViolationMm": 0.0001024444303425083,
+      "maxShiftMm": 0.13490662996608394,
+      "rows": 78474
+    },
+    {
+      "iteration": 6,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 0.1544990944756534,
+      "ballViolation": 22,
+      "maxBallViolationMm": 6.168442862986359e-05,
+      "maxShiftMm": 0.13509923768994497,
+      "rows": 78506
+    }
+  ],
+  "initial": {
+    "points": 218567,
+    "affectedNearest": 202722,
+    "insideBallWitnesses": 32330,
+    "outsideWitnesses": 170392,
+    "ambiguous": 0,
+    "baselineNonzeroAdverse": 13614,
+    "previousRejectedWorse": 8509,
+    "initialCuts": 202722,
+    "previousRejectedLinearViolations": 8576,
+    "previousRejectedBallViolations": 8660,
+    "previousRejectedMaxBallMm": 0.010718601305832465
+  },
+  "materialTrials": [
+    {
+      "scale": 0.75,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [],
+      "maxDeltaMm": 0.10132442826746156,
+      "guideProgress": 0.028159879141581558,
+      "unweightedProgress": 0.031004771961596168,
+      "maxLinearGuardViolation": 9.129849654065936e-15
+    }
+  ],
+  "sampleGuardLog": [
+    [
+      [
+        "v59TrapUpper",
+        "T1@134.5",
+        0,
+        0.0
+      ],
+      [
+        "v59TrapUpper",
+        "T2@134.5",
+        0,
+        0.0
+      ],
+      [
+        "v59TrapUpper",
+        "middleActual",
+        13,
+        0.00019864124633039992
+      ],
+      [
+        "v59TrapMiddle",
+        "upperMovingReciprocal",
+        0,
+        0.0
+      ]
+    ],
+    [
+      [
+        "v59TrapUpper",
+        "T1@134.5",
+        0,
+        0.0
+      ],
+      [
+        "v59TrapUpper",
+        "T2@134.5",
+        0,
+        0.0
+      ],
+      [
+        "v59TrapUpper",
+        "middleActual",
+        1,
+        2.4478517579584746e-06
+      ],
+      [
+        "v59TrapMiddle",
+        "upperMovingReciprocal",
+        0,
+        3.404075306079335e-07
+      ]
+    ],
+    [
+      [
+        "v59TrapUpper",
+        "T1@134.5",
+        0,
+        0.0
+      ],
+      [
+        "v59TrapUpper",
+        "T2@134.5",
+        0,
+        0.0
+      ],
+      [
+        "v59TrapUpper",
+        "middleActual",
+        1,
+        1.2266295663643234e-06
+      ],
+      [
+        "v59TrapMiddle",
+        "upperMovingReciprocal",
+        0,
+        1.2275319027921228e-07
+      ]
+    ],
+    [
+      [
+        "v59TrapUpper",
+        "T1@134.5",
+        0,
+        0.0
+      ],
+      [
+        "v59TrapUpper",
+        "T2@134.5",
+        0,
+        0.0
+      ],
+      [
+        "v59TrapUpper",
+        "middleActual",
+        1,
+        2.5415894988611853e-06
+      ],
+      [
+        "v59TrapMiddle",
+        "upperMovingReciprocal",
+        0,
+        1.2275319027921228e-07
+      ]
+    ],
+    [
+      [
+        "v59TrapUpper",
+        "T1@134.5",
+        0,
+        0.0
+      ],
+      [
+        "v59TrapUpper",
+        "T2@134.5",
+        0,
+        0.0
+      ],
+      [
+        "v59TrapUpper",
+        "middleActual",
+        0,
+        6.365664280139072e-07
+      ],
+      [
+        "v59TrapMiddle",
+        "upperMovingReciprocal",
+        0,
+        1.4211329846247622e-07
+      ]
+    ]
+  ],
+  "solverError": "TypeError during JSON serialization (radius variable name collision); candidate written before error",
+  "fileSHA": "0e436ab2f481e9bf795580b1d39321f40f7b173b7e98c9864eef9fd6584391a5",
+  "releaseReady": false
+}
