@@ -1,0 +1,117 @@
+name: v077 independent archived lower morph verification (0500)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-lower-morph-audit-0500.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a0e0ba056c21ccac8fa6af23754a963c07895158
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pillow
+      - name: Download exact archived CI results (not rerender)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/morph-audit
+          curl -fsSL --retry 2 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/18354172454/zip" -o /tmp/morph-audit/actual.zip
+          curl -fsSL --retry 2 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/18354391236/zip" -o /tmp/morph-audit/payload.zip
+          printf '%s\n' 'd4857d62ff2b6c3893b07f495d00dc8eda992b2d736cf744cb5cac35b5e27d96  /tmp/morph-audit/actual.zip' '46e64e20613528a45cb4b16c1e5986140125c71528e0e066edb9909826986859  /tmp/morph-audit/payload.zip' | sha256sum -c -
+      - name: Independently verify archived frames, payload, matching scene and motion
+        run: |
+          python - <<'PY'
+          import io,json,hashlib,zipfile,statistics
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image
+          H=lambda b:hashlib.sha256(b).hexdigest()
+          root=Path('/tmp/morph-audit')
+          actual=zipfile.ZipFile(root/'actual.zip')
+          payload=zipfile.ZipFile(root/'payload.zip')
+          for z in (actual,payload):
+              assert len(z.namelist())==len(set(z.namelist()))
+              assert sum(x.file_size for x in z.infolist())<150_000_000
+              assert z.testzip() is None
+          r=json.loads(actual.read('receipt.json'))
+          m=json.loads(payload.read('manifest.json'))
+          assert m==json.loads(Path('research/20270101-0400/lower-morph-payload-manifest0400.json').read_text())
+          assert r['complete'] and not r['releaseReady'] and not r['errors']
+          assert json.loads(actual.read('watchdog.json'))['state']=='renderer-exited-zero'
+          assert m['angles']==[0,30,60,90,135,171]
+          refs=[m['indices']]+[e[k] for e in m['endpoints'] for k in ('high','low')]+[c for q in m['intervals'] for c in q['coefficients']]
+          assert len(refs)==28
+          for d in refs:
+              b=payload.read(d['file'])
+              assert H(b)==d['sha256']
+              assert len(b)==4*int(np.prod(d['shape']))
+          faces=np.frombuffer(payload.read(m['indices']['file']),dtype='<u4')
+          assert faces.size==3*m['faces'] and faces.max()<m['vertices']
+          for e in m['endpoints']:
+              h=np.frombuffer(payload.read(e['high']['file']),dtype='<f4').astype('<f8')
+              l=np.frombuffer(payload.read(e['low']['file']),dtype='<f4').astype('<f8')
+              assert H((h+l).astype('<f8').tobytes())==e['decodedSHA']
+          expected=[d['sha256'] for d in refs]
+          u=r['uploads']
+          assert u['vertices']==m['vertices'] and u['faces']==m['faces']
+          assert u['actualStaticBufferHashes']==expected==u['expectedStaticBufferHashes']
+          assert u['maxVertexAttribs']>=7 and u['shaderPrecision']>0
+          sequence=[(90,'stock')]+[(a,mode) for a in (15,45,75,105,120,135,150,171) for mode in ('cpu','gpu')]+[(90,'stock')]
+          assert len(r['frames'])==len(sequence)==18
+          images=[]
+          for i,(x,(angle,mode)) in enumerate(zip(r['frames'],sequence)):
+              assert x['name']==f'morph-{angle}-{mode}-{i}' and x['angle']==angle and x['mode']==mode
+              assert x['fullPose']['elev']==angle and x['fullPose']['plane']==90 and len(x['visible'])==17
+              assert x['capture']['err']==0 and not x['capture']['software'] and not x['capture']['webgl2']
+              a=np.asarray(Image.open(io.BytesIO(actual.read(x['name']+'.png'))).convert('RGBA'))
+              assert H(a[::-1].tobytes())==x['capture']['sha']
+              assert x['guard']==(mode!='stock')
+              if mode!='stock':
+                  assert x['draws'] and all(d['faces']==m['faces'] and d['elev']==angle and d['mode']==mode for d in x['draws'])
+              if mode=='gpu':
+                  assert x['stats']['uploads']==x['stats']['bytes']==x['stats']['cpuUpdates']==0 and x['stats']['gpuDraws']>0
+              images.append(a)
+          assert np.array_equal(images[0],images[-1])
+          scene_keys=('camera','bones','fullPose','visible')
+          assert all(r['frames'][0][k]==r['frames'][-1][k] for k in scene_keys)
+          comparisons=[]
+          for i in range(1,17,2):
+              a,b=r['frames'][i:i+2]
+              assert all(a[k]==b[k] for k in scene_keys)
+              A,B=images[i:i+2]
+              assert A.shape==B.shape
+              delta=np.abs(A[:,:,:3].astype(np.int16)-B[:,:,:3].astype(np.int16))
+              mag=delta.max(2)
+              row=dict(angle=a['angle'],pixels=int(mag.size),changed=int((mag>0).sum()),gt1=int((mag>1).sum()),gt8=int((mag>8).sum()),gt32=int((mag>32).sum()),mae=float(delta.mean()),max=int(delta.max()))
+              comparisons.append(row)
+          angles=[0,30,60,90,105,135,150,171,150,135,105,90,60,30,0]
+          assert len(r['motion'])==2
+          motion={}
+          for q,mode in zip(r['motion'],('cpu','gpu')):
+              assert q['mode']==mode and len(q['rows'])==len(angles)
+              assert all(x['requested']==x['actual']==a and x['guard'] for x,a in zip(q['rows'],angles))
+              assert all(any(d['elev']==a and d['mode']==mode for d in q['draws']) for a in angles)
+              assert all(d['faces']==m['faces'] and d['mode']==mode for d in q['draws'])
+              s=q['stats']
+              if mode=='gpu': assert s['uploads']==s['bytes']==s['cpuUpdates']==0 and s['gpuDraws']>0
+              else: assert s['uploads']>0 and s['bytes']>0 and s['cpuUpdates']>0 and s['cpuDraws']>0
+              motion[mode]=dict(stats=s,drawCount=len(q['draws']),medianSubmitMs=statistics.median(x['submitMs'] for x in q['rows']),medianFinishMs=statistics.median(x['finishMs'] for x in q['rows']))
+          assert all(a['bones']==b['bones'] for a,b in zip(r['motion'][0]['rows'],r['motion'][1]['rows']))
+          proof=dict(scope='Archived ordinary WebKit old 48k source LOD display prototype only. No anatomy acceptance, real device, touch operation or release approval.',archiveDigestsVerified=True,exactPayload=True,staticBuffers=len(expected),frames=18,matchedScenes=8,stockExactReturn=True,scriptedPosesEach=len(angles),comparisons=comparisons,motion=motion,releaseReady=False)
+          (root/'proof.json').write_text(json.dumps(proof,indent=2))
+          print('INDEPENDENT_ARCHIVE_PROOF '+json.dumps(proof,separators=(',',':')))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v077-lower-morph-0500-independent-proof
+          path: /tmp/morph-audit/proof.json
+          retention-days: 7
