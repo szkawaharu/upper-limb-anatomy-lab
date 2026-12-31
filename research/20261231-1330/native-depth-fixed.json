@@ -1,0 +1,166 @@
+{
+  "scope": "Independent native BVH nearest + multi-ray oriented winding diagnostic.\nUses unchanged split source/actual mesh, no source reassignment. Tests\ndistance against VTK and records pseudonormal/parity differences rather\nthan treating them as cleared. No clinical or exact triangle claim.",
+  "mode": "fixed",
+  "rows": [
+    {
+      "query": "fixed",
+      "target": "serratus",
+      "checks": [
+        {
+          "stage": "source",
+          "query": "fixed",
+          "nativeSeconds": 6.230245590209961,
+          "flagCounts": {
+            "0": 113999
+          },
+          "windingCounts": {
+            "0": 113287,
+            "1": 712
+          },
+          "absoluteDistanceMaxDifferenceMm": 2.6645352591003757e-14,
+          "closestWitnessMaxResidualMm": 5.684341886080802e-14,
+          "pseudonormalSignDisagreementsOver0.1Mm": 0,
+          "pseudonormalMismatchWinding": {},
+          "enclosedCompared": 350,
+          "enclosedWindingSignDisagreements": 0,
+          "enclosedMismatchExamples": []
+        },
+        {
+          "stage": "initial",
+          "query": "fixed",
+          "nativeSeconds": 3.9316201210021973,
+          "flagCounts": {
+            "0": 113999
+          },
+          "windingCounts": {
+            "0": 111506,
+            "1": 2493
+          },
+          "absoluteDistanceMaxDifferenceMm": 3.823330541052883e-14,
+          "closestWitnessMaxResidualMm": 5.684341886080802e-14,
+          "pseudonormalSignDisagreementsOver0.1Mm": 0,
+          "pseudonormalMismatchWinding": {},
+          "enclosedCompared": 351,
+          "enclosedWindingSignDisagreements": 0,
+          "enclosedMismatchExamples": []
+        },
+        {
+          "stage": "joint",
+          "query": "fixed",
+          "nativeSeconds": 3.4393510818481445,
+          "flagCounts": {
+            "0": 113999
+          },
+          "windingCounts": {
+            "0": 111537,
+            "1": 2462
+          },
+          "absoluteDistanceMaxDifferenceMm": 3.885780586188048e-14,
+          "closestWitnessMaxResidualMm": 5.684341886080802e-14,
+          "pseudonormalSignDisagreementsOver0.1Mm": 0,
+          "pseudonormalMismatchWinding": {},
+          "enclosedCompared": 352,
+          "enclosedWindingSignDisagreements": 0,
+          "enclosedMismatchExamples": []
+        }
+      ],
+      "baseline": {
+        "adverse": 2328,
+        "maxAddedDepthMm": 5.069901242363643,
+        "severitySquared": 7457.182516770405,
+        "sourceInside": 656
+      },
+      "joint": {
+        "adverse": 2308,
+        "maxAddedDepthMm": 4.916392988992641,
+        "severitySquared": 7143.860982541988,
+        "sourceInside": 656
+      },
+      "newAdverse": 120
+    },
+    {
+      "query": "serratus",
+      "target": "fixed",
+      "checks": [
+        {
+          "stage": "source",
+          "query": "serratus",
+          "nativeSeconds": 7.190982341766357,
+          "flagCounts": {
+            "0": 124319
+          },
+          "windingCounts": {
+            "0": 122840,
+            "1": 1479
+          },
+          "absoluteDistanceMaxDifferenceMm": 3.907985046680551e-14,
+          "closestWitnessMaxResidualMm": 5.684341886080802e-14,
+          "pseudonormalSignDisagreementsOver0.1Mm": 0,
+          "pseudonormalMismatchWinding": {},
+          "enclosedCompared": 351,
+          "enclosedWindingSignDisagreements": 0,
+          "enclosedMismatchExamples": []
+        },
+        {
+          "stage": "initial",
+          "query": "serratus",
+          "nativeSeconds": 9.371479511260986,
+          "flagCounts": {
+            "0": 124319
+          },
+          "windingCounts": {
+            "0": 112981,
+            "1": 11335,
+            "2": 3
+          },
+          "absoluteDistanceMaxDifferenceMm": 5.684341886080802e-14,
+          "closestWitnessMaxResidualMm": 5.684341886080802e-14,
+          "pseudonormalSignDisagreementsOver0.1Mm": 1571,
+          "pseudonormalMismatchWinding": {
+            "1": 1571
+          },
+          "enclosedCompared": 1915,
+          "enclosedWindingSignDisagreements": 0,
+          "enclosedMismatchExamples": []
+        },
+        {
+          "stage": "joint",
+          "query": "serratus",
+          "nativeSeconds": 6.82797384262085,
+          "flagCounts": {
+            "0": 124319
+          },
+          "windingCounts": {
+            "0": 113162,
+            "1": 11155,
+            "2": 2
+          },
+          "absoluteDistanceMaxDifferenceMm": 5.684341886080802e-14,
+          "closestWitnessMaxResidualMm": 5.684341886080802e-14,
+          "pseudonormalSignDisagreementsOver0.1Mm": 1479,
+          "pseudonormalMismatchWinding": {
+            "1": 1479
+          },
+          "enclosedCompared": 1823,
+          "enclosedWindingSignDisagreements": 0,
+          "enclosedMismatchExamples": []
+        }
+      ],
+      "baseline": {
+        "adverse": 10856,
+        "maxAddedDepthMm": 5.435426952702232,
+        "severitySquared": 53925.13946197347,
+        "sourceInside": 1382
+      },
+      "joint": {
+        "adverse": 10664,
+        "maxAddedDepthMm": 5.472389245299698,
+        "severitySquared": 53714.512197042575,
+        "sourceInside": 1382
+      },
+      "newAdverse": 191
+    }
+  ],
+  "seconds": 95.38224148750305,
+  "releaseReady": false
+}
