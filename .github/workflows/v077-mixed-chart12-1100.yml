@@ -1,0 +1,55 @@
+name: v077 group7 12mm mixed chart at 90 degree paired visual
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-mixed-chart12-1100.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  mixed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - h: '12'
+            phase: '010'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work1000/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy zstandard
+      - run: bash work1000/repo/research/20261231-1100/prepare-ci-mixed1100.sh "${{ matrix.h }}" "${{ matrix.phase }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: npm ci
+        working-directory: work1000/repo
+      - run: npx playwright install --with-deps webkit
+        working-directory: work1000/repo
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+        working-directory: work1000/repo
+      - run: QA_OUT=test-results/v077-mixed-h${{ matrix.h }}-1100 QA_PAYLOAD=../grid1100/actual-mixed-h${{ matrix.h }}-p${{ matrix.phase }} ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1030/actual-component90-1030.mjs
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-mixed-h${{ matrix.h }}-1100
+          path: work1000/repo/test-results/v077-mixed-h${{ matrix.h }}-1100/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-mixed-h${{ matrix.h }}-partition1100
+          path: |
+            work1000/grid1100/partition-g7-h${{ matrix.h }}-p${{ matrix.phase }}/group7-partition1100*
+            work1000/grid1100/mixed-h${{ matrix.h }}-p${{ matrix.phase }}/mixed.json
+          retention-days: 7
