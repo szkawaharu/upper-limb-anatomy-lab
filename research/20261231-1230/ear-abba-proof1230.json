@@ -1,0 +1,172 @@
+{
+  "scope": "Verify four isolated same-run ABBA WebKit benchmark receipts, raw images,\nactual draw topology, independent normal hash, source splits, pose and stock\ncontrols. Exclude warm-up from each process. Timing is capture completion\nand normal computation, not FPS, touch latency or a physical-device test.",
+  "rawFramesVerified": 24,
+  "fixedRepeatIdenticalWithinTopology": true,
+  "stockRGBAAndContextExact": true,
+  "sameRunnerABBA": true,
+  "rows": [
+    {
+      "run": "base-a",
+      "faces": 726120,
+      "warmupExcluded": true,
+      "captureMs": [
+        6433,
+        6438,
+        6387
+      ],
+      "normalMs": [
+        26,
+        12,
+        24
+      ],
+      "stockCaptureMs": [
+        5193,
+        5151
+      ],
+      "medianCaptureMs": 6433,
+      "medianNormalMs": 24,
+      "medianStockMs": 5172.0
+    },
+    {
+      "run": "ear-b",
+      "faces": 491870,
+      "warmupExcluded": true,
+      "captureMs": [
+        5891,
+        5852,
+        5852
+      ],
+      "normalMs": [
+        21,
+        16,
+        19
+      ],
+      "stockCaptureMs": [
+        5140,
+        5167
+      ],
+      "medianCaptureMs": 5852,
+      "medianNormalMs": 19,
+      "medianStockMs": 5153.5
+    },
+    {
+      "run": "ear-c",
+      "faces": 491870,
+      "warmupExcluded": true,
+      "captureMs": [
+        5930,
+        5963,
+        5924
+      ],
+      "normalMs": [
+        25,
+        16,
+        10
+      ],
+      "stockCaptureMs": [
+        5244,
+        5178
+      ],
+      "medianCaptureMs": 5930,
+      "medianNormalMs": 16,
+      "medianStockMs": 5211.0
+    },
+    {
+      "run": "base-d",
+      "faces": 726120,
+      "warmupExcluded": true,
+      "captureMs": [
+        6470,
+        6461,
+        6392
+      ],
+      "normalMs": [
+        31,
+        21,
+        12
+      ],
+      "stockCaptureMs": [
+        5235,
+        5257
+      ],
+      "medianCaptureMs": 6461,
+      "medianNormalMs": 21,
+      "medianStockMs": 5246.0
+    }
+  ],
+  "capture": {
+    "baseRunMedians": [
+      6433,
+      6461
+    ],
+    "earRunMedians": [
+      5852,
+      5930
+    ],
+    "baseMeanMedian": 6447,
+    "earMeanMedian": 5891,
+    "relativeChangePct": -8.624166278889406,
+    "adjacentOrderPairChangePct": [
+      -9.031556039173013,
+      -8.218542021358923
+    ]
+  },
+  "normal": {
+    "baseRunMedians": [
+      24,
+      21
+    ],
+    "earRunMedians": [
+      19,
+      16
+    ],
+    "baseMeanMedian": 22.5,
+    "earMeanMedian": 17.5,
+    "relativeChangePct": -22.22222222222222,
+    "adjacentOrderPairChangePct": [
+      -20.833333333333332,
+      -23.80952380952381
+    ]
+  },
+  "stockControl": {
+    "baseRunMedians": [
+      5172.0,
+      5246.0
+    ],
+    "earRunMedians": [
+      5153.5,
+      5211.0
+    ],
+    "baseMeanMedian": 5209.0,
+    "earMeanMedian": 5182.25,
+    "relativeChangePct": -0.5135342676137454,
+    "adjacentOrderPairChangePct": [
+      -0.3576952822892498,
+      -0.6671749904689287
+    ]
+  },
+  "releaseReady": false,
+  "runId": 52892876484,
+  "artifacts": [
+    {
+      "name": "base-a",
+      "id": 18301300749,
+      "digest": "33f5f252e76045e46e52ff7dc223ffc4ef8324b1e9566600d6b3b1d6bbce1ad6"
+    },
+    {
+      "name": "ear-b",
+      "id": 18301456173,
+      "digest": "d7fe7a0bf594c77e4db8075c02c3ab0c1fd2ae2fe607f073f3131e724533bc3c"
+    },
+    {
+      "name": "ear-c",
+      "id": 18300772455,
+      "digest": "6fcb3664550231854385b8903e40b24285984d42eec83e186e3a38aa0f6db72c"
+    },
+    {
+      "name": "base-d",
+      "id": 18301620415,
+      "digest": "31aacd0a282d4e3f4d0851ee574e1eed0b354582a368e4d5e04bde0dfa453088"
+    }
+  ]
+}

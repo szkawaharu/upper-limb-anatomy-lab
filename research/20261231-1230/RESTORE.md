@@ -10,3 +10,18 @@ OPENBLAS_NUM_THREADS=1 NEIGHBOR_WEIGHT=6 python research/20261231-1230/refine-ne
 OPENBLAS_NUM_THREADS=1 NEIGHBOR_WEIGHT=6 python research/20261231-1230/refine-neighbor1230.py slide commonmargin-fixed-h12-p000-r0.35-m0.005 16 3
 ```
 Use the exact grid material, monotonic, conforming child, and full self/mixed audit independently after field computation. SAT local objective is a proxy, not a release gate.
+
+Additional evidence (actual common WebKit raw receipts and montages, guide,
+exact rational pin/guard bound, ABBA timing) is retained locally in this
+research folder. Gzip guide JSON files restore directly into ../grid1230
+using decompression; independently verify source SHA and previous actual
+receipts. New numerical fields:
+```
+python research/20261231-1230/compact-fields1230.py restore local
+python research/20261231-1230/fast-common-evaluate1230.py cache
+```
+The source barycentric integer cache is deterministic and not stored as
+duplicate; compare cache and source hashes against
+fast-common-equivalence1230.json. Verified bit-exact on four independent
+slow fields. Rebuild actual split for a chosen separately certified field
+with fast evaluator mode/label, then exact self/mixed and bone tests.
