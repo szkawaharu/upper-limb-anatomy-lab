@@ -1,0 +1,172 @@
+{
+  "scope": "Direct local 3D guide displacement with conservative near-contact\nand source-relative numerical bone-depth constraints included from outset.\nExact material, original owner, full source-parent contact and all-bone\ntests are independent postconditions; no clinical or release claims.",
+  "base": "direct-broad-normal0000-neighbor134p5-weighted0000-repair0000",
+  "mode": "post",
+  "active": 204,
+  "realOwnerNodes": 65,
+  "trust": 0.3,
+  "radius": 1,
+  "guidePoints": 48,
+  "guideFocus": "near",
+  "rayDistanceMm": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "constraints": 7972,
+  "contact": [],
+  "bone": [
+    {
+      "muscle": "v60DeltMid",
+      "bone": "scapula",
+      "points": 242,
+      "nearThreshold": 0,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 0
+    },
+    {
+      "muscle": "v60DeltPost",
+      "bone": "scapula",
+      "points": 61947,
+      "nearThreshold": 1753,
+      "adverseBase": 175,
+      "uncertain": 0,
+      "cuts": 1753
+    },
+    {
+      "muscle": "v60DeltPost",
+      "bone": "R5",
+      "points": 9943,
+      "nearThreshold": 0,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 0
+    }
+  ],
+  "creaseGuards": [],
+  "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+  "releaseReady": false,
+  "trials": [
+    {
+      "scale": 0.75,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [
+        {
+          "it": 0,
+          "key": [
+            0,
+            0.0,
+            0.0
+          ],
+          "active": 38,
+          "scale": 1
+        }
+      ],
+      "maxDeltaMm": 0.38971143170300393,
+      "guideProgress": 2.7722500112035906,
+      "unweightedProgress": 3.1774186585970434,
+      "maxLinearGuardViolation": 0.0,
+      "feedbackHistory": [],
+      "sampleChecks": [
+        {
+          "muscle": "v60DeltMid",
+          "bone": "scapula",
+          "points": 242,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v60DeltPost",
+          "bone": "scapula",
+          "points": 61947,
+          "adverseBase": 175,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v60DeltPost",
+          "bone": "R5",
+          "points": 9943,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        }
+      ],
+      "samplePass": true
+    }
+  ],
+  "candidate": {
+    "scale": 0.75,
+    "materialUnionBad": 0,
+    "materialSeverity": 0.0,
+    "materialWorst": 0.0,
+    "polish": [
+      {
+        "it": 0,
+        "key": [
+          0,
+          0.0,
+          0.0
+        ],
+        "active": 38,
+        "scale": 1
+      }
+    ],
+    "maxDeltaMm": 0.38971143170300393,
+    "guideProgress": 2.7722500112035906,
+    "unweightedProgress": 3.1774186585970434,
+    "maxLinearGuardViolation": 0.0,
+    "feedbackHistory": [],
+    "sampleChecks": [
+      {
+        "muscle": "v60DeltMid",
+        "bone": "scapula",
+        "points": 242,
+        "adverseBase": 0,
+        "adverseNow": 0,
+        "worsened": 0,
+        "maxExtra": 0.0,
+        "maxWorsening": 0.0,
+        "witnesses": []
+      },
+      {
+        "muscle": "v60DeltPost",
+        "bone": "scapula",
+        "points": 61947,
+        "adverseBase": 175,
+        "adverseNow": 0,
+        "worsened": 0,
+        "maxExtra": 0.0,
+        "maxWorsening": 0.0,
+        "witnesses": []
+      },
+      {
+        "muscle": "v60DeltPost",
+        "bone": "R5",
+        "points": 9943,
+        "adverseBase": 0,
+        "adverseNow": 0,
+        "worsened": 0,
+        "maxExtra": 0.0,
+        "maxWorsening": 0.0,
+        "witnesses": []
+      }
+    ],
+    "samplePass": true
+  },
+  "fileSHA": "500bc603f6016636708b95532a68ace847a9aa258ffcd21d1014cbdf5d60305c",
+  "seconds": 12.597909450531006
+}
