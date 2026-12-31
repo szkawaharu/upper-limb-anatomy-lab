@@ -5,15 +5,17 @@ four original minor nonmanifold edges; no topology repair/waiver."""
 from pathlib import Path
 import sys,json,hashlib,numpy as np
 P=Path('../grid1400/neighbor-raw1430');D=Path('../grid1400/neighbor-combined1430');D.mkdir(exist_ok=True)
-H=lambda b:hashlib.sha256(b).hexdigest();r=json.load(open(P/'receipt.json'));verts=[];faces=[];ranges=[];n=0;f0=0
-for k in ['v58RhomboidMajor','v58RhomboidMinor','v58Levator']:
- a=next(x for x in r['rows']if x['id']==k);b=(P/f'{k}-rest64.bin').read_bytes();c=(P/f'{k}-faces.bin').read_bytes();V=np.frombuffer(b,'<f8').reshape(-1,3);F=np.frombuffer(c,'<u4').reshape(-1,3)
- assert len(V)==a['exactVertices'] and len(F)==a['exactFaces']and a['sourceExact']and a['materialOK']
- ranges.append({'id':k,'vertexStart':n,'vertexEnd':n+len(V),'faceStart':f0,'faceEnd':f0+len(F),'sourceWorldSHA':H(b),'facesSHA':H(c),'sourceEdgeFour':a['sourceEdgeFour']});verts.append(V);faces.append(F+n);n+=len(V);f0+=len(F)
-V=np.concatenate(verts);F=np.concatenate(faces);m={'scope':__doc__,'ranges':ranges,'files':{}}
-for k,name,A in [('sourceFloat32','world.f64',V),('faces','faces.u32',F)]:
- b=A.tobytes();(D/name).write_bytes(b);m['files'][k]={'file':name,'sha256':H(b),'dtype':str(A.dtype),'shape':A.shape}
-(D/'manifest.json').write_text(json.dumps(m,indent=2))
+if not(len(sys.argv)>4 and sys.argv[3]=='worker'):
+ H=lambda b:hashlib.sha256(b).hexdigest();r=json.load(open(P/'receipt.json'));verts=[];faces=[];ranges=[];n=0;f0=0
+ for k in ['v58RhomboidMajor','v58RhomboidMinor','v58Levator']:
+  a=next(x for x in r['rows']if x['id']==k);b=(P/f'{k}-rest64.bin').read_bytes();c=(P/f'{k}-faces.bin').read_bytes();V=np.frombuffer(b,'<f8').reshape(-1,3);F=np.frombuffer(c,'<u4').reshape(-1,3)
+  assert len(V)==a['exactVertices'] and len(F)==a['exactFaces']and a['sourceExact']and a['materialOK']
+  ranges.append({'id':k,'vertexStart':n,'vertexEnd':n+len(V),'faceStart':f0,'faceEnd':f0+len(F),'sourceWorldSHA':H(b),'facesSHA':H(c),'sourceEdgeFour':a['sourceEdgeFour']});verts.append(V);faces.append(F+n);n+=len(V);f0+=len(F)
+ V=np.concatenate(verts);F=np.concatenate(faces);m={'scope':__doc__,'ranges':ranges,'files':{}}
+ for k,name,A in [('sourceFloat32','world.f64',V),('faces','faces.u32',F)]:
+  b=A.tobytes();(D/name).write_bytes(b);m['files'][k]={'file':name,'sha256':H(b),'dtype':str(A.dtype),'shape':A.shape}
+ (D/'manifest.json').write_text(json.dumps(m,indent=2))
+else:assert (D/'manifest.json').is_file()
 s=Path('research/20261231-1200/partition-common-parallel1200.py').read_text().replace("P=Path('/tmp/native-lat-field0200');M=json.load(open(P/'manifest.json'))","P=Path('../grid1400/neighbor-combined1430');M=json.load(open(P/'manifest.json'))").replace("../grid1200/partition-h","../grid1400/neighbor-partition-h")
 s=s.replace("src=Path('research/20261231-1000/partition16-1000.py').read_text()","src=Path('research/20261231-1000/partition16-1000.py').read_text().replace(\"P=Path('/tmp/native-lat-field0200')\",\"P=Path('../grid1400/neighbor-combined1430')\")")
 # Exact original world -> exact mm in worker remains unchanged.

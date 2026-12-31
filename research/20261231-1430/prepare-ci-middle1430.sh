@@ -5,7 +5,10 @@ D=../grid1400;R=research/20261231-1400;N=research/20261231-1430
 mkdir -p "$D/trap"
 python research/20261231-0230/restore-trap-compare0230.py research/20261231-0230 "$D/trap"
 python "$R/compact-trap-sampled1400.py" restore
-python -u "$R/partition-trap1400.py" 24 001 4
+if ! python -u "$R/partition-trap1400.py" 24 001 4; then
+ echo "Retry source partition with one worker after explicit worker failure"
+ python -u "$R/partition-trap1400.py" 24 001 1
+fi
 python research/20261231-1000/exact-grid-material1000.py "$D/trap-sampled-60.npz"
 python research/20261231-1200/exact-common-monotone1200.py "$D/trap-sampled-60.npz"
 python -u "$R/evaluate-trap-sampled1400.py" 60
