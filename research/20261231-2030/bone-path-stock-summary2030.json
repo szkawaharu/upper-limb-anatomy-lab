@@ -1,0 +1,540 @@
+{
+  "scope": "Multi-view silhouette constrained high135 posterior deltoid refinement. Exact unchanged true owner node groups, whole ambient shape,\nvolume, monotone gates. Dynamic closed-bone raw source point-depth\nobjective plus historical shape guide; no newly adverse relative to the\ninitial chart in selected source sample region. Independent whole-body\nand exact source splits still required. No anatomy release claim.",
+  "seed": "deltpost-a135-h12-mix0.25-1900-stockguard1900-screen1930-backtrack90-adaptive1930-quad2000-none-latest-t1-w0.05-m0.003-snapshot1000-atten3-2000-contact-priority2000",
+  "mode": "stock",
+  "targetDiagnostic": null,
+  "marginMm": 0.085,
+  "steps": 20,
+  "rawCount": 22013,
+  "virtualCount": 13002,
+  "overallRawStartRMSMm": 17.63076285075422,
+  "overallRawTargetRMSMm": 2.0573562824784295,
+  "blockedPoints": 2911,
+  "summary": [
+    {
+      "group": "raw",
+      "guideRange": [
+        0,
+        0.15
+      ],
+      "count": 7923,
+      "complete": 7292,
+      "fractionQuantiles": [
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startStockRMSMm": 7.086550530990888,
+      "targetStockRMSMm": 1.2774486568836356
+    },
+    {
+      "group": "raw",
+      "guideRange": [
+        0.15,
+        0.4
+      ],
+      "count": 5002,
+      "complete": 4197,
+      "fractionQuantiles": [
+        0.2025,
+        0.8208593750000001,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startStockRMSMm": 20.505384638610366,
+      "targetStockRMSMm": 2.486324368952438
+    },
+    {
+      "group": "raw",
+      "guideRange": [
+        0.4,
+        0.85
+      ],
+      "count": 5838,
+      "complete": 5486,
+      "fractionQuantiles": [
+        0.399765625,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startStockRMSMm": 26.7797586644554,
+      "targetStockRMSMm": 2.8457534466680787
+    },
+    {
+      "group": "raw",
+      "guideRange": [
+        0.85,
+        1.00001
+      ],
+      "count": 3250,
+      "complete": 3190,
+      "fractionQuantiles": [
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startStockRMSMm": 6.900819041468284,
+      "targetStockRMSMm": 0.7934440867172021
+    },
+    {
+      "group": "virtual",
+      "guideRange": [
+        0,
+        0.15
+      ],
+      "count": 4285,
+      "complete": 3981,
+      "fractionQuantiles": [
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startStockRMSMm": 7.301418233506563,
+      "targetStockRMSMm": 1.251702534761299
+    },
+    {
+      "group": "virtual",
+      "guideRange": [
+        0.15,
+        0.4
+      ],
+      "count": 3257,
+      "complete": 2694,
+      "fractionQuantiles": [
+        0.205234375,
+        0.7965625000000001,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startStockRMSMm": 20.83515169662588,
+      "targetStockRMSMm": 2.6178365183620365
+    },
+    {
+      "group": "virtual",
+      "guideRange": [
+        0.4,
+        0.85
+      ],
+      "count": 3778,
+      "complete": 3607,
+      "fractionQuantiles": [
+        0.399765625,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startStockRMSMm": 26.923480679491856,
+      "targetStockRMSMm": 2.3075606444383343
+    },
+    {
+      "group": "virtual",
+      "guideRange": [
+        0.85,
+        1.00001
+      ],
+      "count": 1682,
+      "complete": 1657,
+      "fractionQuantiles": [
+        0.0013281250000000012,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "startStockRMSMm": 7.090129286094089,
+      "targetStockRMSMm": 0.8241896450999243
+    }
+  ],
+  "bones": [
+    {
+      "bone": "scapula",
+      "candidates": 14118,
+      "blocked": 1019,
+      "firstUnsafeMaxMm": 0.8551227029861388,
+      "minFraction": 0.0,
+      "initialMaxExtraMm": 0.09651822674605269,
+      "rawBlocked": 679,
+      "virtualBlocked": 340
+    },
+    {
+      "bone": "humerus",
+      "candidates": 13741,
+      "blocked": 1892,
+      "firstUnsafeMaxMm": 1.3657429225729334,
+      "minFraction": 0.0078125,
+      "initialMaxExtraMm": 0.05851289989292756,
+      "rawBlocked": 1169,
+      "virtualBlocked": 723
+    },
+    {
+      "bone": "clavicle",
+      "candidates": 0
+    },
+    {
+      "bone": "C1",
+      "candidates": 0
+    },
+    {
+      "bone": "C2",
+      "candidates": 0
+    },
+    {
+      "bone": "C3",
+      "candidates": 0
+    },
+    {
+      "bone": "C4",
+      "candidates": 0
+    },
+    {
+      "bone": "C5",
+      "candidates": 0
+    },
+    {
+      "bone": "C6",
+      "candidates": 0
+    },
+    {
+      "bone": "C7",
+      "candidates": 0
+    },
+    {
+      "bone": "T1",
+      "candidates": 0
+    },
+    {
+      "bone": "T2",
+      "candidates": 0
+    },
+    {
+      "bone": "T3",
+      "candidates": 0
+    },
+    {
+      "bone": "T4",
+      "candidates": 0
+    },
+    {
+      "bone": "T5",
+      "candidates": 0
+    },
+    {
+      "bone": "T6",
+      "candidates": 0
+    },
+    {
+      "bone": "T7",
+      "candidates": 0
+    },
+    {
+      "bone": "T8",
+      "candidates": 0
+    },
+    {
+      "bone": "T9",
+      "candidates": 0
+    },
+    {
+      "bone": "T10",
+      "candidates": 0
+    },
+    {
+      "bone": "T11",
+      "candidates": 0
+    },
+    {
+      "bone": "T12",
+      "candidates": 0
+    },
+    {
+      "bone": "R1",
+      "candidates": 0
+    },
+    {
+      "bone": "R2",
+      "candidates": 0
+    },
+    {
+      "bone": "R3",
+      "candidates": 0
+    },
+    {
+      "bone": "R4",
+      "candidates": 16,
+      "blocked": 0,
+      "firstUnsafeMaxMm": 0.0,
+      "minFraction": 1.0,
+      "initialMaxExtraMm": 0.0,
+      "rawBlocked": 0,
+      "virtualBlocked": 0
+    },
+    {
+      "bone": "R5",
+      "candidates": 1400,
+      "blocked": 0,
+      "firstUnsafeMaxMm": 0.0,
+      "minFraction": 1.0,
+      "initialMaxExtraMm": 0.0,
+      "rawBlocked": 0,
+      "virtualBlocked": 0
+    },
+    {
+      "bone": "R6",
+      "candidates": 7,
+      "blocked": 0,
+      "firstUnsafeMaxMm": 0.0,
+      "minFraction": 1.0,
+      "initialMaxExtraMm": 0.0,
+      "rawBlocked": 0,
+      "virtualBlocked": 0
+    },
+    {
+      "bone": "R7",
+      "candidates": 0
+    },
+    {
+      "bone": "R8",
+      "candidates": 0
+    },
+    {
+      "bone": "R9",
+      "candidates": 0
+    },
+    {
+      "bone": "R10",
+      "candidates": 0
+    },
+    {
+      "bone": "R11",
+      "candidates": 0
+    },
+    {
+      "bone": "R12",
+      "candidates": 0
+    },
+    {
+      "bone": "L1",
+      "candidates": 0
+    },
+    {
+      "bone": "L2",
+      "candidates": 0
+    },
+    {
+      "bone": "L3",
+      "candidates": 0
+    },
+    {
+      "bone": "L4",
+      "candidates": 0
+    },
+    {
+      "bone": "L5",
+      "candidates": 0
+    },
+    {
+      "bone": "L6",
+      "candidates": 0
+    },
+    {
+      "bone": "L7",
+      "candidates": 0
+    },
+    {
+      "bone": "L8",
+      "candidates": 0
+    },
+    {
+      "bone": "L9",
+      "candidates": 0
+    },
+    {
+      "bone": "L10",
+      "candidates": 0
+    },
+    {
+      "bone": "L11",
+      "candidates": 0
+    },
+    {
+      "bone": "L12",
+      "candidates": 0
+    },
+    {
+      "bone": "manubrium",
+      "candidates": 0
+    },
+    {
+      "bone": "sternalBody",
+      "candidates": 0
+    },
+    {
+      "bone": "xiphoid",
+      "candidates": 0
+    },
+    {
+      "bone": "cartilageR",
+      "candidates": 0
+    },
+    {
+      "bone": "cartilageL",
+      "candidates": 0
+    },
+    {
+      "bone": "cartR1",
+      "candidates": 0
+    },
+    {
+      "bone": "cartR2",
+      "candidates": 0
+    },
+    {
+      "bone": "cartR3",
+      "candidates": 0
+    },
+    {
+      "bone": "cartR4",
+      "candidates": 0
+    },
+    {
+      "bone": "cartR5",
+      "candidates": 0
+    },
+    {
+      "bone": "cartR6",
+      "candidates": 0
+    },
+    {
+      "bone": "cartR7",
+      "candidates": 0
+    },
+    {
+      "bone": "cartL1",
+      "candidates": 0
+    },
+    {
+      "bone": "cartL2",
+      "candidates": 0
+    },
+    {
+      "bone": "cartL3",
+      "candidates": 0
+    },
+    {
+      "bone": "cartL4",
+      "candidates": 0
+    },
+    {
+      "bone": "cartL5",
+      "candidates": 0
+    },
+    {
+      "bone": "cartL6",
+      "candidates": 0
+    },
+    {
+      "bone": "cartL7",
+      "candidates": 0
+    },
+    {
+      "bone": "discC2",
+      "candidates": 0
+    },
+    {
+      "bone": "discC3",
+      "candidates": 0
+    },
+    {
+      "bone": "discC4",
+      "candidates": 0
+    },
+    {
+      "bone": "discC5",
+      "candidates": 0
+    },
+    {
+      "bone": "discC6",
+      "candidates": 0
+    },
+    {
+      "bone": "discC7",
+      "candidates": 0
+    },
+    {
+      "bone": "discT1",
+      "candidates": 0
+    },
+    {
+      "bone": "discT2",
+      "candidates": 0
+    },
+    {
+      "bone": "discT3",
+      "candidates": 0
+    },
+    {
+      "bone": "discT4",
+      "candidates": 0
+    },
+    {
+      "bone": "discT5",
+      "candidates": 0
+    },
+    {
+      "bone": "discT6",
+      "candidates": 0
+    },
+    {
+      "bone": "discT7",
+      "candidates": 0
+    },
+    {
+      "bone": "discT8",
+      "candidates": 0
+    },
+    {
+      "bone": "discT9",
+      "candidates": 0
+    },
+    {
+      "bone": "discT10",
+      "candidates": 0
+    },
+    {
+      "bone": "discT11",
+      "candidates": 0
+    }
+  ],
+  "fieldSHA": "c2d14e4b729dc300089c04707af983eda860d7fbd2704fb2717a7f1691dd0e15",
+  "targetSHA": "9b66d97de06ec3a522bd6cf444f809bb00954a7134efa0b04428ada2dc157340",
+  "fileSHA": "9578aba9a5a433d33824aed0dd201adfd5dd8e817d44e175ca7c3f63a5b5b09e",
+  "seconds": 18.392454385757446,
+  "releaseReady": false
+}
