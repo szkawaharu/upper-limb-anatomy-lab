@@ -1,0 +1,84 @@
+name: v077 three trapezius simultaneous exact-source raw and LOD visual comparison
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-trap-three-high-lod-0300.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work1000/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy zstandard
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-midpoint-0030-payload
+          path: work1000/grid0030/midpoint-payload-ci/
+          run-id: 52992786588
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-h6-source-cache-2330
+          path: work1000/grid2330/cache-ci/
+          run-id: 52984189581
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-grid-0030-C-payload
+          path: work1000/grid0130/prior-C-payload/
+          run-id: 52994944677
+          github-token: ${{ github.token }}
+      - run: bash research/20270101-0130/prepare-shoulder-visual-ci0130.sh
+        working-directory: work1000/repo
+      - run: |
+          set -euo pipefail
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+          R=research/20270101-0300
+          node research/20270101-0200/lower-raw0200.mjs
+          python "$R/restore-trap-three-lod-inputs0300.py"
+          python research/20261231-1000/exact-grid-material1000.py ../grid1400/lower-scapula-gap-a0200.npz
+          python research/20261231-1200/exact-common-monotone1200.py ../grid1400/lower-scapula-gap-a0200.npz
+          python research/20270101-0200/partition-lower-canonical0200.py 16 000 4
+          python research/20270101-0200/evaluate-lower-ambient0200.py lower-scapula-gap-a0200
+          python "$R/partition-lower-lod-depth2-0300.py" 16 000 4
+          python "$R/evaluate-lower-lod-depth2-0300.py" lower-lod-depth2-chart135-0300 lower-scapula-gap-a0200
+          python "$R/partition-middle-lod-depth2-0300.py" 4 000 4
+          python "$R/middle-lod-depth-h2-source-depth2-0300.py"
+          python "$R/evaluate-middle-lod-depth2-0300.py" middle-lod-depth2-chart135-0300
+          python "$R/partition-upper-lod-depth2-0300.py" 24 001 4
+          python "$R/upper-lod-h6-source-depth2-0300.py"
+          python "$R/upper-lod-h3-source-depth2-0300.py"
+          python "$R/evaluate-upper-lod-chart-depth2-0300.py" upper-lod-depth2-chart135-0300
+          python "$R/prepare-trap-three-high-visual0300.py"
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v077-trap-three-high-0300-payload
+          path: work1000/grid0300/trap-three-high-visual-payload/
+          retention-days: 7
+      - run: npm ci
+        working-directory: work1000/repo
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libgtk-4-1 libgraphene-1.0-0 libevent-2.1-7t64 libopus0 libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0 libavif16 libharfbuzz-icu0 libsoup-3.0-0 libwayland-server0 libmanette-0.2-0 libsecret-1-0 libhyphen0 libgles2 gstreamer1.0-libav
+          npx playwright install webkit
+        working-directory: work1000/repo
+      - run: QA_PAYLOAD=../grid0300/trap-three-high-visual-payload QA_OUT=test-results/v077-trap-three-high-0300 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20270101-0300/trap-three-visual0300.mjs
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-trap-three-high-0300-actual
+          path: work1000/repo/test-results/v077-trap-three-high-0300/
+          retention-days: 7
