@@ -100,3 +100,26 @@ compares stock/old-cut/ambient/boneguard/neighbor 135 all3 views,
 171 yaw315 with full actual rig guard, same-source clavicle equality,
 repeat/unsupported90 stock guard. Archive five exact coefficient
 fields reconstructed, no raw duplicate. Corrected workflow queued.
+
+## 14:25 JST six measured static poses on one source chart
+Scale the best high neighbor-guard chart free displacement by actual
+clavicle rotation vector projection, then harmonically lift to actual
+owner-node rigid positions, keeping existing trunk and clavicle source
+owner points. This is a numerical pose scaffold, NOT a certificate
+for actual nonlinear motion/interpolation. 0/30/60/90/135/171 all
+exact rational entire ambient material/plane area/volume and global
+mono (new 0–90 certificates; 135/171 same prior exact field). All
+six measured owner F32 positions exact and all227852 source-conforming
+actual decoded child edge/area/degenerate counts0. 0 is shape/pin
+only (no independent all-body contact pass claimed). At30/60/90,
+independent source point screen all82 bones adverse0 and unresolved0;
+nonadjacent self exact new0 and 1,595,871 shared pairs actual nonOK0
+each. Other16 stock muscles exact source-separated original parents
+2059/2219/2093, unresolved0; still fail. Same-body actual lower angle
+display not yet tested; current corrected high135/171 CI running.
+The four additional exact fields recovered via compact coefficients
+(single ~46KB archive, no source duplicate). Prior high field reused
+for135/171 due exact owner rig equality. Next compare lower three
+actual frames and continue coupled middle/levator/rhomboid interaction
+without changing user-pending attachment models. All candidate
+states remain research only; physical devices and full motion unverified.
