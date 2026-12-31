@@ -1,0 +1,362 @@
+{
+  "scope": "Injected into the middle field solver after material/contact/depth setup.\nConstrain fixed neighboring points against a moving middle triangle witness.\nFor an inside point, preserving a specific material witness within the\nold distance ball is sufficient to bound positive penetration, even if the\nnearest triangle changes. Iteratively add norm support planes; check full\nnative signed distances afterward for both inside/outside points. No\nthreshold relaxation, no source owner release, numeric research only.",
+  "base": "lower-smooth-ambient-a135-h16-rank00200",
+  "trust": 0.3,
+  "radius": 1,
+  "active": 166,
+  "ownerNodes": 22,
+  "guidePoints": 250,
+  "constraints": 105073,
+  "contact": [
+    {
+      "neighbor": "v58RhomboidMajor_851956d33977",
+      "muscle": "v58RhomboidMajor",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    },
+    {
+      "neighbor": "v58RhomboidMinor_0e320527cd8e",
+      "muscle": "v58RhomboidMinor",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    },
+    {
+      "neighbor": "v58Levator_5427e97bdf0b",
+      "muscle": "v58Levator",
+      "near": 14597,
+      "priorParent": 3370,
+      "ambiguous": 0,
+      "protected": 11227,
+      "cuts": 33681
+    },
+    {
+      "neighbor": "v58Serratus_dc887fd72791",
+      "muscle": "v58Serratus",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    },
+    {
+      "neighbor": "v58Subscap_5fdd2d36dd81",
+      "muscle": "v58Subscap",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    },
+    {
+      "neighbor": "v59Lat_ffba57fbb83d",
+      "muscle": "v59Lat",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    },
+    {
+      "neighbor": "v60DeltPost_a39d8b3be17b",
+      "muscle": "v60DeltPost",
+      "near": 22170,
+      "priorParent": 4649,
+      "ambiguous": 0,
+      "protected": 17521,
+      "cuts": 52563
+    },
+    {
+      "neighbor": "v59TrapMiddle_6688f6fe30fa",
+      "muscle": "v59TrapMiddle",
+      "near": 273,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 273,
+      "cuts": 819
+    }
+  ],
+  "depth": [
+    {
+      "bone": "scapula@135",
+      "points": 130506,
+      "nearThreshold": 12096,
+      "adverseBase": 8213,
+      "uncertain": 0,
+      "cuts": 12096
+    },
+    {
+      "bone": "v60DeltPost",
+      "points": 29802,
+      "nearThreshold": 6583,
+      "adverseBase": 5389,
+      "uncertain": 0,
+      "cuts": 6583
+    },
+    {
+      "bone": "v59TrapMiddle",
+      "points": 62736,
+      "nearThreshold": 0,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 0
+    }
+  ],
+  "forcedGroups": [],
+  "forcedChildren": 0,
+  "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+  "reciprocal": {
+    "points": 188145,
+    "affectedNearest": 188145,
+    "insideBallWitnesses": 12714,
+    "outsideWitnesses": 175431,
+    "ambiguous": 0,
+    "baselineNonzeroAdverse": 11534,
+    "neighborMeshes": 3,
+    "initialCuts": 188145
+  },
+  "sphereHistory": [
+    {
+      "iteration": 0,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 0.06579047952173285,
+      "ballViolation": 113,
+      "maxBallViolationMm": 0.1543957166914777,
+      "maxShiftMm": 0.3018668240135933,
+      "rows": 104851
+    },
+    {
+      "iteration": 1,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 0.04898444215706031,
+      "ballViolation": 55,
+      "maxBallViolationMm": 0.08940514393002752,
+      "maxShiftMm": 0.31342120912334553,
+      "rows": 104964
+    },
+    {
+      "iteration": 2,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 0.04777099742958626,
+      "ballViolation": 27,
+      "maxBallViolationMm": 0.02882672586270943,
+      "maxShiftMm": 0.3136345075574628,
+      "rows": 105019
+    },
+    {
+      "iteration": 3,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 0.04667056984337493,
+      "ballViolation": 10,
+      "maxBallViolationMm": 0.004110303027729689,
+      "maxShiftMm": 0.3039302302798486,
+      "rows": 105046
+    },
+    {
+      "iteration": 4,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 0.04638103539772717,
+      "ballViolation": 8,
+      "maxBallViolationMm": 0.00013153958857380077,
+      "maxShiftMm": 0.30479143720097734,
+      "rows": 105056
+    },
+    {
+      "iteration": 5,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 0.0463672940454137,
+      "ballViolation": 5,
+      "maxBallViolationMm": 9.216950274087976e-06,
+      "maxShiftMm": 0.30427767270911743,
+      "rows": 105064
+    },
+    {
+      "iteration": 6,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 0.04636667414834758,
+      "ballViolation": 4,
+      "maxBallViolationMm": 1.1892817040615178e-06,
+      "maxShiftMm": 0.30418357956458103,
+      "rows": 105069
+    },
+    {
+      "iteration": 7,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 0.04636653486477456,
+      "ballViolation": 0,
+      "maxBallViolationMm": 5.053311513680825e-08,
+      "maxShiftMm": 0.30418316984554,
+      "rows": 105073
+    }
+  ],
+  "releaseReady": false,
+  "trials": [
+    {
+      "scale": 0.75,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [],
+      "maxDeltaMm": 0.22813737738415174,
+      "guideProgress": 0.0030946068365565985,
+      "unweightedProgress": 0.00420310690557113,
+      "maxLinearGuardViolation": 3.775950906115266e-15,
+      "feedbackHistory": [
+        {
+          "iteration": 0,
+          "previousWorsened": 1,
+          "witnesses": [
+            [
+              {
+                "sourceMm": [
+                  58.23104220070976,
+                  290.91025090791913,
+                  81.47878173809622
+                ],
+                "baselineExtra": 1.6833163877819046,
+                "currentExtra": 1.6833270680513994
+              }
+            ]
+          ],
+          "finite": true
+        }
+      ],
+      "sampleChecks": [
+        {
+          "muscle": "v59TrapLower",
+          "bone": "scapula@135",
+          "points": 130506,
+          "adverseBase": 8213,
+          "adverseNow": 8198,
+          "worsened": 0,
+          "maxExtra": 3.1589838534611103,
+          "maxWorsening": 2.9531932455029164e-14,
+          "witnesses": []
+        },
+        {
+          "muscle": "v59TrapLower",
+          "bone": "v60DeltPost",
+          "points": 29802,
+          "adverseBase": 5389,
+          "adverseNow": 5389,
+          "worsened": 0,
+          "maxExtra": 3.14561631307602,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v59TrapLower",
+          "bone": "v59TrapMiddle",
+          "points": 62736,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "fixedActualNeighbors",
+          "bone": "lowerMovingReciprocal",
+          "points": 188145,
+          "adverseBase": 11534,
+          "adverseNow": 11505,
+          "worsened": 0,
+          "maxExtra": 4.496873223153405,
+          "maxWorsening": 1.6877089059619266e-08,
+          "improved": 4484,
+          "uncertain": 0,
+          "witnesses": []
+        }
+      ],
+      "samplePass": true
+    }
+  ],
+  "candidate": {
+    "scale": 0.75,
+    "materialUnionBad": 0,
+    "materialSeverity": 0.0,
+    "materialWorst": 0.0,
+    "polish": [],
+    "maxDeltaMm": 0.22813737738415174,
+    "guideProgress": 0.0030946068365565985,
+    "unweightedProgress": 0.00420310690557113,
+    "maxLinearGuardViolation": 3.775950906115266e-15,
+    "feedbackHistory": [
+      {
+        "iteration": 0,
+        "previousWorsened": 1,
+        "witnesses": [
+          [
+            {
+              "sourceMm": [
+                58.23104220070976,
+                290.91025090791913,
+                81.47878173809622
+              ],
+              "baselineExtra": 1.6833163877819046,
+              "currentExtra": 1.6833270680513994
+            }
+          ]
+        ],
+        "finite": true
+      }
+    ],
+    "sampleChecks": [
+      {
+        "muscle": "v59TrapLower",
+        "bone": "scapula@135",
+        "points": 130506,
+        "adverseBase": 8213,
+        "adverseNow": 8198,
+        "worsened": 0,
+        "maxExtra": 3.1589838534611103,
+        "maxWorsening": 2.9531932455029164e-14,
+        "witnesses": []
+      },
+      {
+        "muscle": "v59TrapLower",
+        "bone": "v60DeltPost",
+        "points": 29802,
+        "adverseBase": 5389,
+        "adverseNow": 5389,
+        "worsened": 0,
+        "maxExtra": 3.14561631307602,
+        "maxWorsening": 0.0,
+        "witnesses": []
+      },
+      {
+        "muscle": "v59TrapLower",
+        "bone": "v59TrapMiddle",
+        "points": 62736,
+        "adverseBase": 0,
+        "adverseNow": 0,
+        "worsened": 0,
+        "maxExtra": 0.0,
+        "maxWorsening": 0.0,
+        "witnesses": []
+      },
+      {
+        "muscle": "fixedActualNeighbors",
+        "bone": "lowerMovingReciprocal",
+        "points": 188145,
+        "adverseBase": 11534,
+        "adverseNow": 11505,
+        "worsened": 0,
+        "maxExtra": 4.496873223153405,
+        "maxWorsening": 1.6877089059619266e-08,
+        "improved": 4484,
+        "uncertain": 0,
+        "witnesses": []
+      }
+    ],
+    "samplePass": true
+  },
+  "fileSHA": "9028afd848b1f7a11ecf62b84fbb5370cf4f7aff81f96b0099385864dec0fc67",
+  "seconds": 171.40577220916748
+}
