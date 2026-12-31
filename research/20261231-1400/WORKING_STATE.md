@@ -123,3 +123,11 @@ for135/171 due exact owner rig equality. Next compare lower three
 actual frames and continue coupled middle/levator/rhomboid interaction
 without changing user-pending attachment models. All candidate
 states remain research only; physical devices and full motion unverified.
+
+14:26 JST: corrected actual CI52908049613 source preparation passed,
+payload artifact18305669111 digest965a7981479325d31476f7072318b399e3b38c3ccdb98c29a7ca69c4c1a06199
+all 13 exact members independently compared with local reconstructed
+payload byte-for-byte; actual render still running. On next wake can
+verify render and payload without costly source re-partition. Cache and
+compact recovery details in RESTORE. Work5h97%, week66%, credits0; Mac
+offline, Obsidian queued. No user approval yet for new attachment.
