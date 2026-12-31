@@ -1,0 +1,580 @@
+{
+  "scope": "Inject full local fixed-neighbor point and closed bone reciprocal depth\nguards for BOTH exact closed shared deltoid movers. Never query an open\nstock surface as signed target. Muscle point clearance is same-pose .005mm;\nbone source reserve threshold .1mm. Keep actual owner and prior frozen\nsupport fixed, no clinical/release claim.",
+  "base": "direct-broad-normal0000",
+  "mode": "both",
+  "active": 293,
+  "ownerAndExistingComputationalFixedNodes": 831,
+  "trust": 0.45,
+  "radius": 1,
+  "guidePoints": 58,
+  "guideFocus": "humerus",
+  "rayDistanceMm": [
+    2.951172016585701,
+    6.727130419744272,
+    15.999601308437043
+  ],
+  "constraints": 52840,
+  "contact": [
+    {
+      "A": "v60DeltMid",
+      "B": "v60DeltAnt",
+      "near": 11779,
+      "priorChildParent": 2417,
+      "ambiguous": 0,
+      "protected": 9362,
+      "cuts": 27691
+    }
+  ],
+  "bone": [
+    {
+      "muscle": "v60DeltMid",
+      "bone": "humerus",
+      "points": 119178,
+      "nearThreshold": 21199,
+      "adverseBase": 15325,
+      "uncertain": 0,
+      "cuts": 21012
+    },
+    {
+      "muscle": "v60DeltPost",
+      "bone": "humerus",
+      "points": 39510,
+      "nearThreshold": 435,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 426
+    }
+  ],
+  "creaseGuards": [],
+  "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+  "reciprocal": [
+    {
+      "muscle": "v60DeltMid",
+      "points": 15679,
+      "affectedNearest": 10258,
+      "insideBall": 3013,
+      "initialCuts": 10247,
+      "meshes": [
+        {
+          "kind": "bone",
+          "id": "humerus",
+          "points": 1646
+        },
+        {
+          "kind": "muscle point query only",
+          "id": "v60PecClav",
+          "points": 1748
+        },
+        {
+          "kind": "muscle point query only",
+          "id": "v60PecStern",
+          "points": 434
+        },
+        {
+          "kind": "muscle point query only",
+          "id": "v60PecAbd",
+          "points": 8
+        },
+        {
+          "kind": "muscle point query only",
+          "id": "v60DeltAnt",
+          "points": 11843
+        }
+      ],
+      "baselineAdverse": 6598
+    },
+    {
+      "muscle": "v60DeltPost",
+      "points": 1727,
+      "affectedNearest": 1666,
+      "insideBall": 0,
+      "initialCuts": 1666,
+      "meshes": [
+        {
+          "kind": "bone",
+          "id": "humerus",
+          "points": 476
+        },
+        {
+          "kind": "muscle point query only",
+          "id": "v60DeltAnt",
+          "points": 1251
+        }
+      ],
+      "baselineAdverse": 0
+    }
+  ],
+  "sphereHistory": [
+    {
+      "total": 81,
+      "maxMm": 0.2469568000966436,
+      "byTarget": [
+        [
+          "v60DeltMid",
+          81
+        ],
+        [
+          "v60DeltPost",
+          0
+        ]
+      ],
+      "iteration": 0,
+      "objective": 1.502106700489284,
+      "rows": 52457
+    },
+    {
+      "total": 62,
+      "maxMm": 0.11756208781780389,
+      "byTarget": [
+        [
+          "v60DeltMid",
+          62
+        ],
+        [
+          "v60DeltPost",
+          0
+        ]
+      ],
+      "iteration": 1,
+      "objective": 1.3856634906331144,
+      "rows": 52538
+    },
+    {
+      "total": 49,
+      "maxMm": 0.022506445758679328,
+      "byTarget": [
+        [
+          "v60DeltMid",
+          49
+        ],
+        [
+          "v60DeltPost",
+          0
+        ]
+      ],
+      "iteration": 2,
+      "objective": 1.3472761794698493,
+      "rows": 52600
+    },
+    {
+      "total": 50,
+      "maxMm": 0.004914091248816796,
+      "byTarget": [
+        [
+          "v60DeltMid",
+          50
+        ],
+        [
+          "v60DeltPost",
+          0
+        ]
+      ],
+      "iteration": 3,
+      "objective": 1.3333530168413648,
+      "rows": 52649
+    },
+    {
+      "total": 43,
+      "maxMm": 0.0015553697409666188,
+      "byTarget": [
+        [
+          "v60DeltMid",
+          43
+        ],
+        [
+          "v60DeltPost",
+          0
+        ]
+      ],
+      "iteration": 4,
+      "objective": 1.3298503521735416,
+      "rows": 52699
+    },
+    {
+      "total": 33,
+      "maxMm": 0.00042644170981644396,
+      "byTarget": [
+        [
+          "v60DeltMid",
+          33
+        ],
+        [
+          "v60DeltPost",
+          0
+        ]
+      ],
+      "iteration": 5,
+      "objective": 1.3288789399785406,
+      "rows": 52742
+    },
+    {
+      "total": 39,
+      "maxMm": 0.0003113165872705541,
+      "byTarget": [
+        [
+          "v60DeltMid",
+          39
+        ],
+        [
+          "v60DeltPost",
+          0
+        ]
+      ],
+      "iteration": 6,
+      "objective": 1.3284626058349573,
+      "rows": 52775
+    },
+    {
+      "total": 26,
+      "maxMm": 0.00010822823759668032,
+      "byTarget": [
+        [
+          "v60DeltMid",
+          26
+        ],
+        [
+          "v60DeltPost",
+          0
+        ]
+      ],
+      "iteration": 7,
+      "objective": 1.3283780979324873,
+      "rows": 52814
+    },
+    {
+      "total": 21,
+      "maxMm": 3.408319482256332e-05,
+      "byTarget": [
+        [
+          "v60DeltMid",
+          21
+        ],
+        [
+          "v60DeltPost",
+          0
+        ]
+      ],
+      "iteration": 8,
+      "objective": 1.3283428866570421,
+      "rows": 52840
+    }
+  ],
+  "releaseReady": false,
+  "trials": [
+    {
+      "scale": 0.75,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [
+        {
+          "it": 0,
+          "key": [
+            0,
+            0.0,
+            0.0
+          ],
+          "active": 94,
+          "scale": 1
+        }
+      ],
+      "maxDeltaMm": 0.5666948531558278,
+      "guideProgress": 0.21485779253022927,
+      "unweightedProgress": 0.23914075475489543,
+      "maxLinearGuardViolation": 1.1807679942306415e-14,
+      "feedbackHistory": [],
+      "sampleChecks": [
+        {
+          "muscle": "v60DeltMid",
+          "bone": "humerus",
+          "points": 119178,
+          "adverseBase": 15325,
+          "adverseNow": 15241,
+          "worsened": 0,
+          "preservedUnchangedUncertain": 0,
+          "stillUnresolvedForRelease": 0,
+          "maxExtra": 4.920570155666374,
+          "maxWorsening": 3.0531133177191805e-14,
+          "witnesses": []
+        },
+        {
+          "muscle": "v60DeltPost",
+          "bone": "humerus",
+          "points": 39510,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "preservedUnchangedUncertain": 0,
+          "stillUnresolvedForRelease": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v60DeltMid",
+          "bone": "fixed query reciprocal",
+          "points": 15679,
+          "adverseBase": 6598,
+          "adverseNow": 6593,
+          "worsened": 3,
+          "maxExtra": 10.89993262245694,
+          "maxWorsening": 4.868952256664727e-05,
+          "uncertain": 0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v60DeltPost",
+          "bone": "fixed query reciprocal",
+          "points": 1727,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 3.3958946765721976e-14,
+          "maxWorsening": 0.0,
+          "uncertain": 0,
+          "witnesses": []
+        }
+      ],
+      "samplePass": false
+    },
+    {
+      "scale": 1,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [
+        {
+          "it": 0,
+          "key": [
+            3,
+            1.6931562223437293e-09,
+            3.007046800934665e-05
+          ],
+          "active": 137,
+          "scale": 1
+        },
+        {
+          "it": 1,
+          "key": [
+            0,
+            0.0,
+            0.0
+          ],
+          "active": 67,
+          "scale": 1
+        }
+      ],
+      "maxDeltaMm": 0.7334757636186573,
+      "guideProgress": 0.2733884672238843,
+      "unweightedProgress": 0.305634852709145,
+      "maxLinearGuardViolation": 1.3189780214209468e-14,
+      "feedbackHistory": [],
+      "sampleChecks": [
+        {
+          "muscle": "v60DeltMid",
+          "bone": "humerus",
+          "points": 119178,
+          "adverseBase": 15325,
+          "adverseNow": 15201,
+          "worsened": 0,
+          "preservedUnchangedUncertain": 0,
+          "stillUnresolvedForRelease": 0,
+          "maxExtra": 4.920570155666374,
+          "maxWorsening": 2.9531932455029164e-14,
+          "witnesses": []
+        },
+        {
+          "muscle": "v60DeltPost",
+          "bone": "humerus",
+          "points": 39510,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "preservedUnchangedUncertain": 0,
+          "stillUnresolvedForRelease": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v60DeltMid",
+          "bone": "fixed query reciprocal",
+          "points": 15679,
+          "adverseBase": 6598,
+          "adverseNow": 6593,
+          "worsened": 1,
+          "maxExtra": 10.89993262245694,
+          "maxWorsening": 3.9471491311005025e-06,
+          "uncertain": 0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v60DeltPost",
+          "bone": "fixed query reciprocal",
+          "points": 1727,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 3.3958946765721976e-14,
+          "maxWorsening": 0.0,
+          "uncertain": 0,
+          "witnesses": []
+        }
+      ],
+      "samplePass": false
+    },
+    {
+      "scale": 0.5,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [
+        {
+          "it": 0,
+          "key": [
+            0,
+            0.0,
+            0.0
+          ],
+          "active": 65,
+          "scale": 1
+        }
+      ],
+      "maxDeltaMm": 0.3777965687705694,
+      "guideProgress": 0.14405722095772347,
+      "unweightedProgress": 0.16025757527095721,
+      "maxLinearGuardViolation": 1.5517433529527863e-14,
+      "feedbackHistory": [],
+      "sampleChecks": [
+        {
+          "muscle": "v60DeltMid",
+          "bone": "humerus",
+          "points": 119178,
+          "adverseBase": 15325,
+          "adverseNow": 15261,
+          "worsened": 0,
+          "preservedUnchangedUncertain": 0,
+          "stillUnresolvedForRelease": 0,
+          "maxExtra": 4.920570155666374,
+          "maxWorsening": 5.651035195342047e-14,
+          "witnesses": []
+        },
+        {
+          "muscle": "v60DeltPost",
+          "bone": "humerus",
+          "points": 39510,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "preservedUnchangedUncertain": 0,
+          "stillUnresolvedForRelease": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v60DeltMid",
+          "bone": "fixed query reciprocal",
+          "points": 15679,
+          "adverseBase": 6598,
+          "adverseNow": 6593,
+          "worsened": 4,
+          "maxExtra": 10.89993262245694,
+          "maxWorsening": 0.0001798029306465665,
+          "uncertain": 0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v60DeltPost",
+          "bone": "fixed query reciprocal",
+          "points": 1727,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 3.3958946765721976e-14,
+          "maxWorsening": 0.0,
+          "uncertain": 0,
+          "witnesses": []
+        }
+      ],
+      "samplePass": false
+    },
+    {
+      "scale": 0.25,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [
+        {
+          "it": 0,
+          "key": [
+            0,
+            0.0,
+            0.0
+          ],
+          "active": 27,
+          "scale": 1
+        }
+      ],
+      "maxDeltaMm": 0.18889828438529221,
+      "guideProgress": 0.07201828818256026,
+      "unweightedProgress": 0.08011855853033753,
+      "maxLinearGuardViolation": 7.0157367328821385e-15,
+      "feedbackHistory": [],
+      "sampleChecks": [
+        {
+          "muscle": "v60DeltMid",
+          "bone": "humerus",
+          "points": 119178,
+          "adverseBase": 15325,
+          "adverseNow": 15300,
+          "worsened": 0,
+          "preservedUnchangedUncertain": 0,
+          "stillUnresolvedForRelease": 0,
+          "maxExtra": 4.920570155666374,
+          "maxWorsening": 5.3179682879545e-14,
+          "witnesses": []
+        },
+        {
+          "muscle": "v60DeltPost",
+          "bone": "humerus",
+          "points": 39510,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "preservedUnchangedUncertain": 0,
+          "stillUnresolvedForRelease": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v60DeltMid",
+          "bone": "fixed query reciprocal",
+          "points": 15679,
+          "adverseBase": 6598,
+          "adverseNow": 6596,
+          "worsened": 1,
+          "maxExtra": 10.89993262245694,
+          "maxWorsening": 4.639887632329476e-05,
+          "uncertain": 0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v60DeltPost",
+          "bone": "fixed query reciprocal",
+          "points": 1727,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 3.3958946765721976e-14,
+          "maxWorsening": 0.0,
+          "uncertain": 0,
+          "witnesses": []
+        }
+      ],
+      "samplePass": false
+    }
+  ],
+  "seconds": 125.01469779014587
+}
