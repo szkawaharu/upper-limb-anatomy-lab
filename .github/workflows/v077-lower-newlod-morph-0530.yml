@@ -1,0 +1,69 @@
+name: v077 protected new 50k source lower LOD native GPU and CPU comparison
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-lower-newlod-morph-0530.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work1000/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy
+      - run: |
+          mkdir -p /tmp/atlas0530
+          ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+          python - <<'PY'
+          import json,gzip,hashlib
+          from pathlib import Path
+          a=json.load(gzip.open('research/20261231-0300/atlas-receipt0300.json.gz'))
+          assert a['allPassed'] and len(a['verified'])==156
+          for q in a['verified']:
+              b=(Path('/tmp/atlas0530')/(q['id']+'.stl')).read_bytes()
+              assert len(b)==q['bytes'] and hashlib.sha256(b).hexdigest()==q['sha256']
+              assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==q['gitBlobSha1']
+          Path('research/20261231-0330/atlas-receipt0330.json').write_text(json.dumps(a))
+          PY
+          node research/20270101-0230/restore-lower-neutral-ci0230.mjs
+          python research/20270101-0300/restore-lower-broad-ci0300.py
+          python research/20270101-0400/restore-lower-morph-ci0400.py
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+          cp research/20270101-0400/lower-lod-all-pose0400.npz research/20270101-0400/lower-lod-all-pose0400-contact-proof0230.json ../grid0300/
+          python research/20270101-0200/partition-lower-canonical0200.py 16 000 4
+          python research/20270101-0400/partition-lower-lod-all-pose0400.py 16 000 4
+          python research/20270101-0530/reconstruct-newlod0530.py 0 30 60 90 135 171
+          node research/20270101-0300/stock-broad0300.cjs
+          ln -s /tmp/stock-broad0300 /tmp/stock-component1000
+          node research/20270101-0200/lower-raw0200.mjs
+          python research/20270101-0530/verify-newlod-owners0530.py 0 30 60 90 135 171
+          python research/20270101-0530/lower-newlod-morph-polynomial0530.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v077-lower-newlod-morph-0530-payload
+          path: work1000/grid0400/lower-newlod-morph-payload0530/
+          retention-days: 7
+      - run: npm ci
+        working-directory: work1000/repo
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libgtk-4-1 libgraphene-1.0-0 libevent-2.1-7t64 libopus0 libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0 libavif16 libharfbuzz-icu0 libsoup-3.0-0 libwayland-server0 libmanette-0.2-0 libsecret-1-0 libhyphen0 libgles2 gstreamer1.0-libav
+          npx playwright install webkit
+        working-directory: work1000/repo
+      - run: QA_PAYLOAD=../grid0400/lower-newlod-morph-payload0530 QA_OUT=test-results/v077-lower-newlod-morph-0530 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20270101-0400/lower-morph-visual0400.mjs
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-lower-newlod-morph-0530-actual
+          path: work1000/repo/test-results/v077-lower-newlod-morph-0530/
+          retention-days: 7
