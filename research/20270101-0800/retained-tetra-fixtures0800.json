@@ -1,0 +1,400 @@
+{
+  "scope": "Independent domain-level injectivity proof for retained-source\npiecewise affine chart. Require exact material and local monotone\nreceipts for identical source/field and occupancy, then examine every\nmapped AABB pair. Only convex source-cell boxes wholly contained in\nthe retained domain use integrated local monotonicity; all other\npairs use exact interval/dyadic tetrahedron separation and exact\nshared-simplex convex intersection. No rounded surface, anatomical\ncontacts, nonlinear continuum or device/release qualification.",
+  "rows": [
+    {
+      "name": "two_adjacent_identity",
+      "expectedPass": true,
+      "result": {
+        "retainedTets": 12,
+        "bins": 1,
+        "mappedAabbPairs": 66,
+        "convexRetainedMonotonePairs": 66,
+        "strictIntervalSeparated": 0,
+        "exactDyadicPairs": 0,
+        "exactAllowedPairs": 0,
+        "exactHalfspaceFallbacks": 0,
+        "extraIntersectionPairs": 0,
+        "unresolvedPairs": 0,
+        "examples": []
+      }
+    },
+    {
+      "name": "corner_touch_nonconvex_identity",
+      "expectedPass": true,
+      "result": {
+        "retainedTets": 12,
+        "bins": 1,
+        "mappedAabbPairs": 66,
+        "convexRetainedMonotonePairs": 30,
+        "strictIntervalSeparated": 0,
+        "exactDyadicPairs": 36,
+        "exactAllowedPairs": 36,
+        "exactHalfspaceFallbacks": 0,
+        "extraIntersectionPairs": 0,
+        "unresolvedPairs": 0,
+        "examples": []
+      }
+    },
+    {
+      "name": "edge_touch_nonconvex_identity",
+      "expectedPass": true,
+      "result": {
+        "retainedTets": 12,
+        "bins": 1,
+        "mappedAabbPairs": 66,
+        "convexRetainedMonotonePairs": 30,
+        "strictIntervalSeparated": 16,
+        "exactDyadicPairs": 20,
+        "exactAllowedPairs": 20,
+        "exactHalfspaceFallbacks": 0,
+        "extraIntersectionPairs": 0,
+        "unresolvedPairs": 0,
+        "examples": []
+      }
+    },
+    {
+      "name": "separate_identity",
+      "expectedPass": true,
+      "result": {
+        "retainedTets": 12,
+        "bins": 1,
+        "mappedAabbPairs": 30,
+        "convexRetainedMonotonePairs": 30,
+        "strictIntervalSeparated": 0,
+        "exactDyadicPairs": 0,
+        "exactAllowedPairs": 0,
+        "exactHalfspaceFallbacks": 0,
+        "extraIntersectionPairs": 0,
+        "unresolvedPairs": 0,
+        "examples": []
+      }
+    },
+    {
+      "name": "separate_exact_touch",
+      "expectedPass": false,
+      "result": {
+        "retainedTets": 12,
+        "bins": 1,
+        "mappedAabbPairs": 66,
+        "convexRetainedMonotonePairs": 30,
+        "strictIntervalSeparated": 14,
+        "exactDyadicPairs": 22,
+        "exactAllowedPairs": 0,
+        "exactHalfspaceFallbacks": 0,
+        "extraIntersectionPairs": 22,
+        "unresolvedPairs": 0,
+        "examples": [
+          [
+            0,
+            6,
+            1
+          ],
+          [
+            0,
+            7,
+            1
+          ],
+          [
+            0,
+            8,
+            1
+          ],
+          [
+            0,
+            9,
+            1
+          ],
+          [
+            0,
+            10,
+            1
+          ],
+          [
+            0,
+            11,
+            1
+          ],
+          [
+            1,
+            6,
+            1
+          ],
+          [
+            1,
+            7,
+            1
+          ],
+          [
+            1,
+            8,
+            1
+          ],
+          [
+            1,
+            9,
+            1
+          ],
+          [
+            1,
+            10,
+            1
+          ],
+          [
+            1,
+            11,
+            1
+          ],
+          [
+            2,
+            8,
+            1
+          ],
+          [
+            2,
+            9,
+            1
+          ],
+          [
+            2,
+            11,
+            1
+          ],
+          [
+            3,
+            9,
+            1
+          ],
+          [
+            3,
+            11,
+            1
+          ],
+          [
+            4,
+            9,
+            1
+          ],
+          [
+            4,
+            10,
+            1
+          ],
+          [
+            4,
+            11,
+            1
+          ],
+          [
+            5,
+            9,
+            1
+          ],
+          [
+            5,
+            11,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "name": "separate_identical_overlap",
+      "expectedPass": false,
+      "result": {
+        "retainedTets": 12,
+        "bins": 1,
+        "mappedAabbPairs": 66,
+        "convexRetainedMonotonePairs": 30,
+        "strictIntervalSeparated": 0,
+        "exactDyadicPairs": 36,
+        "exactAllowedPairs": 0,
+        "exactHalfspaceFallbacks": 0,
+        "extraIntersectionPairs": 36,
+        "unresolvedPairs": 0,
+        "examples": [
+          [
+            0,
+            6,
+            1
+          ],
+          [
+            0,
+            7,
+            1
+          ],
+          [
+            0,
+            8,
+            1
+          ],
+          [
+            0,
+            9,
+            1
+          ],
+          [
+            0,
+            10,
+            1
+          ],
+          [
+            0,
+            11,
+            1
+          ],
+          [
+            1,
+            6,
+            1
+          ],
+          [
+            1,
+            7,
+            1
+          ],
+          [
+            1,
+            8,
+            1
+          ],
+          [
+            1,
+            9,
+            1
+          ],
+          [
+            1,
+            10,
+            1
+          ],
+          [
+            1,
+            11,
+            1
+          ],
+          [
+            2,
+            6,
+            1
+          ],
+          [
+            2,
+            7,
+            1
+          ],
+          [
+            2,
+            8,
+            1
+          ],
+          [
+            2,
+            9,
+            1
+          ],
+          [
+            2,
+            10,
+            1
+          ],
+          [
+            2,
+            11,
+            1
+          ],
+          [
+            3,
+            6,
+            1
+          ],
+          [
+            3,
+            7,
+            1
+          ],
+          [
+            3,
+            8,
+            1
+          ],
+          [
+            3,
+            9,
+            1
+          ],
+          [
+            3,
+            10,
+            1
+          ],
+          [
+            3,
+            11,
+            1
+          ],
+          [
+            4,
+            6,
+            1
+          ],
+          [
+            4,
+            7,
+            1
+          ],
+          [
+            4,
+            8,
+            1
+          ],
+          [
+            4,
+            9,
+            1
+          ],
+          [
+            4,
+            10,
+            1
+          ],
+          [
+            4,
+            11,
+            1
+          ],
+          [
+            5,
+            6,
+            1
+          ],
+          [
+            5,
+            7,
+            1
+          ],
+          [
+            5,
+            8,
+            1
+          ],
+          [
+            5,
+            9,
+            1
+          ],
+          [
+            5,
+            10,
+            1
+          ],
+          [
+            5,
+            11,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "allPassed": true
+}
