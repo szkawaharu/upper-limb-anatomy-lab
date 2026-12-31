@@ -89,3 +89,14 @@ cache identical, 156 immutable pinned upstream atlas blobs verified,
   depth under same source reserves, paired independent chart contact
   coupling and actual residual contour; avoid brute-force stale witness
   pair-only proxy. Need still source anatomy/owner decision.
+
+## 13:30 JST actual comparison completed
+CI 52900116691 both modes 18 raw frames. Fixed artifact 18302664629
+SHA256 f5677ce406d216561fb1b3397fac327f467b4e0fcaaf30779a724c7e88e6a79b,
+slide 18302578686 SHA256 9b9d84a2c94219fbafc7f6ebf62fc6569b925ebc6545c5d08fcd6e2904e4f8c9.
+Independent source/index/normal/owner and same rig/camera checks pass.
+Lateral extra pale-bone pixels fixed 226→450 / slide 197→423; oblique
+1077→1268 /1052→1228; default315 0→0 both. Both montages visually viewed:
+serratus overlay changes the side rib edge and reveals more narrow
+pale gaps; scapular/posterior muscle slit and irregular shoulder contour
+still visible. Both reject, not clinical or device acceptance.
