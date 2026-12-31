@@ -2,8 +2,8 @@
 only middle-trapezius candidate after independent geometry and contact
 screen. Actual visual diagnostic, no coverage mandate or release."""
 from pathlib import Path
-import json,hashlib,sys
-D=Path('../grid1400');G=Path('../grid0600');P=Path(sys.argv[1]);tag=sys.argv[2];O=G/'middle-visible-payload0600';O.mkdir(exist_ok=True,parents=True);H=lambda b:hashlib.sha256(b).hexdigest()
+import json,hashlib,sys,os
+D=Path('../grid1400');G=Path('../grid0600');P=Path(sys.argv[1]);tag=sys.argv[2];O=Path(os.environ.get('QA_OUT_PAYLOAD',str(G/'middle-visible-payload0600')));O.mkdir(exist_ok=True,parents=True);H=lambda b:hashlib.sha256(b).hexdigest()
 old=json.load(open(P/'manifest.json'));assert old==json.load(open('research/20270101-0530/deltoid-h3-visual-manifest0530.json'))
 m=dict(scope=__doc__,rig=old['rig'],rows=[],releaseReady=False)
 for q in old['rows']:
@@ -18,6 +18,6 @@ row=dict(mode='middle-clear135',kind='v59TrapMiddle',vertices=q['childVertices']
 for key,hs,fn in [('hi','highSHA','hi'),('lo','lowSHA','lo'),('f','facesSHA','faces')]:
  b=(p/f'middle-{fn}.bin').read_bytes();assert H(b)==q[hs];name=f'middle-clear135-{fn}.bin';row[key]=name;row[hs]=q[hs];(O/name).write_bytes(b)
 m['rows'].append(row);assert len(m['rows'])==6
-expected=Path('research/20270101-0600/middle-visible-payload-manifest0600.json')
+expected=Path(os.environ.get('QA_EXPECTED','research/20270101-0600/middle-visible-payload-manifest0600.json'))
 if expected.exists():assert json.load(open(expected))==m
 (O/'manifest.json').write_text(json.dumps(m,indent=2))

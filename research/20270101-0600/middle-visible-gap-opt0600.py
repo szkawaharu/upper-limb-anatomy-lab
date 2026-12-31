@@ -150,10 +150,24 @@ def nonlinear_material_cuts(dd):
  choose=bad.ravel()&(rr0>=0)
  return M[choose],rr0[choose],int(bad.sum())
 
+if ball and os.environ.get('QA_POLY_BALL'):
+ # Sufficient linear ball enclosure: each displacement component is
+ # bounded by trust, so ||d||^2 <= trust * ||d||_1. For each sign vector,
+ # (-2*r + trust*sign) dot d <= radius^2 - ||r||^2 guarantees the
+ # unchanged baseline witness remains within the original radius.
+ pr=[];pc=[];pv=[];ph=[]
+ for j0,w0,r0,rad0 in ball:
+  ids=loc[j0];mask=ids>=0;bound=rad0*rad0-float(r0@r0);assert bound>=-1e-8
+  for sign in itertools.product([-1.,1.],repeat=3):
+   ax=-2*r0+trust*np.asarray(sign);coef=(w0[mask,None]*ax[None,:]).ravel();cols=(3*ids[mask,None]+np.arange(3)).ravel();good=np.abs(coef)>1e-14
+   if not good.any():continue
+   pr.extend([len(ph)]*int(good.sum()));pc.extend(cols[good].tolist());pv.extend(coef[good].tolist());ph.append(max(0,bound))
+ M1=vstack([M1,coo_matrix((pv,(pr,pc)),shape=(len(ph),nv)).tocsr()],format='csr');rhs=np.r_[rhs,ph]
+ print('conservative linear ball rows',len(ph),flush=True)
 obj=np.zeros((N,3))
 for i,t in enumerate(target):np.add.at(obj,gj[i],gw[i,:,None]*t/max(np.linalg.norm(t),1e-12)*gt[i])
 v=obj[active].ravel();v/=max(np.abs(v).max(initial=0),1e-12);I=eye(nv,format='csr');history=[]
-for it in range(10):
+for it in range(int(os.environ.get('QA_MAX_ITER','10'))):
  A0=vstack([M0,M1],format='csr');b0=np.r_[rh0,rhs];Z=csr_matrix((A0.shape[0],nv));mat=vstack([hstack([A0,Z]),hstack([I,-I]),hstack([-I,-I])],format='csr')
  ans=linprog(np.r_[-v,np.full(nv,.008)],A_ub=mat,b_ub=np.r_[b0,np.zeros(2*nv)],bounds=[(-trust,trust)]*nv+[(0,trust)]*nv,method='highs-ipm',options={'time_limit':90,'primal_feasibility_tolerance':1e-8,'dual_feasibility_tolerance':1e-8});assert ans.success,ans.message
  dd=np.zeros_like(Y);dd[active]=ans.x[:nv].reshape(-1,3);assert np.array_equal(dd[owners],np.zeros_like(dd[owners]))
