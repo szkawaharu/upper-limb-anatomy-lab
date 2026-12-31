@@ -1,0 +1,5 @@
+import fs from 'node:fs';import crypto from 'node:crypto';import assert from 'node:assert/strict';import {exactRawMaterialSource} from '../exact-raw-material-source-v077.mjs';
+const H=b=>crypto.createHash('sha256').update(b).digest('hex'),R='research/20270101-0230',O='../grid0230/lower-neutral-ci-source';fs.mkdirSync(O,{recursive:true});
+const s=fs.readFileSync('/tmp/atlas0530/FMA33581.stl'),g=JSON.parse(fs.readFileSync('research/20261231-0330/atlas-receipt0330.json'));assert.equal(H(s),g.verified.find(x=>x.id==='FMA33581').sha256);
+const a=exactRawMaterialSource(new Uint8Array(s));assert.equal(a.positions.length/3,34831);assert.equal(a.faces.length/3,69594);assert(a.gate.sourceExact&&a.materialGate.topologyOK);
+const v=Buffer.from(a.positions.buffer,a.positions.byteOffset,a.positions.byteLength),f=Buffer.from(a.faces.buffer,a.faces.byteOffset,a.faces.byteLength),m=JSON.parse(fs.readFileSync(R+'/lower-neutral-payload-manifest0230.json'));assert.equal(H(v),m.sourceAtlasSHA);assert.equal(H(f),m.sourceFaceSHA);fs.writeFileSync(O+'/raw.f64',v);fs.writeFileSync(O+'/faces.u32',f);console.log('Exact source reconstructed');
