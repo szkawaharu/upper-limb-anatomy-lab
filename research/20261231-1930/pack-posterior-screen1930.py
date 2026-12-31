@@ -3,8 +3,8 @@ immutable original raw atlas and checked barycentric interpolation.
 Independent hashes verify field and position bytes after restoration.
 No geometry acceptance merely for successful recovery."""
 from pathlib import Path
-import hashlib,json,sys,numpy as np
-D=Path('../grid1400');R=Path('research/20261231-1930');P=Path('../grid1500/deltoid-raw');H=lambda b:hashlib.sha256(b).hexdigest();S=.00555
+import hashlib,json,sys,numpy as np,os
+D=Path(os.environ.get('POSTERIOR_GRID_ROOT','../grid1400'));R=Path('research/20261231-1930');P=Path('../grid1500/deltoid-raw');H=lambda b:hashlib.sha256(b).hexdigest();S=.00555
 cmd,seed,tag=sys.argv[1:4];a=np.load(D/(seed+'.npz'));p=R/(tag+'-field-delta1930.npz');meta=R/(tag+'-recovery1930.json');keys=['lo','n','step','referenceRotation','pinHumerus','pinTrunk'];X=np.fromfile(P/'v60DeltPost-rest64.bin','<f8').reshape(-1,3)/S
 s=Path('research/20261231-1000/component-grid1000.py').read_text();exec(s[s.index('def weights('):s.index('def locks(')]);j,w=weights(X,a['lo'],a['n'],float(a['step']))
 def position(y):return (np.einsum('ij,ijk->ik',w,y[j])*S).astype('<f4')
