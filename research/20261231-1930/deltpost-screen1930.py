@@ -4,7 +4,7 @@ objective plus historical shape guide; no newly adverse relative to the
 initial chart in selected source sample region. Independent whole-body
 and exact source splits still required. No anatomy release claim."""
 from pathlib import Path
-import numpy as np,sys,json,hashlib,importlib.util,time,gzip,re,itertools
+import numpy as np,sys,json,hashlib,importlib.util,time,gzip,re,itertools,os
 from types import SimpleNamespace
 from scipy.spatial.transform import Rotation
 import vtk
@@ -173,19 +173,19 @@ def local_direction(m,Y,G,guards,trust=.25,interior=.002):
  finally:ch.ia=ai;ch.ib=bi;ch.surf=ss
 tm.lp_direction=local_direction
 
-initial=metrics(Y);assert good(initial);hist=[{'iteration':0,**initial}];trust=.40;print(tag,'init',initial['bad'],initial['newVsOld'],initial['fitRMSMm'],initial['loss'],flush=True)
+initial=metrics(Y);assert good(initial);hist=[{'iteration':0,**initial}];trust=float(os.environ.get("SCREEN_TRUST",".40"));print(tag,'init',initial['bad'],initial['newVsOld'],initial['fitRMSMm'],initial['loss'],flush=True)
 for it in range(1,iters+1):
  q,G=metrics(Y,True);d,lp=tm.lp_direction(m,{0:Y},G,{},trust,.0005)
  if d is None:hist.append({'iteration':it,'alpha':0,'LP':lp,**q});trust*=.5;continue
- d=d.reshape(-1,3);alpha=1;ok=False
+ d=d.reshape(-1,3);alpha=1;ok=False;rejected=[]
  for _ in range(7):
   U=Y+alpha*d;U[fixed]=Y[fixed];v=metrics(U);v['denseStep']=denseGuard.check(U)
   if good(v)and not(v['denseStep']['bad']or v['denseStep']['unresolved'])and v['loss']<q['loss']-1e-7 and v['boneSeverity']<=q['boneSeverity']+1e-7 and v['rayFit']['loss']<=1e-7 and v['screen']['loss']<q['screen']['loss']-1e-7 and v['fitRMSMm']<=initial['fitRMSMm']+.3 and v['coverage']['loss']<=initial['coverage']['loss']*1.002:ok=True;break
-  alpha*=.5
- if ok:Y=U;trust=min(.45,max(.012,trust*max(.5,min(1.3,alpha*2))))
+  rejected.append({'alpha':alpha,'materialBad':v['material']['badTets'],'monoBad':v['material']['monoBad'],'denseBad':v['denseStep']['bad'],'denseUnresolved':v['denseStep']['unresolved'],'newBone':v['newVsChart'],'screenLoss':v['screen']['loss'],'coverageLoss':v['coverage']['loss'],'rayLoss':v['rayFit']['loss']});alpha*=.5
+ if ok:Y=U;trust=min(float(os.environ.get("SCREEN_MAX_TRUST",".45")),max(.012,trust*max(.5,min(1.3,alpha*2))))
  else:v=q;alpha=0;trust*=.5
- hist.append({'iteration':it,'alpha':alpha,'LP':lp,**v});print(tag,it,'alpha',alpha,'bad',v['bad'],'newOld',v['newVsOld'],'sev',round(v['boneSeverity'],3),'screen',round(v['screen']['loss'],3),'coverage',round(v['coverage']['loss'],3),'fit',round(v['fitRMSMm'],3),'ray',round(v['rayFit']['rmsMm'],3),'mixed',round(v['contactProxyLoss'],3),'trust',round(trust,3),'sec',round(time.time()-ts),flush=True)
- if trust<.010 or time.time()-ts>540:break
+ hist.append({'iteration':it,'alpha':alpha,'LP':lp,'rejectedTrials':rejected,**v});print(tag,it,'alpha',alpha,'bad',v['bad'],'newOld',v['newVsOld'],'sev',round(v['boneSeverity'],3),'screen',round(v['screen']['loss'],3),'coverage',round(v['coverage']['loss'],3),'fit',round(v['fitRMSMm'],3),'ray',round(v['rayFit']['rmsMm'],3),'mixed',round(v['contactProxyLoss'],3),'trust',round(trust,3),'sec',round(time.time()-ts),flush=True)
+ if trust<.010 or time.time()-ts>float(os.environ.get("SCREEN_TIME_BUDGET","540")):break
 q=metrics(Y);assert good(q)and np.array_equal(Y[fixed],z['field'][fixed]);p=(pos(Y)[:nraw]*S).astype('<f4');assert np.array_equal(p[C!=0],t.target[C!=0]);f=D/(tag+'.npz');np.savez_compressed(f,lo=lo,n=n,step=h,field=Y,referenceRotation=T,position=p,pinHumerus=ownerFixed,pinTrunk=np.empty(0,int))
 out={'scope':__doc__,'initial':initial,'history':hist,'final':q,'fieldSHA':H(Y.tobytes()),'fileSHA':H(f.read_bytes()),'positionSHA':H(p.tobytes()),'seconds':time.time()-ts,'releaseReady':False};(D/(tag+'.json')).write_text(json.dumps(out,indent=2));print(tag,'DONE',q['bad'],q['newVsOld'],q['fitRMSMm'],flush=True)
 denseGuard.close()

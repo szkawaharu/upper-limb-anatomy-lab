@@ -6,15 +6,16 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt,map_coordinates
 class ScreenContour:
  def __init__(self):
-  O=Path('../deltpost135-actual-verified1900');r=json.load(open(O/'receipt.json'));assert r['complete'] and len(r['frames'])==15
+  import zstandard as zs
+  R0=Path('research/20261231-1930');r=json.load(open(R0/'actual-base-mask1930.json'));packed=(R0/'actual-base-mask1930.zst').read_bytes();assert H(packed)==r['packedSHA'];raw=zs.ZstdDecompressor().decompress(packed);assert H(raw)==r['rawSHA'] and len(r['rows'])==4
   Fp=np.fromfile(D/(seed+'-part')/'deltpost-faces.bin','<u4').reshape(-1,3);Xp=np.fromfile(D/(seed+'-part')/'deltpost-source-mm.bin','<f8').reshape(-1,3)
   rp=json.load(open(D/(seed+'-part')/'receipt.json'));assert H(Fp.tobytes())==rp['facesSHA'] and H(Xp.tobytes())==rp['sourceMmSHA']
   area=np.linalg.norm(np.cross(Xp[Fp[:,1]]-Xp[Fp[:,0]],Xp[Fp[:,2]]-Xp[Fp[:,0]]),axis=1)/2
   self.mass=np.bincount(Fp.ravel(),weights=np.repeat(area/3,3),minlength=len(Xp));self.mass*=1000./self.mass.sum()
   self.j,self.w=g.weights(Xp,lo,n,h);self.views=[]
-  for i in [0,3,6,9]:
-   f=r['frames'][i];assert f['angle']==135 and f['mode']=='base'
-   a=np.array(Image.open(O/f'trap-compare-{i}.png').convert('RGBA'));assert H(a[::-1].tobytes())==f['capture']['sha'];mask=np.any(a[:,:,:3]!=a[0,-1,:3],axis=2)
+  for f in r['rows']:
+   assert f['angle']==135
+   b=raw[f['offset']:f['offset']+f['bytes']];assert H(b)==f['packedSHA'];mask=np.unpackbits(np.frombuffer(b,'u1'),bitorder='little',count=f['height']*f['width']).reshape(f['height'],f['width']).astype(bool);assert H(mask.tobytes())==f['maskSHA']
    d=distance_transform_edt(~mask);gy,gx=np.gradient(d);c=f['camera'];yaw,pitch=c['yaw'],c['pitch'];z=np.array([np.sin(yaw)*np.cos(pitch),np.sin(pitch),np.cos(yaw)*np.cos(pitch)]);z/=np.linalg.norm(z);u=np.cross([0,1,0],z);u/=np.linalg.norm(u);v=np.cross(z,u);scale=c['h']/c['zoom']*S
    self.views.append((f['yaw'],c,u,v,scale,np.asarray(c['target'])/S,d,gx,gy))
  def metric(self,Y,grad=False):
