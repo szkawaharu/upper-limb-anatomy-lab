@@ -53,7 +53,9 @@ g++ -O3 -std=c++17 -shared -fPIC -pthread -ffp-contract=off research/20261231-13
 cp research/20261231-2130/mid-contact-alpha-polish2130-5.npz "$D/"
 cp research/20261231-2200/ray-guide-fit-large2200-common-unaccepted-localpolish2100.npz "$D/"
 cp research/20261231-2200/{ray-safe-guide2200.json,ray-safe-guide10mm2200.json,source-ray-bone-exposure2200-witnesses.json.gz,source-ray-bone-exposure2200.json,mid-ray-target2200.json} ../grid2200/
-for tag in mid-contact-alpha-polish2130-5 ray-guide-fit-large2200-common-unaccepted-localpolish2100; do
+if [ "$#" -eq 0 ];then set -- mid-contact-alpha-polish2130-5 ray-guide-fit-large2200-common-unaccepted-localpolish2100;fi
+for tag in "$@"; do
+ if [ ! -f "$D/$tag.npz" ];then cp "$P/$tag.npz" "$D/";fi
  python research/20261231-1000/exact-grid-material1000.py "$D/$tag.npz"
  python research/20261231-1200/exact-common-monotone1200.py "$D/$tag.npz"
  python research/20261231-2100/evaluate-shared-midpost2100.py "$tag"
