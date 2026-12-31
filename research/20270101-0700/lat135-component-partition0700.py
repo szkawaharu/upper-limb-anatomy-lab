@@ -1,0 +1,23 @@
+"""Deterministic original per-component source partition aligned to its
+candidate chart. Use unchanged rational Freudenthal cutting kernel;
+preserve global original vertex/parent IDs. No clinical/display claim."""
+from pathlib import Path
+import sys,json,hashlib,numpy as np
+H=lambda b:hashlib.sha256(b).hexdigest();c=int(sys.argv[1]);field=Path(sys.argv[2]);z=np.load(field)
+P0=Path('/tmp/native-lat-field0200');m=json.load(open(P0/'manifest.json'))
+def rd(k):
+ a=m['files'][k];b=(P0/a['file']).read_bytes();assert H(b)==a['sha256'];return np.frombuffer(b,dtype=a['dtype']).reshape(a['shape'])
+X=rd('sourceFloat32');F=rd('faces');labels=np.load('research/20261229-2330/native-lat-source2330.npz')['labels'];grp=np.where(labels==9,0,labels);I=np.flatnonzero(grp==c);J=np.flatnonzero(grp[F[:,0]]==c);assert np.array_equal(I,z['sourceIndices']);assert np.all(grp[F[J]]==c)
+V=X[I];A=np.searchsorted(I,F[J]).astype('<u4');assert np.array_equal(I[A],F[J])
+D=Path('../grid0700')/('component-source-g'+str(c)+'-h'+str(float(z['step']))+'-'+H(z['lo'].tobytes())[:12]);D.mkdir(exist_ok=True);P=D/'original';P.mkdir(exist_ok=True)
+manifest=dict(scope=__doc__,group=c,files={})
+for n,q in [('sourceFloat32',V.astype('<f4')),('faces',A)]:
+ b=q.tobytes();(P/(n+'.bin')).write_bytes(b);manifest['files'][n]=dict(file=n+'.bin',dtype=q.dtype.str,shape=list(q.shape),sha256=H(b))
+np.savez_compressed(P/'global-ids.npz',globalVertices=I,globalParents=J);manifest['globalVertexSHA']=H(I.tobytes());manifest['globalParentSHA']=H(J.tobytes());(P/'manifest.json').write_text(json.dumps(manifest,indent=2))
+np.savez_compressed(D/'grid.npz',mapped=z['field'],origin=z['lo'],step=z['step'],sourceShape=z['n'])
+src=Path('research/20261231-1000/partition16-1000.py').read_text().replace("D=Path('../grid1000/partition16')","D=target").replace("P=Path('/tmp/native-lat-field0200')","P=srcpack")
+sys.argv=[sys.argv[0],'grid.npz'];exec(compile(src,'exact-original-component-source-partition','exec'),{'target':D,'srcpack':P})
+# independent global source provenance, incidence2 and exact partition identity.
+r=json.load(open(D/'component-source-partition16-1000.json'));a=np.load(D/'component-source-partition16-1000.npz');f=a['faces'];pa=a['parent'];E=np.sort(f[:,[[0,1],[1,2],[2,0]]].reshape(-1,2),axis=1);_,cnt=np.unique(E,axis=0,return_counts=True);assert np.all(cnt==2)
+assert H(f.tobytes())==r['facesSHA'] and H(pa.tobytes())==r['parentsSHA'] and np.array_equal(a['source'][:len(V)],V)
+r.update(dict(group=c,globalVertexSHA=H(I.tobytes()),globalParentSHA=H(J.tobytes()),globalSourceFacesSHA=H(F.tobytes()),closedEdgeIncidence2=True,globalSourceParents=len(J),releaseReady=False));(D/'component-source-partition16-1000.json').write_text(json.dumps(r,indent=2));print('PARTITION_PATH',D,'children',len(f),'source parents',len(J))
