@@ -57,7 +57,9 @@ for k,l in [('v60DeltMid','v60DeltPost'),('v60DeltPost','v60DeltMid')]:
  qj,qw=weights(SX,z['lo'],n,h);qmove=((loc[qj]>=0)&(qw>1e-12)).any(1)
  with nd.Mesh(Y0,F)as M:d0,fi,bc,fl,_=M.query(Q,threads=4)
  assert not ((fl!=0)&(abs(d0)>1e-6)).any()
- reserve=np.zeros(len(Q));threshold=np.full(len(Q),.005);flag=np.zeros(len(F),bool);flag[affected]=True;ri=np.flatnonzero(flag[fi]|qmove);rf=F[fi[ri]];rx=np.einsum('ij,ijk->ik',bc[ri],X[rf]);tj,tw=weights(rx,z['lo'],n,h);rj=np.c_[tj,qj[ri]];rw=np.c_[tw,-qw[ri]]
+ reserve=np.zeros(len(Q));threshold=np.full(len(Q),.005);flag=np.zeros(len(F),bool);flag[affected]=True;ri=np.flatnonzero(flag[fi]|qmove);
+ if not len(ri):continue
+ rf=F[fi[ri]];rx=np.einsum('ij,ijk->ik',bc[ri],X[rf]);tj,tw=weights(rx,z['lo'],n,h);rj=np.c_[tj,qj[ri]];rw=np.c_[tw,-qw[ri]]
  rC=np.einsum('ij,ijk->ik',bc[ri],Y0[rf]);vec=rC-Q[ri];dist=np.linalg.norm(vec,axis=1);assert np.max(abs(dist-abs(d0[ri])))<1e-8
  limit=np.minimum(d0,-.004);slack=d0-limit;ax=-vec/np.maximum(dist[:,None],1e-30)*np.sign(d0[ri])[:,None];bad=dist<1e-10;sph=(d0[ri]<0)&~bad;rad=-limit[ri];assert np.all(rad[sph]>=dist[sph]-1e-8)
  start=len(rhs)
