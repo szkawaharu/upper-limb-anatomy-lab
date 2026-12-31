@@ -47,3 +47,50 @@ long-press test for left/right × iPhone/iPad emulation, two successive
 cancel, inactive arm and other controls. Local Chromium wrapper has
 no executable, so test assigned to ordinary GitHub Actions research
 workflow. Not an actual device or geometry pass. No publication.
+
+## 13:43 JST: why same-point visual corrections stall
+Actual matched new exposure introduced only by separate serratus
+(in 90° same-body LAT-only control and both): lateral306/308 pixels,
+oblique327/327. Sampled 99/113 rays, stock serratus first hit90/108,
+all 198 matched raw source surface within0.5mm (median .054/.049).
+The 108 oblique matched points have median same-source screen mismatch
+49.58px; median free barycentric weight only .001325, 54 are completely
+static. Strong exact rank: current 56,829 static raw points yield 699
+nonzero support nodes (one additional original numerical freeze node
+3442), full column rank modulo two primes, so 699 nodes are forced by
+those SAME point constraints, not optional lattice overfreezing.
+With unchanged upper singular limit2, 32/90 lateral and 68/108 oblique
+same-source stock target projected shifts exceed the largest allowable
+displacement by over1mm (max margins45.47/49.05mm). Removing the one
+incidental explicit node leaves all counts identical. H8/H6/H4/H3
+finer conservative support freezes still fail59–67 oblique targets,
+and H8/H6 modular rank lower bounds only one below column count.
+Grid-independent path witness: along source face and source mesh-edge
+path to existing static point, the max material path stretch2 bounds
+target projected distance. 31 lateral and 67 oblique same-source stock
+targets impossible by >1mm, max margins32.47/35.47mm. This is not
+impossibility of all free-source cover, not evidence to hide healthy
+exposed bone, nor a medical attachment claim. Avoid repeated grid
+refinement or forcing these points. User approval remains pending for
+a separate anatomy-source hypothesis; keep original static points.
+The two-way local fully frozen tetra overlap screen found no necessary
+fixed-pair violation at measured90; does not establish feasibility.
+Reverse pseudonormal discrepancies attributed to raw positive-volume
+LAT components0/9; large depth errors up to6.061mm, including actual
+triangle-face interior nearest witnesses. Winding2 witnesses near
+source shell seam are <.01mm in initial example; no release claim.
+
+## New symmetric optimization and independent gates
+Four coarse LP updates for each mode with dynamic full closed signed
+depth and source reserve reduce fixed LAT-in-ser 2328→2244 and reverse
+10856→10654; slide2245→2211 and10759→10475. Reverse severity
+53925→49039 and51853→48188, but 59/115 and41/78 newly adverse raw points
+respectively. All exact material, ambient monotone, original true
+owner/guard and split shape gates pass; 824392 LAT +617548 serratus
+source child faces per mode, 0 shape violations, both native self0 new,
+LAT full 60888 self broad exact per mode. Exact mixed LAT/serratus
+original separated parent pairs fixed8453→8486 (4729 new), slide8785→8616
+(4334 new); other contacts remain. All82 LAT adverse1362→1349 (50 new)
+and1410→1384 (37 new); serratus341 unchanged. Reject both. All four
+field coefficients exact XOR archive reconstructed and checked.
+Matched actual diagnostic queued for new paired fields, not adoption.
