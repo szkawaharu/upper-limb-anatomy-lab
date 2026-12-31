@@ -3,7 +3,7 @@ Store only coefficients and source index-independent masks. No source atlas
 duplication or repeated posed vertices. Candidate whole geometry rejected."""
 from pathlib import Path
 import sys,json,hashlib,zipfile,io,os,importlib.util,numpy as np
-prefix=os.environ.get('RECOVERY_NAME','joint-recovery1130');assert prefix in ['joint-recovery1130','oriented-recovery1130','boneguard-recovery1130'];P=Path('research/20261231-1130');O=Path('../grid1100');O.mkdir(exist_ok=True)
+prefix=os.environ.get('RECOVERY_NAME','joint-recovery1130');assert prefix in ['joint-recovery1130','oriented-recovery1130','boneguard-recovery1130','dualguard-recovery1130'];P=Path('research/20261231-1130');O=Path('../grid1100');O.mkdir(exist_ok=True)
 s=importlib.util.spec_from_file_location('g',Path('research/20261231-1000/component-grid1000.py'));g=importlib.util.module_from_spec(s);s.loader.exec_module(g)
 H=lambda b:hashlib.sha256(b).hexdigest()
 def rebuild(z,c):

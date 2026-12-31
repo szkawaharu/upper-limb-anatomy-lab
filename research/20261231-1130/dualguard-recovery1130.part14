@@ -1,0 +1,1151 @@
+
+          "maxPatchDistanceMm": 0.12456599298844702,
+          "maxAddedDepthMm": 0.043124999999998526,
+          "severity": 0.0
+        }
+      },
+      "visibleGuide": {
+        "0": {
+          "samples": 19,
+          "rmsMm": 50.66252106787794,
+          "squared": 48767.12977811034
+        },
+        "7": {
+          "samples": 309,
+          "rmsMm": 27.140286701217764,
+          "squared": 227607.90512730804
+        },
+        "8": {
+          "samples": 3,
+          "rmsMm": 50.181855701809845,
+          "squared": 7554.655925031795
+        }
+      },
+      "visibleRMSmm": 29.288114106008198,
+      "satDeficits": 2216,
+      "satSeverity": 25.718958343052456,
+      "actualWitnessDepthDeficits": 1674,
+      "actualWitnessMaxDepthReserveMm": 4.832576108548173,
+      "actualWitnessDepthSeverity": 5007.029372354598,
+      "objective": 110298.5512508341
+    },
+    {
+      "iteration": 3,
+      "lp": {
+        "bonePointGuard": {
+          "bone": {
+            "knownAdverse": 1674,
+            "protectedRows": 2778,
+            "trustMm": 0.1
+          },
+          "intergroup": {
+            "knownSeparated": 17644,
+            "nearProtectedPairs": 5506,
+            "protectedRows": 31206,
+            "trustMm": 0.1
+          }
+        },
+        "success": true,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "activeRows": 40490,
+        "pinEquations": 378,
+        "variables": 52620,
+        "objectiveScale": 708.8273482959764,
+        "scaledLinearDescent": -5.8788706861630935,
+        "maxNodeComponentMm": 0.1,
+        "pinResidual": 4.0939474033052647e-16,
+        "maxLinearViolation": 2.842170943040401e-14
+      },
+      "alpha": 0.5,
+      "nearSource": {
+        "samples": 5541,
+        "RMSmm": 5.769087826440285,
+        "weightedLoss": 90849.36916499434,
+        "medianMm": 3.798514653806725,
+        "p95Mm": 11.401920902515094,
+        "rows": [
+          {
+            "groups": [
+              0,
+              7
+            ],
+            "n": 3310,
+            "medianMm": 3.4807621574595804,
+            "p95Mm": 12.828254732212908
+          },
+          {
+            "groups": [
+              0,
+              8
+            ],
+            "n": 861,
+            "medianMm": 0.9655208814294883,
+            "p95Mm": 9.815464368182335
+          },
+          {
+            "groups": [
+              7,
+              8
+            ],
+            "n": 1370,
+            "medianMm": 5.995083087255249,
+            "p95Mm": 8.898446241882077
+          }
+        ]
+      },
+      "orientedSource": {
+        "samples": 5541,
+        "transportedAxisUsable": 5541,
+        "reversedFacingPairs": 1783,
+        "softGapDeficits": 2069,
+        "weightedLoss": 17557.257386898666,
+        "medianSignedGapMm": 0.9379843925228204,
+        "worstSignedGapMm": -12.57504572292233,
+        "scope": "Source-near separation direction diagnostic.\nLocal transported vector is average of both chart maps' near-source chord;\nactual pair should preserve positive projected source-facing gap as a soft\nobjective. This does not establish actual contact clearance, exact tangent,\nor physiological attachment. Axis is frozen for each gradient proposal;\nline search recomputes the whole objective.\n"
+      },
+      "materialBad": 0,
+      "negativeDet": 0,
+      "slideFailures": 0,
+      "material": {
+        "0": {
+          "badTets": 0,
+          "materialBadTets": 0,
+          "boundaryAreaBadTets": 0,
+          "minSingular": 0.5025418893640252,
+          "maxSingular": 1.9981778995781563,
+          "minDet": 0.5766746443332362,
+          "maxDet": 1.9217764070447707,
+          "boundaryMinPlaneArea": 0.5025418893638071,
+          "boundaryMaxPlaneArea": 1.9951195203445276,
+          "sumViolationSquared": 0.0,
+          "negativeDetTets": 0
+        },
+        "7": {
+          "badTets": 0,
+          "materialBadTets": 0,
+          "boundaryAreaBadTets": 0,
+          "minSingular": 0.5030197121285979,
+          "maxSingular": 1.9965563758014435,
+          "minDet": 0.5102332316751386,
+          "maxDet": 1.8425361801596758,
+          "boundaryMinPlaneArea": 0.5030896962103751,
+          "boundaryMaxPlaneArea": 1.998409625893843,
+          "sumViolationSquared": 0.0,
+          "negativeDetTets": 0
+        },
+        "8": {
+          "badTets": 0,
+          "materialBadTets": 0,
+          "boundaryAreaBadTets": 0,
+          "minSingular": 0.5263438416518748,
+          "maxSingular": 1.996340956430973,
+          "minDet": 0.6455916667853929,
+          "maxDet": 1.6921170822372271,
+          "boundaryMinPlaneArea": 0.5078520747544435,
+          "boundaryMaxPlaneArea": 1.9942058085642909,
+          "sumViolationSquared": 0.0,
+          "negativeDetTets": 0
+        }
+      },
+      "slide": {
+        "7": {
+          "patchGapCount": 0,
+          "signedDepthCount": 0,
+          "maxPatchDistanceMm": 0.10033318602233898,
+          "maxAddedDepthMm": 0.0,
+          "severity": 0.0
+        },
+        "8": {
+          "patchGapCount": 0,
+          "signedDepthCount": 0,
+          "maxPatchDistanceMm": 0.13750349298847878,
+          "maxAddedDepthMm": 0.05606249999994965,
+          "severity": 0.0
+        }
+      },
+      "visibleGuide": {
+        "0": {
+          "samples": 19,
+          "rmsMm": 50.64823724786408,
+          "squared": 48739.6347900026
+        },
+        "7": {
+          "samples": 309,
+          "rmsMm": 27.08636830300869,
+          "squared": 226704.44648448628
+        },
+        "8": {
+          "samples": 3,
+          "rmsMm": 50.12590121957812,
+          "squared": 7537.817919224709
+        }
+      },
+      "visibleRMSmm": 29.23918960991313,
+      "satDeficits": 1721,
+      "satSeverity": 19.8288359412529,
+      "actualWitnessDepthDeficits": 1643,
+      "actualWitnessMaxDepthReserveMm": 4.785945492531862,
+      "actualWitnessDepthSeverity": 4829.58473621868,
+      "objective": 108235.06143555805
+    },
+    {
+      "iteration": 4,
+      "lp": {
+        "bonePointGuard": {
+          "bone": {
+            "knownAdverse": 1643,
+            "protectedRows": 2765,
+            "trustMm": 0.1
+          },
+          "intergroup": {
+            "knownSeparated": 18139,
+            "nearProtectedPairs": 5094,
+            "protectedRows": 26883,
+            "trustMm": 0.1
+          }
+        },
+        "success": true,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "activeRows": 36195,
+        "pinEquations": 378,
+        "variables": 52620,
+        "objectiveScale": 694.8892995522466,
+        "scaledLinearDescent": -5.7820721654112335,
+        "maxNodeComponentMm": 0.1,
+        "pinResidual": 4.2847669856627135e-16,
+        "maxLinearViolation": 6.848341338461239e-14
+      },
+      "alpha": 0.25,
+      "nearSource": {
+        "samples": 5541,
+        "RMSmm": 5.721316828035185,
+        "weightedLoss": 89312.98354991023,
+        "medianMm": 3.7341621277932817,
+        "p95Mm": 11.321126360250274,
+        "rows": [
+          {
+            "groups": [
+              0,
+              7
+            ],
+            "n": 3310,
+            "medianMm": 3.4276325554623934,
+            "p95Mm": 12.74475779391107
+          },
+          {
+            "groups": [
+              0,
+              8
+            ],
+            "n": 861,
+            "medianMm": 0.9578838120902228,
+            "p95Mm": 9.741842696552164
+          },
+          {
+            "groups": [
+              7,
+              8
+            ],
+            "n": 1370,
+            "medianMm": 5.940037761690887,
+            "p95Mm": 8.828628990662907
+          }
+        ]
+      },
+      "orientedSource": {
+        "samples": 5541,
+        "transportedAxisUsable": 5541,
+        "reversedFacingPairs": 1775,
+        "softGapDeficits": 2064,
+        "weightedLoss": 17225.23591588982,
+        "medianSignedGapMm": 0.9376476193944119,
+        "worstSignedGapMm": -12.521203962202753,
+        "scope": "Source-near separation direction diagnostic.\nLocal transported vector is average of both chart maps' near-source chord;\nactual pair should preserve positive projected source-facing gap as a soft\nobjective. This does not establish actual contact clearance, exact tangent,\nor physiological attachment. Axis is frozen for each gradient proposal;\nline search recomputes the whole objective.\n"
+      },
+      "materialBad": 0,
+      "negativeDet": 0,
+      "slideFailures": 0,
+      "material": {
+        "0": {
+          "badTets": 0,
+          "materialBadTets": 0,
+          "boundaryAreaBadTets": 0,
+          "minSingular": 0.5026054647586236,
+          "maxSingular": 1.9983851319406138,
+          "minDet": 0.5737677366037905,
+          "maxDet": 1.925659682855093,
+          "boundaryMinPlaneArea": 0.5026054647584056,
+          "boundaryMaxPlaneArea": 1.9960978258220645,
+          "sumViolationSquared": 0.0,
+          "negativeDetTets": 0
+        },
+        "7": {
+          "badTets": 0,
+          "materialBadTets": 0,
+          "boundaryAreaBadTets": 0,
+          "minSingular": 0.5024823785237549,
+          "maxSingular": 1.9971834669177717,
+          "minDet": 0.5079168925566279,
+          "maxDet": 1.8572393901384248,
+          "boundaryMinPlaneArea": 0.502849854130883,
+          "boundaryMaxPlaneArea": 1.9987768168558735,
+          "sumViolationSquared": 0.0,
+          "negativeDetTets": 0
+        },
+        "8": {
+          "badTets": 0,
+          "materialBadTets": 0,
+          "boundaryAreaBadTets": 0,
+          "minSingular": 0.5264956263443312,
+          "maxSingular": 1.997007209349212,
+          "minDet": 0.6453811759739383,
+          "maxDet": 1.685959190283413,
+          "boundaryMinPlaneArea": 0.5065847470093221,
+          "boundaryMaxPlaneArea": 1.9938480201164652,
+          "sumViolationSquared": 0.0,
+          "negativeDetTets": 0
+        }
+      },
+      "slide": {
+        "7": {
+          "patchGapCount": 0,
+          "signedDepthCount": 0,
+          "maxPatchDistanceMm": 0.10392383182337006,
+          "maxAddedDepthMm": 0.0,
+          "severity": 0.0
+        },
+        "8": {
+          "patchGapCount": 0,
+          "signedDepthCount": 0,
+          "maxPatchDistanceMm": 0.14073786798847576,
+          "maxAddedDepthMm": 0.05929687500000312,
+          "severity": 0.0
+        }
+      },
+      "visibleGuide": {
+        "0": {
+          "samples": 19,
+          "rmsMm": 50.64113175532439,
+          "squared": 48725.96028374236
+        },
+        "7": {
+          "samples": 309,
+          "rmsMm": 27.05963251304396,
+          "squared": 226257.12692796465
+        },
+        "8": {
+          "samples": 3,
+          "rmsMm": 50.09828457619468,
+          "squared": 7529.514352432157
+        }
+      },
+      "visibleRMSmm": 29.21493439034982,
+      "satDeficits": 1555,
+      "satSeverity": 17.676987842362582,
+      "actualWitnessDepthDeficits": 1627,
+      "actualWitnessMaxDepthReserveMm": 4.764005222756283,
+      "actualWitnessDepthSeverity": 4744.601792332058,
+      "objective": 107233.26198759628
+    },
+    {
+      "iteration": 5,
+      "lp": {
+        "bonePointGuard": {
+          "bone": {
+            "knownAdverse": 1627,
+            "protectedRows": 2059,
+            "trustMm": 0.05
+          },
+          "intergroup": {
+            "knownSeparated": 18305,
+            "nearProtectedPairs": 2386,
+            "protectedRows": 10723,
+            "trustMm": 0.05
+          }
+        },
+        "success": true,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "activeRows": 19324,
+        "pinEquations": 378,
+        "variables": 52620,
+        "objectiveScale": 687.422894874624,
+        "scaledLinearDescent": -2.927649987245271,
+        "maxNodeComponentMm": 0.05,
+        "pinResidual": 2.1423834928313568e-16,
+        "maxLinearViolation": 1.4210854715202004e-14
+      },
+      "alpha": 0.5,
+      "nearSource": {
+        "samples": 5541,
+        "RMSmm": 5.673203436796529,
+        "weightedLoss": 87773.23387226794,
+        "medianMm": 3.67768859193895,
+        "p95Mm": 11.245722892928077,
+        "rows": [
+          {
+            "groups": [
+              0,
+              7
+            ],
+            "n": 3310,
+            "medianMm": 3.363142421041762,
+            "p95Mm": 12.660825302617097
+          },
+          {
+            "groups": [
+              0,
+              8
+            ],
+            "n": 861,
+            "medianMm": 0.9480432910091797,
+            "p95Mm": 9.668856092619754
+          },
+          {
+            "groups": [
+              7,
+              8
+            ],
+            "n": 1370,
+            "medianMm": 5.878883327113352,
+            "p95Mm": 8.753937028388831
+          }
+        ]
+      },
+      "orientedSource": {
+        "samples": 5541,
+        "transportedAxisUsable": 5541,
+        "reversedFacingPairs": 1763,
+        "softGapDeficits": 2058,
+        "weightedLoss": 16889.188926334886,
+        "medianSignedGapMm": 0.9347932260314183,
+        "worstSignedGapMm": -12.467362201482981,
+        "scope": "Source-near separation direction diagnostic.\nLocal transported vector is average of both chart maps' near-source chord;\nactual pair should preserve positive projected source-facing gap as a soft\nobjective. This does not establish actual contact clearance, exact tangent,\nor physiological attachment. Axis is frozen for each gradient proposal;\nline search recomputes the whole objective.\n"
+      },
+      "materialBad": 0,
+      "negativeDet": 0,
+      "slideFailures": 0,
+      "material": {
+        "0": {
+          "badTets": 0,
+          "materialBadTets": 0,
+          "boundaryAreaBadTets": 0,
+          "minSingular": 0.502984305289231,
+          "maxSingular": 1.998695108091317,
+          "minDet": 0.5708608288743451,
+          "maxDet": 1.9353919100918462,
+          "boundaryMinPlaneArea": 0.5022334278299628,
+          "boundaryMaxPlaneArea": 1.9975617562517014,
+          "sumViolationSquared": 0.0,
+          "negativeDetTets": 0
+        },
+        "7": {
+          "badTets": 0,
+          "materialBadTets": 0,
+          "boundaryAreaBadTets": 0,
+          "minSingular": 0.5016919221817887,
+          "maxSingular": 1.9981158759603725,
+          "minDet": 0.505202506937705,
+          "maxDet": 1.8713958978037923,
+          "boundaryMinPlaneArea": 0.5019019878186386,
+          "boundaryMaxPlaneArea": 1.9985389100391986,
+          "sumViolationSquared": 0.0,
+          "negativeDetTets": 0
+        },
+        "8": {
+          "badTets": 0,
+          "materialBadTets": 0,
+          "boundaryAreaBadTets": 0,
+          "minSingular": 0.5264956263443312,
+          "maxSingular": 1.9980053632899253,
+          "minDet": 0.6461285877577756,
+          "maxDet": 1.685959190283413,
+          "boundaryMinPlaneArea": 0.5041827005690949,
+          "boundaryMaxPlaneArea": 1.9941521202831092,
+          "sumViolationSquared": 0.0,
+          "negativeDetTets": 0
+        }
+      },
+      "slide": {
+        "7": {
+          "patchGapCount": 0,
+          "signedDepthCount": 0,
+          "maxPatchDistanceMm": 0.10930980052489864,
+          "maxAddedDepthMm": 0.0,
+          "severity": 0.0
+        },
+        "8": {
+          "patchGapCount": 0,
+          "signedDepthCount": 0,
+          "maxPatchDistanceMm": 0.1455894304884917,
+          "maxAddedDepthMm": 0.0641484374999648,
+          "severity": 0.0
+        }
+      },
+      "visibleGuide": {
+        "0": {
+          "samples": 19,
+          "rmsMm": 50.63405055473577,
+          "squared": 48712.33443601122
+        },
+        "7": {
+          "samples": 309,
+          "rmsMm": 27.03284064953928,
+          "squared": 225809.31233726547
+        },
+        "8": {
+          "samples": 3,
+          "rmsMm": 50.070312419472565,
+          "squared": 7521.108557350765
+        }
+      },
+      "visibleRMSmm": 29.19063062708186,
+      "satDeficits": 6106,
+      "satSeverity": 57.77960646522946,
+      "actualWitnessDepthDeficits": 1615,
+      "actualWitnessMaxDepthReserveMm": 4.741503749380121,
+      "actualWitnessDepthSeverity": 4660.207703246594,
+      "objective": 106271.252340822
+    },
+    {
+      "iteration": 6,
+      "lp": {
+        "bonePointGuard": {
+          "bone": {
+            "knownAdverse": 1615,
+            "protectedRows": 2055,
+            "trustMm": 0.05
+          },
+          "intergroup": {
+            "knownSeparated": 19743,
+            "nearProtectedPairs": 3518,
+            "protectedRows": 18241,
+            "trustMm": 0.05
+          }
+        },
+        "success": true,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "activeRows": 26853,
+        "pinEquations": 378,
+        "variables": 52620,
+        "objectiveScale": 684.3314763473868,
+        "scaledLinearDescent": -2.8843608093411466,
+        "maxNodeComponentMm": 0.05,
+        "pinResidual": 2.1423834928313568e-16,
+        "maxLinearViolation": 1.421042103433301e-14
+      },
+      "alpha": 0.5,
+      "nearSource": {
+        "samples": 5541,
+        "RMSmm": 5.6257690787720565,
+        "weightedLoss": 86272.97790470785,
+        "medianMm": 3.625370677219879,
+        "p95Mm": 11.170633870895685,
+        "rows": [
+          {
+            "groups": [
+              0,
+              7
+            ],
+            "n": 3310,
+            "medianMm": 3.305944393943995,
+            "p95Mm": 12.579551394811425
+          },
+          {
+            "groups": [
+              0,
+              8
+            ],
+            "n": 861,
+            "medianMm": 0.9488451746682877,
+            "p95Mm": 9.595600160996614
+          },
+          {
+            "groups": [
+              7,
+              8
+            ],
+            "n": 1370,
+            "medianMm": 5.814117157927544,
+            "p95Mm": 8.68204855446198
+          }
+        ]
+      },
+      "orientedSource": {
+        "samples": 5541,
+        "transportedAxisUsable": 5541,
+        "reversedFacingPairs": 1755,
+        "softGapDeficits": 2052,
+        "weightedLoss": 16564.42530265973,
+        "medianSignedGapMm": 0.9389987595593333,
+        "worstSignedGapMm": -12.413520440763506,
+        "scope": "Source-near separation direction diagnostic.\nLocal transported vector is average of both chart maps' near-source chord;\nactual pair should preserve positive projected source-facing gap as a soft\nobjective. This does not establish actual contact clearance, exact tangent,\nor physiological attachment. Axis is frozen for each gradient proposal;\nline search recomputes the whole objective.\n"
+      },
+      "materialBad": 0,
+      "negativeDet": 0,
+      "slideFailures": 0,
+      "material": {
+        "0": {
+          "badTets": 0,
+          "materialBadTets": 0,
+          "boundaryAreaBadTets": 0,
+          "minSingular": 0.502567615429771,
+          "maxSingular": 1.9988490411848325,
+          "minDet": 0.567953921144901,
+          "maxDet": 1.9451475395176523,
+          "boundaryMinPlaneArea": 0.5016123676446891,
+          "boundaryMaxPlaneArea": 1.9982964710447932,
+          "sumViolationSquared": 0.0,
+          "negativeDetTets": 0
+        },
+        "7": {
+          "badTets": 0,
+          "materialBadTets": 0,
+          "boundaryAreaBadTets": 0,
+          "minSingular": 0.5013197654982035,
+          "maxSingular": 1.9985715042757426,
+          "minDet": 0.5030950329192301,
+          "maxDet": 1.885038825692542,
+          "boundaryMinPlaneArea": 0.5014519228043915,
+          "boundaryMaxPlaneArea": 1.9989170958210896,
+          "sumViolationSquared": 0.0,
+          "negativeDetTets": 0
+        },
+        "8": {
+          "badTets": 0,
+          "materialBadTets": 0,
+          "boundaryAreaBadTets": 0,
+          "minSingular": 0.526582613056687,
+          "maxSingular": 1.9985042591218136,
+          "minDet": 0.6464538708920413,
+          "maxDet": 1.685959190283413,
+          "boundaryMinPlaneArea": 0.5029360198323082,
+          "boundaryMaxPlaneArea": 1.9933137360832396,
+          "sumViolationSquared": 0.0,
+          "negativeDetTets": 0
+        }
+      },
+      "slide": {
+        "7": {
+          "patchGapCount": 0,
+          "signedDepthCount": 0,
+          "maxPatchDistanceMm": 0.11200278487567486,
+          "maxAddedDepthMm": 0.0,
+          "severity": 0.0
+        },
+        "8": {
+          "patchGapCount": 0,
+          "signedDepthCount": 0,
+          "maxPatchDistanceMm": 0.14801521173849969,
+          "maxAddedDepthMm": 0.06657421874999411,
+          "severity": 0.0
+        }
+      },
+      "visibleGuide": {
+        "0": {
+          "samples": 19,
+          "rmsMm": 50.626993656291376,
+          "squared": 48698.757246809175
+        },
+        "7": {
+          "samples": 309,
+          "rmsMm": 27.00614541632365,
+          "squared": 225363.55408651425
+        },
+        "8": {
+          "samples": 3,
+          "rmsMm": 50.04314446012304,
+          "squared": 7512.9489223702285
+        }
+      },
+      "visibleRMSmm": 29.166428382287997,
+      "satDeficits": 4855,
+      "satSeverity": 49.854912141928814,
+      "actualWitnessDepthDeficits": 1597,
+      "actualWitnessMaxDepthReserveMm": 4.719642107258994,
+      "actualWitnessDepthSeverity": 4578.032002374111,
+      "objective": 105286.9780524901
+    }
+  ],
+  "activeWitnessRefreshes": [
+    {
+      "diagnosticParents": 7256,
+      "diagnosticChildren": 15008,
+      "unresolved": 0,
+      "decodedDiagnosticSHA": "f14bfe7bac393b99a081298917794d91d720c105502cf1bdc9c960524cd63c20",
+      "scope": "Refresh source-linked intergroup contact witness proposals from current\nmixed chart geometry, with broad predicate then rational triangle tests.\nSource coords are exact-partition coordinates rounded to F64 for this\nnumerical diagnostic; candidate positions derive from F64 chart evaluation,\nnot independent exact source partition mapping, so never clearance proof.\n",
+      "iteration": 0,
+      "unionDiagnosticWitnesses": 19860
+    },
+    {
+      "diagnosticParents": 7065,
+      "diagnosticChildren": 14572,
+      "unresolved": 0,
+      "decodedDiagnosticSHA": "9f48884b2ba54ffb21493c38cbdca85215acc7e1fee79bfdce672c0bde487f78",
+      "scope": "Refresh source-linked intergroup contact witness proposals from current\nmixed chart geometry, with broad predicate then rational triangle tests.\nSource coords are exact-partition coordinates rounded to F64 for this\nnumerical diagnostic; candidate positions derive from F64 chart evaluation,\nnot independent exact source partition mapping, so never clearance proof.\n",
+      "iteration": 5,
+      "unionDiagnosticWitnesses": 25849
+    }
+  ],
+  "files": [
+    {
+      "group": 0,
+      "file": "jointdualguard-slide-h8-w2.5-cw0.3-ow0.7-g0.npz",
+      "sha": "f5bb2f9cdfef18c43b21f0f1fcf7019c20916b95b28c2dccb97c92ea643f636c",
+      "fieldSHA": "762113c74ee0eb5c641841230fde6d16ac2602177ba17eadc2abd7cb97d5c354",
+      "pinF32Exact": true
+    },
+    {
+      "group": 7,
+      "file": "jointdualguard-slide-h8-w2.5-cw0.3-ow0.7-g7.npz",
+      "sha": "0ae2c3e41ec732ab9374cdb089578c224b96da01b26f1ce4181c923e98243e65",
+      "fieldSHA": "3734e72d6bad9d1d529f3076f61e88c18fbebd20e88752e97e17f45f1a2ebe1d",
+      "pinF32Exact": true
+    },
+    {
+      "group": 8,
+      "file": "jointdualguard-slide-h8-w2.5-cw0.3-ow0.7-g8.npz",
+      "sha": "15c27386e96348550f0589f4d2f152db8dde17076fb2f683c6b77065a4ed888f",
+      "fieldSHA": "030e3e233df426b7d038557fba2492dfffb1cef1b8abdd4358eaa7a51938824f",
+      "pinF32Exact": true
+    }
+  ],
+  "combinedSHA": "c7e5fbbe5b2577bf6a589e32909d894cdf968ca9c3b6ab39e24355b9f3d9208b",
+  "witnessCount": 25849,
+  "boneWitnessCount": 11442,
+  "slideRelativeFixedMovement": {
+    "7": [
+      0.37997722336611617,
+      0.35615907936383073,
+      0.325389190117003,
+      0.28972165548953993,
+      0.39056274443227146,
+      0.19499094618030044,
+      0.35506823216452593,
+      0.2663734358402732
+    ],
+    "8": [
+      0.10735360540382154,
+      0.10406580633291627,
+      0.09073971537974417,
+      0.13607437667484615,
+      0.1531345717210104,
+      0.22755579866256495,
+      0.1848551957186855,
+      0.18390200967589465,
+      0.11567349042291687,
+      0.14942172295788578,
+      0.2618988604998314,
+      0.2502818768405681,
+      0.21578884495429979,
+      0.20721763954932704,
+      0.17492979366566724,
+      0.15176207531470173,
+      0.09176352911204587,
+      0.1425101029431077,
+      0.1216898030738913,
+      0.1558714979229083,
+      0.12863901542376072,
+      0.1649722451668549,
+      0.16280367320500516,
+      0.14550147340564032,
+      0.18166252846183734,
+      0.1401257714388863,
+      0.19668024493705394,
+      0.19953912279565747,
+      0.15159162645521457,
+      0.17700180996354506
+    ]
+  },
+  "seconds": 89.06382727622986,
+  "releaseReady": false
+}PK     %_ü]\XQπ∞  ∞  :   jointdualguard-slide-h8-w2.5-cw0.3-ow0.7-part/receipt.json{
+  "scope": "Independent exact source partition evaluation by seam-group tetra charts.\nThe original parent topology and exact source geometry are retained. Each\nconforming source child is independently checked inside the declared tetra;\nits material/area proof is linked to the exact field. Binary64 high+low\nencoding is separately checked, as source-contact precision may differ.\nNo native/neighbor/bone/physical-device acceptance.",
+  "mode": "slide",
+  "sourceSHA": "ae5aa58080d399996e8467b2f4a409acafd7e3e5352161b2e03788df0511e174",
+  "facesSHA": "171a9716e29b67d1366191719f3008150917fbfc9a639fedacadc6d9f22b4a8b",
+  "parentSHA": "fe915a2484432dbd076dd0bf833500f57c9391081a4b74953a6d4f72fa9df0e9",
+  "highSHA": "8e72851dff674d44e19fc409a078fb0c2a9dae4563d9b78ee6f330502d0a58b1",
+  "lowSHA": "0f01e0d1da4f42542d506876330c8a299efa4d24921fde694a91768b10fc0c16",
+  "decodedSHA": "16dc6fb114843ea59bb16c0982734aaa57cdf118b3430ba7e65d888ab0a6a624",
+  "sourceMmSHA": "c3f3abed657529ea503cee599ddedd03ae9385e7e0e25ff0f7527692d4a45b54",
+  "sourceParents": 227978,
+  "vertices": 414838,
+  "childFaces": 829656,
+  "sourceClosedEdgeIncidence2": true,
+  "ownerFloat32Exact": true,
+  "allSourceSeamsDecodedExact": true,
+  "nearBoundaryExactChecks": 1035380,
+  "exactSourceChildTetraCoverage": true,
+  "allMaterialChildCellsCovered": true,
+  "rows": [
+    {
+      "group": 0,
+      "childFaces": 406926,
+      "sourceRoundedDegenerate": 0,
+      "posedRoundedDegenerate": 0,
+      "edgeViolations": 0,
+      "areaViolations": 0,
+      "minEdgeRatio": 0.511846328166479,
+      "maxEdgeRatio": 1.9977079751552984,
+      "minAreaRatio": 0.5063101714778278,
+      "maxAreaRatio": 1.9849820687967028
+    },
+    {
+      "group": 1,
+      "childFaces": 8,
+      "sourceRoundedDegenerate": 0,
+      "posedRoundedDegenerate": 0,
+      "edgeViolations": 0,
+      "areaViolations": 0,
+      "minEdgeRatio": 0.9999999999984412,
+      "maxEdgeRatio": 1.00000000000085,
+      "minAreaRatio": 0.9999999999978534,
+      "maxAreaRatio": 1.0000000000010816
+    },
+    {
+      "group": 2,
+      "childFaces": 6,
+      "sourceRoundedDegenerate": 0,
+      "posedRoundedDegenerate": 0,
+      "edgeViolations": 0,
+      "areaViolations": 0,
+      "minEdgeRatio": 0.9999999999998301,
+      "maxEdgeRatio": 1.000000000000176,
+      "minAreaRatio": 0.9999999999998219,
+      "maxAreaRatio": 1.0000000000001819
+    },
+    {
+      "group": 3,
+      "childFaces": 8,
+      "sourceRoundedDegenerate": 0,
+      "posedRoundedDegenerate": 0,
+      "edgeViolations": 0,
+      "areaViolations": 0,
+      "minEdgeRatio": 0.9999999999999153,
+      "maxEdgeRatio": 1.000000000000116,
+      "minAreaRatio": 0.9999999999999095,
+      "maxAreaRatio": 1.000000000000153
+    },
+    {
+      "group": 4,
+      "childFaces": 6,
+      "sourceRoundedDegenerate": 0,
+      "posedRoundedDegenerate": 0,
+      "edgeViolations": 0,
+      "areaViolations": 0,
+      "minEdgeRatio": 0.9999999999997176,
+      "maxEdgeRatio": 1.0000000000004612,
+      "minAreaRatio": 0.9999999999999752,
+      "maxAreaRatio": 1.000000000000666
+    },
+    {
+      "group": 5,
+      "childFaces": 2,
+      "sourceRoundedDegenerate": 0,
+      "posedRoundedDegenerate": 0,
+      "edgeViolations": 0,
+      "areaViolations": 0,
+      "minEdgeRatio": 1.0,
+      "maxEdgeRatio": 1.0000000000009521,
+      "minAreaRatio": 1.0000000000009894,
+      "maxAreaRatio": 1.0000000000009894
+    },
+    {
+      "group": 6,
+      "childFaces": 8,
+      "sourceRoundedDegenerate": 0,
+      "posedRoundedDegenerate": 0,
+      "edgeViolations": 0,
+      "areaViolations": 0,
+      "minEdgeRatio": 0.9999999999997277,
+      "maxEdgeRatio": 1.0,
+      "minAreaRatio": 0.9999999999996765,
+      "maxAreaRatio": 1.0
+    },
+    {
+      "group": 7,
+      "childFaces": 384578,
+      "sourceRoundedDegenerate": 0,
+      "posedRoundedDegenerate": 0,
+      "edgeViolations": 0,
+      "areaViolations": 0,
+      "minEdgeRatio": 0.5031457713705235,
+      "maxEdgeRatio": 1.9985317603626753,
+      "minAreaRatio": 0.5049329332953713,
+      "maxAreaRatio": 1.9988834219346097
+    },
+    {
+      "group": 8,
+      "childFaces": 38114,
+      "sourceRoundedDegenerate": 0,
+      "posedRoundedDegenerate": 0,
+      "edgeViolations": 0,
+      "areaViolations": 0,
+      "minEdgeRatio": 0.5361034676645104,
+      "maxEdgeRatio": 1.99833478938037,
+      "minAreaRatio": 0.5396735530277399,
+      "maxAreaRatio": 1.9730964825760373
+    }
+  ],
+  "edgeViolations": 0,
+  "areaViolations": 0,
+  "seconds": 110.1163604259491,
+  "releaseReady": false
+}PK     %_ü]ìïó  ó  D   jointdualguard-slide-h8-w2.5-cw0.3-ow0.7-part/necessary-contact.json{
+  "scope": "Exact necessary-rejection witnesses on actual split-decoded conforming\ncomponent chart at 90 degrees. Stops at a small number of proven new\nsource-parent contacts because point bone contact already rejects this\ncandidate. Not a complete pair-count, neighbor or contact qualification.",
+  "mode": "slide",
+  "positionSHA": "16dc6fb114843ea59bb16c0982734aaa57cdf118b3430ba7e65d888ab0a6a624",
+  "facesSHA": "171a9716e29b67d1366191719f3008150917fbfc9a639fedacadc6d9f22b4a8b",
+  "rows": [
+    {
+      "pair": "nativeIntergroup",
+      "broad": {
+        "aabbPairs": 11081818,
+        "sharedExcluded": 5750366,
+        "projectionCertifiedSeparated": 5272846,
+        "exactCandidates": 58606,
+        "nodeVisits": 6715362
+      },
+      "broadIntergroup": 17828,
+      "exactPairsChecked": 43,
+      "newParentWitnesses": [
+        {
+          "child": [
+            289911,
+            817155
+          ],
+          "parents": [
+            99575,
+            173851
+          ],
+          "group": [
+            0,
+            7
+          ],
+          "sourceParents": "separated",
+          "actual": "segment"
+        },
+        {
+          "child": [
+            289903,
+            817155
+          ],
+          "parents": [
+            99571,
+            173851
+          ],
+          "group": [
+            0,
+            7
+          ],
+          "sourceParents": "separated",
+          "actual": "segment"
+        },
+        {
+          "child": [
+            289859,
+            817080
+          ],
+          "parents": [
+            99544,
+            173815
+          ],
+          "group": [
+            0,
+            7
+          ],
+          "sourceParents": "separated",
+          "actual": "segment"
+        },
+        {
+          "child": [
+            289865,
+            817082
+          ],
+          "parents": [
+            99546,
+            173815
+          ],
+          "group": [
+            0,
+            7
+          ],
+          "sourceParents": "separated",
+          "actual": "segment"
+        },
+        {
+          "child": [
+            289864,
+            817115
+          ],
+          "parents": [
+            99546,
+            173839
+          ],
+          "group": [
+            0,
+            7
+          ],
+          "sourceParents": "separated",
+          "actual": "segment"
+        }
+      ],
+      "complete": false
+    },
+    {
+      "pair": "v58Serratus",
+      "broad": {
+        "aabbPairs": 1365666,
+        "sharedExcluded": 0,
+        "projectionCertifiedSeparated": 1342965,
+        "exactCandidates": 22701,
+        "nodeVisits": 1193579
+      },
+      "exactPairsChecked": 3,
+      "newParentWitnesses": [
+        {
+          "child": [
+            389079,
+            14098
+          ],
+          "parents": [
+            208335,
+            14098
+          ],
+          "sourceParents": "separated",
+          "actual": "segment"
+        },
+        {
+          "child": [
+            389079,
+            14103
+          ],
+          "parents": [
+            208335,
+            14103
+          ],
+          "sourceParents": "separated",
+          "actual": "segment"
+        },
+        {
+          "child": [
+            393947,
+            18506
+          ],
+          "parents": [
+            210047,
+            18506
+          ],
+          "sourceParents": "separated",
+          "actual": "segment"
+        }
+      ],
+      "complete": false
+    },
+    {
+      "pair": "v59TrapLower",
+      "broad": {
+        "aabbPairs": 17915,
+        "sharedExcluded": 0,
+        "projectionCertifiedSeparated": 17514,
+        "exactCandidates": 401,
+        "nodeVisits": 20985
+      },
+      "exactPairsChecked": 54,
+      "newParentWitnesses": [
+        {
+          "child": [
+            803970,
+            20499
+          ],
+          "parents": [
+            170453,
+            20499
+          ],
+          "sourceParents": "separated",
+          "actual": "segment"
+        },
+        {
+          "child": [
+            803987,
+            20498
+          ],
+          "parents": [
+            170457,
+            20498
+          ],
+          "sourceParents": "separated",
+          "actual": "segment"
+        },
+        {
+          "child": [
+            804005,
+            20499
+          ],
+          "parents": [
+            170460,
+            20499
+          ],
+          "sourceParents": "separated",
+          "actual": "segment"
+        }
+      ],
+      "complete": false
+    },
+    {
+      "pair": "v60DeltPost",
+      "broad": {
+        "aabbPairs": 26531,
+        "sharedExcluded": 0,
+        "projectionCertifiedSeparated": 25582,
+        "exactCandidates": 949,
+        "nodeVisits": 17841
+      },
+      "exactPairsChecked": 3,
+      "newParentWitnesses": [
+        {
+          "child": [
+            311941,
+            18626
+          ],
+          "parents": [
+            183719,
+            18626
+          ],
+          "sourceParents": "separated",
+          "actual": "segment"
+        },
+        {
+          "child": [
+            311943,
+            18626
+          ],
+          "parents": [
+            183721,
+            18626
+          ],
+          "sourceParents": "separated",
+          "actual": "segment"
+        },
+        {
+          "child": [
+            311941,
+            19135
+          ],
+          "parents": [
+            183719,
+            19135
+          ],
+          "sourceParents": "separated",
+          "actual": "segment"
+        }
+      ],
+      "complete": false
+    }
+  ],
+  "releaseReady": false
+}PK     %_ü]Ò¢‡ÒZ ÒZ 4           Ä    coef-jointdualguard-fixed-h8-w2.5-cw0.3-ow0.7-g0.npzPK     %_ü]|q‰ª≠  ≠  ?           ÄC[ jointdualguard-fixed-h8-w2.5-cw0.3-ow0.7-g0-exact-material.jsonPK     %_ü]ØO4[~ [~ 4           ÄMg coef-jointdualguard-fixed-h8-w2.5-cw0.3-ow0.7-g7.npzPK     %_ü]°Ì∆Æ  Æ  ?           Ä˙Â jointdualguard-fixed-h8-w2.5-cw0.3-ow0.7-g7-exact-material.jsonPK     %_ü]SA∫èF  F  4           ÄÚ coef-jointdualguard-fixed-h8-w2.5-cw0.3-ow0.7-g8.npzPK     %_ü]Àë‚û  û  ?           Äg8 jointdualguard-fixed-h8-w2.5-cw0.3-ow0.7-g8-exact-material.jsonPK     %_ü]@#⁄öA§  A§  -           ÄbD jointdualguard-fixed-h8-w2.5-cw0.3-ow0.7.jsonPK     %_ü]U¡eF∞  ∞  :           ÄÓË jointdualguard-fixed-h8-w2.5-cw0.3-ow0.7-part/receipt.jsonPK     %_ü]]›T¯ó  ó  D           Äˆ˙ jointdualguard-fixed-h8-w2.5-cw0.3-ow0.7-part/necessary-contact.jsonPK     %_ü]¯Y*|Z Z 4           ÄÔ coef-jointdualguard-slide-h8-w2.5-cw0.3-ow0.7-g0.npzPK     %_ü]f≠  ≠  ?           Ä1l jointdualguard-slide-h8-w2.5-cw0.3-ow0.7-g0-exact-material.jsonPK     %_ü]£xY}Y~ Y~ 4           Ä;x coef-jointdualguard-slide-h8-w2.5-cw0.3-ow0.7-g7.npzPK     %_ü]Ωgü≠  ≠  ?           ÄÊˆ jointdualguard-slide-h8-w2.5-cw0.3-ow0.7-g7-exact-material.jsonPK     %_ü]b®@_F  F  4           Ä coef-jointdualguard-slide-h8-w2.5-cw0.3-ow0.7-g8.npzPK     %_ü]¥å'}û  û  ?           ÄUI jointdualguard-slide-h8-w2.5-cw0.3-ow0.7-g8-exact-material.jsonPK     %_ü]Ö≤:∑  :∑  -           ÄPU jointdualguard-slide-h8-w2.5-cw0.3-ow0.7.jsonPK     %_ü]\XQπ∞  ∞  :           Ä’ jointdualguard-slide-h8-w2.5-cw0.3-ow0.7-part/receipt.jsonPK     %_ü]ìïó  ó  D           Ä› jointdualguard-slide-h8-w2.5-cw0.3-ow0.7-part/necessary-contact.jsonPK      D  ÷4   
