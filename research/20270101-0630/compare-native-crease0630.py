@@ -1,11 +1,11 @@
-"""Compare actually visible same-source-plane edges in base and D2 native
+"""Compare actually visible same-source-plane edges in base and candidate native
 WebKit readbacks. Conservative actual ID+front triangle/depth witness in
 each render; paired normal crops are diagnostic only, not clinical or user
 acceptance. Compare newly visible as well as pre-existing visible edges."""
 from pathlib import Path
 import argparse, ctypes as ct, hashlib,json,numpy as np
 from PIL import Image,ImageDraw
-p=argparse.ArgumentParser();p.add_argument('actual');p.add_argument('payload');p.add_argument('source');p.add_argument('raster');p.add_argument('out');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('actual');p.add_argument('payload');p.add_argument('source');p.add_argument('raster');p.add_argument('out');p.add_argument('--label',default='D2');a=p.parse_args()
 P,T,S,O=map(Path,[a.actual,a.payload,a.source,a.out]);O.mkdir(parents=True,exist_ok=True)
 H=lambda b:hashlib.sha256(b).hexdigest();r=json.load(open(P/'receipt.json'));m=json.load(open(T/'manifest.json'));s=json.load(open(S/'receipt.json'));F0=(S/'middle-faces.bin').read_bytes();pa0=(S/'middle-parents.bin').read_bytes();X0=(S/'middle-source-mm.bin').read_bytes()
 assert H(F0)==s['facesSHA'] and H(pa0)==s['parentSHA'] and H(X0)==s['sourceMmSHA']
@@ -26,7 +26,7 @@ A,B=map(angle,V);sel=np.flatnonzero((A>20)|(B>20))
 lib=ct.CDLL(a.raster);fptr=lib.raster;typ=ct.c_void_p;fptr.argtypes=[typ,typ,ct.c_int,ct.c_int,ct.c_int,ct.c_int,ct.c_int,typ,typ,typ];fptr.restype=None
 def project(v,c):
  yaw,p=c['yaw'],c['pitch'];z=np.array([np.sin(yaw)*np.cos(p),np.sin(p),np.cos(yaw)*np.cos(p)]);z/=np.linalg.norm(z);x=np.cross([0,1,0],z);x/=np.linalg.norm(x);y=np.cross(z,x);v=v-np.asarray(c['target']);return np.c_[c['w']/2+v@x*c['h']/c['zoom'],c['h']/2-v@y*c['h']/c['zoom'],v@z]
-frames={x['name']:x for x in r['frames']};mid=np.array(r['legend']['muscle:right:v59TrapMiddle'],'u1')
+frames={x['name']:x for x in r['frames']};mid=lambda name:np.array(r.get('legendByFrame',{}).get(name,r['legend'])['muscle:right:v59TrapMiddle'],'u1')
 def img(n):
  im=np.asarray(Image.open(P/(n+'.png')).convert('RGBA'));assert H(im[::-1].tobytes())==frames[n]['capture']['sha'];return im[:,:,:3]
 def witness(Q,mask):
@@ -43,7 +43,7 @@ def counts(ids,arr):return {str(t):int((arr[ids]>t).sum())for t in [20,30,45,60]
 rows=[];allvis=[set(),set()];mont=Image.new('RGB',(4*320,4*250),'white');d=ImageDraw.Draw(mont)
 for j,yaw in enumerate([45,90,315,0]):
  names=[f'visible-{yaw}-{mode}'for mode in ['base135','clear135']];C=[frames[n+'-identifier']['camera']for n in names];assert C[0]==C[1]
- normal=[img(n+'-normal')for n in names];mask=[(img(n+'-identifier')==mid).all(2)for n in names];Q=[np.ascontiguousarray(project(v,C[0]),'<f8')for v in V];vis=[witness(q,k)for q,k in zip(Q,mask)]
+ normal=[img(n+'-normal')for n in names];mask=[(img(n+'-identifier')==mid(n+'-identifier')).all(2)for n in names];Q=[np.ascontiguousarray(project(v,C[0]),'<f8')for v in V];vis=[witness(q,k)for q,k in zip(Q,mask)]
  for k in range(2):allvis[k].update(vis[k].tolist())
  common=np.intersect1d(*vis);union=np.union1d(*vis);de=B-A
  # crop around actual changed middle pixels, rather than a numerical-only maximum.
@@ -59,6 +59,6 @@ for j,yaw in enumerate([45,90,315,0]):
    if [A,B][k][i]>20:
     p,q=Q[k][e[i]];dr.line([tuple(p[:2]),tuple(q[:2])],fill=(255,35,40)if [A,B][k][i]>45 else (255,160,15),width=2)
   for l,im in enumerate([raw,overlay]):
-   im=im.crop((x0,y0,x1,y1));im.thumbnail((320,220));x=(2*k+l)*320;mont.paste(im,(x,j*250+23));d.text((x+4,j*250+4),f'{yaw} {["base","D2"][k]} {["native","overlay"][l]}',fill='black')
-a0,a1=map(lambda x:np.array(sorted(x),int),allvis);common=np.intersect1d(a0,a1);q=dict(scope=__doc__,rows=rows,uniqueBase=counts(a0,A),uniqueCandidate=counts(a1,B),commonImprovedOver1=int(((B-A)[common]<-1).sum()),commonWorsenedOver1=int(((B-A)[common]>1).sum()),newSharpVisible20=int(((B[a1]>20)&(A[a1]<=20)).sum()),newSharpVisible30=int(((B[a1]>30)&(A[a1]<=30)).sum()),releaseReady=False)
+   im=im.crop((x0,y0,x1,y1));factor=min(320/im.width,220/im.height);im=im.resize((max(1,round(im.width*factor)),max(1,round(im.height*factor))),Image.Resampling.NEAREST);x=(2*k+l)*320;mont.paste(im,(x,j*250+23));d.text((x+4,j*250+4),f'{yaw} {["base",a.label][k]} {["native","overlay"][l]}',fill='black')
+a0,a1=map(lambda x:np.array(sorted(x),int),allvis);common=np.intersect1d(a0,a1);q=dict(scope=__doc__,candidate=a.label,rows=rows,uniqueBase=counts(a0,A),uniqueCandidate=counts(a1,B),commonImprovedOver1=int(((B-A)[common]<-1).sum()),commonWorsenedOver1=int(((B-A)[common]>1).sum()),newSharpVisible20=int(((B[a1]>20)&(A[a1]<=20)).sum()),newSharpVisible30=int(((B[a1]>30)&(A[a1]<=30)).sum()),releaseReady=False)
 (O/'native-crease-comparison0630.json').write_text(json.dumps(q,indent=2));mont.save(O/'native-crease-crops0630.jpg',quality=95);print(q)
