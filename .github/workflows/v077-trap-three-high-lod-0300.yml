@@ -46,6 +46,10 @@ jobs:
           export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
           R=research/20270101-0300
           node research/20270101-0200/lower-raw0200.mjs
+          # Restore the original lower owner weights from the already verified stock source.
+          mkdir -p ../grid0200/lower-raw-rig/reference
+          cp /tmp/stock-component1000/reference/v59TrapLower-weights.bin ../grid0200/lower-raw-rig/reference/
+          echo '1e88d7e3dba9c5df5faf10f7da8f014be77afae9426bc6314e10f88376044027  ../grid0200/lower-raw-rig/reference/v59TrapLower-weights.bin' | sha256sum -c -
           python "$R/restore-trap-three-lod-inputs0300.py"
           python research/20261231-1000/exact-grid-material1000.py ../grid1400/lower-scapula-gap-a0200.npz
           python research/20261231-1200/exact-common-monotone1200.py ../grid1400/lower-scapula-gap-a0200.npz
