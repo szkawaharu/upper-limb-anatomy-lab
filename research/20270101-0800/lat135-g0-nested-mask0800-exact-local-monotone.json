@@ -1,0 +1,91 @@
+{
+  "scope": "Exact dyadic positive monotonic derivative on every CONSERVATIVELY\nRETAINED material tetra only. Not a global convex-box injectivity\ncertificate. Use the separate domain pair proof to rule out extra\nintersections across nonconvex retained cells. No anatomical release.",
+  "fileSHA": "501d287a5fb2f2aa6bb7fb47e2385566052ed7beb626df5405eeed35c84febf9",
+  "fieldSHA": "df309a747e5ae546fc7525fb260e1a4fedad162cca9e7fa0419f3e10f026cdf7",
+  "referenceSHA": "2827704fa43968316d7bc58b0bc8ff549c9b3d3c325295d153bdb949946eaf04",
+  "retainedTets": 100812,
+  "ambientGlobalMonotoneCertified": false,
+  "retainedSHA": "de8884a325f7b31baddea62d008373403954538f1496ea51d854e9fedc251115",
+  "monotoneLowerBound": 0.005,
+  "rows": [
+    {
+      "perm": [
+        0,
+        1,
+        2
+      ],
+      "cells": 16802,
+      "failures": 0
+    },
+    {
+      "perm": [
+        0,
+        2,
+        1
+      ],
+      "cells": 16802,
+      "failures": 1
+    },
+    {
+      "perm": [
+        1,
+        0,
+        2
+      ],
+      "cells": 16802,
+      "failures": 0
+    },
+    {
+      "perm": [
+        1,
+        2,
+        0
+      ],
+      "cells": 16802,
+      "failures": 0
+    },
+    {
+      "perm": [
+        2,
+        0,
+        1
+      ],
+      "cells": 16802,
+      "failures": 1
+    },
+    {
+      "perm": [
+        2,
+        1,
+        0
+      ],
+      "cells": 16802,
+      "failures": 0
+    }
+  ],
+  "failureCount": 2,
+  "allPassed": false,
+  "firstFailures": [
+    {
+      "cell": 288557,
+      "perm": [
+        0,
+        2,
+        1
+      ]
+    },
+    {
+      "cell": 288557,
+      "perm": [
+        2,
+        0,
+        1
+      ]
+    }
+  ],
+  "seconds": 1.8809125423431396,
+  "releaseReady": false,
+  "goodCellMaskSHA": "5822e0083a3bb9b005c27961f86972e930cc8c46e599f6335b6ba538985dcc07",
+  "goodCells": 16801,
+  "nonpositiveCells": 1
+}
