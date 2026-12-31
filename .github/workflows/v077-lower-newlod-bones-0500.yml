@@ -1,0 +1,167 @@
+name: v077 new 50k lower LOD missing bone reciprocal diagnostic
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-lower-newlod-bones-0500.yml']
+permissions:
+  contents: read
+jobs:
+  bone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a0e0ba056c21ccac8fa6af23754a963c07895158
+          path: work1000/repo
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy vtk
+      - name: Restore checksum-verified atlas and source partitions
+        working-directory: work1000/repo
+        run: |
+          mkdir -p /tmp/atlas0530 ../grid0300 ../grid1330
+          ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+          python - <<'PY'
+          import json,gzip,hashlib
+          from pathlib import Path
+          a=json.load(gzip.open('research/20261231-0300/atlas-receipt0300.json.gz'))
+          assert a['allPassed'] and len(a['verified'])==156
+          for q in a['verified']:
+              b=(Path('/tmp/atlas0530')/(q['id']+'.stl')).read_bytes()
+              assert len(b)==q['bytes'] and hashlib.sha256(b).hexdigest()==q['sha256']
+              assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==q['gitBlobSha1']
+          Path('research/20261231-0330/atlas-receipt0330.json').write_text(json.dumps(a))
+          PY
+          node research/20270101-0230/restore-lower-neutral-ci0230.mjs
+          python research/20270101-0300/restore-lower-broad-ci0300.py
+          python research/20270101-0400/restore-lower-morph-ci0400.py
+          cp research/20270101-0400/lower-lod-all-pose0400.npz research/20270101-0400/lower-lod-all-pose0400-contact-proof0230.json ../grid0300/
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+          python research/20270101-0200/partition-lower-canonical0200.py 16 000 4
+          python research/20270101-0400/partition-lower-lod-all-pose0400.py 16 000 4
+      - name: Reconstruct exact archived raw and 50k LOD geometry at missing angles
+        working-directory: work1000/repo
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from fractions import Fraction as Q
+          import json,hashlib,gzip,math,numpy as np
+          H=lambda b:hashlib.sha256(b).hexdigest()
+          R=Path('research/20270101-0400');D=Path('../grid1400');G=Path('../grid0300')
+          Raw=Path('../grid0200/lower-canonical0200'); Lod=G/'lower-lod-all-pose-canonical0300'
+          Parts=[(Raw,Raw.parent/'lower-canonical-partition-h16-p000','lower-canonical-partition0200'),(Lod,G/'lower-lod-all-pose-canonical-partition-h16-p000','lower-lod-all-pose-canonical-partition0300')]
+          S=Q(111,20000)
+          def mm(v):
+              a,b,c=[Q(float(x)) for x in v]
+              return [-(a+14),Q(17,10)/S+c-1341,b+72+Q(2,25)/S]
+          def check_read(d,key,m):
+              k=m['files'][key]; b=(d/k['file']).read_bytes()
+              assert H(b)==k['sha256']
+              return np.frombuffer(b,k['dtype']).reshape(k['shape'])
+          sources=[]
+          for j,(p,a,stem) in enumerate(Parts):
+              m=json.load(open(p/'manifest.json')); r=json.load(open(a/(stem+'.json'))); z=np.load(a/(stem+'.npz'))
+              X=check_read(p,'sourceFloat32',m); F0=check_read(p,'faces',m); F=z['faces']; pa=z['parent']
+              assert H(X.tobytes())==r['sourceSHA'] and H(F.tobytes())==r['facesSHA'] and H(pa.tobytes())==r['parentsSHA']
+              assert r['exactAreaConservedAllNondegenerateCutParents'] and r['closedEdgeIncidence2']
+              b=(a/(stem+'-exact.json.gz')).read_bytes()
+              assert H(b)==r['exactCoordinatesGzipSHA']
+              c=gzip.decompress(b);assert H(c)==r['exactCoordinatesDecodedSHA']
+              source=[mm(x) for x in X]+[[Q(x) for x in u] for u in json.loads(c)]
+              assert len(source)==len(z['source'])
+              src=np.array([[float(x) for x in u] for u in source],dtype='<f8')
+              rawpa=check_read(p,'rawParentIds',m)[pa].astype('<u4') if j else pa
+              sources.append((X,F0,F,rawpa,source,src,m))
+          rawX,rawF=sources[0][:2]
+          ids=check_read(Lod,'rawVertexIds',sources[1][-1])
+          assert np.array_equal(rawX[ids],sources[1][0])
+          angles=[15,45,105,120]; rig={'poses':[]}; rebuilt=[]
+          fields={0:'lower-identity-field0400',30:'lower-scapula-gap-a30-0300',60:'lower-scapula-gap-a60-0300',90:'lower-smooth-ambient-a90-h16-rank00200',135:'lower-visible-seam-a171-interguard2-0330'}
+          for angle in angles:
+              loA=30*(angle//30) if angle<90 else 90
+              hiA=loA+30 if angle<90 else 135
+              a=np.load(D/(fields[loA]+'.npz')); b=np.load(D/(fields[hiA]+'.npz'))
+              assert np.array_equal(a['lo'],b['lo']) and np.array_equal(a['n'],b['n']) and a['step']==b['step'] and np.array_equal(a['pinTrunk'],b['pinTrunk'])
+              nodes=a['field'].copy(); nodes+=(b['field']-a['field'])*float(Q(str(angle-loA))/(hiA-loA))
+              assert np.array_equal(nodes[a['pinTrunk']],b['field'][b['pinTrunk']])
+              h=Q(float(a['step'])); lo=tuple(Q(float(x)) for x in a['lo']); n=tuple(map(int,a['n'])); assert h==16
+              ratios=[float(v).as_integer_ratio() for v in nodes.ravel()]
+              den=max(v for _,v in ratios); I=[tuple(ratios[3*i+k][0]*(den//ratios[3*i+k][1]) for k in range(3)) for i in range(len(nodes))]
+              rt=f'lower-lowwide-raw-a{angle}-0400' if angle<90 else f'lower-seam-wide-interguard2-a{angle}-0400'
+              lt=f'lower-lod-all-pose-a{angle}-0400'
+              decoded=[]
+              for (X,F0,F,pa,source,src,m),tag in zip(sources,(rt,lt)):
+                  q=json.load(open(R/(tag+'-part-receipt.json')))
+                  assert q['ownerFloat32Exact'] and q['virtualOwnerFloat32Exact'] and q['edgeViolations']==q['areaViolations']==0
+                  Y=np.empty_like(src)
+                  for i,p in enumerate(source):
+                      u=[(p[k]-lo[k])/h for k in range(3)]
+                      cell=[min(n[k]-2,u[k]//1) for k in range(3)]
+                      w0=[u[k]-cell[k] for k in range(3)]
+                      assert all(0<=v<=1 for v in w0)
+                      order=sorted(range(3),key=lambda k:-w0[k])
+                      x,y,z=[w0[k] for k in order]; w=[1-x,x-y,y-z,z]
+                      dd=math.lcm(*(v.denominator for v in w)); num=[v.numerator*(dd//v.denominator) for v in w]
+                      assert sum(num)==dd and min(num)>=0
+                      j=[(cell[0]*n[1]+cell[1])*n[2]+cell[2]]
+                      stride=[n[1]*n[2],n[2],1]
+                      for k in order:j.append(j[-1]+stride[k])
+                      Y[i]=[111*sum(num[t]*I[j[t]][k] for t in range(4))/(dd*den*20000) for k in range(3)]
+                  hi=Y.astype('<f4'); low=(Y-hi.astype(float)).astype('<f4'); dec=hi.astype(float)+low.astype(float)
+                  assert np.array_equal(low.astype(float),dec-hi.astype(float))
+                  for arr,key in [(rawX,'sourceAtlasSHA'),(rawF,'sourceFacesSHA'),(hi,'highSHA'),(low,'lowSHA'),(dec,'decodedSHA'),(src,'sourceMmSHA'),(F,'facesSHA'),(pa,'parentSHA')]:
+                      assert H(arr.tobytes())==q[key],(tag,key,H(arr.tobytes()),q[key])
+                  O=D/(tag+'-part');O.mkdir(exist_ok=True)
+                  (O/'receipt.json').write_text(json.dumps(q,indent=2))
+                  for name,arr in [('decoded',dec),('faces',F),('source-original',rawX),('source-faces',rawF),('parents',pa)]:
+                      arr.tofile(O/f'lower-{name}.bin')
+                  decoded.append(dec);rebuilt.append({'tag':tag,'decodedSHA':q['decodedSHA'],'facesSHA':q['facesSHA'],'parentSHA':q['parentSHA']})
+                  print('Exact archive geometry verified',tag,q['decodedSHA'],flush=True)
+              assert np.array_equal(decoded[0][ids],decoded[1][:len(ids)])
+              p=R/(f'lower-lowwide-neighbors-{angle}.json' if angle<90 else f'lower-seam-wide-neighbors-{angle}.json')
+              x=json.load(open(p));assert x['angle']==angle
+              rig['poses'].append({'angle':angle,'meta':{'bones':x['rig']}})
+          O=Path('/tmp/stock-broad0300');O.mkdir(exist_ok=True)
+          (O/'receipt.json').write_text(json.dumps(rig))
+          (G/'newlod-0500-reconstructed.json').write_text(json.dumps(rebuilt,indent=2))
+          PY
+      - name: Build and regression-test independent native reciprocal depth
+        working-directory: work1000/repo
+        run: |
+          g++ -O3 -std=c++17 -shared -fPIC -fopenmp research/20261231-1330/closed-distance1330.cpp -o ../grid1330/closed-distance1330.so
+          python - <<'PY'
+          import importlib.util
+          s=importlib.util.spec_from_file_location('nd','research/20261231-1330/native-depth1330.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m);print(m.cube())
+          PY
+          for a in 15 45 105 120; do
+            python research/20270101-0300/lower-lod-reciprocal-bones-broad0300.py "lower-lod-all-pose-a${a}-0400" "$a"
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          G=Path('../grid0300');R=Path('research/20270101-0400');rows=[]
+          for a in [15,45,105,120]:
+              name=f'lower-lod-all-pose-a{a}-0400-bone-reciprocal0300.json'
+              q=json.load(open(G/name));assert q['bones']==82 and len(q['rows'])==82 and not q['releaseReady']
+              if a==15:
+                  old=json.load(open(R/name));assert q['rawDecodedSHA']==old['rawDecodedSHA'] and q['lodDecodedSHA']==old['lodDecodedSHA'] and q['totals']==old['totals']
+              rows.append({'angle':a,'totals':q['totals'],'rawDecodedSHA':q['rawDecodedSHA'],'lodDecodedSHA':q['lodDecodedSHA']})
+          proof={'scope':'Four finite analytic rig samples; 15 degree saved-result control, newly verify 45/105/120 bone reciprocal only. Existing adverse overlap not fixed; no continuous, physical device or release evidence.','rows':rows,'allNoWorsening':all(q['totals']['worsened']==q['totals']['uncertain']==0 for q in rows),'releaseReady':False}
+          (G/'newlod-0500-bone-summary.json').write_text(json.dumps(proof,indent=2))
+          print('NEW_LOD_BONE_PROOF '+json.dumps(proof,separators=(',',':')))
+          assert proof['allNoWorsening']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-newlod-0500-bone-reciprocal
+          path: |
+            work1000/grid0300/newlod-0500-*.json
+            work1000/grid0300/lower-lod-all-pose-a*-0400-bone-reciprocal0300.json
+          retention-days: 7
