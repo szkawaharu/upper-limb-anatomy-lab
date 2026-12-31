@@ -4,7 +4,7 @@ each original/retriangulated layout. No FPS, device or release claim."""
 from pathlib import Path
 import sys,json,hashlib,numpy as np
 from PIL import Image,ImageDraw
-B=Path(sys.argv[1]);E=Path(sys.argv[2]);out=Path(sys.argv[3])
+B=Path(sys.argv[1]);E=Path(sys.argv[2]);out=Path(sys.argv[3]);sameRun="--cross-run" not in sys.argv[4:]
 base=json.load(open(B/'receipt.json'));ear=json.load(open(E/'receipt.json'))
 for p in [B,E]:assert json.load(open(p/'actual-proof.json'))['rawFramesVerified']==14
 assert base['complete'] and ear['complete'] and not(base['errors'] or ear['errors'])
@@ -36,7 +36,7 @@ for key in ['CaptureFinishMs','CaptureJsMs','NormalMs']:
  r=[x for x in rows if not x['control']];p=np.array([x['base'+key]for x in r]);q=np.array([x['ear'+key]for x in r]);metrics[key]={'originalMedian':float(np.median(p)),'earMedian':float(np.median(q)),'medianPerFrameDelta':float(np.median(q-p)),'pairs':len(p)}
 control=[x for x in rows if x['control']];metrics['stockControlCaptureFinishMs']={'baseMedian':float(np.median([x['baseCaptureFinishMs']for x in control])),'earMedian':float(np.median([x['earCaptureFinishMs']for x in control]))}
 out.mkdir(exist_ok=True,parents=True)
-r={'scope':__doc__,'rows':rows,'metrics':metrics,'rawMatchedFrames':len(rows),'controlExact':True,'releaseReady':False}
+r={'scope':__doc__,'rows':rows,'metrics':metrics,'sameRunnerComparison':sameRun,'timingAssessment':'Same runner sequential samples only, not FPS' if sameRun else 'Independent runs; timing measurements are descriptive and no comparative speed claim','rawMatchedFrames':len(rows),'controlExact':True,'releaseReady':False}
 (out/'ear-paired-proof1130.json').write_text(json.dumps(r,indent=2))
 labels=['90-oblique-fixed.png','90-oblique-slide.png','90-default315-fixed.png','90-default315-slide.png']
 M=Image.new('RGB',(3*370,4*330),'white');dr=ImageDraw.Draw(M)
