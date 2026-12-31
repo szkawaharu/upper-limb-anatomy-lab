@@ -1,0 +1,9 @@
+"""Lock all nearest raw and LOD source-parent witnesses of independent
+reciprocal overlap worsening, not only sampled witness examples.
+Preserve prior true owner/pin/neutral and dynamic contact locks."""
+from pathlib import Path
+import json,numpy as np,sys
+from scipy.spatial import cKDTree
+G=Path('../grid0230');D=Path('../grid1400');name=sys.argv[1];spec={'upper':(D/'trap/trap-rest-mm.f64',D/'trap/trap-faces.u32','upper-lod-a0230','upper-lod-lock-a0230'), 'middle':(D/'neighbor-raw1430/v59TrapMiddle-rawAtlas.bin',D/'neighbor-raw1430/v59TrapMiddle-faces.bin','middle-lod-d0230','middle-lod-lock-d0230'),'lower':(Path('../grid0200/lower-raw/v59TrapLower-rawAtlas.bin'),Path('../grid0200/lower-raw/v59TrapLower-faces.bin'),'lower-lod-contact-b0230','lower-lod-motion-lock-b0230')}
+p,f,tag,lock=spec[name];X=np.fromfile(p,'<f8').reshape(-1,3);F=np.fromfile(f,'<u4').reshape(-1,3);r=json.load(open(G/f'trap-{name}-lod-reciprocal-full-lock0230.json'));assert r['totals']['worsened']>0 and r['totals']['uncertain']==0;raw=set(r['rawNearestParents']);lod=set(r['lodNearestParents']);focus=set(F[sorted(raw|lod)].ravel());z=np.load(G/(tag+'.npz'));focus.update(z['sourceVertexIds'][z['faces'][np.isin(z['retainedFaceIds'],list(lod))]].ravel())
+prior=set(json.load(open(G/(lock+'.json')))['sourceVertices']);pad=float(sys.argv[2])if len(sys.argv)>2 else 1.;tree=cKDTree(X);added={i for ll in tree.query_ball_point(X[sorted(focus)],pad)for i in ll}|prior;q=dict(scope=__doc__,sourceVertices=sorted(added),rawNearestSourceParents=len(raw),lodNearestSourceParents=len(lod),focusVertices=len(focus),priorLocks=len(prior),additionalLocks=len(added-prior),lockedVertices=len(added),padMm=pad,releaseReady=False);(G/f'{name}-lod-depth-lock-next0230.json').write_text(json.dumps(q,indent=2));print({k:v for k,v in q.items()if k!='sourceVertices'})
