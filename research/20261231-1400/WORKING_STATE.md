@@ -43,3 +43,30 @@ Actions artifacts, no new source atlas or ChatGPT Library duplicate.
 Every member digest/source proof independently replayed, only speed
 improvement. Actual source and compact field archives remain durable;
 if cache unavailable regenerate. 
+
+## 14:15 JST actual verification and high trapezius
+Symdepth CI52903571533 independently restored both exact field meshes,
+full actual upload/source/normal hashes, 18 raw frames, same rig/camera
+and unsupported 60° stock guard verified. Both montages viewed. Lateral
+LAT-only→both 222→448 fixed /200→427 slide, oblique1092→1287/1027→1210,
+default315 0→0. Compared prior separate-serratus trial, changes tiny;
+visible rib gaps remain. Both reject. Durable proof/receipts/crops.
+
+High trapezius H24 exact source partition: 62,635 original +51,280 new
+vertices, 227,852 child faces, all 125,292 original parent faces exact
+coverage; native edge incidence 2. Full ideal ambient material/volume/
+area + monotone exact certificates, actual decoded split children
+0 edge/area/degenerate violations, true 10,616 owners exact.
+New 6-step boneguard: initial H24 1798→581 sampled adverse point pairs
+(0 new versus H24 initial), max added depth≈2.186→.795mm, prior historical
+3253→581 but 483 newly adverse versus historical; prior shape guide
+RMS5.37→4.54mm. Exact chart and split 0 violations retained. Independent
+nonadjacent self 0 new, exact 1,595,871 shared feature pairs all okay.
+All16 stock source-separated original parent pairs old3676→2744, 2452
+cleared and1520 new, all unresolved0. Levator2386→1462 (all new IDs),
+middle trap726→719 (32 new), rhomboid minor564→563 (26 new). Not contact
+acceptance. Independent actual WebKit 135 same-body stock/old cut/new
+ambient+boneguard queued; no real device. All true source owners unchanged.
+Compact archive four fields exact original source-bound coefficient
+reconstruction. Future direction couple residual levator/contact and
+bone, not hide bone, keep new serratus/ant delt attachment pending.
