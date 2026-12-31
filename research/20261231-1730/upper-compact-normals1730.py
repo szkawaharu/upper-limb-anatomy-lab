@@ -1,0 +1,3 @@
+from pathlib import Path
+s=Path('research/20261231-1700/fancompact-normals1700.py').read_text().replace("middle-last-local-h2-1600-combined-adaptive1630","trap-intermediate-105-1500-rayfit1530").replace("middle-adaptive-fancompact-1700","trap-intermediate-105-fancompact1730").replace("middle-","trap-").replace("G=Path('../grid1700')","G=Path('../grid1730')").replace("fan-remap1700.npz","upper-fan-remap1730.npz").replace("research/20261231-1630/visible-parent1630.u32","../grid1730/visible-upper-parent1730.u32").replace("r['sourceVertices']","len(np.fromfile(D/'trap/trap-owner.u8','u1'))").replace("fancompact-normals1700.json","upper-fancompact-normals1730.json")
+exec(compile(s,'upper-compact-normals','exec'))
