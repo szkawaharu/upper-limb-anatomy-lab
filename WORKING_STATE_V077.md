@@ -153,3 +153,7 @@ Compact middle shading diagnostics: original-normal subset preserves retained ve
 
 ## 2026-12-31 17:30 JST research cycle
 Actual matched WebKit 4-view dual compact CI52933548620 (19 RGBA) verified, 532582→363566 faces (-31.73%), silhouette masks identical, render-to-finish 6–14% shorter one-shot; physical devices not tested. New source-supported middle multiview widebonefix at 105: exact shapes and source owners, all82 numerical surface bounds closed 3,136,140 queries, 1938→1930 mixed pairs zero new, CPU coverage small gain; actual candidate comparison queued. See research/20261231-1730/WORKING_STATE.md for recovery, exact receipts and new artifacts. No public change.
+
+
+## 2026-12-31 18:00 JST research cycle
+Cold exact source/105 payload reconstruction, 105 widebonefix actual CI52935173369 verified 15 raw (gap only tiny improvement). Source-local H24/H6 cube on upper132 preserves all original pins and boundary, all82 numerical full depth bounds closed and exact mixed parent sets2476 unchanged. Actual CI52937756335 15 raw verifies 3 views exactly image-identical original→local, hidden rib correction; visible gap persists. Transfer/125 onset correction independently exact shape+owners+full82 numeric at 125/130/135/171, exact mixed sets unchanged; path screen reduces localized R1/R2 adverse sample total 154984→753, phase bump1.5 clears R1 but R2 and continuous/whole-body/physical checks unresolved. See research/20261231-1800/WORKING_STATE.md and restore-cold1800.sh. High endpoint actual comparison staged. Main v0.76 unchanged.
