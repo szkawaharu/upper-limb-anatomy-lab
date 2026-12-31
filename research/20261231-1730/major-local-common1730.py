@@ -22,15 +22,15 @@ cwgt=mass*np.square(np.maximum(1-near_w/8,0))*np.square(np.maximum(1-near_mid/12
 cwgt[~in_box(X,oldz,4)]=0
 ids=np.flatnonzero(cwgt>0);assert len(ids)>0
 tgtj,tgtw=g.weights(X[ids],oldz['lo'],oldz['n'],4)
-U=np.einsum('ij,ijk->ik',tgtw,oldz['field'][tgtj])
+localTarget=np.einsum('ij,ijk->ik',tgtw,oldz['field'][tgtj])
 lj=np.flatnonzero(in_box(X[ids],lc,2))
 if len(lj):
  qj,qw=g.weights(X[ids[lj]],lc['lo'],lc['n'],2)
- U[lj]=np.einsum('ij,ijk->ik',qw,lc['field'][qj])
+ localTarget[lj]=np.einsum('ij,ijk->ik',qw,lc['field'][qj])
 weights0=cwgt[ids];weights0*=1000/weights0.sum()
 print('local common source region',len(wids),len(ids),'fine',len(lj),'dist',float(near_mid[ids].max()),flush=True)
 def localCommon(P,grad=False):
- diff=P[ids]-U
+ diff=P[ids]-localTarget
  loss=float(np.sum(weights0[:,None]*diff*diff))
  if grad:return loss,scatter(jraw[ids],wraw[ids],2*weights0[:,None]*diff)
  return loss
