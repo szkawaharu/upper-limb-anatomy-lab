@@ -94,3 +94,25 @@ original separated parent pairs fixed8453→8486 (4729 new), slide8785→8616
 and1410→1384 (37 new); serratus341 unchanged. Reject both. All four
 field coefficients exact XOR archive reconstructed and checked.
 Matched actual diagnostic queued for new paired fields, not adoption.
+
+## 13:47 JST: latest combined interaction candidate passed browser test
+CI52902630570 all four (iPhone/iPad profiles × left/right) jobs pass.
+16 raw actual Chromium GL captures independently checked against
+returned RGBA hashes; all17 deep muscles visible. All eight separate
+protection OFF/ON sessions two long-press 80px strokes exactly
+0→87→171°, even with five-pixel pending-hold jitter and sparse second
+move. Camera unchanged during each articulated stroke; other arm and
+all other active joints exactly unchanged. Protection OFF reports
+out-of-frame hand and manual full-body fit retains171°; protection ON
+shows entire hand at171°. Reversals return exactly47°/53°, cancel leaves
+no pointer/drag. Candidate SHA90ec6bb7bd8d9761f1bef13c0db54ce74e88c4c9beb3d866e8a485ac89635faf,
+engine6741206daa1be4d31b5cde440b46e20ff73e702cf59b4ed657d25d613cb6b9f7.
+All four ZIP digests, receipts, proof and inspected montage durable.
+The ordinary stock anatomy still visibly has gaps and distorted
+shoulder contours; this interaction evidence is distinctly NOT an
+anatomy or physical iPhone/iPad acceptance, no public release.
+New target-restricted guideguard trial only uses 58 lateral and40
+oblique same-source points per mode not ruled out by rank/material path
+bounds and with measurable free sensitivity. Existing raw static points
+and material criteria preserved; hard no-new-point-depth acceptance
+under numerical signed-depth diagnostic, not triangle clearance.
