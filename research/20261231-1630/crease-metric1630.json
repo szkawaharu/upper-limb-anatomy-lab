@@ -1,0 +1,49 @@
+{
+  "scope": "Measure artificial folds only across shared edges of subdivisions\nof the *same original material face*. Original atlas normal changes\nbetween distinct source faces are excluded to preserve source texture.\nSelect the visible shoulder region using CPU attribution of the\nindependently captured 105-degree near2 same-body frame.",
+  "visibleOriginalParents": 3941,
+  "sameParentPairs": 72208,
+  "supportVertices": 37572,
+  "rows": [
+    {
+      "mode": "source",
+      "loss": 1.3688070967791355e-14,
+      "p50Deg": 0.0,
+      "p95Deg": 1.2074182697257333e-06,
+      "maxDeg": 1.7075472925031877e-06,
+      "over15Deg": 0,
+      "over30Deg": 0
+    },
+    {
+      "mode": "near2",
+      "loss": 0.7331940636128884,
+      "p50Deg": 0.0,
+      "p95Deg": 4.05267029070801,
+      "maxDeg": 66.28458914324678,
+      "over15Deg": 399,
+      "over30Deg": 87
+    },
+    {
+      "mode": "bonefinal",
+      "loss": 0.7868435905552221,
+      "p50Deg": 0.0,
+      "p95Deg": 4.45934598915382,
+      "maxDeg": 64.88967094894863,
+      "over15Deg": 450,
+      "over30Deg": 88
+    },
+    {
+      "mode": "patchguard",
+      "loss": 0.7842465993247598,
+      "p50Deg": 0.0,
+      "p95Deg": 4.43886049761452,
+      "maxDeg": 63.43901522783127,
+      "over15Deg": 443,
+      "over30Deg": 86
+    }
+  ],
+  "gradientCheck": {
+    "finite": -0.026145838216695694,
+    "analytic": -0.026145784676791132
+  },
+  "releaseReady": false
+}
