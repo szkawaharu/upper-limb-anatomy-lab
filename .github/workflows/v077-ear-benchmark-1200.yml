@@ -1,0 +1,73 @@
+name: v077 ear ABBA same-run fixed-mode rendering timing diagnostic
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-ear-benchmark-1200.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work1000/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy zstandard
+      - run: bash work1000/repo/research/20261231-1100/prepare-ci-ear12-1100.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: npm ci
+        working-directory: work1000/repo
+      - run: npx playwright install --with-deps webkit
+        working-directory: work1000/repo
+      - id: ready
+        run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+        working-directory: work1000/repo
+      - name: Base A
+        run: QA_MODE=fixed QA_OUT=test-results/ear-bench-base-a QA_PAYLOAD=../grid1100/actual-mixed-h12-p010 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20261231-1200/actual-ear-benchmark1200.mjs
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ear-bench-base-a
+          path: work1000/repo/test-results/ear-bench-base-a/
+          retention-days: 7
+      - name: Ear B
+        if: always() && steps.ready.outcome == 'success'
+        run: QA_MODE=fixed QA_OUT=test-results/ear-bench-ear-b QA_PAYLOAD=../grid1100/actual-mixed-ear-h12-p010 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20261231-1200/actual-ear-benchmark1200.mjs
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ear-bench-ear-b
+          path: work1000/repo/test-results/ear-bench-ear-b/
+          retention-days: 7
+      - name: Ear C
+        if: always() && steps.ready.outcome == 'success'
+        run: QA_MODE=fixed QA_OUT=test-results/ear-bench-ear-c QA_PAYLOAD=../grid1100/actual-mixed-ear-h12-p010 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20261231-1200/actual-ear-benchmark1200.mjs
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ear-bench-ear-c
+          path: work1000/repo/test-results/ear-bench-ear-c/
+          retention-days: 7
+      - name: Base D
+        if: always() && steps.ready.outcome == 'success'
+        run: QA_MODE=fixed QA_OUT=test-results/ear-bench-base-d QA_PAYLOAD=../grid1100/actual-mixed-h12-p010 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20261231-1200/actual-ear-benchmark1200.mjs
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ear-bench-base-d
+          path: work1000/repo/test-results/ear-bench-base-d/
+          retention-days: 7
