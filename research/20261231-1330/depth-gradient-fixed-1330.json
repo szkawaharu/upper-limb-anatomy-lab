@@ -1,0 +1,56 @@
+{
+  "scope": "Independent numerical central-difference check of closed signed depth\nnearest-face barycentric directional derivative, across actual split\ngeometry inputs. Linear displacement is diagnostic only, no actual\njoint motion/shape/clearance claim.",
+  "rows": [
+    {
+      "mode": "fixed",
+      "query": "fixed",
+      "activePoints": 2328,
+      "scales": [
+        {
+          "epsilon": 0.001,
+          "finiteDifferenceSeverityDerivative": -330.97354020401326,
+          "analyticDerivative": -330.99138725601927,
+          "relativeError": 5.3919989139173594e-05,
+          "medianPointDerivativeErrorMm": 7.35714267285914e-12,
+          "p99PointDerivativeErrorMm": 9.41922582570199e-09,
+          "maxPointDerivativeErrorMm": 0.01207121839168316
+        },
+        {
+          "epsilon": 0.0002,
+          "finiteDifferenceSeverityDerivative": -330.98637094099104,
+          "analyticDerivative": -330.99138725601927,
+          "relativeError": 1.5155424646589566e-05,
+          "medianPointDerivativeErrorMm": 2.3066472343291622e-11,
+          "p99PointDerivativeErrorMm": 3.697979411576569e-10,
+          "maxPointDerivativeErrorMm": 0.00191194218352575
+        }
+      ]
+    },
+    {
+      "mode": "fixed",
+      "query": "serratus",
+      "activePoints": 10856,
+      "scales": [
+        {
+          "epsilon": 0.001,
+          "finiteDifferenceSeverityDerivative": -5006.882476962346,
+          "analyticDerivative": -5007.519340977267,
+          "relativeError": 0.00012718153871312644,
+          "medianPointDerivativeErrorMm": 4.529147890064422e-11,
+          "p99PointDerivativeErrorMm": 1.6953435861069788e-08,
+          "maxPointDerivativeErrorMm": 0.0706115127465928
+        },
+        {
+          "epsilon": 0.0002,
+          "finiteDifferenceSeverityDerivative": -5007.101308783604,
+          "analyticDerivative": -5007.519340977267,
+          "relativeError": 8.348089447062728e-05,
+          "medianPointDerivativeErrorMm": 1.9234122107525398e-11,
+          "p99PointDerivativeErrorMm": 6.317351336493367e-10,
+          "maxPointDerivativeErrorMm": 0.05062596372287728
+        }
+      ]
+    }
+  ],
+  "releaseReady": false
+}

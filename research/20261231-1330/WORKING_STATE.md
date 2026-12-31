@@ -116,3 +116,44 @@ oblique same-source points per mode not ruled out by rank/material path
 bounds and with measurable free sensitivity. Existing raw static points
 and material criteria preserved; hard no-new-point-depth acceptance
 under numerical signed-depth diagnostic, not triangle clearance.
+
+## 13:53 JST: independent final local guideguard and source checks
+- The source exact 699-column static rank proof independently verified
+  by dense modular determinant of selected original row minor under
+  both primes (nonzero 261389126 / 911603351).
+- Grid-independent material-path blocked source anchors are 2 distinct
+  static proxy points for lateral31 and5 for oblique67; none within
+  1mm of source scapula/right ribs. Closest source bone typically
+  ~3–5mm, geometry proximity not histological owner. No reassignments.
+- Restricted guideguard 3 steps both modes: independent actual encoded
+  point audits with all238,318 raw source query vertices per mode,
+  both directions no newly adverse point (source reserve .1mm unchanged).
+  Fixed LAT2328→2297, reverse10856→10782 (105 cleared); slide2245→2227,
+  reverse10759→10656 (121 cleared), native 0 ambiguous.
+  Independently 451 sample checks per direction/pose agree with
+  nearest-cell/enclosure, distance max2.94e-14mm. Some already adverse
+  depths worsen; reverse maximum 5.435→5.441 /5.341→5.352, not clearance.
+  Exact material, monotone, source-conforming shape and true pins/guard
+  pass; LAT60888 self broad pairs each zero new original-separated,
+  serratus self0. Exact mixed parent8453→8445 fixed (1022 new) and
+  8785→8707 slide (1225 new), other LAT stock sum980/1034, serratus
+  other3469/3473; full82 bone LAT1362→1360 (10new) and1410→1404 (7new),
+  serratus341 unchanged. Both reject. Screen guide RMS10.0795905→
+  10.0795486/10.0795672mm (essentially unchanged), no actual appearance
+  improvement claimed. Original source and existing frozen points intact.
+  All four XOR compact fields reconstructed exact, proofs durable.
+- Native two-way depth gradient independent central-difference aggregate
+  relative error at eps.0002 ≤8.35e-5; p99 per-point derivative error
+  ≤6.32e-10mm. Some tied nearest seam witnesses nondifferentiable
+  (max individual .0506mm derivative), no exact gradient claim.
+- Rare actual LAT winding2 query points all map back to original winding2
+  source preimage in initial, symdepth and guideguard both modes,
+  numerical inverse residual <1e-8mm, max depth across sampled cases
+  .01853mm. This is source-existing tiny double cover, not a newly
+  proven overlap, not a medical validity claim.
+- Ordinary local unit 45/45 and pages build complete, original index
+  and engine Git blobs unchanged (local checkout HEAD older than remote
+  research connector commits; do not treat build version as deployment).
+  Opt-in reference-browser integration not rerun. Latest combined UI
+  left eight raw images byte-exact to earlier grab candidate while
+  exercising trusted long-press. All research/public distinctions intact.
