@@ -1,11 +1,17 @@
 import { readdirSync, mkdirSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 const result = [];
+// Reference-trapezius boundary is an opt-in full browser integration
+// requiring LAB_TRAP_REFERENCE_DATA and a separate server/build. The
+// dedicated v077-trap-same-model workflow still runs it unchanged.
+const candidateBrowserTests = new Set(["reference-v077-trap-switch.mjs"]);
+for (const file of candidateBrowserTests)
+  console.log("DEFER " + file + " (separate opt-in reference-build browser gate; not a unit test or a pass)");
 mkdirSync("test-results", { recursive: true });
 for (const file of readdirSync("tests")
   .filter(
     (x) =>
-      x.endsWith(".mjs") && !x.startsWith("browser-") && x !== "v064-atlas.mjs" && !["levator-stored-playback.mjs","levator-stored-webgl.mjs","levator-pose-gate.mjs"].includes(x),
+      x.endsWith(".mjs") && !candidateBrowserTests.has(x) && !x.startsWith("browser-") && x !== "v064-atlas.mjs" && !["levator-stored-playback.mjs","levator-stored-webgl.mjs","levator-pose-gate.mjs"].includes(x),
   )
   .sort()) {
   const t = performance.now(),

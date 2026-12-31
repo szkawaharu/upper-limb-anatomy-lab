@@ -24,7 +24,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
-      - run: QA_PROFILE=${{ matrix.profile }} ATLAS_CACHE=/tmp/atlas0530 node research/20261231-0900/test-hold-slop0900.mjs
+      - run: QA_PROFILE=${{ matrix.profile }} QA_MODE=candidate QA_SCENARIOS=clean,jitter,camera,cancel,tap,pinch,grab ATLAS_CACHE=/tmp/atlas0530 node research/20261231-0900/test-hold-slop0900.mjs
         timeout-minutes: 14
       - uses: actions/upload-artifact@v4
         if: always()
