@@ -15,7 +15,7 @@ for tag in tags:
   else:raise RuntimeError('could not obtain coherent checkpoint')
   assert q['scope']=='Numerical optimizer scaffold only, never a measured pose or accepted body geometry.'and not q['releaseReady']and not q['metrics']['badTets'] and not q['metrics']['monotoneBadTets']
   assert not q['metrics'].get('guard',{}).get('patchGapCount',0) and not q['metrics'].get('guard',{}).get('signedDepthCount',0)
-  assert not q['metrics'].get('boneGuard',{}).get('violations',0)and not q['metrics'].get('boneGuard',{}).get('uncertain',0)
+  assert not q['metrics'].get('boneGuard',{}).get('violations',0)and not q['metrics'].get('boneGuard',{}).get('uncertain',0) and not q['metrics'].get('reciprocalProxy',{}).get('violations',0)
   parts=[]
   for k in range(0,len(a),180000):
    z=a[k:k+180000];f=R/(tag+f'-scaffold0800.part{k//180000:02d}');f.write_bytes(z);parts.append(dict(name=f.name,bytes=len(z),sha256=H(z)))

@@ -122,7 +122,7 @@ save()
 while t<1-1e-12:
  nxt=min(t+step,1);y,q,it=stepper(Y,nxt);ok=good(q);hist.append(dict(t=nxt,step=step,accepted=ok,it=it,metrics=q));print('H3 COUPLED',nxt,ok,'mat',[x['badTets']for x in q['groups']],'bone',[x['boneGuard']['violations']for x in q['groups']],'cross',q['cross']['violations'],'it',it,'sec',round(time.time()-ts,1),flush=True)
  if ok:t=nxt;Y=y;save();step=min(.025,step*1.5)
- else:step*=.5
+ else:step=min(step,nxt-t)*.5
  if step<1/512 or time.time()-ts>float(os.getenv('QA_TIME_CAP','850')):break
 (G/(tag+'.json')).write_text(json.dumps(dict(scope=__doc__,reached=t,history=hist,final=met(Y,t),cutProof=cutProof,releaseReady=False),indent=2))
 if t==1:

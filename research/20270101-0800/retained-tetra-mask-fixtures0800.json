@@ -1,0 +1,367 @@
+{
+  "scope": "Exact pair fallback fixtures with no convex-monotone shortcuts.",
+  "rows": [
+    {
+      "name": "adjacent all exact",
+      "expect": true,
+      "result": {
+        "retainedTets": 12,
+        "bins": 1,
+        "mappedAabbPairs": 66,
+        "convexRetainedMonotonePairs": 0,
+        "strictIntervalSeparated": 14,
+        "exactDyadicPairs": 52,
+        "exactAllowedPairs": 52,
+        "exactHalfspaceFallbacks": 0,
+        "extraIntersectionPairs": 0,
+        "unresolvedPairs": 0,
+        "examples": []
+      }
+    },
+    {
+      "name": "corner all exact",
+      "expect": true,
+      "result": {
+        "retainedTets": 12,
+        "bins": 1,
+        "mappedAabbPairs": 66,
+        "convexRetainedMonotonePairs": 0,
+        "strictIntervalSeparated": 0,
+        "exactDyadicPairs": 66,
+        "exactAllowedPairs": 66,
+        "exactHalfspaceFallbacks": 0,
+        "extraIntersectionPairs": 0,
+        "unresolvedPairs": 0,
+        "examples": []
+      }
+    },
+    {
+      "name": "disjoint touching fail",
+      "expect": false,
+      "result": {
+        "retainedTets": 12,
+        "bins": 1,
+        "mappedAabbPairs": 66,
+        "convexRetainedMonotonePairs": 0,
+        "strictIntervalSeparated": 14,
+        "exactDyadicPairs": 52,
+        "exactAllowedPairs": 30,
+        "exactHalfspaceFallbacks": 0,
+        "extraIntersectionPairs": 22,
+        "unresolvedPairs": 0,
+        "examples": [
+          [
+            0,
+            6,
+            1
+          ],
+          [
+            0,
+            7,
+            1
+          ],
+          [
+            0,
+            8,
+            1
+          ],
+          [
+            0,
+            9,
+            1
+          ],
+          [
+            0,
+            10,
+            1
+          ],
+          [
+            0,
+            11,
+            1
+          ],
+          [
+            1,
+            6,
+            1
+          ],
+          [
+            1,
+            7,
+            1
+          ],
+          [
+            1,
+            8,
+            1
+          ],
+          [
+            1,
+            9,
+            1
+          ],
+          [
+            1,
+            10,
+            1
+          ],
+          [
+            1,
+            11,
+            1
+          ],
+          [
+            2,
+            8,
+            1
+          ],
+          [
+            2,
+            9,
+            1
+          ],
+          [
+            2,
+            11,
+            1
+          ],
+          [
+            3,
+            9,
+            1
+          ],
+          [
+            3,
+            11,
+            1
+          ],
+          [
+            4,
+            9,
+            1
+          ],
+          [
+            4,
+            10,
+            1
+          ],
+          [
+            4,
+            11,
+            1
+          ],
+          [
+            5,
+            9,
+            1
+          ],
+          [
+            5,
+            11,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "name": "disjoint overlap fail",
+      "expect": false,
+      "result": {
+        "retainedTets": 12,
+        "bins": 1,
+        "mappedAabbPairs": 66,
+        "convexRetainedMonotonePairs": 0,
+        "strictIntervalSeparated": 0,
+        "exactDyadicPairs": 66,
+        "exactAllowedPairs": 30,
+        "exactHalfspaceFallbacks": 0,
+        "extraIntersectionPairs": 36,
+        "unresolvedPairs": 0,
+        "examples": [
+          [
+            0,
+            6,
+            1
+          ],
+          [
+            0,
+            7,
+            1
+          ],
+          [
+            0,
+            8,
+            1
+          ],
+          [
+            0,
+            9,
+            1
+          ],
+          [
+            0,
+            10,
+            1
+          ],
+          [
+            0,
+            11,
+            1
+          ],
+          [
+            1,
+            6,
+            1
+          ],
+          [
+            1,
+            7,
+            1
+          ],
+          [
+            1,
+            8,
+            1
+          ],
+          [
+            1,
+            9,
+            1
+          ],
+          [
+            1,
+            10,
+            1
+          ],
+          [
+            1,
+            11,
+            1
+          ],
+          [
+            2,
+            6,
+            1
+          ],
+          [
+            2,
+            7,
+            1
+          ],
+          [
+            2,
+            8,
+            1
+          ],
+          [
+            2,
+            9,
+            1
+          ],
+          [
+            2,
+            10,
+            1
+          ],
+          [
+            2,
+            11,
+            1
+          ],
+          [
+            3,
+            6,
+            1
+          ],
+          [
+            3,
+            7,
+            1
+          ],
+          [
+            3,
+            8,
+            1
+          ],
+          [
+            3,
+            9,
+            1
+          ],
+          [
+            3,
+            10,
+            1
+          ],
+          [
+            3,
+            11,
+            1
+          ],
+          [
+            4,
+            6,
+            1
+          ],
+          [
+            4,
+            7,
+            1
+          ],
+          [
+            4,
+            8,
+            1
+          ],
+          [
+            4,
+            9,
+            1
+          ],
+          [
+            4,
+            10,
+            1
+          ],
+          [
+            4,
+            11,
+            1
+          ],
+          [
+            5,
+            6,
+            1
+          ],
+          [
+            5,
+            7,
+            1
+          ],
+          [
+            5,
+            8,
+            1
+          ],
+          [
+            5,
+            9,
+            1
+          ],
+          [
+            5,
+            10,
+            1
+          ],
+          [
+            5,
+            11,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "allPassed": true,
+  "releaseReady": false
+}

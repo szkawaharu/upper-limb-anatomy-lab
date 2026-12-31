@@ -129,7 +129,7 @@ save()
 while t<1-1e-12:
  nxt=min(t+step,1.);y,q,it=optimize(prev,nxt);ok=good(q);hist.append(dict(t=nxt,step=step,accepted=ok,it=it,**q));print('NESTED ACTIVE',nxt,ok,'mat',q['badTets'],'localMono',q['localMonotoneBadTets'],'iter',it,'sec',round(time.time()-ts,1),flush=True)
  if ok:t=nxt;prev=y;save();step=min(float(os.getenv('QA_STEP','.02')),step*1.5)
- else:step*=.5
+ else:step=min(step,nxt-t)*.5
  if step<1/512 or time.time()-ts>float(os.getenv('QA_TIME_CAP','1050')):break
 q=dict(scope=__doc__,group=0,mode='fixed',sourceGroups=list(range(7)),angle=135,stepMm=h,reached=t,occupancy=proof,history=hist,final=metrics(prev,t),seedFileSHA=cq['fileSHA'],releaseReady=False)
 if t==1:

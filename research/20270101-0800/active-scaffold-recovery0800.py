@@ -10,8 +10,8 @@ def verify(a,b):
  q=json.loads(b);assert H(a)==q['fileSHA']and not q['releaseReady'];z=np.load(io.BytesIO(a))
  if tag in ['lat135-g0-nested-active0800','lat135-g0-nested-priority0800']:
   x=q['metrics'];assert not(x['badTets']or x['localMonotoneBadTets']) and H(z['activeField'].tobytes())==q['fieldSHA'];assert q['sourceGroups']==list(range(7))
- elif tag=='lat135-h3-joined-slide0800':
-  x=q['metrics'];assert not(x['badTets']or x['localMonotoneBadTets']or x['boneGuard']['violations']or x['boneGuard']['uncertain']or x['guard']['patchGapCount']or x['guard']['signedDepthCount']) and H(z['activeField'].tobytes())==q['fieldSHA'];assert q['sourceGroups']==[7,8]
+ elif tag in ['lat135-h3-joined-slide0800','lat135-h3-joined-bidirectional0800','h3-forward-seed0800']:
+  x=q['metrics'];assert not(x['badTets']or x['localMonotoneBadTets']or x['boneGuard']['violations']or x['boneGuard']['uncertain']or x['guard']['patchGapCount']or x['guard']['signedDepthCount']) and H(z['activeField'].tobytes())==q['fieldSHA'];assert q['sourceGroups']==[7,8] and not q['metrics'].get('reciprocalProxy',{}).get('violations',0)
  elif tag=='lat135-h3-coupled-fixed0800':
   assert [H(z['activeField'+str(k)].tobytes())for k in [7,8]]==q['fieldSHAs'] and not q['metrics']['cross']['violations'];assert all(not(x['badTets']or x['localMonotoneBadTets']or x['boneGuard']['violations']or x['boneGuard']['uncertain'])for x in q['metrics']['groups'])
  else:raise ValueError(tag)

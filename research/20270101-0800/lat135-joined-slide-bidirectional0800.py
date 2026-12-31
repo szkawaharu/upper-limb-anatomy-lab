@@ -152,7 +152,7 @@ while t<1-1e-12:
  nxt=min(t+step,1.);Y,q,it=optimize(prev,nxt);ok=good(q);hist.append({'t':nxt,'step':step,'accepted':ok,'iterations':it,**q});print(tag,'t',round(nxt,5),'ok',ok,'matbad',q['badTets'],'monobad',q['monotoneBadTets'],'minMono',round(q['monotoneMin'],5),'slideRMS',round(q['releasedRMSmm'],3),'iter',it,'sec',round(time.time()-t0,1),flush=True)
  if ok:prev=Y;t=nxt;checkpoint();step=min(stepStart,step*1.5)
  else:
-  step*=.5
+  step=min(step,nxt-t)*.5
   if step<1/256:break
  if time.time()-t0>float(os.environ.get('QA_TIME_CAP','700')):print('Numerical time cap reached',flush=True);break
 q={'scope':__doc__,'angle':135,'group':c,'sourceGroups':[7,8],'arbitraryReference':Ref.tolist(),'mode':mode,'h':h,'phase':phase,'refFrac':refFrac,'reached':t,'pinConstraint':info,'occupancy':proof,'materialTets':int(active.sum()),'ambientTets':len(ia),'final':met(prev,t),'history':hist,'seconds':time.time()-t0,'guideSHA':g.H(ledgerPath.read_bytes()),'reciprocalGuideSHA':reciprocal.sha,'releaseReady':False}

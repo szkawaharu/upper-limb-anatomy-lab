@@ -14,7 +14,7 @@ def psd(M):
  if any(M[i][i]<0 for i in range(3)):return False
  if any(M[i][i]*M[j][j]<M[i][j]*M[i][j]for i in range(3)for j in range(i)):return False
  return det(M)>=0
-stride=np.array([n[1]*n[2],n[2],1]);assert z["retained"].shape==tuple(n-1);start=np.argwhere(z["retained"])@stride;bad=[];rows=[];ts=time.time()
+stride=np.array([n[1]*n[2],n[2],1]);assert z["retained"].shape==tuple(n-1);start=np.argwhere(z["retained"])@stride;bad=[];rows=[];ts=time.time();good=z['retained'].copy()
 for perm in itertools.permutations(range(3)):
  count=0
  for k in start:
@@ -25,8 +25,8 @@ for perm in itertools.permutations(range(3)):
   # T J + J^T T^T divided by K; subtract .01 I and scale by 100.
   Q=[[100*(M[i][j]+M[j][i])-(K if i==j else 0)for j in range(3)]for i in range(3)]
   if not psd(Q):
-   count+=1
+   count+=1;good[np.unravel_index(k,tuple(n))]=False
    if len(bad)<100:bad.append({'cell':k,'perm':perm})
  rows.append({'perm':perm,'cells':len(start),'failures':count})
 q={'scope':__doc__,'fileSHA':H(P.read_bytes()),'fieldSHA':H(Y.tobytes()),'referenceSHA':H(z['referenceRotation'].tobytes()),'retainedTets':len(start)*6,'ambientGlobalMonotoneCertified':False,'retainedSHA':H(z['retained'].tobytes()),'monotoneLowerBound':.005,'rows':rows,'failureCount':sum(x['failures']for x in rows),'allPassed':not bad,'firstFailures':bad,'seconds':time.time()-ts,'releaseReady':False}
-P.with_name(P.stem+'-exact-local-monotone.json').write_text(json.dumps(q,indent=2));print(q['allPassed'],q['retainedTets'],q['failureCount'],q['seconds'])
+mask=P.with_name(P.stem+'-exact-local-good-cells.u8');good.astype('u1').tofile(mask);q.update(goodCellMaskSHA=H(mask.read_bytes()),goodCells=int(good.sum()),nonpositiveCells=int(z['retained'].sum()-good.sum()));P.with_name(P.stem+'-exact-local-monotone.json').write_text(json.dumps(q,indent=2));print(q['allPassed'],q['retainedTets'],q['failureCount'],q['seconds'])
