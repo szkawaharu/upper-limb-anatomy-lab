@@ -1,0 +1,44 @@
+name: v077 four-muscle common chart actual measured comparison (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-common-subset-1430.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work1000/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy zstandard
+      - run: bash research/20261231-1430/prepare-ci-common1430.sh
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v077-common-subset-payload-1430
+          path: work1000/grid1400/actual-common-subset/
+          retention-days: 7
+      - run: npm ci
+        working-directory: work1000/repo
+      - run: npx playwright install --with-deps webkit
+        working-directory: work1000/repo
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+        working-directory: work1000/repo
+      - run: QA_PAYLOAD=../grid1400/actual-common-subset QA_OUT=test-results/v077-common-subset-1430 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20261231-1430/actual-common-subset1430.mjs
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-common-subset-1430
+          path: work1000/repo/test-results/v077-common-subset-1430/
+          retention-days: 7
