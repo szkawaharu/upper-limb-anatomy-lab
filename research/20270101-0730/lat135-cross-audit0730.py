@@ -23,7 +23,7 @@ class Part:
  def y(self,i):return tuple(Q.from_float(float(x))for x in self.Y[i])
  @lru_cache(None)
  def x(self,i):return tuple(Q.from_float(float(x))/S for x in X[self.I[i]])if i<self.N else tuple(Q(x)for x in self.new[i-self.N])
-p,q=Part(A),Part(B);assert set(p.r.get('sourceGroups',[p.r['group']])).isdisjoint(q.r.get('sourceGroups',[q.r['group']])) and (p.r['mode']==q.r['mode'] or (p.r.get('sourceGroups',[p.r['group']])==[0] and p.r['mode']=='fixed'))
+p,q=Part(A),Part(B);assert set(p.r.get('sourceGroups',[p.r['group']])).isdisjoint(q.r.get('sourceGroups',[q.r['group']])) and (p.r['mode']==q.r['mode'] or (0 in p.r.get('sourceGroups',[p.r['group']]) and set(p.r.get('sourceGroups',[p.r['group']])).issubset(range(7)) and p.r['mode']=='fixed'))
 @lru_cache(None)
 def sourceParent(k):return [tuple(Q.from_float(float(x))/S for x in X[i])for i in F0[k]]
 out=O/'broad.u32';broad=json.loads(subprocess.check_output(['../contact1000/strict-triangle-f640700',str(A/'decoded.bin'),str(A/'faces.bin'),str(B/'decoded.bin'),str(B/'faces.bin'),str(out)],text=True));pairs=np.fromfile(out,'<u4').reshape(-1,2);assert len(pairs)==broad['exactCandidates']
