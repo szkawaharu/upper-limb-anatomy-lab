@@ -1,0 +1,693 @@
+{
+  "scope": "Generate sparse separating-plane cuts from observed new original parent\ncontacts of a diagnostic proposal. The actual accepted prior source\nshape is the reference; failed proposal is not adopted or a starting\nfield. Constrain only witnessed child pairs and re-run from checked seed.\nAll exact source-relative mixed contact gates remain independently required.\n",
+  "seed": "deltpost-a135-h12-mix0.25-1900-stockguard1900-screen1930-backtrack90-adaptive1930",
+  "proposal": "deltpost-a135-h12-mix0.25-1900-stockguard1900-screen1930-backtrack90-adaptive1930-quad2000-none-latest-t1-w0.05-m0.003-snapshot1000",
+  "cutSource": [
+    "deltpost-a135-h12-mix0.25-1900-stockguard1900-screen1930-backtrack90-adaptive1930-quad2000-none-latest-t1-w0.05-m0.003-snapshot300",
+    "deltpost-a135-h12-mix0.25-1900-stockguard1900-screen1930-backtrack90-adaptive1930-quad2000-none-latest-t1-w0.05-m0.003-snapshot1000"
+  ],
+  "cuts": [
+    {
+      "neighbor": "v59Lat",
+      "diagnosticPairs": 372,
+      "positiveSeparation": 372,
+      "rows": 1080,
+      "skippedNoNumericalAxis": [],
+      "minimumPositiveGap": 0.0002953453197562794
+    },
+    {
+      "neighbor": "v60DeltMid",
+      "diagnosticPairs": 97,
+      "positiveSeparation": 97,
+      "rows": 263,
+      "skippedNoNumericalAxis": [],
+      "minimumPositiveGap": 0.5051510469845084
+    }
+  ],
+  "activeNodes": 711,
+  "lpConstraints": 4841,
+  "initial": {
+    "material": {
+      "badTets": 0,
+      "minSingular": 0.5004750280615113,
+      "maxSingular": 1.9990305192583444,
+      "minDet": 0.5293725771725875,
+      "maxDet": 1.99950008962978,
+      "minPlaneArea": 0.5004427064233732,
+      "maxPlaneArea": 1.999727696460301,
+      "singularBelow": 0,
+      "singularAbove": 0,
+      "volumeBelow": 0,
+      "volumeAbove": 0,
+      "planeAreaBelow": 0,
+      "planeAreaAbove": 0,
+      "monoMin": 0.024036076896200635,
+      "monoBad": 0
+    },
+    "boneRows": [
+      {
+        "bone": "scapula",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.09651445151219877,
+        "loss": 0.0
+      },
+      {
+        "bone": "humerus",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.07199867087616106,
+        "loss": 0.0
+      },
+      {
+        "bone": "R4",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      },
+      {
+        "bone": "R5",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      },
+      {
+        "bone": "R6",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      }
+    ],
+    "bad": 0,
+    "newVsChart": 0,
+    "newVsOld": 0,
+    "boneSeverity": 0.0,
+    "maxBoneExtraMm": 0.09651445151219877,
+    "fitRMSMm": 20.26840261015646,
+    "rayFit": {
+      "loss": 0.0,
+      "rmsMm": 0.0
+    },
+    "contactProxy": [
+      {
+        "neighbor": "v59Lat",
+        "witnessParentPairs": 191,
+        "witnessChildPairs": 338,
+        "proxyOverlap": 338,
+        "proxyMarginViolation": 338,
+        "proxyLoss": 67.97833701953238
+      }
+    ],
+    "contactProxyLoss": 67.97833701953238,
+    "screen": {
+      "loss": 52789.162832193564,
+      "views": [
+        {
+          "yaw": 315,
+          "weightedRMSMm": 0.39708152794288953,
+          "maxBeyondMarginPixels": 11.896250375444586,
+          "outsideAreaFraction": 0.032669551367216824,
+          "loss": 157.6737398334598
+        },
+        {
+          "yaw": 270,
+          "weightedRMSMm": 3.206489029902451,
+          "maxBeyondMarginPixels": 37.934635564195226,
+          "outsideAreaFraction": 0.0814190986542359,
+          "loss": 10281.571898884762
+        },
+        {
+          "yaw": 45,
+          "weightedRMSMm": 4.106159810072344,
+          "maxBeyondMarginPixels": 34.96549215559344,
+          "outsideAreaFraction": 0.17930039641212614,
+          "loss": 16860.54838585335
+        },
+        {
+          "yaw": 0,
+          "weightedRMSMm": 5.048699714542547,
+          "maxBeyondMarginPixels": 32.21282823916567,
+          "outsideAreaFraction": 0.21278029115362998,
+          "loss": 25489.36880762199
+        }
+      ]
+    },
+    "coverage": {
+      "loss": 211020.519696454,
+      "views": [
+        {
+          "yaw": 45,
+          "count": 346,
+          "rmsPx": 25.353845002035623,
+          "loss": 124349.97167062123
+        },
+        {
+          "yaw": 0,
+          "count": 122,
+          "rmsPx": 21.245522345792804,
+          "loss": 86670.54802583276
+        }
+      ]
+    },
+    "adaptive": {
+      "loss": 0.0,
+      "nearTarget": 0,
+      "bad": 0,
+      "maxExtraMm": 0.05196232984412698,
+      "points": 11370
+    },
+    "loss": 167777.0946164797
+  },
+  "final": {
+    "material": {
+      "badTets": 0,
+      "minSingular": 0.5000454340997739,
+      "maxSingular": 1.9995886927785342,
+      "minDet": 0.5427622458214626,
+      "maxDet": 1.99950008962978,
+      "minPlaneArea": 0.5000575217883261,
+      "maxPlaneArea": 1.999997437961936,
+      "singularBelow": 0,
+      "singularAbove": 0,
+      "volumeBelow": 0,
+      "volumeAbove": 0,
+      "planeAreaBelow": 0,
+      "planeAreaAbove": 0,
+      "monoMin": 0.03576964923364438,
+      "monoBad": 0
+    },
+    "boneRows": [
+      {
+        "bone": "scapula",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.09651445151219877,
+        "loss": 0.0
+      },
+      {
+        "bone": "humerus",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.05851289989292756,
+        "loss": 0.0
+      },
+      {
+        "bone": "R4",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      },
+      {
+        "bone": "R5",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      },
+      {
+        "bone": "R6",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      }
+    ],
+    "bad": 0,
+    "newVsChart": 0,
+    "newVsOld": 0,
+    "boneSeverity": 0.0,
+    "maxBoneExtraMm": 0.09651445151219877,
+    "fitRMSMm": 20.146475408069705,
+    "rayFit": {
+      "loss": 0.0,
+      "rmsMm": 0.0
+    },
+    "contactProxy": [
+      {
+        "neighbor": "v59Lat",
+        "witnessParentPairs": 191,
+        "witnessChildPairs": 338,
+        "proxyOverlap": 313,
+        "proxyMarginViolation": 338,
+        "proxyLoss": 67.80967488777988
+      }
+    ],
+    "contactProxyLoss": 67.80967488777988,
+    "screen": {
+      "loss": 51430.01750435331,
+      "views": [
+        {
+          "yaw": 315,
+          "weightedRMSMm": 0.38118525784754853,
+          "maxBeyondMarginPixels": 11.423462876023983,
+          "outsideAreaFraction": 0.027704672775067843,
+          "loss": 145.30220080030205
+        },
+        {
+          "yaw": 270,
+          "weightedRMSMm": 3.180370221222083,
+          "maxBeyondMarginPixels": 37.86615178574873,
+          "outsideAreaFraction": 0.08072112176525549,
+          "loss": 10114.7547440362
+        },
+        {
+          "yaw": 45,
+          "weightedRMSMm": 4.0721476844796,
+          "maxBeyondMarginPixels": 34.97578450986279,
+          "outsideAreaFraction": 0.17602038654428015,
+          "loss": 16582.386764212573
+        },
+        {
+          "yaw": 0,
+          "weightedRMSMm": 4.958585866484944,
+          "maxBeyondMarginPixels": 31.901958608006424,
+          "outsideAreaFraction": 0.209746348030254,
+          "loss": 24587.573795304237
+        }
+      ]
+    },
+    "coverage": {
+      "loss": 200505.3567844549,
+      "views": [
+        {
+          "yaw": 45,
+          "count": 346,
+          "rmsPx": 24.689431907989835,
+          "loss": 117728.00503763842
+        },
+        {
+          "yaw": 0,
+          "count": 122,
+          "rmsPx": 20.779810770756157,
+          "loss": 82777.35174681646
+        }
+      ]
+    },
+    "adaptive": {
+      "loss": 0.0,
+      "nearTarget": 0,
+      "bad": 0,
+      "maxExtraMm": 0.06094652725489285,
+      "points": 11370
+    },
+    "loss": 165685.2583887244,
+    "denseStep": {
+      "bad": 0,
+      "unresolved": 0,
+      "maxExtraMm": 0.09651445151219877,
+      "rows": [
+        {
+          "bone": "scapula",
+          "checked": 6546,
+          "adverse": 0,
+          "unresolved": 0,
+          "maxExtraMm": 0.09651445151219877
+        },
+        {
+          "bone": "humerus",
+          "checked": 1602,
+          "adverse": 0,
+          "unresolved": 0,
+          "maxExtraMm": 0.07012570226319398
+        }
+      ],
+      "step": 1
+    }
+  },
+  "history": [
+    {
+      "iteration": 1,
+      "materialBad": 22,
+      "meanAttenuation": 0.966759063144107,
+      "maxDeltaMm": 0.9555738575508599,
+      "lpViolation": 1.1102230246251565e-16
+    },
+    {
+      "iteration": 2,
+      "materialBad": 25,
+      "meanAttenuation": 0.9472982060936752,
+      "maxDeltaMm": 0.9548307013521367,
+      "lpViolation": 1.1102230246251565e-16
+    },
+    {
+      "iteration": 3,
+      "materialBad": 30,
+      "meanAttenuation": 0.9183588724237297,
+      "maxDeltaMm": 0.9511803287043108,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 4,
+      "materialBad": 33,
+      "meanAttenuation": 0.878834162076915,
+      "maxDeltaMm": 0.9511803287043108,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 5,
+      "materialBad": 38,
+      "meanAttenuation": 0.8323139512233428,
+      "maxDeltaMm": 0.9511803287043108,
+      "lpViolation": 1.1102230246251565e-16
+    },
+    {
+      "iteration": 6,
+      "materialBad": 39,
+      "meanAttenuation": 0.789511631394949,
+      "maxDeltaMm": 0.9511803287043108,
+      "lpViolation": 0.0
+    },
+    {
+      "iteration": 7,
+      "materialBad": 45,
+      "meanAttenuation": 0.7463518661307997,
+      "maxDeltaMm": 0.9511803287043108,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 8,
+      "materialBad": 38,
+      "meanAttenuation": 0.7087691256987325,
+      "maxDeltaMm": 0.9511803287043108,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 9,
+      "materialBad": 39,
+      "meanAttenuation": 0.6775978288753065,
+      "maxDeltaMm": 0.9511803287043108,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 10,
+      "materialBad": 36,
+      "meanAttenuation": 0.6478056254456781,
+      "maxDeltaMm": 0.9511803287043108,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 11,
+      "materialBad": 26,
+      "meanAttenuation": 0.6217420442224842,
+      "maxDeltaMm": 0.9511803287043108,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 12,
+      "materialBad": 16,
+      "meanAttenuation": 0.6041404604596046,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 13,
+      "materialBad": 11,
+      "meanAttenuation": 0.5949757530744,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 14,
+      "materialBad": 9,
+      "meanAttenuation": 0.587498966849044,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 15,
+      "materialBad": 6,
+      "meanAttenuation": 0.5808347076354929,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 16,
+      "materialBad": 7,
+      "meanAttenuation": 0.5748706470326616,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 17,
+      "materialBad": 11,
+      "meanAttenuation": 0.566798010203968,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 18,
+      "materialBad": 9,
+      "meanAttenuation": 0.5564577030144632,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 19,
+      "materialBad": 8,
+      "meanAttenuation": 0.5482020426428525,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 20,
+      "materialBad": 8,
+      "meanAttenuation": 0.5414876282050282,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 21,
+      "materialBad": 10,
+      "meanAttenuation": 0.534968541833475,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 22,
+      "materialBad": 7,
+      "meanAttenuation": 0.5271456973241602,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 23,
+      "materialBad": 6,
+      "meanAttenuation": 0.5215143322676509,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 24,
+      "materialBad": 3,
+      "meanAttenuation": 0.5168129695940014,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 25,
+      "materialBad": 1,
+      "meanAttenuation": 0.5142635131280273,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 26,
+      "materialBad": 2,
+      "meanAttenuation": 0.5133366984426865,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 27,
+      "materialBad": 3,
+      "meanAttenuation": 0.5067138483618073,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 28,
+      "materialBad": 2,
+      "meanAttenuation": 0.5043250784109967,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 29,
+      "materialBad": 5,
+      "meanAttenuation": 0.5012633085651896,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 30,
+      "materialBad": 3,
+      "meanAttenuation": 0.49270248698596264,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 31,
+      "materialBad": 1,
+      "meanAttenuation": 0.49192149309580163,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 32,
+      "materialBad": 3,
+      "meanAttenuation": 0.4915455668888109,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 33,
+      "materialBad": 1,
+      "meanAttenuation": 0.4909265999519901,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 34,
+      "materialBad": 1,
+      "meanAttenuation": 0.48997493648890295,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 35,
+      "materialBad": 3,
+      "meanAttenuation": 0.48897580345565805,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 36,
+      "materialBad": 4,
+      "meanAttenuation": 0.4869328887913592,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17
+    },
+    {
+      "iteration": 37,
+      "materialBad": 0,
+      "meanAttenuation": 0.486000008385062,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17,
+      "denseNearMargin": 13,
+      "adaptive": {
+        "loss": 0.0,
+        "nearTarget": 0,
+        "bad": 0,
+        "maxExtraMm": 0.06094652725489285,
+        "points": 11370
+      },
+      "maxDenseExtraMm": 0.18365118757008017
+    },
+    {
+      "iteration": 38,
+      "materialBad": 0,
+      "meanAttenuation": 0.482037572890792,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 5.551115123125783e-17,
+      "denseNearMargin": 0,
+      "adaptive": {
+        "loss": 0.0,
+        "nearTarget": 0,
+        "bad": 0,
+        "maxExtraMm": 0.06094652725489285,
+        "points": 11370
+      },
+      "maxDenseExtraMm": 0.09651445151219877,
+      "screen": {
+        "loss": 51430.01750435331,
+        "views": [
+          {
+            "yaw": 315,
+            "weightedRMSMm": 0.38118525784754853,
+            "maxBeyondMarginPixels": 11.423462876023983,
+            "outsideAreaFraction": 0.027704672775067843,
+            "loss": 145.30220080030205
+          },
+          {
+            "yaw": 270,
+            "weightedRMSMm": 3.180370221222083,
+            "maxBeyondMarginPixels": 37.86615178574873,
+            "outsideAreaFraction": 0.08072112176525549,
+            "loss": 10114.7547440362
+          },
+          {
+            "yaw": 45,
+            "weightedRMSMm": 4.0721476844796,
+            "maxBeyondMarginPixels": 34.97578450986279,
+            "outsideAreaFraction": 0.17602038654428015,
+            "loss": 16582.386764212573
+          },
+          {
+            "yaw": 0,
+            "weightedRMSMm": 4.958585866484944,
+            "maxBeyondMarginPixels": 31.901958608006424,
+            "outsideAreaFraction": 0.209746348030254,
+            "loss": 24587.573795304237
+          }
+        ]
+      },
+      "coverage": {
+        "loss": 200505.3567844549,
+        "views": [
+          {
+            "yaw": 45,
+            "count": 346,
+            "rmsPx": 24.689431907989835,
+            "loss": 117728.00503763842
+          },
+          {
+            "yaw": 0,
+            "count": 122,
+            "rmsPx": 20.779810770756157,
+            "loss": 82777.35174681646
+          }
+        ]
+      },
+      "contactProxyLoss": 67.80967488777988
+    }
+  ],
+  "fieldSHA": "5920d8f64b772519eb498257f5056e4925640ed0c6f69ad224f1746870f10576",
+  "positionSHA": "11cd1099405f11f92e8ccf6a1644f4b18e634cf74fdb6b4e11b484ebe6b53f04",
+  "fileSHA": "84ea37b5902ba87238ec2451c71a70c0c4a86cd542ad936f3d8afde1ca8de677",
+  "seconds": 11.319693088531494,
+  "releaseReady": false
+}

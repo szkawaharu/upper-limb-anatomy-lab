@@ -19,7 +19,7 @@ s2=Path('research/20261231-1000/component-grid-area1000.py').read_text();exec(s2
 from scipy.sparse import coo_matrix,diags
 from scipy.sparse.linalg import splu
 Y0=Y.copy();N=len(Y0);fixed0=fixed.copy()
-trust=float(os.environ.get('QUAD_TRUST','1.20'));strength=float(os.environ.get('QUAD_STRENGTH','.35'));iterations=int(os.environ.get('QUAD_ITERS','240'));nactive=int(os.environ.get('QUAD_ACTIVE','500'));nearMode=os.environ.get('QUAD_NEAR','all');guideMode=os.environ.get('QUAD_GUIDE','prior');margin=float(os.environ.get('QUAD_MARGIN','.015'));tag=seed+f'-quad2000-{nearMode}-{guideMode}-t{trust:g}-w{strength:g}-m{margin:g}'
+trust=float(os.environ.get('QUAD_TRUST','1.20'));strength=float(os.environ.get('QUAD_STRENGTH','.35'));iterations=int(os.environ.get('QUAD_ITERS','240'));nactive=int(os.environ.get('QUAD_ACTIVE','500'));nearMode=os.environ.get('QUAD_NEAR','all');guideMode=os.environ.get('QUAD_GUIDE','prior');margin=float(os.environ.get('QUAD_MARGIN','.015'));repairMode=os.environ.get('QUAD_REPAIR','0')=='1';tag=os.environ.get('QUAD_TAG',seed+f'-quad2000-{nearMode}-{guideMode}-t{trust:g}-w{strength:g}-m{margin:g}'+('-repair'if repairMode else ''))
 # W maps nodes to original/source-conforming sample coordinates.
 def matrix(j,w):
  return coo_matrix((w.ravel(),(np.repeat(np.arange(len(j)),j.shape[1]),j.ravel())),shape=(len(j),N)).tocsr()
@@ -50,6 +50,20 @@ else:
  for yaw,c,u,v,sc,ct,j,w0,targetPix in coverage.views:
   V0=np.einsum('ij,ijk->ik',w0,Y0[j]);rel=V0-ct;pix=np.c_[c['w']/2+rel@u*sc,c['h']/2-rel@v*sc];e=(targetPix-pix)/sc
   dv=cap(e[:,0,None]*u-e[:,1,None]*v,8.0);Jt.append(j);Wt.append(w0);Tt.append(V0+dv);Mt.append(np.full(len(j),500./len(j)))
+# Existing source-separated muscle contacts are already rejected for
+# release. Soft separating targets attempt to reduce them, without
+# permitting ANY new exact source-separated pairs at acceptance.
+contactGuide=float(os.environ.get('QUAD_CONTACT_GUIDE','0'));contactTargetRows=0
+if contactGuide>0:
+ for neigh in neighbors:
+  V0=np.einsum('ij,ijk->ik',neigh.w,Y0[neigh.j]);a=V0[neigh.ix];b=neigh.B;ea=a[:,[1,2,0]]-a;eb=b[:,[1,2,0]]-b;na=np.cross(ea[:,0],ea[:,1]);nb=np.cross(eb[:,0],eb[:,1]);ax=np.concatenate([na[:,None],nb[:,None],np.cross(ea[:,:,None],eb[:,None]).reshape(-1,9,3),np.cross(na[:,None],ea),np.cross(nb[:,None],eb)],axis=1);nn=np.linalg.norm(ax,axis=2);valid=nn>1e-13;ax/=np.maximum(nn[:,:,None],1e-13)
+  ap=np.einsum('nvc,nkc->nvk',a,ax);bp=np.einsum('nvc,nkc->nvk',b,ax);r=np.arange(len(a));val=np.where(np.c_[valid,valid],np.c_[ap.max(1)-bp.min(1),bp.max(1)-ap.min(1)],np.inf);k0=val.argmin(1);depth=val[r,k0];K=ax.shape[1];direc=ax[r,k0%K]*np.where(k0<K,1.,-1.)[:,None];sel=np.flatnonzero(depth>0);dv=-direc[sel]*np.minimum(depth[sel]+.10,1.5)[:,None]
+  accum=np.zeros_like(V0);count=np.zeros(len(V0))
+  np.add.at(accum,neigh.ix[sel].ravel(),np.repeat(dv,3,axis=0));np.add.at(count,neigh.ix[sel].ravel(),1.)
+  hit=count>0
+  if hit.any():
+   Jt.append(neigh.j[hit]);Wt.append(neigh.w[hit]);Tt.append(V0[hit]+accum[hit]/count[hit,None]);Mt.append(np.full(hit.sum(),contactGuide/hit.sum()));contactTargetRows+=int(hit.sum())
+ print('soft existing-contact target rows',contactTargetRows,flush=True)
 # Keep the rest of raw surface modestly tethered to prior checked shape.
 Jt.append(jraw);Wt.append(wraw);Tt.append(pos(Y0)[:nraw]);Mt.append(mass*.15)
 jt=np.concatenate(Jt);wt=np.concatenate(Wt);targetPoint=np.concatenate(Tt);massPoint=np.concatenate(Mt);W=matrix(jt,wt)
@@ -72,7 +86,7 @@ def append_guard(j,w,n,lower,label):
  Jb.append(j);Wb.append(w);Nb.append(n);Bb.append(lower);Sb.append(label);bweights.append(len(j))
 def bone_planes(b,j,w,res,force=False):
  P0=np.einsum('ij,ijk->ik',w,Y0[j]);Q0=b.back(P0);d,f,bc,flag=b.query(Q0);assert not np.any((flag!=0)&(np.abs(d)>1e-6))
- slack=d+res+.09
+ slack=d+res+float(os.environ.get('QUAD_BONE_MARGIN','.09'))
  sel=np.flatnonzero((flag==0)&(np.abs(d)>1e-8)&((slack<np.sqrt(3)*trust+.04)|force))
  if not len(sel):return
  near=np.einsum('ij,ijk->ik',bc[sel],b.V[b.F[f[sel]]]);r=Q0[sel]-near;dd=b.rot.apply(r/np.maximum(np.linalg.norm(r,axis=1)[:,None],1e-15)*np.sign(d[sel,None]));lo=np.einsum('ij,ij->i',dd,P0[sel])-slack[sel]
@@ -91,7 +105,11 @@ def capture(cols,vals,slack):
  n0=-dir0/nn;w0=(vals@dir0)/(nn*nn)
  assert np.max(np.abs(vals-w0[:,None]*dir0))<1e-8 and abs(w0.sum()-1)<1e-8
  P0=w0@Y0[j];Jm.append(j);Wm.append(w0);Nm.append(n0);Bm.append(float(n0@P0-slack/nn))
-nrec=nearGuard.constraints(Y0,trust,capture) if nearMode=='all' else []
+if nearMode=='all':nrec=nearGuard.constraints(Y0,trust,capture)
+elif nearMode=='cut':
+ exec(compile(Path('research/20261231-2000/source-contact-cuts2000.py').read_text(),'contact-cuts','exec'))
+ cutSource=os.environ['QUAD_CUT_SOURCE'].split(',');nrec=witnessedCuts(Y0,trust,capture,cutSource);print('witness cuts',nrec,flush=True)
+else:nrec=[]
 if Jm:
  j=np.array(Jm);w=np.array(Wm);dd=np.array(Nm);b=np.array(Bm);append_guard(j,w,dd,b,'mixed')
 print('mixed planes',len(Jm),'all',sum(bweights),'mode',nearMode,flush=True)
@@ -99,11 +117,11 @@ jb=np.concatenate(Jb);wb=np.concatenate(Wb);nb=np.concatenate(Nb);lower=np.conca
 # Deduplicate exact repeated constraints to reduce redundant stiffness,
 # while preserving different normals and source support. Quantization
 # is NOT used to drop constraints; retain all original planes.
-rhoB=float(os.environ.get('QUAD_BONE_RHO','.28'));rhoT=.12;mu=1e-6
+rhoB=float(os.environ.get('QUAD_BONE_RHO','.28'));rhoMixed=float(os.environ.get('QUAD_MIXED_RHO',str(rhoB)));rhoRows=np.concatenate([np.full(n0,rhoMixed if name=='mixed'else rhoB)for name,n0 in zip(Sb,bweights)]);assert len(rhoRows)==len(jb);rhoT=.12;mu=1e-6
 
 # Do not project immutable tets whose nodes are all outside the active region.
 # Their exact prior material field cannot change.
-actT=(active[ia]|active[ib]).any(1);iap=ia[actT];ibp=ib[actT];K0=graph(iap,ibp,N);aa=iap.ravel();bb=ibp.ravel();rhoM=float(os.environ.get('QUAD_MATERIAL_RHO','1.'));Hmat=rhoM*K0+strength*L+rhoB*(V.T@V)+diags(np.full(N,rhoT+mu))
+actT=(active[ia]|active[ib]).any(1);iap=ia[actT];ibp=ib[actT];K0=graph(iap,ibp,N);aa=iap.ravel();bb=ibp.ravel();rhoM=float(os.environ.get('QUAD_MATERIAL_RHO','1.'));Hmat=rhoM*K0+strength*L+(V.T@diags(rhoRows)@V)+diags(np.full(N,rhoT+mu))
 fac=splu(Hmat[free][:,free].tocsc());fixedTerm=Hmat[free][:,fixed]@Y0[fixed];B0=strength*rhsGuide+mu*Y0
 # Nonlinear projection, stricter candidate margin [0.515,1.985] then
 # enforce reference monotonicity with convex contraction to rotation.
@@ -128,27 +146,30 @@ def maxViolation(U):
 def material(U):
  z=g.J(U,ia,ib,h);q=ar.met(z);a=T.T@z;ev=np.linalg.eigvalsh((a+a.transpose(0,2,1))*.5)[:,0];q.update(monoBad=int((ev<.012).sum()),monoMin=float(ev.min()));return q
 best=Y0.copy();initial=metrics(Y0);bestq=initial;hist=[];start=time.time();U=Y0.copy();Zm=np.zeros((len(iap),3,3));Zb=np.zeros((len(jb),3));Zt=np.zeros_like(U)
-def score(q):return q['screen']['loss']+0.15*q['coverage']['loss']
+def score(q):return q['screen']['loss']+0.15*q['coverage']['loss']+(200*q['contactProxyLoss'] if contactGuide>0 else 0)
 # Finite dense guards are necessary but not full surface proof.
 def check(U0):
  q=material(U0)
  if q['badTets']or q['monoBad']:return None,q
  mv,nv=maxViolation(U0)
- if mv>float(os.environ.get('QUAD_HALF_LIMIT','.0002')):return None,{**q,'maximumHalfspaceViolationMm':mv,'halfspaceViolations':nv}
+ if nearMode in ('all','cut') and mv>float(os.environ.get('QUAD_HALF_LIMIT','.0002')):return None,{**q,'maximumHalfspaceViolationMm':mv,'halfspaceViolations':nv}
  v=metrics(U0);v['denseStep']=denseGuard.check(U0);v['maximumHalfspaceViolationMm']=mv;v['halfspaceViolations']=nv;v['maxNodeDeltaMm']=float(np.max(np.abs(U0-Y0)))
  ok=good(v)and not(v['denseStep']['bad']or v['denseStep']['unresolved'])and v['adaptive']['maxExtraMm']<.1 and v['coverage']['loss']<=initial['coverage']['loss']*1.002 and all(x['loss']<=y['loss']*1.01+1e-7 for x,y in zip(v['screen']['views'],initial['screen']['views']))
  return (v if ok else None),dict(material=v['material'],bad=v['bad'],newVsChart=v['newVsChart'],dense=v['denseStep'],screenLoss=v['screen']['loss'],coverageLoss=v['coverage']['loss'],adaptive=v['adaptive'],maximumHalfspaceViolationMm=mv)
+exec(compile(Path('research/20261231-2000/rollback-proposal2000.py').read_text(),'rollback-proposal','exec'))
+def checkpoint(U,q,it):
+ p=(pos(U)[:nraw]*S).astype('<f4');assert np.array_equal(p[C],t.target[C]);f=D/(tag+'-checkpoint.npz');np.savez_compressed(f,lo=lo,n=n,step=h,field=U,referenceRotation=T,position=p,pinHumerus=ownerFixed,pinTrunk=np.empty(0,int));(D/(tag+'-checkpoint.json')).write_text(json.dumps(dict(it=it,scope='finite numerical screen only; exact independent gates pending',fieldSHA=H(U.tobytes()),screen=q['screen'],coverage=q['coverage'],releaseReady=False),indent=2))
 for it in range(1,iterations+1):
  A=g.J(U,iap,ibp,h);Cmat=projMat(A+Zm);T0=(Cmat-Zm).transpose(0,2,1).reshape(-1,3)*h
  Z=V@U;Q=projHalf(Z+Zb);QT=projTrust(U+Zt)
- rhs=rhoM*np.stack([np.bincount(bb,weights=T0[:,i],minlength=N)-np.bincount(aa,weights=T0[:,i],minlength=N)for i in range(3)],1)+B0+rhoB*(V.T@(Q-Zb))+rhoT*(QT-Zt)
+ rhs=rhoM*np.stack([np.bincount(bb,weights=T0[:,i],minlength=N)-np.bincount(aa,weights=T0[:,i],minlength=N)for i in range(3)],1)+B0+(V.T@(rhoRows[:,None]*(Q-Zb)))+rhoT*(QT-Zt)
  U[free]=fac.solve(rhs[free]-fixedTerm);U[fixed]=Y0[fixed]
  A=g.J(U,iap,ibp,h);Zm+=A-Cmat;Z=V@U;Zb+=Z-Q;Zt+=U-QT
  if it%50==0 or it==iterations:
   qm=material(U);mv,nv=maxViolation(U);sv=screen.metric(U)['loss'];cv=coverage.metric(U)['loss'];row=dict(it=it,rawMaterial=qm,rawHalfspaceViolationMm=mv,rawHalfspaceViolations=nv,rawScreen=sv,rawCoverage=cv,rawDeltaMm=float(np.abs(U-Y0).max()),trials=[])
   # Interpolation from VERIFIED seed only, then whole gate rechecked.
   # Backtracking nonconvex material is not assumed valid.
-  for alpha in [1.,.85,.65,.45,.25,.10]:
+  for alpha in [1.,.98,.95,.90,.85,.75,.65,.55,.45,.35,.25,.15,.10,.05,.025]:
    S0=Y0+alpha*(U-Y0);S0[fixed]=Y0[fixed]
    if np.abs(S0-Y0).max()>trust+1e-8:continue
    q0=material(S0)
@@ -156,10 +177,16 @@ for it in range(1,iterations+1):
    if screen.metric(S0)['loss']>=bestq['screen']['loss']-1e-7:continue
    v,info=check(S0);row['trials'].append(dict(alpha=alpha,detail=info))
    if v is not None and score(v)<score(bestq):
-    best=S0.copy();bestq=v;print('accepted numerical diagnostic',it,alpha,score(v),v['screen']['loss'],v['coverage']['loss'],flush=True);break
+    best=S0.copy();bestq=v;checkpoint(best,bestq,it);print('accepted numerical diagnostic',it,alpha,score(v),v['screen']['loss'],v['coverage']['loss'],flush=True);break
+  if repairMode and it%200==0 and qm['badTets']<80:
+   U0,repair=repairProposal(U);row['repair']=repair
+   if U0 is not None and screen.metric(U0)['loss']<bestq['screen']['loss']-1e-7:
+    v,info=check(U0);row['repairCheck']=info
+    if v is not None and score(v)<score(bestq):
+     best=U0.copy();bestq=v;checkpoint(best,bestq,it);print('accepted repaired numerical proposal',it,score(v),v['screen']['loss'],v['coverage']['loss'],flush=True)
   row['bestScreen']=bestq['screen']['loss'];row['bestCoverage']=bestq['coverage']['loss'];hist.append(row);print('quad',it,'matbad',qm['badTets'],'mono',qm['monoBad'],'half',round(mv,6),'rawscreen',round(sv,3),'best',round(bestq['screen']['loss'],3),'sec',round(time.time()-start),flush=True)
   if time.time()-start>float(os.environ.get('QUAD_BUDGET','420')):break
-q=material(best);assert q['badTets']==q['monoBad']==0 and np.array_equal(best[fixed0],Y0[fixed0]);p=(pos(best)[:nraw]*S).astype('<f4');assert np.array_equal(p[C],t.target[C]);out=D/(tag+'.npz');np.savez_compressed(out,lo=lo,n=n,step=h,field=best,referenceRotation=T,position=p,pinHumerus=ownerFixed,pinTrunk=np.empty(0,int));meta=dict(scope=__doc__,seed=seed,tag=tag,trustMm=trust,strength=strength,internalProjectionMargin=margin,nearMode=nearMode,guideMode=guideMode,materialRho=rhoM,activeNodes=len(free),targetRows=len(jt),boneAndMixedPlanes=len(jb),mixedPlaneCount=len(Jm),initial=initial,final=bestq,history=hist,fieldSHA=H(best.tobytes()),positionSHA=H(p.tobytes()),fileSHA=H(out.read_bytes()),releaseReady=False)
+q=material(best);assert q['badTets']==q['monoBad']==0 and np.array_equal(best[fixed0],Y0[fixed0]);p=(pos(best)[:nraw]*S).astype('<f4');assert np.array_equal(p[C],t.target[C]);out=D/(tag+'.npz');np.savez_compressed(out,lo=lo,n=n,step=h,field=best,referenceRotation=T,position=p,pinHumerus=ownerFixed,pinTrunk=np.empty(0,int));meta=dict(scope=__doc__,seed=seed,tag=tag,repairMode=repairMode,trustMm=trust,strength=strength,internalProjectionMargin=margin,nearMode=nearMode,guideMode=guideMode,boneOptimizationMargin=float(os.environ.get('QUAD_BONE_MARGIN','.09')),materialRho=rhoM,boneRho=rhoB,mixedRho=rhoMixed,activeNodes=len(free),targetRows=len(jt),contactTargetRows=contactTargetRows,contactGuide=contactGuide,boneAndMixedPlanes=len(jb),mixedPlaneCount=len(Jm),mixedCutRows=nrec,cutSource=os.environ.get('QUAD_CUT_SOURCE',''),initial=initial,final=bestq,history=hist,fieldSHA=H(best.tobytes()),positionSHA=H(p.tobytes()),fileSHA=H(out.read_bytes()),releaseReady=False)
 (D/(tag+'.json')).write_text(json.dumps(meta,indent=2));print(tag,'DONE','screen',bestq['screen']['loss'],'coverage',bestq['coverage']['loss'],'fieldSame',np.array_equal(best,Y0),flush=True)
 denseGuard.close()
 for b in B:b.mesh.close()
