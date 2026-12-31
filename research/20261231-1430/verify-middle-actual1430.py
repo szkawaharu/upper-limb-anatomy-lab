@@ -7,7 +7,7 @@ D=Path(sys.argv[1]);P=Path(sys.argv[2]);r=json.load(open(D/'receipt.json'));m=js
 H=lambda b:hashlib.sha256(b).hexdigest();frames=[]
 for i,x in enumerate(r['frames']):
  c=x['capture'];a=np.array(Image.open(D/f'trap-compare-{i}.png').convert('RGBA'));assert H(a[::-1].tobytes())==c['sha']and a.shape==(c['h'],c['w'],4)and c['err']==0 and not c['software']and not c['webgl2']and len(x['visible'])==17
- if x['angle']==60:assert x['bones']==m['rig']['30']and x['guard']
+ if x['angle']==60:assert x['bones']==m['rig']['60']and x['guard']
  else:assert not x['guard']and not x['draws']
  frames.append(a)
 assert np.array_equal(frames[3],frames[12])and np.array_equal(frames[13],frames[14])
