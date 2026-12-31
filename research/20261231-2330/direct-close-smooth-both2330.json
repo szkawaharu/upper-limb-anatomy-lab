@@ -1,0 +1,214 @@
+{
+  "scope": "Direct local 3D guide displacement with conservative near-contact\nand source-relative numerical bone-depth constraints included from outset.\nExact material, original owner, full source-parent contact and all-bone\ntests are independent postconditions; no clinical or release claims.",
+  "base": "direct-combined-crease2300",
+  "mode": "both",
+  "active": 3187,
+  "realOwnerNodes": 65,
+  "trust": 0.65,
+  "radius": 2,
+  "guidePoints": 1602,
+  "guideFocus": "crease",
+  "rayDistanceMm": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "constraints": 325245,
+  "contact": [
+    {
+      "A": "v60DeltMid",
+      "B": "v60DeltAnt",
+      "near": 58716,
+      "priorChildParent": 6458,
+      "ambiguous": 0,
+      "protected": 52258,
+      "cuts": 155360
+    },
+    {
+      "A": "v60DeltPost",
+      "B": "v59TrapMiddle",
+      "near": 25,
+      "priorChildParent": 0,
+      "ambiguous": 0,
+      "protected": 25,
+      "cuts": 75
+    },
+    {
+      "A": "v60DeltPost",
+      "B": "v59TrapLower",
+      "near": 1,
+      "priorChildParent": 0,
+      "ambiguous": 0,
+      "protected": 1,
+      "cuts": 3
+    },
+    {
+      "A": "v60DeltPost",
+      "B": "v59Lat",
+      "near": 4172,
+      "priorChildParent": 597,
+      "ambiguous": 0,
+      "protected": 3575,
+      "cuts": 9888
+    },
+    {
+      "A": "v60DeltPost",
+      "B": "v60DeltAnt",
+      "near": 2761,
+      "priorChildParent": 0,
+      "ambiguous": 0,
+      "protected": 2761,
+      "cuts": 8283
+    }
+  ],
+  "bone": [
+    {
+      "muscle": "v60DeltMid",
+      "bone": "scapula",
+      "points": 4112,
+      "nearThreshold": 1648,
+      "adverseBase": 654,
+      "uncertain": 0,
+      "cuts": 1622
+    },
+    {
+      "muscle": "v60DeltMid",
+      "bone": "humerus",
+      "points": 156759,
+      "nearThreshold": 12158,
+      "adverseBase": 8950,
+      "uncertain": 0,
+      "cuts": 12099
+    },
+    {
+      "muscle": "v60DeltPost",
+      "bone": "scapula",
+      "points": 146948,
+      "nearThreshold": 4319,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 4319
+    },
+    {
+      "muscle": "v60DeltPost",
+      "bone": "humerus",
+      "points": 49143,
+      "nearThreshold": 0,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 0
+    },
+    {
+      "muscle": "v60DeltPost",
+      "bone": "R5",
+      "points": 11836,
+      "nearThreshold": 0,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 0
+    }
+  ],
+  "creaseGuards": [
+    {
+      "muscle": "v60DeltMid",
+      "visibleSeams": 823,
+      "guarded": 800,
+      "maxDeg": 88.6637424459258
+    },
+    {
+      "muscle": "v60DeltPost",
+      "visibleSeams": 727,
+      "guarded": 675,
+      "maxDeg": 66.15478389450537
+    }
+  ],
+  "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+  "releaseReady": false,
+  "trials": [
+    {
+      "scale": 0.75,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [
+        {
+          "it": 0,
+          "key": [
+            0,
+            0.0,
+            0.0
+          ],
+          "active": 63,
+          "scale": 1
+        }
+      ],
+      "maxDeltaMm": 0.7650773087756891,
+      "guideProgress": -0.000162014739410409,
+      "maxLinearGuardViolation": 3.3440555825738766e-15
+    },
+    {
+      "scale": 1,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [
+        {
+          "it": 0,
+          "key": [
+            0,
+            0.0,
+            0.0
+          ],
+          "active": 244,
+          "scale": 1
+        }
+      ],
+      "maxDeltaMm": 1.01168485705776,
+      "guideProgress": -0.00012053196202892117,
+      "maxLinearGuardViolation": 1.587618925213974e-14
+    },
+    {
+      "scale": 0.5,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [
+        {
+          "it": 0,
+          "key": [
+            0,
+            0.0,
+            0.0
+          ],
+          "active": 43,
+          "scale": 1
+        }
+      ],
+      "maxDeltaMm": 0.5100515391838043,
+      "guideProgress": -0.00010589777288646245,
+      "maxLinearGuardViolation": 7.97474065949988e-15
+    },
+    {
+      "scale": 0.25,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [
+        {
+          "it": 0,
+          "key": [
+            0,
+            0.0,
+            0.0
+          ],
+          "active": 19,
+          "scale": 1
+        }
+      ],
+      "maxDeltaMm": 0.2550257695918848,
+      "guideProgress": -4.9350340938735374e-05,
+      "maxLinearGuardViolation": 4.113246201975507e-15
+    }
+  ],
+  "seconds": 137.76456499099731
+}
