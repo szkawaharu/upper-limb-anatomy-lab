@@ -2,7 +2,7 @@
 candidate chart. Use unchanged rational Freudenthal cutting kernel;
 preserve global original vertex/parent IDs. No clinical/display claim."""
 from pathlib import Path
-import sys,json,hashlib,numpy as np
+import sys,json,hashlib,numpy as np,os,subprocess
 H=lambda b:hashlib.sha256(b).hexdigest();c=int(sys.argv[1]);field=Path(sys.argv[2]);z=np.load(field)
 P0=Path('/tmp/native-lat-field0200');m=json.load(open(P0/'manifest.json'))
 def rd(k):
@@ -16,7 +16,12 @@ for n,q in [('sourceFloat32',V.astype('<f4')),('faces',A)]:
 np.savez_compressed(P/'global-ids.npz',globalVertices=I,globalParents=J);manifest['globalVertexSHA']=H(I.tobytes());manifest['globalParentSHA']=H(J.tobytes());(P/'manifest.json').write_text(json.dumps(manifest,indent=2))
 np.savez_compressed(D/'grid.npz',mapped=z['field'],origin=z['lo'],step=z['step'],sourceShape=z['n'])
 src=Path('research/20261231-1000/partition16-1000.py').read_text().replace("D=Path('../grid1000/partition16')","D=target").replace("P=Path('/tmp/native-lat-field0200')","P=srcpack")
-sys.argv=[sys.argv[0],'grid.npz'];exec(compile(src,'exact-original-component-source-partition','exec'),{'target':D,'srcpack':P})
+if os.environ.get('QA_PARTITION_WORKERS'):
+ q=json.load(open(field.with_suffix('.json')));phase=''.join(map(str,q['phase']))
+ subprocess.run([sys.executable,'research/20270101-0700/lat135-component-parallel-kernel0700.py',str(float(z['step'])),phase,os.environ['QA_PARTITION_WORKERS']],env={**os.environ,'LAT_COMPONENT_PACK':str(P),'LAT_COMPONENT_TARGET':str(D)},check=True)
+ a0=np.load(D/'global.npz');assert np.array_equal(a0['origin'],z['lo'])and np.array_equal(a0['sourceShape'],z['n'])
+else:
+ sys.argv=[sys.argv[0],'grid.npz'];exec(compile(src,'exact-original-component-source-partition','exec'),{'target':D,'srcpack':P})
 # independent global source provenance, incidence2 and exact partition identity.
 r=json.load(open(D/'component-source-partition16-1000.json'));a=np.load(D/'component-source-partition16-1000.npz');f=a['faces'];pa=a['parent'];E=np.sort(f[:,[[0,1],[1,2],[2,0]]].reshape(-1,2),axis=1);_,cnt=np.unique(E,axis=0,return_counts=True);assert np.all(cnt==2)
 assert H(f.tobytes())==r['facesSHA'] and H(pa.tobytes())==r['parentsSHA'] and np.array_equal(a['source'][:len(V)],V)
