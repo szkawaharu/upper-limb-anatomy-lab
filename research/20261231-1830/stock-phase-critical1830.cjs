@@ -1,0 +1,5 @@
+const fs=require('fs'),assert=require('assert');
+let s=fs.readFileSync('research/20261231-1000/stock-broad1000.cjs','utf8');
+const old="const allRig=Object.fromEntries(archived.poses.map(p=>[String(p.angle),p.meta.bones]));const selected=[0,30,60,90,135,171];const rig=Object.fromEntries(selected.map(x=>[String(x),allRig[String(x)]]));assert(selected.every(x=>rig[String(x)])&&selected.every(x=>expectedMap.has(x)));";
+const next="const allRig=Object.fromEntries(archived.poses.map(p=>[String(p.angle),p.meta.bones]));const dense=JSON.parse(fs.readFileSync('../grid1500/rig-dense-eighth1500.json'));const selected=[0,126.5,130.875];for(const a of selected.slice(1)){const x=dense.rows.find(r=>r.angle===a);assert(x);allRig[a]=x.bones;}const rig=Object.fromEntries(selected.map(x=>[String(x),allRig[String(x)]]));assert(selected.every(x=>rig[String(x)]));";
+assert(s.includes(old));s=s.replace(old,next).replaceAll('/tmp/stock-component1000','/tmp/stock-phase1830');new Function('require',s)(require);

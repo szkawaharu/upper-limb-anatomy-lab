@@ -15,7 +15,7 @@ function qt1400Guard(){
  return v56Side==='right'&&!v56DrawMirror&&p.plane===90&&settings.sync&&!!e&&!Object.entries(p).some(([k,v])=>!['elev','plane'].includes(k)&&(typeof v==='boolean'?v:Number(v)!==0))&&Object.keys(e).every(n=>Object.keys(e[n]).every(k=>e[n][k].every((v,i)=>Math.abs(v-b[n][k][i])<=1e-12)))
 }
 const qt1400Orig=v73DrawMuscle;v73DrawMuscle=function(spec,m){
- const qaMode=qt1400Mode==='both'?(spec.id==='v59TrapUpper'?'upper':spec.id==='v59TrapMiddle'?'middle':qt1400Mode):qt1400Mode;
+ const qaMode=['both','guardboth'].includes(qt1400Mode)?(spec.id==='v59TrapUpper'?'upper':spec.id==='v59TrapMiddle'?(qt1400Mode==='both'?'middle':'guard'):qt1400Mode):qt1400Mode;
  if(qt1400Mode!=='stock'&&qt1400Guard()&&qt1400Meshes.has(qaMode+'/'+spec.id)){
   const g=qt1400Meshes.get(qaMode+'/'+spec.id);if(!g)throw Error('missing trap payload');
   gl.useProgram(program);drawPart(g,ID,OR,highlightColor(spec.id,[.67,.26,.30]),1,1);qt1400Draws.push({kind:spec.id,mode:qt1400Mode,indexCount:g.count});return true
