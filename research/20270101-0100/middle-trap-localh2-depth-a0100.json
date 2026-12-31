@@ -1,0 +1,1292 @@
+{
+  "scope": "Middle trapezius independent source field contact correction. True\nraw/virtual owner support fixed. Protect all actual displayed neighbors\nat three measured rigs and conservative bone/source reserve samples.\nExact material, actual contact and full surface audits remain separate.",
+  "base": "middle-trap-localh2-base0100",
+  "trust": 0.18,
+  "radius": 1,
+  "active": 441,
+  "ownerNodes": 1290,
+  "guidePoints": 286,
+  "constraints": 170365,
+  "contact": [
+    {
+      "neighbor": "v59TrapUpper_317aea20e29f",
+      "muscle": "v59TrapUpper",
+      "near": 48593,
+      "priorParent": 12057,
+      "ambiguous": 8,
+      "protected": 36528,
+      "cuts": 108593
+    },
+    {
+      "neighbor": "v58RhomboidMajor_851956d33977",
+      "muscle": "v58RhomboidMajor",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    },
+    {
+      "neighbor": "v58RhomboidMinor_0e320527cd8e",
+      "muscle": "v58RhomboidMinor",
+      "near": 13975,
+      "priorParent": 3167,
+      "ambiguous": 0,
+      "protected": 10808,
+      "cuts": 32424
+    },
+    {
+      "neighbor": "v59Lat_f0c240f44899",
+      "muscle": "v59Lat",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    },
+    {
+      "neighbor": "v59Lat_67c2536df6a5",
+      "muscle": "v59Lat",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    },
+    {
+      "neighbor": "v59Lat_ffba57fbb83d",
+      "muscle": "v59Lat",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    }
+  ],
+  "depth": [
+    {
+      "bone": "T1@134.5",
+      "points": 8773,
+      "nearThreshold": 0,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 0
+    },
+    {
+      "bone": "T2@134.5",
+      "points": 22532,
+      "nearThreshold": 0,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 0
+    },
+    {
+      "bone": "upperActual",
+      "points": 60012,
+      "nearThreshold": 10815,
+      "adverseBase": 6928,
+      "uncertain": 0,
+      "cuts": 10815
+    }
+  ],
+  "forcedGroups": [],
+  "forcedChildren": 0,
+  "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+  "releaseReady": false,
+  "trials": [
+    {
+      "scale": 0.75,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [
+        {
+          "it": 0,
+          "key": [
+            2,
+            1.5709556259893445e-08,
+            0.00011837624767224719
+          ],
+          "active": 94,
+          "scale": 1
+        },
+        {
+          "it": 1,
+          "key": [
+            0,
+            0.0,
+            0.0
+          ],
+          "active": 44,
+          "scale": 1
+        }
+      ],
+      "maxDeltaMm": 0.1385305868396997,
+      "guideProgress": 0.04486978472342737,
+      "unweightedProgress": 0.06538263130219636,
+      "maxLinearGuardViolation": 1.3086753902769033e-14,
+      "feedbackHistory": [
+        {
+          "iteration": 0,
+          "previousWorsened": 12,
+          "witnesses": [
+            [
+              {
+                "sourceMm": [
+                  -13.624445746061435,
+                  354.61441517735386,
+                  66.61441517735386
+                ],
+                "baselineExtra": 0.22201310157807552,
+                "currentExtra": 0.22202117059895388
+              },
+              {
+                "sourceMm": [
+                  -13.634430938864302,
+                  354.6063551344313,
+                  66.60635513443131
+                ],
+                "baselineExtra": 0.23838027089254277,
+                "currentExtra": 0.23838325260479432
+              },
+              {
+                "sourceMm": [
+                  -11.092674507460876,
+                  342.0262884213562,
+                  74.16440179520406
+                ],
+                "baselineExtra": 0.11682779801996857,
+                "currentExtra": 0.1172246180063381
+              },
+              {
+                "sourceMm": [
+                  -10.766860172202561,
+                  342.34890490660973,
+                  74.05720711183977
+                ],
+                "baselineExtra": 0.06365678731652546,
+                "currentExtra": 0.06377491110311428
+              },
+              {
+                "sourceMm": [
+                  -11.090914155258965,
+                  341.97792969837093,
+                  74.209616457575
+                ],
+                "baselineExtra": 0.13531956344569762,
+                "currentExtra": 0.13544816635093482
+              },
+              {
+                "sourceMm": [
+                  -10.160208412916083,
+                  345.014362915279,
+                  73.5537134737112
+                ],
+                "baselineExtra": 0.6959093069151789,
+                "currentExtra": 0.6963328752602478
+              },
+              {
+                "sourceMm": [
+                  -10.166378773071035,
+                  345.08505575162275,
+                  73.51779848838878
+                ],
+                "baselineExtra": 0.6799418379439419,
+                "currentExtra": 0.6801015120735754
+              },
+              {
+                "sourceMm": [
+                  -11.12368553633572,
+                  342.9732803783424,
+                  74.05720711183977
+                ],
+                "baselineExtra": 0.2603079759628302,
+                "currentExtra": 0.26034702197945725
+              },
+              {
+                "sourceMm": [
+                  -11.231270298585606,
+                  343.8634671179694,
+                  73.93387552151172
+                ],
+                "baselineExtra": 0.28559585191569514,
+                "currentExtra": 0.2856514092895517
+              },
+              {
+                "sourceMm": [
+                  -13.354598697519842,
+                  352.4621270634341,
+                  67.82052029135014
+                ],
+                "baselineExtra": 0.968771150591276,
+                "currentExtra": 0.9687801167409557
+              },
+              {
+                "sourceMm": [
+                  -13.92838812585913,
+                  352.9086765569635,
+                  67.38135261415916
+                ],
+                "baselineExtra": 1.064380287027289,
+                "currentExtra": 1.0649134982425517
+              },
+              {
+                "sourceMm": [
+                  -15.038480457375902,
+                  354.177870593484,
+                  64.75660671400013
+                ],
+                "baselineExtra": 1.2777393731066558,
+                "currentExtra": 1.2777637038683838
+              }
+            ]
+          ],
+          "finite": true
+        },
+        {
+          "iteration": 1,
+          "previousWorsened": 1,
+          "witnesses": [
+            [
+              {
+                "sourceMm": [
+                  -14.207322946833786,
+                  352.9492766987959,
+                  67.16184141900015
+                ],
+                "baselineExtra": 1.2697413372925022,
+                "currentExtra": 1.2699721598228284
+              }
+            ]
+          ],
+          "finite": true
+        },
+        {
+          "iteration": 2,
+          "previousWorsened": 1,
+          "witnesses": [
+            [
+              {
+                "sourceMm": [
+                  -13.92838812585913,
+                  352.9086765569635,
+                  67.38135261415916
+                ],
+                "baselineExtra": 1.064380287027289,
+                "currentExtra": 1.064576404779986
+              }
+            ]
+          ],
+          "finite": true
+        },
+        {
+          "iteration": 3,
+          "previousWorsened": 1,
+          "witnesses": [
+            [
+              {
+                "sourceMm": [
+                  -14.207322946833786,
+                  352.9492766987959,
+                  67.16184141900015
+                ],
+                "baselineExtra": 1.2697413372925022,
+                "currentExtra": 1.2699690952696314
+              }
+            ]
+          ],
+          "finite": true
+        }
+      ],
+      "sampleChecks": [
+        {
+          "muscle": "v59TrapMiddle",
+          "bone": "T1@134.5",
+          "points": 8773,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v59TrapMiddle",
+          "bone": "T2@134.5",
+          "points": 22532,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v59TrapMiddle",
+          "bone": "upperActual",
+          "points": 60012,
+          "adverseBase": 6928,
+          "adverseNow": 6716,
+          "worsened": 1,
+          "maxExtra": 1.7207456965051797,
+          "maxWorsening": 0.00019567036563628015,
+          "witnesses": [
+            {
+              "sourceMm": [
+                -13.92838812585913,
+                352.9086765569635,
+                67.38135261415916
+              ],
+              "baselineExtra": 1.064380287027289,
+              "currentExtra": 1.0645759573929252
+            }
+          ]
+        }
+      ],
+      "samplePass": false
+    },
+    {
+      "scale": 1,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [
+        {
+          "it": 0,
+          "key": [
+            17,
+            6.250735353607928e-07,
+            0.00041944945282484936
+          ],
+          "active": 129,
+          "scale": 1
+        },
+        {
+          "it": 1,
+          "key": [
+            10,
+            1.0132590872265194e-07,
+            0.00015979130517135287
+          ],
+          "active": 34,
+          "scale": 0.5
+        },
+        {
+          "it": 2,
+          "key": [
+            1,
+            4.2958262407623354e-14,
+            2.072637508288011e-07
+          ],
+          "active": 88,
+          "scale": 0.75
+        },
+        {
+          "it": 3,
+          "key": [
+            0,
+            0.0,
+            0.0
+          ],
+          "active": 19,
+          "scale": 1
+        }
+      ],
+      "maxDeltaMm": 0.18470744911958323,
+      "guideProgress": 0.056630725896901886,
+      "unweightedProgress": 0.0835955068397093,
+      "maxLinearGuardViolation": 1.865174681370263e-14,
+      "feedbackHistory": [
+        {
+          "iteration": 0,
+          "previousWorsened": 17,
+          "witnesses": [
+            [
+              {
+                "sourceMm": [
+                  -13.624445746061435,
+                  354.61441517735386,
+                  66.61441517735386
+                ],
+                "baselineExtra": 0.22201310157807552,
+                "currentExtra": 0.22202744646605344
+              },
+              {
+                "sourceMm": [
+                  -13.634430938864302,
+                  354.6063551344313,
+                  66.60635513443131
+                ],
+                "baselineExtra": 0.23838027089254277,
+                "currentExtra": 0.23838809976975195
+              },
+              {
+                "sourceMm": [
+                  -10.834460949397105,
+                  342.70101960091415,
+                  74.0
+                ],
+                "baselineExtra": 0.10033332783366045,
+                "currentExtra": 0.10034603201984615
+              },
+              {
+                "sourceMm": [
+                  -11.554594423512963,
+                  346.0,
+                  72.76403752985642
+                ],
+                "baselineExtra": 0.2632284375442737,
+                "currentExtra": 0.2637319807537273
+              },
+              {
+                "sourceMm": [
+                  -11.092674507460876,
+                  342.0262884213562,
+                  74.16440179520406
+                ],
+                "baselineExtra": 0.11682779801996857,
+                "currentExtra": 0.11741592032905479
+              },
+              {
+                "sourceMm": [
+                  -11.099999984105429,
+                  348.4063225823479,
+                  71.19331424300735
+                ],
+                "baselineExtra": 0.07750250859606012,
+                "currentExtra": 0.07753056003444736
+              },
+              {
+                "sourceMm": [
+                  -10.766860172202561,
+                  342.34890490660973,
+                  74.05720711183977
+                ],
+                "baselineExtra": 0.06365678731652546,
+                "currentExtra": 0.06386677931421358
+              },
+              {
+                "sourceMm": [
+                  -10.924973565623299,
+                  342.7957620410387,
+                  74.01906903727992
+                ],
+                "baselineExtra": 0.15774373993204316,
+                "currentExtra": 0.15776035199625715
+              },
+              {
+                "sourceMm": [
+                  -11.090914155258965,
+                  341.97792969837093,
+                  74.209616457575
+                ],
+                "baselineExtra": 0.13531956344569762,
+                "currentExtra": 0.1354937767003075
+              },
+              {
+                "sourceMm": [
+                  -10.160208412916083,
+                  345.014362915279,
+                  73.5537134737112
+                ],
+                "baselineExtra": 0.6959093069151789,
+                "currentExtra": 0.6966622465098897
+              },
+              {
+                "sourceMm": [
+                  -10.166378773071035,
+                  345.08505575162275,
+                  73.51779848838878
+                ],
+                "baselineExtra": 0.6799418379439419,
+                "currentExtra": 0.6803492739292827
+              },
+              {
+                "sourceMm": [
+                  -11.12368553633572,
+                  342.9732803783424,
+                  74.05720711183977
+                ],
+                "baselineExtra": 0.2603079759628302,
+                "currentExtra": 0.2603773904495359
+              },
+              {
+                "sourceMm": [
+                  -11.231270298585606,
+                  343.8634671179694,
+                  73.93387552151172
+                ],
+                "baselineExtra": 0.28559585191569514,
+                "currentExtra": 0.28569461920966854
+              },
+              {
+                "sourceMm": [
+                  -13.354598697519842,
+                  352.4621270634341,
+                  67.82052029135014
+                ],
+                "baselineExtra": 0.968771150591276,
+                "currentExtra": 0.9687882041350074
+              },
+              {
+                "sourceMm": [
+                  -13.92838812585913,
+                  352.9086765569635,
+                  67.38135261415916
+                ],
+                "baselineExtra": 1.064380287027289,
+                "currentExtra": 1.0650498930880474
+              },
+              {
+                "sourceMm": [
+                  -11.363394661252022,
+                  348.42103535895427,
+                  71.05823040011434
+                ],
+                "baselineExtra": 0.32461418254775043,
+                "currentExtra": 0.3246580600351001
+              },
+              {
+                "sourceMm": [
+                  -15.038480457375902,
+                  354.177870593484,
+                  64.75660671400013
+                ],
+                "baselineExtra": 1.2777393731066558,
+                "currentExtra": 1.2777826274738793
+              }
+            ]
+          ],
+          "finite": false
+        }
+      ],
+      "sampleChecks": [
+        {
+          "muscle": "v59TrapMiddle",
+          "bone": "T1@134.5",
+          "points": 8773,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v59TrapMiddle",
+          "bone": "T2@134.5",
+          "points": 22532,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v59TrapMiddle",
+          "bone": "upperActual",
+          "points": 60012,
+          "adverseBase": 6928,
+          "adverseNow": 6637,
+          "worsened": 17,
+          "maxExtra": 1.719533332290803,
+          "maxWorsening": 0.0007529395947107886,
+          "witnesses": [
+            {
+              "sourceMm": [
+                -13.624445746061435,
+                354.61441517735386,
+                66.61441517735386
+              ],
+              "baselineExtra": 0.22201310157807552,
+              "currentExtra": 0.22202744646605344
+            },
+            {
+              "sourceMm": [
+                -13.634430938864302,
+                354.6063551344313,
+                66.60635513443131
+              ],
+              "baselineExtra": 0.23838027089254277,
+              "currentExtra": 0.23838809976975195
+            },
+            {
+              "sourceMm": [
+                -10.834460949397105,
+                342.70101960091415,
+                74.0
+              ],
+              "baselineExtra": 0.10033332783366045,
+              "currentExtra": 0.10034603201984615
+            },
+            {
+              "sourceMm": [
+                -11.554594423512963,
+                346.0,
+                72.76403752985642
+              ],
+              "baselineExtra": 0.2632284375442737,
+              "currentExtra": 0.2637319807537273
+            },
+            {
+              "sourceMm": [
+                -11.092674507460876,
+                342.0262884213562,
+                74.16440179520406
+              ],
+              "baselineExtra": 0.11682779801996857,
+              "currentExtra": 0.11741592032905479
+            },
+            {
+              "sourceMm": [
+                -11.099999984105429,
+                348.4063225823479,
+                71.19331424300735
+              ],
+              "baselineExtra": 0.07750250859606012,
+              "currentExtra": 0.07753056003444736
+            },
+            {
+              "sourceMm": [
+                -10.766860172202561,
+                342.34890490660973,
+                74.05720711183977
+              ],
+              "baselineExtra": 0.06365678731652546,
+              "currentExtra": 0.06386677931421358
+            },
+            {
+              "sourceMm": [
+                -10.924973565623299,
+                342.7957620410387,
+                74.01906903727992
+              ],
+              "baselineExtra": 0.15774373993204316,
+              "currentExtra": 0.15776035199625715
+            },
+            {
+              "sourceMm": [
+                -11.090914155258965,
+                341.97792969837093,
+                74.209616457575
+              ],
+              "baselineExtra": 0.13531956344569762,
+              "currentExtra": 0.1354937767003075
+            },
+            {
+              "sourceMm": [
+                -10.160208412916083,
+                345.014362915279,
+                73.5537134737112
+              ],
+              "baselineExtra": 0.6959093069151789,
+              "currentExtra": 0.6966622465098897
+            },
+            {
+              "sourceMm": [
+                -10.166378773071035,
+                345.08505575162275,
+                73.51779848838878
+              ],
+              "baselineExtra": 0.6799418379439419,
+              "currentExtra": 0.6803492739292827
+            },
+            {
+              "sourceMm": [
+                -11.12368553633572,
+                342.9732803783424,
+                74.05720711183977
+              ],
+              "baselineExtra": 0.2603079759628302,
+              "currentExtra": 0.2603773904495359
+            },
+            {
+              "sourceMm": [
+                -11.231270298585606,
+                343.8634671179694,
+                73.93387552151172
+              ],
+              "baselineExtra": 0.28559585191569514,
+              "currentExtra": 0.28569461920966854
+            },
+            {
+              "sourceMm": [
+                -13.354598697519842,
+                352.4621270634341,
+                67.82052029135014
+              ],
+              "baselineExtra": 0.968771150591276,
+              "currentExtra": 0.9687882041350074
+            },
+            {
+              "sourceMm": [
+                -13.92838812585913,
+                352.9086765569635,
+                67.38135261415916
+              ],
+              "baselineExtra": 1.064380287027289,
+              "currentExtra": 1.0650498930880474
+            },
+            {
+              "sourceMm": [
+                -11.363394661252022,
+                348.42103535895427,
+                71.05823040011434
+              ],
+              "baselineExtra": 0.32461418254775043,
+              "currentExtra": 0.3246580600351001
+            },
+            {
+              "sourceMm": [
+                -15.038480457375902,
+                354.177870593484,
+                64.75660671400013
+              ],
+              "baselineExtra": 1.2777393731066558,
+              "currentExtra": 1.2777826274738793
+            }
+          ]
+        }
+      ],
+      "samplePass": false
+    },
+    {
+      "scale": 0.5,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [
+        {
+          "it": 0,
+          "key": [
+            0,
+            0.0,
+            0.0
+          ],
+          "active": 52,
+          "scale": 1
+        }
+      ],
+      "maxDeltaMm": 0.0923537245597679,
+      "guideProgress": 0.030422189864977304,
+      "unweightedProgress": 0.044075766950868546,
+      "maxLinearGuardViolation": 2.5223909332766636e-14,
+      "feedbackHistory": [
+        {
+          "iteration": 0,
+          "previousWorsened": 14,
+          "witnesses": [
+            [
+              {
+                "sourceMm": [
+                  -13.624445746061435,
+                  354.61441517735386,
+                  66.61441517735386
+                ],
+                "baselineExtra": 0.22201310157807552,
+                "currentExtra": 0.2220166878163794
+              },
+              {
+                "sourceMm": [
+                  -11.554594423512963,
+                  346.0,
+                  72.76403752985642
+                ],
+                "baselineExtra": 0.2632284375442737,
+                "currentExtra": 0.2633547137303629
+              },
+              {
+                "sourceMm": [
+                  -11.092674507460876,
+                  342.0262884213562,
+                  74.16440179520406
+                ],
+                "baselineExtra": 0.11682779801996857,
+                "currentExtra": 0.1170333156836012
+              },
+              {
+                "sourceMm": [
+                  -10.766860172202561,
+                  342.34890490660973,
+                  74.05720711183977
+                ],
+                "baselineExtra": 0.06365678731652546,
+                "currentExtra": 0.06370928782111918
+              },
+              {
+                "sourceMm": [
+                  -11.090914155258965,
+                  341.97792969837093,
+                  74.209616457575
+                ],
+                "baselineExtra": 0.13531956344569762,
+                "currentExtra": 0.13540255600159212
+              },
+              {
+                "sourceMm": [
+                  -10.160208412916083,
+                  345.014362915279,
+                  73.5537134737112
+                ],
+                "baselineExtra": 0.6959093069151789,
+                "currentExtra": 0.6960975721592719
+              },
+              {
+                "sourceMm": [
+                  -10.166378773071035,
+                  345.08505575162275,
+                  73.51779848838878
+                ],
+                "baselineExtra": 0.6799418379439419,
+                "currentExtra": 0.6799510047845909
+              },
+              {
+                "sourceMm": [
+                  -11.12368553633572,
+                  342.9732803783424,
+                  74.05720711183977
+                ],
+                "baselineExtra": 0.2603079759628302,
+                "currentExtra": 0.2603253298647785
+              },
+              {
+                "sourceMm": [
+                  -11.231270298585606,
+                  343.8634671179694,
+                  73.93387552151172
+                ],
+                "baselineExtra": 0.28559585191569514,
+                "currentExtra": 0.2856205443266222
+              },
+              {
+                "sourceMm": [
+                  -13.354598697519842,
+                  352.4621270634341,
+                  67.82052029135014
+                ],
+                "baselineExtra": 0.968771150591276,
+                "currentExtra": 0.9687743394618703
+              },
+              {
+                "sourceMm": [
+                  -13.92838812585913,
+                  352.9086765569635,
+                  67.38135261415916
+                ],
+                "baselineExtra": 1.064380287027289,
+                "currentExtra": 1.0646120571743516
+              },
+              {
+                "sourceMm": [
+                  -14.207322946833786,
+                  352.9492766987959,
+                  67.16184141900015
+                ],
+                "baselineExtra": 1.2697413372925022,
+                "currentExtra": 1.2697879852335436
+              },
+              {
+                "sourceMm": [
+                  -15.038480457375902,
+                  354.177870593484,
+                  64.75660671400013
+                ],
+                "baselineExtra": 1.2777393731066558,
+                "currentExtra": 1.277750186835739
+              },
+              {
+                "sourceMm": [
+                  -14.517941049617141,
+                  350.99876051371456,
+                  68.72153517268112
+                ],
+                "baselineExtra": 0.6029912346016548,
+                "currentExtra": 0.6029968647565755
+              }
+            ]
+          ],
+          "finite": true
+        },
+        {
+          "iteration": 1,
+          "previousWorsened": 1,
+          "witnesses": [
+            [
+              {
+                "sourceMm": [
+                  -10.067325174474405,
+                  345.2680316706722,
+                  73.52928768633923
+                ],
+                "baselineExtra": 0.6892303115494764,
+                "currentExtra": 0.6893259804618717
+              }
+            ]
+          ],
+          "finite": true
+        },
+        {
+          "iteration": 2,
+          "previousWorsened": 1,
+          "witnesses": [
+            [
+              {
+                "sourceMm": [
+                  -10.160208412916083,
+                  345.014362915279,
+                  73.5537134737112
+                ],
+                "baselineExtra": 0.6959093069151789,
+                "currentExtra": 0.6959414570253157
+              }
+            ]
+          ],
+          "finite": true
+        },
+        {
+          "iteration": 3,
+          "previousWorsened": 1,
+          "witnesses": [
+            [
+              {
+                "sourceMm": [
+                  -10.067325174474405,
+                  345.2680316706722,
+                  73.52928768633923
+                ],
+                "baselineExtra": 0.6892303115494764,
+                "currentExtra": 0.6893275888026533
+              }
+            ]
+          ],
+          "finite": true
+        }
+      ],
+      "sampleChecks": [
+        {
+          "muscle": "v59TrapMiddle",
+          "bone": "T1@134.5",
+          "points": 8773,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v59TrapMiddle",
+          "bone": "T2@134.5",
+          "points": 22532,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v59TrapMiddle",
+          "bone": "upperActual",
+          "points": 60012,
+          "adverseBase": 6928,
+          "adverseNow": 6791,
+          "worsened": 1,
+          "maxExtra": 1.7214459581114496,
+          "maxWorsening": 3.264357029175713e-05,
+          "witnesses": [
+            {
+              "sourceMm": [
+                -10.160208412916083,
+                345.014362915279,
+                73.5537134737112
+              ],
+              "baselineExtra": 0.6959093069151789,
+              "currentExtra": 0.6959419504854707
+            }
+          ]
+        }
+      ],
+      "samplePass": false
+    },
+    {
+      "scale": 0.25,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [
+        {
+          "it": 0,
+          "key": [
+            0,
+            0.0,
+            0.0
+          ],
+          "active": 51,
+          "scale": 1
+        }
+      ],
+      "maxDeltaMm": 0.046176862279883484,
+      "guideProgress": 0.015363666721858332,
+      "unweightedProgress": 0.022232526960197115,
+      "maxLinearGuardViolation": 1.8189010173518764e-14,
+      "feedbackHistory": [
+        {
+          "iteration": 0,
+          "previousWorsened": 16,
+          "witnesses": [
+            [
+              {
+                "sourceMm": [
+                  -16.977816783529,
+                  352.0,
+                  67.02218321647099
+                ],
+                "baselineExtra": 0.218427729012279,
+                "currentExtra": 0.21842974857448638
+              },
+              {
+                "sourceMm": [
+                  -11.554594423512963,
+                  346.0,
+                  72.76403752985642
+                ],
+                "baselineExtra": 0.2632284375442737,
+                "currentExtra": 0.2632600075003175
+              },
+              {
+                "sourceMm": [
+                  -11.092674507460876,
+                  342.0262884213562,
+                  74.16440179520406
+                ],
+                "baselineExtra": 0.11682779801996857,
+                "currentExtra": 0.11687946474873034
+              },
+              {
+                "sourceMm": [
+                  -11.099999984105429,
+                  348.4063225823479,
+                  71.19331424300735
+                ],
+                "baselineExtra": 0.07750250859606012,
+                "currentExtra": 0.07750573477918321
+              },
+              {
+                "sourceMm": [
+                  -10.766860172202561,
+                  342.34890490660973,
+                  74.05720711183977
+                ],
+                "baselineExtra": 0.06365678731652546,
+                "currentExtra": 0.06366991259925903
+              },
+              {
+                "sourceMm": [
+                  -11.090914155258965,
+                  341.97792969837093,
+                  74.209616457575
+                ],
+                "baselineExtra": 0.13531956344569762,
+                "currentExtra": 0.1353569456522421
+              },
+              {
+                "sourceMm": [
+                  -10.067325174474405,
+                  345.2680316706722,
+                  73.52928768633923
+                ],
+                "baselineExtra": 0.6892303115494764,
+                "currentExtra": 0.6892886460500254
+              },
+              {
+                "sourceMm": [
+                  -10.160208412916083,
+                  345.014362915279,
+                  73.5537134737112
+                ],
+                "baselineExtra": 0.6959093069151789,
+                "currentExtra": 0.6959563751235178
+              },
+              {
+                "sourceMm": [
+                  -11.12368553633572,
+                  342.9732803783424,
+                  74.05720711183977
+                ],
+                "baselineExtra": 0.2603079759628302,
+                "currentExtra": 0.2603123144558288
+              },
+              {
+                "sourceMm": [
+                  -11.231270298585606,
+                  343.8634671179694,
+                  73.93387552151172
+                ],
+                "baselineExtra": 0.28559585191569514,
+                "currentExtra": 0.2856020250551339
+              },
+              {
+                "sourceMm": [
+                  -13.92838812585913,
+                  352.9086765569635,
+                  67.38135261415916
+                ],
+                "baselineExtra": 1.064380287027289,
+                "currentExtra": 1.0644435961051109
+              },
+              {
+                "sourceMm": [
+                  -11.363394661252022,
+                  348.42103535895427,
+                  71.05823040011434
+                ],
+                "baselineExtra": 0.32461418254775043,
+                "currentExtra": 0.324617101713335
+              },
+              {
+                "sourceMm": [
+                  -11.576888611205037,
+                  349.0203495750775,
+                  70.77894975403298
+                ],
+                "baselineExtra": 0.35874016050168467,
+                "currentExtra": 0.35874182195778714
+              },
+              {
+                "sourceMm": [
+                  -14.343651788303811,
+                  353.6136558304452,
+                  66.2346757218611
+                ],
+                "baselineExtra": 1.5642949470475247,
+                "currentExtra": 1.5642975617582855
+              },
+              {
+                "sourceMm": [
+                  -15.038480457375902,
+                  354.177870593484,
+                  64.75660671400013
+                ],
+                "baselineExtra": 1.2777393731066558,
+                "currentExtra": 1.2777420765474923
+              },
+              {
+                "sourceMm": [
+                  -14.517941049617141,
+                  350.99876051371456,
+                  68.72153517268112
+                ],
+                "baselineExtra": 0.6029912346016548,
+                "currentExtra": 0.6029926933115191
+              }
+            ]
+          ],
+          "finite": true
+        },
+        {
+          "iteration": 1,
+          "previousWorsened": 1,
+          "witnesses": [
+            [
+              {
+                "sourceMm": [
+                  -14.207322946833786,
+                  352.9492766987959,
+                  67.16184141900015
+                ],
+                "baselineExtra": 1.2697413372925022,
+                "currentExtra": 1.2697682559625698
+              }
+            ]
+          ],
+          "finite": true
+        },
+        {
+          "iteration": 2,
+          "previousWorsened": 1,
+          "witnesses": [
+            [
+              {
+                "sourceMm": [
+                  -13.92838812585913,
+                  352.9086765569635,
+                  67.38135261415916
+                ],
+                "baselineExtra": 1.064380287027289,
+                "currentExtra": 1.064394289537091
+              }
+            ]
+          ],
+          "finite": true
+        },
+        {
+          "iteration": 3,
+          "previousWorsened": 1,
+          "witnesses": [
+            [
+              {
+                "sourceMm": [
+                  -14.207322946833786,
+                  352.9492766987959,
+                  67.16184141900015
+                ],
+                "baselineExtra": 1.2697413372925022,
+                "currentExtra": 1.2697682868171536
+              }
+            ]
+          ],
+          "finite": true
+        }
+      ],
+      "sampleChecks": [
+        {
+          "muscle": "v59TrapMiddle",
+          "bone": "T1@134.5",
+          "points": 8773,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v59TrapMiddle",
+          "bone": "T2@134.5",
+          "points": 22532,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v59TrapMiddle",
+          "bone": "upperActual",
+          "points": 60012,
+          "adverseBase": 6928,
+          "adverseNow": 6850,
+          "worsened": 1,
+          "maxExtra": 1.7221519632179159,
+          "maxWorsening": 1.4002508978094852e-05,
+          "witnesses": [
+            {
+              "sourceMm": [
+                -13.92838812585913,
+                352.9086765569635,
+                67.38135261415916
+              ],
+              "baselineExtra": 1.064380287027289,
+              "currentExtra": 1.064394289536267
+            }
+          ]
+        }
+      ],
+      "samplePass": false
+    }
+  ],
+  "seconds": 86.0300018787384
+}

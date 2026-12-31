@@ -1,0 +1,256 @@
+{
+  "scope": "Middle trapezius independent source field contact correction. True\nraw/virtual owner support fixed. Protect all actual displayed neighbors\nat three measured rigs and conservative bone/source reserve samples.\nExact material, actual contact and full surface audits remain separate.",
+  "base": "middle-trap-localh2-base0100",
+  "trust": 0.18,
+  "radius": 1,
+  "active": 389,
+  "ownerNodes": 1290,
+  "guidePoints": 286,
+  "constraints": 147136,
+  "contact": [
+    {
+      "neighbor": "v59TrapUpper_317aea20e29f",
+      "muscle": "v59TrapUpper",
+      "near": 46080,
+      "priorParent": 11392,
+      "ambiguous": 0,
+      "protected": 34688,
+      "cuts": 100522
+    },
+    {
+      "neighbor": "v58RhomboidMajor_851956d33977",
+      "muscle": "v58RhomboidMajor",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    },
+    {
+      "neighbor": "v58RhomboidMinor_0e320527cd8e",
+      "muscle": "v58RhomboidMinor",
+      "near": 7463,
+      "priorParent": 1780,
+      "ambiguous": 0,
+      "protected": 5683,
+      "cuts": 15382
+    },
+    {
+      "neighbor": "v59Lat_f0c240f44899",
+      "muscle": "v59Lat",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    },
+    {
+      "neighbor": "v59Lat_67c2536df6a5",
+      "muscle": "v59Lat",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    },
+    {
+      "neighbor": "v59Lat_ffba57fbb83d",
+      "muscle": "v59Lat",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    }
+  ],
+  "depth": [
+    {
+      "bone": "T1@134.5",
+      "points": 15649,
+      "nearThreshold": 0,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 0
+    },
+    {
+      "bone": "T2@134.5",
+      "points": 42222,
+      "nearThreshold": 0,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 0
+    },
+    {
+      "bone": "upperActual",
+      "points": 110571,
+      "nearThreshold": 14496,
+      "adverseBase": 8477,
+      "uncertain": 0,
+      "cuts": 13947
+    }
+  ],
+  "forcedGroups": [],
+  "forcedChildren": 0,
+  "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+  "releaseReady": false,
+  "trials": [
+    {
+      "scale": 0.75,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [
+        {
+          "it": 0,
+          "key": [
+            0,
+            0.0,
+            0.0
+          ],
+          "active": 52,
+          "scale": 1
+        }
+      ],
+      "maxDeltaMm": 0.151987458364185,
+      "guideProgress": 0.014471972322250904,
+      "unweightedProgress": 0.028443971889060237,
+      "maxLinearGuardViolation": 0.0,
+      "feedbackHistory": [
+        {
+          "iteration": 0,
+          "previousWorsened": 1,
+          "witnesses": [
+            [
+              {
+                "sourceMm": [
+                  -11.429435968395047,
+                  349.6207843077369,
+                  70.57056403160496
+                ],
+                "baselineExtra": 0.05770111691325264,
+                "currentExtra": 0.05771504485048795
+              }
+            ]
+          ],
+          "finite": true
+        }
+      ],
+      "sampleChecks": [
+        {
+          "muscle": "v59TrapMiddle",
+          "bone": "T1@134.5",
+          "points": 15649,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v59TrapMiddle",
+          "bone": "T2@134.5",
+          "points": 42222,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "witnesses": []
+        },
+        {
+          "muscle": "v59TrapMiddle",
+          "bone": "upperActual",
+          "points": 110571,
+          "adverseBase": 8477,
+          "adverseNow": 8239,
+          "worsened": 0,
+          "maxExtra": 1.5848587892956605,
+          "maxWorsening": 7.893461835273285e-07,
+          "witnesses": []
+        }
+      ],
+      "samplePass": true
+    }
+  ],
+  "candidate": {
+    "scale": 0.75,
+    "materialUnionBad": 0,
+    "materialSeverity": 0.0,
+    "materialWorst": 0.0,
+    "polish": [
+      {
+        "it": 0,
+        "key": [
+          0,
+          0.0,
+          0.0
+        ],
+        "active": 52,
+        "scale": 1
+      }
+    ],
+    "maxDeltaMm": 0.151987458364185,
+    "guideProgress": 0.014471972322250904,
+    "unweightedProgress": 0.028443971889060237,
+    "maxLinearGuardViolation": 0.0,
+    "feedbackHistory": [
+      {
+        "iteration": 0,
+        "previousWorsened": 1,
+        "witnesses": [
+          [
+            {
+              "sourceMm": [
+                -11.429435968395047,
+                349.6207843077369,
+                70.57056403160496
+              ],
+              "baselineExtra": 0.05770111691325264,
+              "currentExtra": 0.05771504485048795
+            }
+          ]
+        ],
+        "finite": true
+      }
+    ],
+    "sampleChecks": [
+      {
+        "muscle": "v59TrapMiddle",
+        "bone": "T1@134.5",
+        "points": 15649,
+        "adverseBase": 0,
+        "adverseNow": 0,
+        "worsened": 0,
+        "maxExtra": 0.0,
+        "maxWorsening": 0.0,
+        "witnesses": []
+      },
+      {
+        "muscle": "v59TrapMiddle",
+        "bone": "T2@134.5",
+        "points": 42222,
+        "adverseBase": 0,
+        "adverseNow": 0,
+        "worsened": 0,
+        "maxExtra": 0.0,
+        "maxWorsening": 0.0,
+        "witnesses": []
+      },
+      {
+        "muscle": "v59TrapMiddle",
+        "bone": "upperActual",
+        "points": 110571,
+        "adverseBase": 8477,
+        "adverseNow": 8239,
+        "worsened": 0,
+        "maxExtra": 1.5848587892956605,
+        "maxWorsening": 7.893461835273285e-07,
+        "witnesses": []
+      }
+    ],
+    "samplePass": true
+  },
+  "fileSHA": "4ddcdb8996b386947ddaf053da4e575f3abeda7587d9dc77fc97ba639be11b90",
+  "seconds": 45.21306896209717
+}
