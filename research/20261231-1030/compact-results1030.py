@@ -50,7 +50,7 @@ else:
    c=z.read(r['compact']);assert H(c)==r['compactSHA'];raw,_=restore(r,np.load(io.BytesIO(c)));(O/r['file']).write_bytes(raw)
   for n in z.namelist():
    if n.startswith('compact-'):continue
-   path=O/n;assert '..' not in path.parts;path.parent.mkdir(exist_ok=True,parents=True);v=z.read(n);v=gzip.decompress(v) if n in ['rigid-witness1030.json','bone-delta-fixed-w0.003.json','bone-delta-adaptive6-fixed-w0.03-adaptive6-slide-w0.03.json'] else v;path.write_bytes(v)
+   member=Path(n);assert not member.is_absolute() and '..' not in member.parts;path=O/member;path.parent.mkdir(exist_ok=True,parents=True);v=z.read(n);v=gzip.decompress(v) if n in ['rigid-witness1030.json','bone-delta-fixed-w0.003.json','bone-delta-adaptive6-fixed-w0.03-adaptive6-slide-w0.03.json'] else v;path.write_bytes(v)
   for label in a['candidates']:
    q=json.load(open(O/(label+'.json')));X=g.X0.copy()
    for f in q['files']:

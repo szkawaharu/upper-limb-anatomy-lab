@@ -21,6 +21,8 @@ bs=importlib.util.spec_from_file_location('bones',Path(__file__).with_name('refr
 gspec=importlib.util.spec_from_file_location('guide',Path(__file__).with_name('guide-objective1030.py'));gm0=importlib.util.module_from_spec(gspec);gspec.loader.exec_module(gm0)
 gweight=float(os.environ.get('SHAPE_GUIDE_WEIGHT','0'))
 guides={c:gm0.Guide(m,ch) for c,ch in m.charts.items()} if gweight>0 else {}
+vspec=importlib.util.spec_from_file_location('visibleGuide',Path(__file__).with_name('visible-guide-objective1030.py'));vgm=importlib.util.module_from_spec(vspec);vspec.loader.exec_module(vgm)
+vweight=float(os.environ.get('VISIBLE_GUIDE_WEIGHT','0'));visibleGuides={c:vgm.VisibleGuide(m,ch) for c,ch in m.charts.items()} if vweight>0 else {}
 guards={}
 if m.mode=='slide':
  sp=importlib.util.spec_from_file_location('guard',Path(__file__).with_name('sliding-coupled-patch1030.py'));gm=importlib.util.module_from_spec(sp);sp.loader.exec_module(gm)
@@ -47,6 +49,9 @@ def met(Y,margin):
  out=m.metrics(Y);m.axis=old
  out['adaptiveMinAxisDeficits']=int((gap>margin).sum());out['adaptiveMinAxisSeverity']=float(np.dot(gap,gap));out['adaptiveMaxGapMm']=float(gap.max())
  out.update(bone.refresh(Y,False))
+ out['visibleGuide']={str(c):v.measure(Y[c]) for c,v in visibleGuides.items()}
+ out['visibleGuideSquared']=sum(v['squared'] for v in out['visibleGuide'].values())
+ out['visibleGuideRMSMm']=float(np.sqrt(out['visibleGuideSquared']/sum(v['samples'] for v in out['visibleGuide'].values()))) if visibleGuides else None
  out['stockGuide']={str(c):v.measure(Y[c]) for c,v in guides.items()}
  out['stockGuideSumSquared']=sum(v['squared'] for v in out['stockGuide'].values())
  out['stockGuideRMSMm']=float(np.sqrt(out['stockGuideSumSquared']/sum(v['area'] for v in out['stockGuide'].values()))) if guides else None
@@ -56,7 +61,7 @@ def met(Y,margin):
  return out
 def run(weight,stages,steps):
  x=m.flatten({c:ch.Y0 for c,ch in m.charts.items()});Y=m.split(x);t0=time.time();margin=.02;initial=met(Y,margin);best=initial;bestY=Y;history=[{'stage':-1,**initial}];h=m.h;reg=1e-4;cw=bw=weight
- def score(q):return(q['negativeDet'],int(q['materialBad']>0),q['materialSeverity'] if q['materialBad'] else 0.,int(q['slidingFailures']>0),q['slidingSeverity'] if q['slidingFailures'] else 0.,q['adaptiveMinAxisSeverity']+q['actualWitnessDepthSeverity']+gweight*q['stockGuideSumSquared']/(m.h*m.h))
+ def score(q):return(q['negativeDet'],int(q['materialBad']>0),q['materialSeverity'] if q['materialBad'] else 0.,int(q['slidingFailures']>0),q['slidingSeverity'] if q['slidingFailures'] else 0.,q['adaptiveMinAxisSeverity']+q['actualWitnessDepthSeverity']+gweight*q['stockGuideSumSquared']/(m.h*m.h)+vweight*q['visibleGuideSquared'])
  def obj(x):
   Y=m.split(x);res={c:ch.material(Y[c],reg)for c,ch in m.charts.items()};fun=sum(v[0]for v in res.values());G={c:v[1]for c,v in res.items()}
   gap,d,i0,i1=m.constraints(Y);fun+=(cw*np.dot(gap,gap)+bw*np.dot(d,d))/(h*h)
@@ -67,6 +72,8 @@ def run(weight,stages,steps):
     f0,g0=guards[c].objective(Y[c],10.);fun+=f0;G[c]+=g0
    if c in guides:
     f1,g1=guides[c].objective(Y[c],gweight);fun+=f1;G[c]+=g1
+   if c in visibleGuides:
+    f1,g1=visibleGuides[c].objective(Y[c],vweight);fun+=f1;G[c]+=g1
    G[c]=ch.gradproject(G[c])
   return float(fun),m.flatten(G)
  # Independent fresh per-chart material solve, so a single inverted
@@ -132,9 +139,9 @@ def run(weight,stages,steps):
   x=proposal;Y=m.split(x);q=trial;history.append({'stage':stage,'acceptedLineStep':alpha,'linearizedStep':stepMeta,**q})
   if score(q)<score(best):best=q;bestY=Y
   print(weight,stage,{k:v for k,v in q.items()if k!='groups'},flush=True)
- label=f'tangent12-{m.mode}-w{weight:g}-g{gweight:g}';files=[];combined=m.g.X0.copy()
+ label=f'visible13-{m.mode}-w{weight:g}-g{gweight:g}-v{vweight:g}';files=[];combined=m.g.X0.copy()
  for c,ch in m.charts.items():
   Y=bestY[c];index,w=m.g.weights(m.g.X[ch.ix],ch.lo,ch.n,h);pos=(np.einsum('ij,ijk->ik',w,Y[index])*m.g.S).astype('<f4');want=(ch.Ypin*m.g.S).astype('<f4');q0=pos[np.searchsorted(ch.ix,ch.pin)];assert np.array_equal(q0,want);combined[ch.ix]=pos
   fp=m.O/f'{label}-g{c}.npz';np.savez_compressed(fp,lo=ch.lo,n=ch.n,step=h,field=Y,sourceIndices=ch.ix,position=pos,retained=ch.occ,boundary=ch.surface);files.append({'group':c,'file':fp.name,'sha':m.g.H(fp.read_bytes()),'fieldSHA':m.g.H(Y.tobytes()),'pinF32Exact':True})
- combined.tofile(m.O/f'{label}.f32');rep={'scope':__doc__,'mode':m.mode,'angle':90,'weight':weight,'stockGuideWeight':gweight,'stockSeed':os.environ.get('STOCK_SEED','0')=='1','linearizedTrustStep':LP,'slidingInnerReserveTighteningMm':next(iter(guards.values())).tighten if guards else 0.,'initial':initial,'best':best,'history':history,'files':files,'combinedSHA':m.g.H(combined.tobytes()),'seconds':time.time()-t0,'releaseReady':False};(m.O/f'{label}.json').write_text(json.dumps(rep,indent=2));print('DONE',label,rep['seconds'],flush=True)
+ combined.tofile(m.O/f'{label}.f32');rep={'scope':__doc__,'mode':m.mode,'angle':90,'weight':weight,'stockGuideWeight':gweight,'visibleGuideWeight':vweight,'stockSeed':os.environ.get('STOCK_SEED','0')=='1','linearizedTrustStep':LP,'slidingInnerReserveTighteningMm':next(iter(guards.values())).tighten if guards else 0.,'initial':initial,'best':best,'history':history,'files':files,'combinedSHA':m.g.H(combined.tobytes()),'seconds':time.time()-t0,'releaseReady':False};(m.O/f'{label}.json').write_text(json.dumps(rep,indent=2));print('DONE',label,rep['seconds'],flush=True)
 if __name__=='__main__':run(float(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]))
