@@ -11,7 +11,15 @@ H=lambda b:hashlib.sha256(b).hexdigest();S=Q(111,20000);fp=Path(sys.argv[1]);z=n
 assert not r['edgeViolations']and not r['areaViolations']and r['ownerFloat32Exact']
 def raw(n,t,h,dim):
  b=(D/(n+'.bin')).read_bytes();assert H(b)==r[h];return np.frombuffer(b,t).reshape(-1,dim)
+lock=D/'self0730.lock';import time,atexit
+for k in range(1000):
+ try:lock.mkdir();break
+ except FileExistsError:time.sleep(1)
+else:raise RuntimeError('self audit lock not released')
+atexit.register(lock.rmdir)
 Y=raw('decoded','<f8','decodedSHA',3);F=raw('faces','<u4','facesSHA',3);pa=raw('parents','<u4','globalParentsSHA',1).ravel()
+if (D/'self-exact-0700.json').exists():
+ old=json.load(open(D/'self-exact-0700.json'));assert old['fieldSHA']==r['fieldSHA'] and old['facesSHA']==r['facesSHA'] and old['decodedSHA']==r['decodedSHA'];print('VERIFIED SELF-AUDIT REUSE',D,flush=True);sys.exit(0)
 part=Path('../grid0700')/('component-source-g'+key+'-h'+str(float(z['step']))+'-'+H(z['lo'].tobytes())[:12])
 P=Path('/tmp/native-lat-field0200');M=json.load(open(P/'manifest.json'))
 def rd(k):
@@ -40,5 +48,5 @@ for i,j in pairs:
  if key not in parentCache:parentCache[key]=classifyQ(sourceParent(key[0]),sourceParent(key[1]))[0]
  if parentCache[key]=='separated':newParent.add(key)
  if parentCache[key]=='degenerate':unresolved+=1
-q=dict(scope=__doc__,group=c,sourceGroups=groups,mode=r['mode'],broad=broad,actualContactChildren=contacts,sourceExistingChildren=sourceExisting,newSourceSeparatedChildren=len(newChild),newSourceSeparatedParents=len(newParent),unresolved=unresolved,childExamples=newChild[:25],parentExamples=sorted(newParent)[:25],releaseReady=False)
+q=dict(scope=__doc__,group=c,sourceGroups=groups,mode=r['mode'],fieldSHA=r['fieldSHA'],decodedSHA=r['decodedSHA'],facesSHA=r['facesSHA'],broad=broad,actualContactChildren=contacts,sourceExistingChildren=sourceExisting,newSourceSeparatedChildren=len(newChild),newSourceSeparatedParents=len(newParent),unresolved=unresolved,childExamples=newChild[:25],parentExamples=sorted(newParent)[:25],releaseReady=False)
 (D/'self-exact-0700.json').write_text(json.dumps(q,indent=2));print(q,flush=True)

@@ -13,6 +13,14 @@ part=Path('../grid0700')/('component-source-g'+key+'-h'+str(float(z['step']))+'-
 def rd(k):
  a=M['files'][k];b=(P/a['file']).read_bytes();assert H(b)==a['sha256'];return np.frombuffer(b,a['dtype']).reshape(a['shape'])
 X0=rd('sourceFloat32');F0=rd('faces');N0=len(X0);a=np.load(part/'component-source-partition16-1000.npz');r=json.load(open(part/'component-source-partition16-1000.json'));F=a['faces'];parent=a['parent'];tk=a['tet'];assert H(F.tobytes())==r['facesSHA']and H(parent.tobytes())==r['parentsSHA']and H(tk.tobytes())==r['tetSHA'];newb=(part/'component-source-partition16-1000-exact.json.gz').read_bytes();assert H(newb)==r['exactCoordinatesGzipSHA'];new=json.loads(gzip.decompress(newb));assert H(gzip.decompress(newb))==r['exactCoordinatesDecodedSHA'];assert len(new)+N0==len(a['source']) and np.array_equal(a['source'][:N0],X0)
+out=Path('../grid0700')/(p0.stem+'-part');out.mkdir(exist_ok=True);lock=out/'evaluate0730.lock';import atexit
+for k in range(1000):
+ try:lock.mkdir();break
+ except FileExistsError:time.sleep(1)
+else:raise RuntimeError('evaluate lock not released')
+atexit.register(lock.rmdir)
+if (out/'receipt.json').exists():
+ old=json.load(open(out/'receipt.json'));assert old['fieldSHA']==q['fieldSHA'] and old.get('sourceGroups',[c])==groups;assert all(H((out/(nm+'.bin')).read_bytes())==old[sha] for nm,sha in [('source-mm','sourceMmSHA'),('hi','highSHA'),('lo','lowSHA'),('decoded','decodedSHA'),('faces','facesSHA'),('parents','globalParentsSHA')]);print('VERIFIED EVALUATION REUSE',out,flush=True);sys.exit(0)
 N=len(a['source']);nv=tuple(map(int,z['n']));lo=tuple(Q.from_float(float(x))for x in z['lo']);h=Q.from_float(float(z['step']));assert np.array_equal(a['origin'],z['lo'])and float(a['step'])==float(h)
 rat=[float(x).as_integer_ratio()for x in Y.ravel()];den=max(d for _,d in rat);assert all(den%d==0 for _,d in rat);YI=[tuple(rat[3*i+k][0]*(den//rat[3*i+k][1])for k in range(3))for i in range(len(Y))]
 @lru_cache(None)

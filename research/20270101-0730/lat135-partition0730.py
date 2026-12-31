@@ -10,6 +10,16 @@ def rd(k):
 X=rd('sourceFloat32');F=rd('faces');labels=np.load('research/20261229-2330/native-lat-source2330.npz')['labels'];grp=np.where(labels==9,0,labels);I=np.flatnonzero(np.isin(grp,groups));J=np.flatnonzero(np.isin(grp[F[:,0]],groups));assert np.array_equal(I,z['sourceIndices']);assert np.all(np.isin(grp[F[J]],groups))
 V=X[I];A=np.searchsorted(I,F[J]).astype('<u4');assert np.array_equal(I[A],F[J])
 D=Path('../grid0700')/('component-source-g'+key+'-h'+str(float(z['step']))+'-'+H(z['lo'].tobytes())[:12]);D.mkdir(exist_ok=True);P=D/'original';P.mkdir(exist_ok=True)
+# Reuse immutable partition only after independently checking every source/parent identity.
+lock=D/'partition0730.lock';import time,atexit
+for k in range(1200):
+ try:lock.mkdir();break
+ except FileExistsError:time.sleep(1)
+else:raise RuntimeError('source partition lock not released')
+atexit.register(lock.rmdir)
+proof=D/'component-source-partition16-1000.json'
+if proof.exists():
+ r=json.load(open(proof));a=np.load(D/'component-source-partition16-1000.npz');ids=np.load(P/'global-ids.npz');assert np.array_equal(ids['globalVertices'],I) and np.array_equal(ids['globalParents'],J) and np.array_equal(a['source'][:len(V)],V) and np.array_equal(a['origin'],z['lo']) and float(a['step'])==float(z['step']);assert H(a['faces'].tobytes())==r['facesSHA'] and H(a['parent'].tobytes())==r['parentsSHA'] and H(a['tet'].tobytes())==r['tetSHA'];assert H((D/'component-source-partition16-1000-exact.json.gz').read_bytes())==r['exactCoordinatesGzipSHA'];assert r['globalVertexSHA']==H(I.tobytes()) and r['globalParentSHA']==H(J.tobytes());print('VERIFIED PARTITION REUSE',D,flush=True);sys.exit(0)
 manifest=dict(scope=__doc__,group=c,sourceGroups=groups,files={})
 for n,q in [('sourceFloat32',V.astype('<f4')),('faces',A)]:
  b=q.tobytes();(P/(n+'.bin')).write_bytes(b);manifest['files'][n]=dict(file=n+'.bin',dtype=q.dtype.str,shape=list(q.shape),sha256=H(b))
