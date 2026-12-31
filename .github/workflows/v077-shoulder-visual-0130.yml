@@ -1,0 +1,63 @@
+name: v077 source-relative shoulder correction visible identity comparison
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-shoulder-visual-0130.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work1000/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy zstandard
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-midpoint-0030-payload
+          path: work1000/grid0030/midpoint-payload-ci/
+          run-id: 52992786588
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-h6-source-cache-2330
+          path: work1000/grid2330/cache-ci/
+          run-id: 52984189581
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-grid-0030-C-payload
+          path: work1000/grid0130/prior-C-payload/
+          run-id: 52994944677
+          github-token: ${{ github.token }}
+      - run: bash research/20270101-0130/prepare-shoulder-visual-ci0130.sh
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v077-shoulder-visual-0130-payload
+          path: work1000/grid0130/shoulder-visual-payload/
+          retention-days: 7
+      - run: npm ci
+        working-directory: work1000/repo
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libgtk-4-1 libgraphene-1.0-0 libevent-2.1-7t64 libopus0 libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0 libavif16 libharfbuzz-icu0 libsoup-3.0-0 libwayland-server0 libmanette-0.2-0 libsecret-1-0 libhyphen0 libgles2 gstreamer1.0-libav
+          npx playwright install webkit
+        working-directory: work1000/repo
+      - run: QA_PAYLOAD=../grid0130/shoulder-visual-payload QA_OUT=test-results/v077-shoulder-visual-0130 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20270101-0130/shoulder-visual0130.mjs
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-shoulder-visual-0130-actual
+          path: work1000/repo/test-results/v077-shoulder-visual-0130/
+          retention-days: 7
