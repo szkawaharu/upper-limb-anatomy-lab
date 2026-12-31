@@ -22,7 +22,7 @@ for i,yaw in enumerate([315,270]):
   for k in ['camera','bones','fullPose','visible']:assert q[k]==base[k]
   assert len(q['draws'])==[0,1,1,2][j]
   u=Image.fromarray(im).convert('RGB');u.thumbnail((330,290));M.paste(u,(j*330,i*310+20));d.text((j*330+4,i*310+4),f'105/{yaw} {name}',fill='black')
-  row={'angle':60,'yaw':yaw,'mode':name,'changedFromUpperOnly':int(np.any(im!=upper,axis=2).sum())}
+  row={'angle':105,'yaw':yaw,'mode':name,'changedFromUpperOnly':int(np.any(im!=upper,axis=2).sum())}
   if yaw==315:
    x=im[roi[1]:roi[3],roi[0]:roi[2]];bb=beige(x);prev=beige(upper[roi[1]:roi[3],roi[0]:roi[2]]);bb0=beige(stock[roi[1]:roi[3],roi[0]:roi[2]])
    row.update(beigeProxy=int(bb.sum()),newVsStock=int((bb&~bb0).sum()),removedVsStock=int((bb0&~bb).sum()),newVsUpper=int((bb&~prev).sum()),removedVsUpper=int((prev&~bb).sum()))
