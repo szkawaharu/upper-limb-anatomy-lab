@@ -1,0 +1,34 @@
+name: v077 actual touch long-press slop and camera regression (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/20261231-0900/test-hold-slop0900.mjs'
+      - '.github/workflows/v077-hold-slop-0900.yml'
+permissions:
+  contents: read
+jobs:
+  touch:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [iPhone, iPad]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node research/20261231-0900/test-hold-slop-state0900.mjs
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: QA_PROFILE=${{ matrix.profile }} ATLAS_CACHE=/tmp/atlas0530 node research/20261231-0900/test-hold-slop0900.mjs
+        timeout-minutes: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hold-slop-0900-${{ matrix.profile }}
+          path: test-results/v077-hold-slop-0900/
+          retention-days: 7
