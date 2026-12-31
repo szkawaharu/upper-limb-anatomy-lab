@@ -13,7 +13,7 @@ a=json.load(open('../grid1400/trap-partition-h24-p001/trap-source-partition1400.
 for k in ['sourceSHA','sourceFacesSHA','sourceVertices','sourceFaces','childFaces','parentCoverage','facesSHA','parentsSHA','tetSHA','exactCoordinatesDecodedSHA']:assert a[k]==b[k],k
 assert a['exactAreaConservedAllNondegenerateCutParents'] and a['closedEdgeIncidence2'] and not a['parentEdgePartitionIssues']
 PY
-for k in trap-ambient-h24-p001-w0 trap-ambient-h24-p001-w0-boneguard;do
+for k in trap-ambient-h24-p001-w0 trap-ambient-h24-p001-w0-boneguard trap-ambient-h24-p001-w0-boneguard-neighbor;do
  python research/20261231-1000/exact-grid-material1000.py "$D/$k.npz"
  python research/20261231-1200/exact-common-monotone1200.py "$D/$k.npz"
  python -u "$R/evaluate-trap-split1400.py" "$k" 001
@@ -21,7 +21,7 @@ done
 python "$R/prepare-trap-render1400.py"
 python - <<'PY2'
 import json
-for k in ["trap-ambient-h24-p001-w0","trap-ambient-h24-p001-w0-boneguard"]:
+for k in ["trap-ambient-h24-p001-w0","trap-ambient-h24-p001-w0-boneguard","trap-ambient-h24-p001-w0-boneguard-neighbor"]:
  a=json.load(open("../grid1400/"+k+"-part/receipt.json"));b=json.load(open("research/20261231-1400/"+k+"-part-receipt.json"));
  for prop in ["sourceSHA","facesSHA","parentSHA","highSHA","lowSHA","decodedSHA","sourceMmSHA","vertices","childFaces","edgeViolations","areaViolations"]:assert a[prop]==b[prop],(k,prop)
 PY2

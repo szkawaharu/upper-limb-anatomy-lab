@@ -70,3 +70,33 @@ ambient+boneguard queued; no real device. All true source owners unchanged.
 Compact archive four fields exact original source-bound coefficient
 reconstruction. Future direction couple residual levator/contact and
 bone, not hide bone, keep new serratus/ant delt attachment pending.
+
+## 14:21 JST refinement and repeatability
+Further four-step neighbor-aware refinement includes current exact
+levator/rhomboid-minor/middle-trap source-separated witness pairs. Full
+material/ambient mono and all original owner encodings exact, 227852
+child face shape checks 0, exact self nonadjacent0 and all1,595,871
+shared pairs okay. Independent all82 source point screen old3253 →
+H24boneguard581 → new neighbor264 (R1 11, R2 253), 0 newly adverse and
+0 worse above reserve vs immediate chart (257 new/263 worse vs old
+historical). Max added depth2.368→.7815mm. Other muscle original
+parent contacts3676→2744→2504; new pair IDs remain (levator1307
+from1462, 1275 newly different vs immediate), no unresolved. Reject.
+Actual 135/171 clavicle AND scapula transforms byte-identical; humerus
+differs. Upper trap source-owner map reused as two measured static
+hypotheses, not continuous movement. Independent 171 bone and all16
+mixed contacts rerun with actual 171 neighbor geometry. Both pose
+source controls unchanged. Source cache CI52906641413 success,
+manifest and five parts seven-day Actions artifacts (72.3 MB);
+all core binary and compressed exact source data byte-identical to
+local independent reconstruction, only time-bearing JSON receipts
+differ. Local pack/restore validated. No duplicate in ChatGPT Library.
+Initial actual high trap CI52907336798 failed harness: three actual
+mesh uploads and one stock frame saved, first candidate assertion
+expected one draw but got3 (render then capture instrumentation).
+Exact artifact SHA/receipt retained; no candidate frame acceptance.
+Corrected snapshot captures synchronous render only, new runner
+compares stock/old-cut/ambient/boneguard/neighbor 135 all3 views,
+171 yaw315 with full actual rig guard, same-source clavicle equality,
+repeat/unsupported90 stock guard. Archive five exact coefficient
+fields reconstructed, no raw duplicate. Corrected workflow queued.

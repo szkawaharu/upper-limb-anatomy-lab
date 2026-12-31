@@ -38,6 +38,6 @@ window.__qa1400={
   }return receipts
  },
  async frame(angle,yaw,mode){
-  qt1400Mode='stock';__qa2330.setup(angle,'oblique');state.yaw=yaw*Math.PI/180;qt1400Mode=mode;qt1400Draws=[];render();gl.finish();const r=await __qa2330.capture();r.draws=qt1400Draws.slice();r.guard=qt1400Guard();r.mode=mode;r.angle=angle;r.yaw=yaw;return r
+  qt1400Mode='stock';__qa2330.setup(angle,'oblique');state.yaw=yaw*Math.PI/180;qt1400Mode=mode;qt1400Draws=[];const pending=__qa2330.capture();const draws=qt1400Draws.slice();const r=await pending;r.draws=draws;r.guard=qt1400Guard();r.mode=mode;r.angle=angle;r.yaw=yaw;return r
  }
 };

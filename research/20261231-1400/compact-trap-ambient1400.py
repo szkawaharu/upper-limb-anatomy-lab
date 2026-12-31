@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np,json,hashlib,io,zipfile,sys
 from scipy.sparse import coo_matrix
 D=Path('../grid1400');R=Path('research/20261231-1400');P=D/'trap';S=.00555;H=lambda b:hashlib.sha256(b).hexdigest();m=json.load(open(P/'trap-compare-manifest.json'));X=np.fromfile(P/'trap-rest-mm.f64','<f8').reshape(-1,3);assert H(X.tobytes())==m['sourceRestSHA']
-labels=['trap-ambient-h24-p001-w0','traphom-h16-p100','traphom-h12-p000','trap-ambient-h24-p001-w0-boneguard']
+labels=['trap-ambient-h24-p001-w0','traphom-h16-p100','traphom-h12-p000','trap-ambient-h24-p001-w0-boneguard','trap-ambient-h24-p001-w0-boneguard-neighbor']
 def weights(X,lo,n,h):
  t=(X-lo)/h;i=np.floor(t).astype(int);i=np.minimum(i,n-2);u=t-i;assert (i>=0).all()and(i<n-1).all()and(u>=-1e-10).all()and(u<=1+1e-10).all()
  o=np.argsort(-u,axis=1,kind='stable');z=np.take_along_axis(u,o,axis=1);w=np.c_[1-z[:,0],z[:,0]-z[:,1],z[:,1]-z[:,2],z[:,2]]
@@ -37,4 +37,4 @@ else:
   assert z.testzip()is None
   for r in q['records']:
    a=z.read(r['coefficientFile']);assert H(a)==r['coeffSHA'];full=recreate(np.load(io.BytesIO(a)),r['label']);assert H(full)==r['fileSHA'];(D/(r['label']+'.npz')).write_bytes(full)
- print('all four original source-bound trap charts reconstructed exact')
+ print('all five original source-bound trap charts reconstructed exact')
