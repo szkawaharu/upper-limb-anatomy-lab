@@ -1,0 +1,28 @@
+name: v077 actual intermediate paired LAT rig 1.2578125 and 1.2734375 (research)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/20261231-0930/rig-next0930.mjs'
+      - '.github/workflows/v077-rig-next-0930.yml'
+permissions:
+  contents: read
+jobs:
+  rig:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/20261231-0930/rig-next0930.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rig-next-0930
+          path: test-results/v077-rig-next-0930/
+          retention-days: 7
