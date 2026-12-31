@@ -1,0 +1,34 @@
+name: v077 calibrated partial-release and pinch checks
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/20261231-0930/test-release-multitouch0930.mjs'
+      - '.github/workflows/v077-release-multitouch-0930.yml'
+permissions:
+  contents: read
+jobs:
+  touch:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [base, candidate]
+        scenario: [triple, pinch, untrusted]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: QA_BROWSER=chromium QA_MODE=${{ matrix.mode }} QA_SCENARIOS=${{ matrix.scenario }} ATLAS_CACHE=/tmp/atlas0530 node research/20261231-0930/test-release-multitouch0930.mjs
+        timeout-minutes: 9
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-multitouch-0930-${{ matrix.mode }}-${{ matrix.scenario }}
+          path: test-results/v077-release-multitouch-0930/
+          retention-days: 7
