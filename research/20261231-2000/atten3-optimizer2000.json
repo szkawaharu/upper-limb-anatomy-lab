@@ -1,0 +1,427 @@
+{
+  "scope": "Generate sparse separating-plane cuts from observed new original parent\ncontacts of a diagnostic proposal. The actual accepted prior source\nshape is the reference; failed proposal is not adopted or a starting\nfield. Constrain only witnessed child pairs and re-run from checked seed.\nAll exact source-relative mixed contact gates remain independently required.\n",
+  "seed": "deltpost-a135-h12-mix0.25-1900-stockguard1900-screen1930-backtrack90-adaptive1930",
+  "proposal": "deltpost-a135-h12-mix0.25-1900-stockguard1900-screen1930-backtrack90-adaptive1930-quad2000-none-latest-t1-w0.05-m0.003-snapshot1000-atten2-2000",
+  "cutSource": [
+    "deltpost-a135-h12-mix0.25-1900-stockguard1900-screen1930-backtrack90-adaptive1930-quad2000-none-latest-t1-w0.05-m0.003-snapshot300",
+    "deltpost-a135-h12-mix0.25-1900-stockguard1900-screen1930-backtrack90-adaptive1930-quad2000-none-latest-t1-w0.05-m0.003-snapshot1000",
+    "deltpost-a135-h12-mix0.25-1900-stockguard1900-screen1930-backtrack90-adaptive1930-quad2000-none-latest-t1-w0.05-m0.003-snapshot1000-atten2000",
+    "deltpost-a135-h12-mix0.25-1900-stockguard1900-screen1930-backtrack90-adaptive1930-quad2000-none-latest-t1-w0.05-m0.003-snapshot1000-atten2-2000"
+  ],
+  "cuts": [
+    {
+      "neighbor": "v59Lat",
+      "diagnosticPairs": 392,
+      "positiveSeparation": 392,
+      "rows": 1138,
+      "skippedNoNumericalAxis": [],
+      "minimumPositiveGap": 1.2855569480052509e-05
+    },
+    {
+      "neighbor": "v60DeltMid",
+      "diagnosticPairs": 97,
+      "positiveSeparation": 97,
+      "rows": 263,
+      "skippedNoNumericalAxis": [],
+      "minimumPositiveGap": 0.5051510469845084
+    }
+  ],
+  "activeNodes": 628,
+  "lpConstraints": 4313,
+  "initial": {
+    "material": {
+      "badTets": 0,
+      "minSingular": 0.5004750280615113,
+      "maxSingular": 1.9990305192583444,
+      "minDet": 0.5293725771725875,
+      "maxDet": 1.99950008962978,
+      "minPlaneArea": 0.5004427064233732,
+      "maxPlaneArea": 1.999727696460301,
+      "singularBelow": 0,
+      "singularAbove": 0,
+      "volumeBelow": 0,
+      "volumeAbove": 0,
+      "planeAreaBelow": 0,
+      "planeAreaAbove": 0,
+      "monoMin": 0.024036076896200635,
+      "monoBad": 0
+    },
+    "boneRows": [
+      {
+        "bone": "scapula",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.09651445151219877,
+        "loss": 0.0
+      },
+      {
+        "bone": "humerus",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.07199867087616106,
+        "loss": 0.0
+      },
+      {
+        "bone": "R4",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      },
+      {
+        "bone": "R5",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      },
+      {
+        "bone": "R6",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      }
+    ],
+    "bad": 0,
+    "newVsChart": 0,
+    "newVsOld": 0,
+    "boneSeverity": 0.0,
+    "maxBoneExtraMm": 0.09651445151219877,
+    "fitRMSMm": 20.26840261015646,
+    "rayFit": {
+      "loss": 0.0,
+      "rmsMm": 0.0
+    },
+    "contactProxy": [
+      {
+        "neighbor": "v59Lat",
+        "witnessParentPairs": 191,
+        "witnessChildPairs": 338,
+        "proxyOverlap": 338,
+        "proxyMarginViolation": 338,
+        "proxyLoss": 67.97833701953238
+      }
+    ],
+    "contactProxyLoss": 67.97833701953238,
+    "screen": {
+      "loss": 52789.162832193564,
+      "views": [
+        {
+          "yaw": 315,
+          "weightedRMSMm": 0.39708152794288953,
+          "maxBeyondMarginPixels": 11.896250375444586,
+          "outsideAreaFraction": 0.032669551367216824,
+          "loss": 157.6737398334598
+        },
+        {
+          "yaw": 270,
+          "weightedRMSMm": 3.206489029902451,
+          "maxBeyondMarginPixels": 37.934635564195226,
+          "outsideAreaFraction": 0.0814190986542359,
+          "loss": 10281.571898884762
+        },
+        {
+          "yaw": 45,
+          "weightedRMSMm": 4.106159810072344,
+          "maxBeyondMarginPixels": 34.96549215559344,
+          "outsideAreaFraction": 0.17930039641212614,
+          "loss": 16860.54838585335
+        },
+        {
+          "yaw": 0,
+          "weightedRMSMm": 5.048699714542547,
+          "maxBeyondMarginPixels": 32.21282823916567,
+          "outsideAreaFraction": 0.21278029115362998,
+          "loss": 25489.36880762199
+        }
+      ]
+    },
+    "coverage": {
+      "loss": 211020.519696454,
+      "views": [
+        {
+          "yaw": 45,
+          "count": 346,
+          "rmsPx": 25.353845002035623,
+          "loss": 124349.97167062123
+        },
+        {
+          "yaw": 0,
+          "count": 122,
+          "rmsPx": 21.245522345792804,
+          "loss": 86670.54802583276
+        }
+      ]
+    },
+    "adaptive": {
+      "loss": 0.0,
+      "nearTarget": 0,
+      "bad": 0,
+      "maxExtraMm": 0.05196232984412698,
+      "points": 11370
+    },
+    "loss": 167777.0946164797
+  },
+  "final": {
+    "material": {
+      "badTets": 0,
+      "minSingular": 0.5000729263777988,
+      "maxSingular": 1.9995886927785342,
+      "minDet": 0.5427622458214626,
+      "maxDet": 1.99950008962978,
+      "minPlaneArea": 0.5000575217883261,
+      "maxPlaneArea": 1.999997437961936,
+      "singularBelow": 0,
+      "singularAbove": 0,
+      "volumeBelow": 0,
+      "volumeAbove": 0,
+      "planeAreaBelow": 0,
+      "planeAreaAbove": 0,
+      "monoMin": 0.03576964923364438,
+      "monoBad": 0
+    },
+    "boneRows": [
+      {
+        "bone": "scapula",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.09651445151219877,
+        "loss": 0.0
+      },
+      {
+        "bone": "humerus",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.05851289989292756,
+        "loss": 0.0
+      },
+      {
+        "bone": "R4",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      },
+      {
+        "bone": "R5",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      },
+      {
+        "bone": "R6",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      }
+    ],
+    "bad": 0,
+    "newVsChart": 0,
+    "newVsOld": 0,
+    "boneSeverity": 0.0,
+    "maxBoneExtraMm": 0.09651445151219877,
+    "fitRMSMm": 20.14764127544486,
+    "rayFit": {
+      "loss": 0.0,
+      "rmsMm": 0.0
+    },
+    "contactProxy": [
+      {
+        "neighbor": "v59Lat",
+        "witnessParentPairs": 191,
+        "witnessChildPairs": 338,
+        "proxyOverlap": 337,
+        "proxyMarginViolation": 338,
+        "proxyLoss": 67.97105710020942
+      }
+    ],
+    "contactProxyLoss": 67.97105710020942,
+    "screen": {
+      "loss": 51451.57682990376,
+      "views": [
+        {
+          "yaw": 315,
+          "weightedRMSMm": 0.38118525784754853,
+          "maxBeyondMarginPixels": 11.423462876023983,
+          "outsideAreaFraction": 0.027704672775067843,
+          "loss": 145.30220080030205
+        },
+        {
+          "yaw": 270,
+          "weightedRMSMm": 3.180370221222083,
+          "maxBeyondMarginPixels": 37.86615178574873,
+          "outsideAreaFraction": 0.08072112176525549,
+          "loss": 10114.7547440362
+        },
+        {
+          "yaw": 45,
+          "weightedRMSMm": 4.0721476844796,
+          "maxBeyondMarginPixels": 34.97578450986279,
+          "outsideAreaFraction": 0.17602038654428015,
+          "loss": 16582.386764212573
+        },
+        {
+          "yaw": 0,
+          "weightedRMSMm": 4.9607593290598855,
+          "maxBeyondMarginPixels": 31.901958608006424,
+          "outsideAreaFraction": 0.20989734660221157,
+          "loss": 24609.133120854687
+        }
+      ]
+    },
+    "coverage": {
+      "loss": 200505.3567844549,
+      "views": [
+        {
+          "yaw": 45,
+          "count": 346,
+          "rmsPx": 24.689431907989835,
+          "loss": 117728.00503763842
+        },
+        {
+          "yaw": 0,
+          "count": 122,
+          "rmsPx": 20.779810770756157,
+          "loss": 82777.35174681646
+        }
+      ]
+    },
+    "adaptive": {
+      "loss": 0.0,
+      "nearTarget": 0,
+      "bad": 0,
+      "maxExtraMm": 0.06094652725489285,
+      "points": 11370
+    },
+    "loss": 165706.20160694988,
+    "denseStep": {
+      "bad": 0,
+      "unresolved": 0,
+      "maxExtraMm": 0.07012570226319398,
+      "rows": [
+        {
+          "bone": "scapula",
+          "checked": 5523,
+          "adverse": 0,
+          "unresolved": 0,
+          "maxExtraMm": 0.05518709392418484
+        },
+        {
+          "bone": "humerus",
+          "checked": 1540,
+          "adverse": 0,
+          "unresolved": 0,
+          "maxExtraMm": 0.07012570226319398
+        }
+      ],
+      "step": 1
+    }
+  },
+  "history": [
+    {
+      "iteration": 1,
+      "materialBad": 0,
+      "meanAttenuation": 0.9967529968952188,
+      "maxDeltaMm": 0.9338755754656063,
+      "lpViolation": 0.0,
+      "denseNearMargin": 0,
+      "adaptive": {
+        "loss": 0.0,
+        "nearTarget": 0,
+        "bad": 0,
+        "maxExtraMm": 0.06094652725489285,
+        "points": 11370
+      },
+      "maxDenseExtraMm": 0.07012570226319398,
+      "screen": {
+        "loss": 51451.57682990376,
+        "views": [
+          {
+            "yaw": 315,
+            "weightedRMSMm": 0.38118525784754853,
+            "maxBeyondMarginPixels": 11.423462876023983,
+            "outsideAreaFraction": 0.027704672775067843,
+            "loss": 145.30220080030205
+          },
+          {
+            "yaw": 270,
+            "weightedRMSMm": 3.180370221222083,
+            "maxBeyondMarginPixels": 37.86615178574873,
+            "outsideAreaFraction": 0.08072112176525549,
+            "loss": 10114.7547440362
+          },
+          {
+            "yaw": 45,
+            "weightedRMSMm": 4.0721476844796,
+            "maxBeyondMarginPixels": 34.97578450986279,
+            "outsideAreaFraction": 0.17602038654428015,
+            "loss": 16582.386764212573
+          },
+          {
+            "yaw": 0,
+            "weightedRMSMm": 4.9607593290598855,
+            "maxBeyondMarginPixels": 31.901958608006424,
+            "outsideAreaFraction": 0.20989734660221157,
+            "loss": 24609.133120854687
+          }
+        ]
+      },
+      "coverage": {
+        "loss": 200505.3567844549,
+        "views": [
+          {
+            "yaw": 45,
+            "count": 346,
+            "rmsPx": 24.689431907989835,
+            "loss": 117728.00503763842
+          },
+          {
+            "yaw": 0,
+            "count": 122,
+            "rmsPx": 20.779810770756157,
+            "loss": 82777.35174681646
+          }
+        ]
+      },
+      "contactProxyLoss": 67.97105710020942
+    }
+  ],
+  "fieldSHA": "aa14ab162a873b96e1eb020bf96ad5ef1571c4e4e746e577242f4f92d6878a0d",
+  "positionSHA": "7df1e9477ab656d55fa2133fc4668f604995b2275d787a4596f13e822a0491db",
+  "fileSHA": "7f53c009e95d976480cc9c77dcfdcc401a80c445101938084e7f90613d161563",
+  "seconds": 6.4378273487091064,
+  "releaseReady": false
+}
