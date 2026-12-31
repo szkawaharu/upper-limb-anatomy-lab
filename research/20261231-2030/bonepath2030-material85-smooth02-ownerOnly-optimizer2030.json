@@ -1,0 +1,355 @@
+{
+  "scope": "Spatially attenuate a proposed displacement FROM independently checked\nseed, rather than adopting an invalid iterate. Localized material/depth\nviolations reduce only the implicated source lattice support and a\nneighbor ring. No accepted geometry criterion is relaxed. Numerical\nproposal only: exact independent gate still required.",
+  "seed": "deltpost-a135-h12-mix0.25-1900-stockguard1900-screen1930-backtrack90-adaptive1930-quad2000-none-latest-t1-w0.05-m0.003-snapshot1000-atten3-2000-contact-priority2000",
+  "tag": "deltpost-a135-h12-mix0.25-1900-stockguard1900-screen1930-backtrack90-adaptive1930-quad2000-none-latest-t1-w0.05-m0.003-snapshot1000-atten3-2000-contact-priority2000-bonepath2030-material85-smooth02-ownerOnly",
+  "repairMode": true,
+  "trustMm": 2.2,
+  "strength": 0.1,
+  "internalProjectionMargin": 0.003,
+  "nearMode": "none",
+  "guideMode": "bonepath",
+  "boneOptimizationMargin": 0.095,
+  "materialRho": 2.0,
+  "boneRho": 1.0,
+  "mixedRho": 1.0,
+  "activeNodes": 875,
+  "targetRows": 86794,
+  "trueOwnerOnly": true,
+  "pathTargetCount": 35015,
+  "pathTargetSHA": "ab86d0ccea1935edbdc32917522d0823965efd40de0df1304d0994f1e34bf5a4",
+  "contactTargetRows": 0,
+  "contactGuide": 0.0,
+  "boneAndMixedPlanes": 41330,
+  "mixedPlaneCount": 0,
+  "mixedCutRows": [],
+  "cutSource": "",
+  "initial": {
+    "material": {
+      "badTets": 0,
+      "minSingular": 0.5001938785563599,
+      "maxSingular": 1.9990305192583444,
+      "minDet": 0.5276938775762466,
+      "maxDet": 1.9991674787647198,
+      "minPlaneArea": 0.5001263385600188,
+      "maxPlaneArea": 1.9998139982770613,
+      "singularBelow": 0,
+      "singularAbove": 0,
+      "volumeBelow": 0,
+      "volumeAbove": 0,
+      "planeAreaBelow": 0,
+      "planeAreaAbove": 0,
+      "monoMin": 0.039699763956794476,
+      "monoBad": 0
+    },
+    "boneRows": [
+      {
+        "bone": "scapula",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.09651445151219877,
+        "loss": 0.0
+      },
+      {
+        "bone": "humerus",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.05851289989292756,
+        "loss": 0.0
+      },
+      {
+        "bone": "R4",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      },
+      {
+        "bone": "R5",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      },
+      {
+        "bone": "R6",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      }
+    ],
+    "bad": 0,
+    "newVsChart": 0,
+    "newVsOld": 0,
+    "boneSeverity": 0.0,
+    "maxBoneExtraMm": 0.09651445151219877,
+    "fitRMSMm": 19.880503551622812,
+    "rayFit": {
+      "loss": 0.0,
+      "rmsMm": 0.0
+    },
+    "contactProxy": [
+      {
+        "neighbor": "v59Lat",
+        "witnessParentPairs": 191,
+        "witnessChildPairs": 343,
+        "proxyOverlap": 343,
+        "proxyMarginViolation": 343,
+        "proxyLoss": 67.11797432649477
+      }
+    ],
+    "contactProxyLoss": 67.11797432649477,
+    "screen": {
+      "loss": 49690.28859839076,
+      "views": [
+        {
+          "yaw": 315,
+          "weightedRMSMm": 0.36021679368005227,
+          "maxBeyondMarginPixels": 10.86046297169556,
+          "outsideAreaFraction": 0.02730279213638881,
+          "loss": 129.75613844913735
+        },
+        {
+          "yaw": 270,
+          "weightedRMSMm": 3.1121002038903365,
+          "maxBeyondMarginPixels": 37.32107883915105,
+          "outsideAreaFraction": 0.07982225281585338,
+          "loss": 9685.167679054273
+        },
+        {
+          "yaw": 45,
+          "weightedRMSMm": 4.016472088013192,
+          "maxBeyondMarginPixels": 35.06704887924007,
+          "outsideAreaFraction": 0.1741924864907234,
+          "loss": 16132.048033789046
+        },
+        {
+          "yaw": 0,
+          "weightedRMSMm": 4.872711436879707,
+          "maxBeyondMarginPixels": 31.317123842991272,
+          "outsideAreaFraction": 0.20601159968147034,
+          "loss": 23743.316747098303
+        }
+      ]
+    },
+    "coverage": {
+      "loss": 194767.64081053832,
+      "views": [
+        {
+          "yaw": 45,
+          "count": 346,
+          "rmsPx": 24.355534945474563,
+          "loss": 114460.90230295992
+        },
+        {
+          "yaw": 0,
+          "count": 122,
+          "rmsPx": 20.478743837611052,
+          "loss": 80306.73850757838
+        }
+      ]
+    },
+    "adaptive": {
+      "loss": 0.0,
+      "nearTarget": 0,
+      "bad": 0,
+      "maxExtraMm": 0.06094652725489285,
+      "points": 11370
+    },
+    "loss": 161343.76357244217
+  },
+  "final": {
+    "material": {
+      "badTets": 0,
+      "minSingular": 0.5002725191435297,
+      "maxSingular": 1.9989627412059012,
+      "minDet": 0.5279672909901967,
+      "maxDet": 1.9983697741230042,
+      "minPlaneArea": 0.5000318846444788,
+      "maxPlaneArea": 1.9997390280651526,
+      "singularBelow": 0,
+      "singularAbove": 0,
+      "volumeBelow": 0,
+      "volumeAbove": 0,
+      "planeAreaBelow": 0,
+      "planeAreaAbove": 0,
+      "monoMin": 0.043319166899794766,
+      "monoBad": 0
+    },
+    "boneRows": [
+      {
+        "bone": "scapula",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.09609808366732144,
+        "loss": 0.0
+      },
+      {
+        "bone": "humerus",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.05859162456819304,
+        "loss": 0.0
+      },
+      {
+        "bone": "R4",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      },
+      {
+        "bone": "R5",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      },
+      {
+        "bone": "R6",
+        "bad": 0,
+        "newVsChart": 0,
+        "newVsOld": 0,
+        "severitySquared": 0.0,
+        "historicalWorseSeverity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      }
+    ],
+    "bad": 0,
+    "newVsChart": 0,
+    "newVsOld": 0,
+    "boneSeverity": 0.0,
+    "maxBoneExtraMm": 0.09609808366732144,
+    "fitRMSMm": 19.807594252840072,
+    "rayFit": {
+      "loss": 6.538782222051395,
+      "rmsMm": 0.0808627369191236
+    },
+    "contactProxy": [
+      {
+        "neighbor": "v59Lat",
+        "witnessParentPairs": 191,
+        "witnessChildPairs": 343,
+        "proxyOverlap": 259,
+        "proxyMarginViolation": 343,
+        "proxyLoss": 64.22029419825995
+      }
+    ],
+    "contactProxyLoss": 64.22029419825995,
+    "screen": {
+      "loss": 49159.68192547159,
+      "views": [
+        {
+          "yaw": 315,
+          "weightedRMSMm": 0.35451981018791584,
+          "maxBeyondMarginPixels": 10.740434259041454,
+          "outsideAreaFraction": 0.02683263180944773,
+          "loss": 125.68429581567585
+        },
+        {
+          "yaw": 270,
+          "weightedRMSMm": 3.0964104117729896,
+          "maxBeyondMarginPixels": 37.17864319653301,
+          "outsideAreaFraction": 0.0796348287955962,
+          "loss": 9587.757438136174
+        },
+        {
+          "yaw": 45,
+          "weightedRMSMm": 3.9958616754392993,
+          "maxBeyondMarginPixels": 34.89043281409541,
+          "outsideAreaFraction": 0.17384338144554404,
+          "loss": 15966.910529244564
+        },
+        {
+          "yaw": 0,
+          "weightedRMSMm": 4.845547405843345,
+          "maxBeyondMarginPixels": 31.198401555328054,
+          "outsideAreaFraction": 0.20471546932954635,
+          "loss": 23479.329662275173
+        }
+      ]
+    },
+    "coverage": {
+      "loss": 192093.65920992184,
+      "views": [
+        {
+          "yaw": 45,
+          "count": 346,
+          "rmsPx": 24.197422614935878,
+          "loss": 112934.77890804736
+        },
+        {
+          "yaw": 0,
+          "count": 122,
+          "rmsPx": 20.336931414084887,
+          "loss": 79158.8803018745
+        }
+      ]
+    },
+    "adaptive": {
+      "loss": 0.0,
+      "nearTarget": 0,
+      "bad": 0,
+      "maxExtraMm": 0.06177248007401945,
+      "points": 11370
+    },
+    "loss": 160122.76236690133,
+    "denseStep": {
+      "bad": 0,
+      "unresolved": 0,
+      "maxExtraMm": 0.09609808366732144,
+      "rows": [
+        {
+          "bone": "scapula",
+          "checked": 23181,
+          "adverse": 0,
+          "unresolved": 0,
+          "maxExtraMm": 0.09609808366732144
+        },
+        {
+          "bone": "humerus",
+          "checked": 6779,
+          "adverse": 0,
+          "unresolved": 0,
+          "maxExtraMm": 0.07052601946363825
+        }
+      ],
+      "step": 1
+    },
+    "maximumHalfspaceViolationMm": 0.001098083667287142,
+    "halfspaceViolations": 1,
+    "maxNodeDeltaMm": 0.1991639898477615
+  },
+  "fieldSHA": "72aec7cd78c8e65f730f4bbc09eb5403435f43ba35422d1e3ab5647f2aba4cda",
+  "positionSHA": "8f9155f05ed9f6a946399b16f6e9aba2dc479d502d9962ca3a91d6cd9f1b3f79",
+  "fileSHA": "cf1e39914075514df5893b3874c36e23b030e84bcabcd5a2ccc4b8e23c0a5d5a",
+  "releaseReady": false
+}
