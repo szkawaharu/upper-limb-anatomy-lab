@@ -1,0 +1,61 @@
+{
+  "scope": "Same-body shoulder gap provenance at measured 30/60\u00b0 p90.\nActual raw RGB coarse beige masks (not semantic GPU pixels) compared to a\nCPU orthographic depth calculation on exact atlas/stock/native meshes.\nOriginal bone-local camera ray mapped to immutable rest source. This is\nsource-supported ray evidence, not proof of anatomical tissue coverage.",
+  "rows": [
+    {
+      "mode": "stock",
+      "bonePixels": 1397,
+      "newVsUpper": 19,
+      "removedVsUpper": 695,
+      "newVsStock": 0,
+      "removedVsStock": 0,
+      "actualUpperBeigeOverlap": 1346,
+      "upperFrontPixels": 2052,
+      "middleFrontPixels": 6879
+    },
+    {
+      "mode": "upper-only",
+      "bonePixels": 2073,
+      "newVsUpper": 0,
+      "removedVsUpper": 0,
+      "newVsStock": 695,
+      "removedVsStock": 19,
+      "actualUpperBeigeOverlap": 1952,
+      "upperFrontPixels": 1156,
+      "middleFrontPixels": 7035
+    },
+    {
+      "mode": "upper-rayfit",
+      "bonePixels": 2013,
+      "newVsUpper": 0,
+      "removedVsUpper": 60,
+      "newVsStock": 635,
+      "removedVsStock": 19,
+      "actualUpperBeigeOverlap": 1892,
+      "upperFrontPixels": 1217,
+      "middleFrontPixels": 7035
+    },
+    {
+      "mode": "upper+middle-near3",
+      "bonePixels": 1979,
+      "newVsUpper": 266,
+      "removedVsUpper": 360,
+      "newVsStock": 740,
+      "removedVsStock": 158,
+      "actualUpperBeigeOverlap": 1654,
+      "upperFrontPixels": 1283,
+      "middleFrontPixels": 6708
+    },
+    {
+      "mode": "both-near3",
+      "bonePixels": 1920,
+      "newVsUpper": 266,
+      "removedVsUpper": 419,
+      "newVsStock": 681,
+      "removedVsStock": 158,
+      "actualUpperBeigeOverlap": 1595,
+      "upperFrontPixels": 1351,
+      "middleFrontPixels": 6707
+    }
+  ],
+  "releaseReady": false
+}

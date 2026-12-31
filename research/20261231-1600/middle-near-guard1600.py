@@ -12,7 +12,7 @@ j0=s.index('def extra(YY,trust,inequality,off):')
 near=r"""
 class NearGuard:
  def __init__(self):
-  self.O=D/(seed+'-parts');P=D/(seed+'-part');r=json.load(open(P/'receipt.json'));Xsp=np.fromfile(P/'middle-source-mm.bin','<f8').reshape(-1,3);self.F=np.fromfile(P/'middle-faces.bin','<u4').reshape(-1,3);self.pa=np.fromfile(P/'middle-parents.bin','<u4');assert H(Xsp.tobytes())==r['sourceMmSHA']and H(self.F.tobytes())==r['facesSHA']and H(self.pa.tobytes())==r['parentSHA'];self.j,self.w=g.weights(Xsp,lo,n,h);self.af=P/'middle-faces.bin';self.out=D/(seed+'-near-dynamic.f64');self.pairs=D/(seed+'-near-dynamic.u32');self.neighbors=[]
+  self.O=D/(seed+'-parts');P=D/(seed+'-part');r=json.load(open(P/'receipt.json'));Xsp=np.fromfile(P/'middle-source-mm.bin','<f8').reshape(-1,3);self.F=np.fromfile(P/'middle-faces.bin','<u4').reshape(-1,3);self.pa=np.fromfile(P/'middle-parents.bin','<u4');assert H(Xsp.tobytes())==r['sourceMmSHA']and H(self.F.tobytes())==r['facesSHA']and H(self.pa.tobytes())==r['parentSHA'];self.j,self.w=g.weights(Xsp,lo,n,h);self.af=P/'middle-faces.bin';import os;self.out=D/(tag+'-near-dynamic-'+str(os.getpid())+'.f64');self.pairs=D/(tag+'-near-dynamic-'+str(os.getpid())+'.u32');self.neighbors=[]
   root=Path('/tmp/stock-component1000');sr=json.load(open(root/'receipt.json'));pr=next(x for x in sr['poses']if x['angle']==105)
   for rec in sr['source']:
    k=rec['id']
