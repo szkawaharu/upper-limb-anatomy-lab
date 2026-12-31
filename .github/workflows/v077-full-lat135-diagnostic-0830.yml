@@ -1,0 +1,63 @@
+name: v077 full LAT measured135 diagnostic native WebKit
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-full-lat135-diagnostic-0830.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work1000/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy scipy
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libgmp-dev
+      - run: bash work1000/repo/research/20270101-0830/prepare-ci-full-lat135-0830.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: full-lat135-diagnostic-0830-payload
+          path: work1000/grid0700/full-lat135-diagnostic0830/
+          retention-days: 7
+  render:
+    needs: prep
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: A
+            yaws: '45,90'
+          - group: B
+            yaws: '315,0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 23
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: full-lat135-diagnostic-0830-payload
+          path: /tmp/full-lat135-payload
+      - run: |
+          cmp /tmp/full-lat135-payload/manifest.json research/20270101-0830/full-lat135-payload-manifest0830.json
+          npm ci
+          ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libgtk-4-1 libgraphene-1.0-0 libevent-2.1-7t64 libopus0 libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0 libavif16 libharfbuzz-icu0 libsoup-3.0-0 libwayland-server0 libmanette-0.2-0 libsecret-1-0 libhyphen0 libgles2 gstreamer1.0-libav
+          npx playwright install webkit
+      - run: QA_YAWS='${{ matrix.yaws }}' QA_MODE=slide QA_PAYLOAD=/tmp/full-lat135-payload QA_OUT=test-results/full-lat135-diagnostic0830 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20270101-0830/full-lat135-native0830.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-lat135-diagnostic0830-${{ matrix.group }}
+          path: test-results/full-lat135-diagnostic0830/
+          retention-days: 7
