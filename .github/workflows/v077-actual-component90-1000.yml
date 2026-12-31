@@ -1,0 +1,53 @@
+name: v077 component-local 90 degree same-body research visual and exact partition cache
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/20261231-1000/actual-component90-1000.mjs'
+      - '.github/workflows/v077-actual-component90-1000.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  component:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work1000/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy zstandard
+      - run: bash work1000/repo/research/20261231-1000/prepare-ci-component90-1000.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: component90-exact-partition1000
+          path: |
+            work1000/grid1000/partition16/component-source-partition16-1000.npz
+            work1000/grid1000/partition16/component-source-partition16-1000-exact.json.gz
+            work1000/grid1000/partition16/component-source-partition16-1000.json
+            work1000/grid1000/part90-fixed/receipt.json
+            work1000/grid1000/part90-slide/receipt.json
+          retention-days: 7
+      - run: npm ci
+        working-directory: work1000/repo
+      - run: npx playwright install --with-deps webkit
+        working-directory: work1000/repo
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+        working-directory: work1000/repo
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1000/actual-component90-1000.mjs
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-component90-1000
+          path: work1000/repo/test-results/v077-component90-1000/
+          retention-days: 7
