@@ -1,0 +1,125 @@
+{
+  "scope": "Injected into the middle field solver after material/contact/depth setup.\nConstrain fixed neighboring points against a moving middle triangle witness.\nFor an inside point, preserving a specific material witness within the\nold distance ball is sufficient to bound positive penetration, even if the\nnearest triangle changes. Iteratively add norm support planes; check full\nnative signed distances afterward for both inside/outside points. No\nthreshold relaxation, no source owner release, numeric research only.",
+  "base": "lower-raw-held135-a171-0300",
+  "trust": 0.8,
+  "radius": 1,
+  "active": 138,
+  "ownerNodes": 22,
+  "guidePoints": 60,
+  "constraints": 91844,
+  "contact": [
+    {
+      "neighbor": "v58RhomboidMajor",
+      "muscle": "v58RhomboidMajor",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    },
+    {
+      "neighbor": "v58RhomboidMinor",
+      "muscle": "v58RhomboidMinor",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    },
+    {
+      "neighbor": "v59Lat",
+      "muscle": "v59Lat",
+      "near": 47062,
+      "priorParent": 1824,
+      "ambiguous": 0,
+      "protected": 45238,
+      "cuts": 133138
+    }
+  ],
+  "depth": [],
+  "forcedGroups": [],
+  "forcedChildren": 0,
+  "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+  "reciprocal": {
+    "points": 2480,
+    "affectedNearest": 2480,
+    "insideBallWitnesses": 0,
+    "outsideWitnesses": 2480,
+    "ambiguous": 0,
+    "baselineNonzeroAdverse": 0,
+    "neighborMeshes": 3,
+    "initialCuts": 2480
+  },
+  "sphereHistory": [
+    {
+      "iteration": 0,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 4.14933592774477,
+      "ballViolation": 0,
+      "maxBallViolationMm": 0.0,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 91844
+    }
+  ],
+  "releaseReady": false,
+  "trials": [
+    {
+      "scale": 0.75,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [],
+      "maxDeltaMm": 1.03923048454132,
+      "guideProgress": 1.5613918115922079,
+      "unweightedProgress": 1.5629290980878316,
+      "maxLinearGuardViolation": 0.0,
+      "feedbackHistory": [],
+      "sampleChecks": [
+        {
+          "muscle": "fixedActualNeighbors",
+          "bone": "lowerMovingReciprocal",
+          "points": 2480,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 0.0,
+          "maxWorsening": 0.0,
+          "improved": 0,
+          "uncertain": 0,
+          "witnesses": []
+        }
+      ],
+      "samplePass": true
+    }
+  ],
+  "candidate": {
+    "scale": 0.75,
+    "materialUnionBad": 0,
+    "materialSeverity": 0.0,
+    "materialWorst": 0.0,
+    "polish": [],
+    "maxDeltaMm": 1.03923048454132,
+    "guideProgress": 1.5613918115922079,
+    "unweightedProgress": 1.5629290980878316,
+    "maxLinearGuardViolation": 0.0,
+    "feedbackHistory": [],
+    "sampleChecks": [
+      {
+        "muscle": "fixedActualNeighbors",
+        "bone": "lowerMovingReciprocal",
+        "points": 2480,
+        "adverseBase": 0,
+        "adverseNow": 0,
+        "worsened": 0,
+        "maxExtra": 0.0,
+        "maxWorsening": 0.0,
+        "improved": 0,
+        "uncertain": 0,
+        "witnesses": []
+      }
+    ],
+    "samplePass": true
+  },
+  "fileSHA": "aefc8a811a04969abe6d401d146d5c34af909d671793e4319ec42a24416bf7f3",
+  "seconds": 30.7177677154541
+}

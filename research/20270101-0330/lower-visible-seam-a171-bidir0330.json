@@ -1,0 +1,197 @@
+{
+  "scope": "Injected into the middle field solver after material/contact/depth setup.\nConstrain fixed neighboring points against a moving middle triangle witness.\nFor an inside point, preserving a specific material witness within the\nold distance ball is sufficient to bound positive penetration, even if the\nnearest triangle changes. Iteratively add norm support planes; check full\nnative signed distances afterward for both inside/outside points. No\nthreshold relaxation, no source owner release, numeric research only.",
+  "base": "lower-raw-held135-a171-0300",
+  "trust": 0.8,
+  "radius": 1,
+  "active": 138,
+  "ownerNodes": 22,
+  "guidePoints": 60,
+  "constraints": 96202,
+  "contact": [
+    {
+      "neighbor": "v58RhomboidMajor",
+      "muscle": "v58RhomboidMajor",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    },
+    {
+      "neighbor": "v58RhomboidMinor",
+      "muscle": "v58RhomboidMinor",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    },
+    {
+      "neighbor": "v59Lat",
+      "muscle": "v59Lat",
+      "near": 47062,
+      "priorParent": 1824,
+      "ambiguous": 0,
+      "protected": 45238,
+      "cuts": 133138
+    }
+  ],
+  "depth": [],
+  "forcedGroups": [],
+  "forcedChildren": 0,
+  "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+  "reciprocal": {
+    "points": 200684,
+    "affectedNearest": 17071,
+    "insideBallWitnesses": 3660,
+    "outsideWitnesses": 13411,
+    "ambiguous": 0,
+    "baselineNonzeroAdverse": 12842,
+    "neighborMeshes": 11,
+    "initialCuts": 17071
+  },
+  "sphereHistory": [
+    {
+      "iteration": 0,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 3.8399976740069146,
+      "ballViolation": 28,
+      "maxBallViolationMm": 0.045306212841452906,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 96114
+    },
+    {
+      "iteration": 1,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 3.313985504099767,
+      "ballViolation": 25,
+      "maxBallViolationMm": 0.010217039320663064,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 96142
+    },
+    {
+      "iteration": 2,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 3.2322186792995518,
+      "ballViolation": 11,
+      "maxBallViolationMm": 0.002407919632751155,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 96167
+    },
+    {
+      "iteration": 3,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 3.1786822226112164,
+      "ballViolation": 6,
+      "maxBallViolationMm": 0.000708659379007306,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 96178
+    },
+    {
+      "iteration": 4,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 3.175688318226871,
+      "ballViolation": 5,
+      "maxBallViolationMm": 0.0003437269049620228,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 96184
+    },
+    {
+      "iteration": 5,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 3.173966823698683,
+      "ballViolation": 5,
+      "maxBallViolationMm": 0.00017086684355948137,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 96189
+    },
+    {
+      "iteration": 6,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 3.172408209702849,
+      "ballViolation": 4,
+      "maxBallViolationMm": 8.493417332861714e-05,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 96194
+    },
+    {
+      "iteration": 7,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 3.172228987086238,
+      "ballViolation": 4,
+      "maxBallViolationMm": 4.072490461206127e-05,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 96198
+    },
+    {
+      "iteration": 8,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 3.1721936165645586,
+      "ballViolation": 3,
+      "maxBallViolationMm": 1.013280137579075e-05,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 96202
+    }
+  ],
+  "releaseReady": false,
+  "trials": [
+    {
+      "scale": 0.75,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [],
+      "maxDeltaMm": 1.03923048454132,
+      "guideProgress": 1.1982603165752295,
+      "unweightedProgress": 1.2027547002625645,
+      "maxLinearGuardViolation": 2.272216702986496e-16,
+      "feedbackHistory": [],
+      "sampleChecks": [
+        {
+          "muscle": "fixedActualNeighbors",
+          "bone": "lowerMovingReciprocal",
+          "points": 200684,
+          "adverseBase": 12842,
+          "adverseNow": 12839,
+          "worsened": 0,
+          "maxExtra": 5.3172815081103915,
+          "maxWorsening": 9.457323812966933e-10,
+          "improved": 1664,
+          "uncertain": 0,
+          "witnesses": []
+        }
+      ],
+      "samplePass": true
+    }
+  ],
+  "candidate": {
+    "scale": 0.75,
+    "materialUnionBad": 0,
+    "materialSeverity": 0.0,
+    "materialWorst": 0.0,
+    "polish": [],
+    "maxDeltaMm": 1.03923048454132,
+    "guideProgress": 1.1982603165752295,
+    "unweightedProgress": 1.2027547002625645,
+    "maxLinearGuardViolation": 2.272216702986496e-16,
+    "feedbackHistory": [],
+    "sampleChecks": [
+      {
+        "muscle": "fixedActualNeighbors",
+        "bone": "lowerMovingReciprocal",
+        "points": 200684,
+        "adverseBase": 12842,
+        "adverseNow": 12839,
+        "worsened": 0,
+        "maxExtra": 5.3172815081103915,
+        "maxWorsening": 9.457323812966933e-10,
+        "improved": 1664,
+        "uncertain": 0,
+        "witnesses": []
+      }
+    ],
+    "samplePass": true
+  },
+  "fileSHA": "1e6bb6c09eed8cbcacada31339984067d2552d547b3d7e1b1768d888597d8222",
+  "seconds": 67.15207147598267
+}
