@@ -5,7 +5,7 @@ acceptance. Compare newly visible as well as pre-existing visible edges."""
 from pathlib import Path
 import argparse, ctypes as ct, hashlib,json,numpy as np
 from PIL import Image,ImageDraw
-p=argparse.ArgumentParser();p.add_argument('actual');p.add_argument('payload');p.add_argument('source');p.add_argument('raster');p.add_argument('out');p.add_argument('--label',default='D2');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('actual');p.add_argument('payload');p.add_argument('source');p.add_argument('raster');p.add_argument('out');p.add_argument('--label',default='D2');p.add_argument('--yaws',default='45,90,315,0');a=p.parse_args()
 P,T,S,O=map(Path,[a.actual,a.payload,a.source,a.out]);O.mkdir(parents=True,exist_ok=True)
 H=lambda b:hashlib.sha256(b).hexdigest();r=json.load(open(P/'receipt.json'));m=json.load(open(T/'manifest.json'));s=json.load(open(S/'receipt.json'));F0=(S/'middle-faces.bin').read_bytes();pa0=(S/'middle-parents.bin').read_bytes();X0=(S/'middle-source-mm.bin').read_bytes()
 assert H(F0)==s['facesSHA'] and H(pa0)==s['parentSHA'] and H(X0)==s['sourceMmSHA']
@@ -40,8 +40,9 @@ def witness(Q,mask):
     valid[i[ok]]=True
  return sel[valid]
 def counts(ids,arr):return {str(t):int((arr[ids]>t).sum())for t in [20,30,45,60]}
-rows=[];allvis=[set(),set()];mont=Image.new('RGB',(4*320,4*250),'white');d=ImageDraw.Draw(mont)
-for j,yaw in enumerate([45,90,315,0]):
+yaws=[int(x)for x in a.yaws.split(',')];assert len(yaws)>0 and set(yaws)<={45,90,315,0}
+rows=[];allvis=[set(),set()];mont=Image.new('RGB',(4*320,len(yaws)*250),'white');d=ImageDraw.Draw(mont)
+for j,yaw in enumerate(yaws):
  names=[f'visible-{yaw}-{mode}'for mode in ['base135','clear135']];C=[frames[n+'-identifier']['camera']for n in names];assert C[0]==C[1]
  normal=[img(n+'-normal')for n in names];mask=[(img(n+'-identifier')==mid(n+'-identifier')).all(2)for n in names];Q=[np.ascontiguousarray(project(v,C[0]),'<f8')for v in V];vis=[witness(q,k)for q,k in zip(Q,mask)]
  for k in range(2):allvis[k].update(vis[k].tolist())
@@ -60,5 +61,5 @@ for j,yaw in enumerate([45,90,315,0]):
     p,q=Q[k][e[i]];dr.line([tuple(p[:2]),tuple(q[:2])],fill=(255,35,40)if [A,B][k][i]>45 else (255,160,15),width=2)
   for l,im in enumerate([raw,overlay]):
    im=im.crop((x0,y0,x1,y1));factor=min(320/im.width,220/im.height);im=im.resize((max(1,round(im.width*factor)),max(1,round(im.height*factor))),Image.Resampling.NEAREST);x=(2*k+l)*320;mont.paste(im,(x,j*250+23));d.text((x+4,j*250+4),f'{yaw} {["base",a.label][k]} {["native","overlay"][l]}',fill='black')
-a0,a1=map(lambda x:np.array(sorted(x),int),allvis);common=np.intersect1d(a0,a1);q=dict(scope=__doc__,candidate=a.label,rows=rows,uniqueBase=counts(a0,A),uniqueCandidate=counts(a1,B),commonImprovedOver1=int(((B-A)[common]<-1).sum()),commonWorsenedOver1=int(((B-A)[common]>1).sum()),newSharpVisible20=int(((B[a1]>20)&(A[a1]<=20)).sum()),newSharpVisible30=int(((B[a1]>30)&(A[a1]<=30)).sum()),releaseReady=False)
+a0,a1=map(lambda x:np.array(sorted(x),int),allvis);common=np.intersect1d(a0,a1);q=dict(scope=__doc__,candidate=a.label,yaws=yaws,allFourViews=len(yaws)==4,rows=rows,uniqueBase=counts(a0,A),uniqueCandidate=counts(a1,B),commonImprovedOver1=int(((B-A)[common]<-1).sum()),commonWorsenedOver1=int(((B-A)[common]>1).sum()),newSharpVisible20=int(((B[a1]>20)&(A[a1]<=20)).sum()),newSharpVisible30=int(((B[a1]>30)&(A[a1]<=30)).sum()),releaseReady=False)
 (O/'native-crease-comparison0630.json').write_text(json.dumps(q,indent=2));mont.save(O/'native-crease-crops0630.jpg',quality=95);print(q)
