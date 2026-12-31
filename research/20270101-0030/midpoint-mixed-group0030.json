@@ -1,0 +1,83 @@
+{
+  "scope": "Direct local 3D guide displacement with conservative near-contact\nand source-relative numerical bone-depth constraints included from outset.\nExact material, original owner, full source-parent contact and all-bone\ntests are independent postconditions; no clinical or release claims.",
+  "base": "midpoint134p75-harmonic0030-repair0000",
+  "mode": "both",
+  "active": 381,
+  "realOwnerNodes": 65,
+  "trust": 0.08,
+  "radius": 1,
+  "guidePoints": 89,
+  "guideFocus": "near",
+  "rayDistanceMm": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "constraints": 24180,
+  "hardGroups": 39,
+  "hardChildren": 56,
+  "axisOptions": 228,
+  "phaseOne": {
+    "status": 1,
+    "solver": "Time limit reached. (HiGHS Status 13: model_status is Time limit reached; primal_status is None)",
+    "objective": null,
+    "mipGap": 0.0,
+    "selected": 0,
+    "axesSelected": 0
+  },
+  "chosenHardGroups": [],
+  "chosenAxes": [],
+  "contact": [
+    {
+      "A": "v60DeltMid",
+      "B": "v60DeltAnt",
+      "near": 3781,
+      "priorChildParent": 2166,
+      "ambiguous": 0,
+      "protected": 1576,
+      "cuts": 5211
+    },
+    {
+      "A": "v60DeltPost",
+      "B": "v59Lat",
+      "near": 1150,
+      "priorChildParent": 629,
+      "ambiguous": 0,
+      "protected": 504,
+      "cuts": 1704
+    }
+  ],
+  "bone": [
+    {
+      "muscle": "v60DeltMid",
+      "bone": "humerus",
+      "points": 56808,
+      "nearThreshold": 7987,
+      "adverseBase": 7504,
+      "uncertain": 0,
+      "cuts": 7941
+    },
+    {
+      "muscle": "v60DeltPost",
+      "bone": "scapula",
+      "points": 23390,
+      "nearThreshold": 0,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 0
+    },
+    {
+      "muscle": "v60DeltPost",
+      "bone": "humerus",
+      "points": 6696,
+      "nearThreshold": 0,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 0
+    }
+  ],
+  "creaseGuards": [],
+  "solver": "No selected full parent group",
+  "releaseReady": false,
+  "seconds": 110.14882254600525
+}

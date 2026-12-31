@@ -1,0 +1,73 @@
+{
+  "scope": "Direct local 3D guide displacement with conservative near-contact\nand source-relative numerical bone-depth constraints included from outset.\nExact material, original owner, full source-parent contact and all-bone\ntests are independent postconditions; no clinical or release claims.",
+  "base": "midpoint134p75-harmonic0030-repair0000",
+  "mode": "both",
+  "active": 340,
+  "realOwnerNodes": 65,
+  "trust": 0.07,
+  "radius": 1,
+  "guidePoints": 47,
+  "guideFocus": "near",
+  "rayDistanceMm": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "constraints": 21364,
+  "hardGroups": 20,
+  "hardChildren": 25,
+  "hardMarginMm": 0.001,
+  "contact": [
+    {
+      "A": "v60DeltMid",
+      "B": "v60DeltAnt",
+      "near": 3432,
+      "priorChildParent": 2104,
+      "ambiguous": 0,
+      "protected": 1313,
+      "cuts": 3978
+    },
+    {
+      "A": "v60DeltPost",
+      "B": "v59Lat",
+      "near": 1050,
+      "priorChildParent": 618,
+      "ambiguous": 0,
+      "protected": 422,
+      "cuts": 1296
+    }
+  ],
+  "bone": [
+    {
+      "muscle": "v60DeltMid",
+      "bone": "humerus",
+      "points": 53972,
+      "nearThreshold": 7912,
+      "adverseBase": 7504,
+      "uncertain": 0,
+      "cuts": 7867
+    },
+    {
+      "muscle": "v60DeltPost",
+      "bone": "scapula",
+      "points": 19389,
+      "nearThreshold": 0,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 0
+    },
+    {
+      "muscle": "v60DeltPost",
+      "bone": "humerus",
+      "points": 6694,
+      "nearThreshold": 0,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 0
+    }
+  ],
+  "creaseGuards": [],
+  "solver": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+  "releaseReady": false,
+  "seconds": 9.908649206161499
+}
