@@ -12,7 +12,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        include:
+          - browser: chromium
+            mode: base
+            scenarios: headDelivered,headTail,twist,triple,pinch,untrusted
+          - browser: chromium
+            mode: candidate
+            scenarios: cameraDelivered,cameraTail,headDelivered,headTail,twist,triple,pinch,untrusted
+          - browser: webkit
+            mode: base
+            scenarios: headDelivered,untrusted
+          - browser: webkit
+            mode: candidate
+            scenarios: cameraDelivered,headDelivered,untrusted
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -24,11 +36,11 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
-      - run: QA_BROWSER=${{ matrix.browser }} ATLAS_CACHE=/tmp/atlas0530 node research/20261231-0900/test-release-tail0900.mjs
+      - run: QA_BROWSER=${{ matrix.browser }} QA_MODE=${{ matrix.mode }} QA_SCENARIOS=${{ matrix.scenarios }} ATLAS_CACHE=/tmp/atlas0530 node research/20261231-0900/test-release-tail0900.mjs
         timeout-minutes: 14
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: release-tail-0900-${{ matrix.browser }}
+          name: release-tail-0900-${{ matrix.browser }}-${{ matrix.mode }}
           path: test-results/v077-release-tail-0900/
           retention-days: 7
