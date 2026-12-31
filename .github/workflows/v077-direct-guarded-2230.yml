@@ -1,0 +1,51 @@
+name: v077 direct guarded wide posterior visual comparison (research only)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-direct-guarded-2230.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work1000/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy zstandard
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-alpha5-2130-payload
+          path: work1000/grid2230/alpha5-payload/
+          run-id: 52967734580
+          github-token: ${{ github.token }}
+      - run: bash research/20261231-2230/prepare-direct-ci2230.sh
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v077-direct-guarded-2230-payload
+          path: work1000/grid2230/direct-actual-payload/
+          retention-days: 7
+      - run: npm ci
+        working-directory: work1000/repo
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libgtk-4-1 libgraphene-1.0-0 libevent-2.1-7t64 libopus0 libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0 libavif16 libharfbuzz-icu0 libsoup-3.0-0 libwayland-server0 libmanette-0.2-0 libsecret-1-0 libhyphen0 libgles2 gstreamer1.0-libav
+          npx playwright install webkit
+        working-directory: work1000/repo
+      - run: QA_PAYLOAD=../grid2230/direct-actual-payload QA_OUT=test-results/v077-direct-guarded-2230 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20261231-2130/actual-alpha5-2130.mjs
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-direct-guarded-2230-actual
+          path: work1000/repo/test-results/v077-direct-guarded-2230/
+          retention-days: 7

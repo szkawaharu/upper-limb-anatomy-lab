@@ -1,0 +1,145 @@
+{
+  "scope": "Direct local 3D guide displacement with conservative near-contact\nand source-relative numerical bone-depth constraints included from outset.\nExact material, original owner, full source-parent contact and all-bone\ntests are independent postconditions; no clinical or release claims.",
+  "base": "direct-guarded-guide2230-post",
+  "mode": "mid",
+  "active": 794,
+  "realOwnerNodes": 65,
+  "trust": 0.25,
+  "radius": 2,
+  "guidePoints": 55,
+  "constraints": 48493,
+  "contact": [
+    {
+      "A": "v60DeltMid",
+      "B": "v60DeltAnt",
+      "near": 7808,
+      "priorChildParent": 2773,
+      "ambiguous": 0,
+      "protected": 5035,
+      "cuts": 15015
+    },
+    {
+      "A": "v60DeltPost",
+      "B": "v60DeltAnt",
+      "near": 25,
+      "priorChildParent": 0,
+      "ambiguous": 0,
+      "protected": 25,
+      "cuts": 75
+    }
+  ],
+  "bone": [
+    {
+      "muscle": "v60DeltMid",
+      "bone": "humerus",
+      "points": 91141,
+      "nearThreshold": 8752,
+      "adverseBase": 7407,
+      "uncertain": 0,
+      "cuts": 8679
+    },
+    {
+      "muscle": "v60DeltPost",
+      "bone": "humerus",
+      "points": 39573,
+      "nearThreshold": 267,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 254
+    }
+  ],
+  "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+  "releaseReady": false,
+  "trials": [
+    {
+      "scale": 0.75,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [
+        {
+          "it": 0,
+          "key": [
+            0,
+            0.0,
+            0.0
+          ],
+          "active": 44,
+          "scale": 1
+        }
+      ],
+      "maxDeltaMm": 0.3247595264191645,
+      "guideProgress": 0.026004050503204125,
+      "maxLinearGuardViolation": 1.6080886622305002e-14,
+      "sampleChecks": [
+        {
+          "muscle": "v60DeltMid",
+          "bone": "humerus",
+          "points": 91141,
+          "adverseBase": 7407,
+          "adverseNow": 7310,
+          "worsened": 0,
+          "maxExtra": 4.187515985422342,
+          "maxWorsening": 2.7977620220553945e-14
+        },
+        {
+          "muscle": "v60DeltPost",
+          "bone": "humerus",
+          "points": 39573,
+          "adverseBase": 0,
+          "adverseNow": 0,
+          "worsened": 0,
+          "maxExtra": 2.909478213908301e-14,
+          "maxWorsening": 0.0
+        }
+      ],
+      "samplePass": true
+    }
+  ],
+  "candidate": {
+    "scale": 0.75,
+    "materialUnionBad": 0,
+    "materialSeverity": 0.0,
+    "materialWorst": 0.0,
+    "polish": [
+      {
+        "it": 0,
+        "key": [
+          0,
+          0.0,
+          0.0
+        ],
+        "active": 44,
+        "scale": 1
+      }
+    ],
+    "maxDeltaMm": 0.3247595264191645,
+    "guideProgress": 0.026004050503204125,
+    "maxLinearGuardViolation": 1.6080886622305002e-14,
+    "sampleChecks": [
+      {
+        "muscle": "v60DeltMid",
+        "bone": "humerus",
+        "points": 91141,
+        "adverseBase": 7407,
+        "adverseNow": 7310,
+        "worsened": 0,
+        "maxExtra": 4.187515985422342,
+        "maxWorsening": 2.7977620220553945e-14
+      },
+      {
+        "muscle": "v60DeltPost",
+        "bone": "humerus",
+        "points": 39573,
+        "adverseBase": 0,
+        "adverseNow": 0,
+        "worsened": 0,
+        "maxExtra": 2.909478213908301e-14,
+        "maxWorsening": 0.0
+      }
+    ],
+    "samplePass": true
+  },
+  "fileSHA": "989ba49b951439cc6c9630345587d54b728c1f557e83d9aa8229f19ea70793e5",
+  "seconds": 26.033057928085327
+}

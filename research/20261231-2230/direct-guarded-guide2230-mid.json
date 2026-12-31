@@ -1,0 +1,91 @@
+{
+  "scope": "Direct local 3D guide displacement with conservative near-contact\nand source-relative numerical bone-depth constraints included from outset.\nExact material, original owner, full source-parent contact and all-bone\ntests are independent postconditions; no clinical or release claims.",
+  "base": "mid-contact-alpha-polish2130-5",
+  "mode": "mid",
+  "active": 794,
+  "realOwnerNodes": 65,
+  "trust": 0.2,
+  "radius": 2,
+  "guidePoints": 55,
+  "constraints": 41582,
+  "contact": [
+    {
+      "A": "v60DeltMid",
+      "B": "v60DeltAnt",
+      "near": 5982,
+      "priorChildParent": 2518,
+      "ambiguous": 0,
+      "protected": 3464,
+      "cuts": 10334
+    },
+    {
+      "A": "v60DeltPost",
+      "B": "v60DeltAnt",
+      "near": 6,
+      "priorChildParent": 0,
+      "ambiguous": 0,
+      "protected": 6,
+      "cuts": 18
+    }
+  ],
+  "bone": [
+    {
+      "muscle": "v60DeltMid",
+      "bone": "humerus",
+      "points": 91092,
+      "nearThreshold": 8515,
+      "adverseBase": 7420,
+      "uncertain": 0,
+      "cuts": 8444
+    },
+    {
+      "muscle": "v60DeltPost",
+      "bone": "humerus",
+      "points": 39354,
+      "nearThreshold": 220,
+      "adverseBase": 0,
+      "uncertain": 0,
+      "cuts": 207
+    }
+  ],
+  "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+  "releaseReady": false,
+  "trials": [
+    {
+      "scale": 1,
+      "bad": 51,
+      "monoBad": 0,
+      "maxDeltaMm": 0.3464101615137755,
+      "guideProgress": 0.027730939981419112
+    },
+    {
+      "scale": 0.75,
+      "bad": 6,
+      "monoBad": 0,
+      "maxDeltaMm": 0.2598076211353316,
+      "guideProgress": 0.02079820498606433
+    },
+    {
+      "scale": 0.5,
+      "bad": 2,
+      "monoBad": 0,
+      "maxDeltaMm": 0.17320508075688776,
+      "guideProgress": 0.013865469990709556
+    },
+    {
+      "scale": 0.25,
+      "bad": 2,
+      "monoBad": 0,
+      "maxDeltaMm": 0.08660254037844388,
+      "guideProgress": 0.006932734995354778
+    },
+    {
+      "scale": 0.125,
+      "bad": 1,
+      "monoBad": 0,
+      "maxDeltaMm": 0.04330127018922194,
+      "guideProgress": 0.003466367497677389
+    }
+  ],
+  "seconds": 22.924949645996094
+}
