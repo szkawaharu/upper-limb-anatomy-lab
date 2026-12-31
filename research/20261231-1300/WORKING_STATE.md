@@ -53,3 +53,39 @@ cache identical, 156 immutable pinned upstream atlas blobs verified,
   diagnostic, exact linked source/positions, independent mixed tests.
   Actual raw source near scapula under current proxy remains problematic;
   no public release. User approval request pending.
+
+## 13:25 JST
+- Exact raw separate serratus self0, all 617,548 child shape pass after canonical
+  atlas rational affine source correction; static 56,829 proxy points and
+  source high+low exact. No new geometry source assignment. All 15 other stock
+  mixed original parent pairs 5,017 raw guide→3,474 separate chart, but many
+  new pairs; LAT pair contacts raw-lift same source 10,933→8,453 fixed /
+  10,814→8,785 slide. Original-index all82 bone adverse 519→341, 44 newly
+  adverse, max worsening .953mm. Not clearance or anatomical acceptance.
+  Independent source canonical integer mapping exact bit-equivalent (3.49s
+  after 22s source cache). Same-body actual research CI52900116691 step10
+  fixed at13:25, slide pending. No duplicate.
+- New genuine separate-chart joint fixed and guarded LAT/serratus refinement:
+  same true LAT rows, original serratus static proxy nodes, source/guard
+  and exact material/global mono passes. Whole native shape all 824,392 LAT
+  +617,548 serratus child faces per candidate zero edge/area violations;
+  exact native self 0 new source-separated. SAT proxy initial 15,198→2,321 /
+  15,846→295 known intersecting child overlaps, but independent all mixed
+  original-source LAT/serratus parent counts only 8,453→8,269 fixed and
+  8,785→7,807 slide. Most existing pairs cleared then different parent
+  pairs added (fixed clear6107/new5923, slide clear8229/new7251).
+  LAT-other-stock parent counts increase 1,007→1,148 /1,036→1,214, serratus
+  other stock slightly reduce 3,474→3,446 /3,442. Independent all82 LAT
+  adverse bone points 1,362→1,330 fixed (53 new) /1,410→1,229 slide
+  (109 new). Serratus bone341 both unchanged, no release/nonregression.
+- NEW independent signed closed raw serratus surface point diagnostic:
+  existing source 656 LAT original points >.1mm inside. Additional depth
+  adverse counts 2328→2308 fixed /2245→2162 slide; max added depth
+  5.070→4.916 /4.950→4.520mm. New adverse 120/163. Signed distance vs
+  independent VTK enclosed and nearest-cell sign/distance matched 350+
+  nonboundary samples per pose. Not full triangle clearance, but more
+  meaningful global directional objective than stale SAT pairs. Next
+  prioritize dynamically refreshed whole closed serratus surface signed
+  depth under same source reserves, paired independent chart contact
+  coupling and actual residual contour; avoid brute-force stale witness
+  pair-only proxy. Need still source anatomy/owner decision.

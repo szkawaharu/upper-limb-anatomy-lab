@@ -12,3 +12,14 @@ serratus-contact-canonical1300.py and serratus-stock-guide-contact1300.py;
 bone depth serratus-bone1300.py. Same-body actual uses
 serratus-samebody-hook1300.js and actual-serratus-samebody1300.mjs; no
 clinical accuracy, all range, or device pass.
+
+Joint field archives: `compact-joint1300.py restore lat`, `restore fixed`,
+`restore slide`; exact source/raw field coefficients only. For exact LAT
+and serratus shape regenerate respective source partitions and reusable
+integer caches (`fast-common-evaluate1230.py`, `fast-serratus-canonical1300.py`),
+then exact material/mono and source shape independently. Full joint
+proof in joint-proof1300.json.gz, signed depth diagnostic therein. Actual
+same-body CI52900116691 pending; verify artifact digest, use
+verify-samebody-normal1300.mjs and verify-samebody-actual1300.py. Prior
+culling reference artifact18293814501, verify SHA
+681dd765ff1f13a3cbbd6bdf292501d5bd9685d41f8a4793ae8c75cb81ee30ff.
