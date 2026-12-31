@@ -1,0 +1,52 @@
+name: v077 separate native serratus and LAT same-body actual comparison
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-serratus-samebody-1300.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work1000/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy zstandard
+      - run: bash work1000/repo/research/20261231-1300/prepare-ci-samebody1300.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: npm ci
+        working-directory: work1000/repo
+      - run: npx playwright install --with-deps webkit
+        working-directory: work1000/repo
+      - id: ready
+        run: test -f ../grid1300/actual-samebody/manifest.json
+        working-directory: work1000/repo
+      - if: always() && steps.ready.outcome == 'success'
+        run: QA_MODE=fixed QA_OUT=test-results/v077-serratus-samebody-fixed-1300 QA_PAYLOAD=../grid1300/actual-samebody ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20261231-1300/actual-serratus-samebody1300.mjs
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-serratus-samebody-fixed-1300
+          path: work1000/repo/test-results/v077-serratus-samebody-fixed-1300/
+          retention-days: 7
+      - if: always() && steps.ready.outcome == 'success'
+        run: QA_MODE=slide QA_OUT=test-results/v077-serratus-samebody-slide-1300 QA_PAYLOAD=../grid1300/actual-samebody ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20261231-1300/actual-serratus-samebody1300.mjs
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-serratus-samebody-slide-1300
+          path: work1000/repo/test-results/v077-serratus-samebody-slide-1300/
+          retention-days: 7
