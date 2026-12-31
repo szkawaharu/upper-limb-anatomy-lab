@@ -83,6 +83,10 @@ def stepper(prev,t):
  except Stop:pass
  return best,bestq,it
 t=0.;Y=[ns['node'].copy()for ns in Gs];step=.125;hist=[];tag='lat135-coupled-fixed0730'
+if os.environ.get('QA_RESUME'):
+ f=O/(tag+'-scaffold.npz');j=O/(tag+'-scaffold.json');q=json.load(open(j));z=np.load(f);assert H(f.read_bytes())==q['fileSHA'] and q['ledgerSHA']==H((R/'lat135-cross-separator-ledger0730.json.gz').read_bytes()) and not q['releaseReady']
+ t=float(q['fraction']);Y=[z['field7'].copy(),z['field8'].copy()];assert [H(y.tobytes())for y in Y]==q['fieldSHAs'];assert all(np.array_equal(z['lo'+str(c)],ns['lo']) and np.array_equal(z['n'+str(c)],ns['n']) and np.array_equal(z['sourceIndices'+str(c)],ns['ix'])for c,ns in zip([7,8],Gs))
+ assert good(metrics(Y,t)) and all(np.max(np.abs(ns['V']@y[ns['support']]-ns['targets'](t)[0]))<1e-8 for ns,y in zip(Gs,Y));hist=q['history'];step=min(.125,float(q['lastStep'])*1.5);print('RESUME COUPLED',t,flush=True)
 assert good(metrics(Y,t))
 def save():
  q=metrics(Y,t);assert good(q);d=[ns['targets'](t)[0]for ns in Gs];assert all(np.max(np.abs(ns['V']@y[ns['support']]-target))<1e-8 for ns,y,target in zip(Gs,Y,d))
@@ -94,3 +98,7 @@ while t<1-1e-12:
  else:step*=.5
  if step<1/256 or time.time()-start>float(os.environ.get('QA_TIME_CAP','450')):break
 (O/(tag+'.json')).write_text(json.dumps(dict(scope=__doc__,reached=t,history=hist,final=metrics(Y,t),releaseReady=False),indent=2))
+
+if t==1:
+ for c,ns,y in zip([7,8],Gs,Y):
+  d,des=ns['targets'](1);j,w=ns['g'].weights(ns['g'].X[ns['ix']],ns['lo'],ns['n'],ns['h']);pos=(np.einsum('ij,ijk->ik',w,y[j])*ns['g'].S).astype('<f4');assert np.array_equal(pos[np.searchsorted(ns['ix'],ns['pin'])],(des*ns['g'].S).astype('<f4'));f=O/(tag+'-g'+str(c)+'.npz');np.savez_compressed(f,lo=ns['lo'],n=ns['n'],step=ns['h'],field=y,sourceIndices=ns['ix'],position=pos,retained=ns['occ'],boundary=ns['bound'],referenceRotation=ns['R'](1));f.with_suffix('.json').write_text(json.dumps(dict(scope=__doc__,angle=135,group=c,mode='fixed',reached=1,phase=ns['phase'],h=ns['h'],fieldSHA=H(y.tobytes()),fileSHA=H(f.read_bytes()),positionSHA=H(pos.tobytes()),final=ns['met'](y,1),cross=cross(Y,1),releaseReady=False),indent=2))
