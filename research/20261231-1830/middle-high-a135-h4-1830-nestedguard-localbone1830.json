@@ -1,0 +1,873 @@
+{
+  "scope": "Target three small high135 H4 source zones where H8 support bound\nresidual contact. All true owner support nodes locked; other nodes\noutside the local optimization set byte unchanged. Dense original and\nconforming source surface samples on affected tetrahedra, all82 bones.\nExact contact and whole surface still independent; no release.",
+  "seed": "middle-high-a135-h4-1830-nestedguard",
+  "history": [
+    {
+      "material": {
+        "badTets": 0,
+        "minSingular": 0.6152754979676853,
+        "maxSingular": 1.786348482792825,
+        "minDet": 0.6862500762949332,
+        "maxDet": 1.5936255679238789,
+        "minPlaneArea": 0.584567188103144,
+        "maxPlaneArea": 1.947133519851935,
+        "singularBelow": 0,
+        "singularAbove": 0,
+        "volumeBelow": 0,
+        "volumeAbove": 0,
+        "planeAreaBelow": 0,
+        "planeAreaAbove": 0,
+        "monoMin": 0.5757131362215008,
+        "monoBad": 0
+      },
+      "bones": [
+        {
+          "bone": "scapula",
+          "bad": 298,
+          "new": 0,
+          "severity": 0.09595116011550467,
+          "maxExtraMm": 0.17254018070337093,
+          "loss": 0.8371654883728376
+        },
+        {
+          "bone": "humerus",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.0,
+          "loss": 0.0
+        },
+        {
+          "bone": "clavicle",
+          "bad": 94,
+          "new": 0,
+          "severity": 0.7091742549148057,
+          "maxExtraMm": 0.28948407036608587,
+          "loss": 1.5134547270523542
+        }
+      ],
+      "loss": 2.3506202154251916,
+      "bad": 392,
+      "new": 0,
+      "severity": 0.8051254150303103
+    },
+    {
+      "iteration": 1,
+      "alpha": 0.5,
+      "LP": {
+        "success": true,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "activeRows": 8528,
+        "pinEquations": 1005,
+        "variables": 1515,
+        "extraGuard": {
+          "monoRows": 0,
+          "boneRows": 8464
+        },
+        "objectiveScale": 10.027159640182083,
+        "scaledLinearDescent": -1.713304094345558,
+        "maxNodeComponentMm": 0.18,
+        "pinResidual": 0.0,
+        "maxLinearViolation": 1.3877787807814457e-17
+      },
+      "material": {
+        "badTets": 0,
+        "minSingular": 0.600387428979752,
+        "maxSingular": 1.7857997386644826,
+        "minDet": 0.6424738615582015,
+        "maxDet": 1.6596767119939095,
+        "minPlaneArea": 0.5874205948730341,
+        "maxPlaneArea": 1.9629379690917448,
+        "singularBelow": 0,
+        "singularAbove": 0,
+        "volumeBelow": 0,
+        "volumeAbove": 0,
+        "planeAreaBelow": 0,
+        "planeAreaAbove": 0,
+        "monoMin": 0.558098816319061,
+        "monoBad": 0
+      },
+      "bones": [
+        {
+          "bone": "scapula",
+          "bad": 27,
+          "new": 0,
+          "severity": 0.005131796020336961,
+          "maxExtraMm": 0.13776970366674096,
+          "loss": 0.06255741351134458
+        },
+        {
+          "bone": "humerus",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.0,
+          "loss": 0.0
+        },
+        {
+          "bone": "clavicle",
+          "bad": 34,
+          "new": 0,
+          "severity": 0.10408805974955494,
+          "maxExtraMm": 0.20066983816070838,
+          "loss": 0.31873042608465096
+        }
+      ],
+      "loss": 0.385400760267119,
+      "bad": 61,
+      "new": 0,
+      "severity": 0.1092198557698919
+    },
+    {
+      "iteration": 2,
+      "alpha": 0.5,
+      "LP": {
+        "success": true,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "activeRows": 7263,
+        "pinEquations": 1005,
+        "variables": 1515,
+        "extraGuard": {
+          "monoRows": 0,
+          "boneRows": 7208
+        },
+        "objectiveScale": 3.2084051015790584,
+        "scaledLinearDescent": -0.4016868888716882,
+        "maxNodeComponentMm": 0.18,
+        "pinResidual": 0.0,
+        "maxLinearViolation": 9.645062526431047e-16
+      },
+      "material": {
+        "badTets": 0,
+        "minSingular": 0.6152754979676853,
+        "maxSingular": 1.786348482792825,
+        "minDet": 0.6862500762949332,
+        "maxDet": 1.5936255679238789,
+        "minPlaneArea": 0.584567188103144,
+        "maxPlaneArea": 1.9603807965939748,
+        "singularBelow": 0,
+        "singularAbove": 0,
+        "volumeBelow": 0,
+        "volumeAbove": 0,
+        "planeAreaBelow": 0,
+        "planeAreaAbove": 0,
+        "monoMin": 0.5745564440402721,
+        "monoBad": 0
+      },
+      "bones": [
+        {
+          "bone": "scapula",
+          "bad": 17,
+          "new": 0,
+          "severity": 0.002556086182766878,
+          "maxExtraMm": 0.13416174453083093,
+          "loss": 0.03391072260005373
+        },
+        {
+          "bone": "humerus",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.0,
+          "loss": 0.0
+        },
+        {
+          "bone": "clavicle",
+          "bad": 5,
+          "new": 0,
+          "severity": 0.0011832432486907581,
+          "maxExtraMm": 0.11996695448014336,
+          "loss": 0.014268890090555009
+        }
+      ],
+      "loss": 0.04887897935329797,
+      "bad": 22,
+      "new": 0,
+      "severity": 0.003739329431457636
+    },
+    {
+      "iteration": 3,
+      "alpha": 0.5,
+      "LP": {
+        "success": true,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "activeRows": 7967,
+        "pinEquations": 1005,
+        "variables": 1515,
+        "extraGuard": {
+          "monoRows": 0,
+          "boneRows": 7901
+        },
+        "objectiveScale": 0.4493955620268597,
+        "scaledLinearDescent": -0.6416281134377592,
+        "maxNodeComponentMm": 0.18,
+        "pinResidual": 0.0,
+        "maxLinearViolation": 3.0531133177191805e-16
+      },
+      "material": {
+        "badTets": 0,
+        "minSingular": 0.600236845168357,
+        "maxSingular": 1.7857997386644826,
+        "minDet": 0.6424738615582015,
+        "maxDet": 1.6443304812308275,
+        "minPlaneArea": 0.5874205948730341,
+        "maxPlaneArea": 1.953969384900058,
+        "singularBelow": 0,
+        "singularAbove": 0,
+        "volumeBelow": 0,
+        "volumeAbove": 0,
+        "planeAreaBelow": 0,
+        "planeAreaAbove": 0,
+        "monoMin": 0.5578121246482004,
+        "monoBad": 0
+      },
+      "bones": [
+        {
+          "bone": "scapula",
+          "bad": 9,
+          "new": 0,
+          "severity": 0.0015548629935419782,
+          "maxExtraMm": 0.13055378539485255,
+          "loss": 0.02145528912874246
+        },
+        {
+          "bone": "humerus",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.0,
+          "loss": 0.0
+        },
+        {
+          "bone": "clavicle",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.041982721593353284,
+          "loss": 0.0
+        }
+      ],
+      "loss": 0.026360923766886767,
+      "bad": 9,
+      "new": 0,
+      "severity": 0.0015548629935419782
+    },
+    {
+      "iteration": 4,
+      "alpha": 0.25,
+      "LP": {
+        "success": true,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "activeRows": 7128,
+        "pinEquations": 1005,
+        "variables": 1515,
+        "extraGuard": {
+          "monoRows": 0,
+          "boneRows": 7075
+        },
+        "objectiveScale": 0.08742407852258348,
+        "scaledLinearDescent": -0.8035654758425042,
+        "maxNodeComponentMm": 0.18,
+        "pinResidual": 0.0,
+        "maxLinearViolation": 3.191891195797325e-16
+      },
+      "material": {
+        "badTets": 0,
+        "minSingular": 0.6078857343586402,
+        "maxSingular": 1.7860516444895447,
+        "minDet": 0.6672930679207631,
+        "maxDet": 1.5936255679238553,
+        "minPlaneArea": 0.5904005520855394,
+        "maxPlaneArea": 1.9504603318905431,
+        "singularBelow": 0,
+        "singularAbove": 0,
+        "volumeBelow": 0,
+        "volumeAbove": 0,
+        "planeAreaBelow": 0,
+        "planeAreaAbove": 0,
+        "monoMin": 0.5669445320105451,
+        "monoBad": 0
+      },
+      "bones": [
+        {
+          "bone": "scapula",
+          "bad": 6,
+          "new": 0,
+          "severity": 0.0012864232289079816,
+          "maxExtraMm": 0.12874980582690101,
+          "loss": 0.015609968209724701
+        },
+        {
+          "bone": "humerus",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.0,
+          "loss": 0.0
+        },
+        {
+          "bone": "clavicle",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.0848804270160098,
+          "loss": 0.0
+        }
+      ],
+      "loss": 0.01766257787709311,
+      "bad": 6,
+      "new": 0,
+      "severity": 0.0012864232289079816
+    },
+    {
+      "iteration": 5,
+      "alpha": 0.125,
+      "LP": {
+        "success": true,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "activeRows": 4858,
+        "pinEquations": 1005,
+        "variables": 1515,
+        "extraGuard": {
+          "monoRows": 0,
+          "boneRows": 4803
+        },
+        "objectiveScale": 0.050520922926346176,
+        "scaledLinearDescent": -0.23482270273253003,
+        "maxNodeComponentMm": 0.09,
+        "pinResidual": 0.0,
+        "maxLinearViolation": 4.753142324176451e-16
+      },
+      "material": {
+        "badTets": 0,
+        "minSingular": 0.6097438788548117,
+        "maxSingular": 1.786121595587672,
+        "minDet": 0.6735246866767297,
+        "maxDet": 1.5936255679238551,
+        "minPlaneArea": 0.5909160051259003,
+        "maxPlaneArea": 1.9496114529044353,
+        "singularBelow": 0,
+        "singularAbove": 0,
+        "volumeBelow": 0,
+        "volumeAbove": 0,
+        "planeAreaBelow": 0,
+        "planeAreaAbove": 0,
+        "monoMin": 0.5691717032938597,
+        "monoBad": 0
+      },
+      "bones": [
+        {
+          "bone": "scapula",
+          "bad": 6,
+          "new": 0,
+          "severity": 0.0012278241707148689,
+          "maxExtraMm": 0.12829881093489984,
+          "loss": 0.014762769132121024
+        },
+        {
+          "bone": "humerus",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.0,
+          "loss": 0.0
+        },
+        {
+          "bone": "clavicle",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.09508723679926849,
+          "loss": 0.0004630020840687816
+        }
+      ],
+      "loss": 0.0168070337409564,
+      "bad": 6,
+      "new": 0,
+      "severity": 0.0012278241707148689
+    },
+    {
+      "iteration": 6,
+      "alpha": 0.5,
+      "LP": {
+        "success": true,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "activeRows": 2318,
+        "pinEquations": 1005,
+        "variables": 1515,
+        "extraGuard": {
+          "monoRows": 0,
+          "boneRows": 2263
+        },
+        "objectiveScale": 0.13709859377664868,
+        "scaledLinearDescent": -0.13474132946795148,
+        "maxNodeComponentMm": 0.045,
+        "pinResidual": 0.0,
+        "maxLinearViolation": 4.388850394221322e-16
+      },
+      "material": {
+        "badTets": 0,
+        "minSingular": 0.6134389758404448,
+        "maxSingular": 1.7862699949099337,
+        "minDet": 0.6836144504599254,
+        "maxDet": 1.5953598065602639,
+        "minPlaneArea": 0.586690946004535,
+        "maxPlaneArea": 1.9479480094082862,
+        "singularBelow": 0,
+        "singularAbove": 0,
+        "volumeBelow": 0,
+        "volumeAbove": 0,
+        "planeAreaBelow": 0,
+        "planeAreaAbove": 0,
+        "monoMin": 0.5735563708503023,
+        "monoBad": 0
+      },
+      "bones": [
+        {
+          "bone": "scapula",
+          "bad": 6,
+          "new": 0,
+          "severity": 0.0011166239435533528,
+          "maxExtraMm": 0.1273968211508648,
+          "loss": 0.013686340726306957
+        },
+        {
+          "bone": "humerus",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.0,
+          "loss": 0.0
+        },
+        {
+          "bone": "clavicle",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.07292422672546413,
+          "loss": 0.0
+        }
+      ],
+      "loss": 0.014795852183095367,
+      "bad": 6,
+      "new": 0,
+      "severity": 0.0011166239435533528
+    },
+    {
+      "iteration": 7,
+      "alpha": 0.125,
+      "LP": {
+        "success": true,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "activeRows": 3252,
+        "pinEquations": 1005,
+        "variables": 1515,
+        "extraGuard": {
+          "monoRows": 0,
+          "boneRows": 3190
+        },
+        "objectiveScale": 0.034332294255391874,
+        "scaledLinearDescent": -0.23967009766218006,
+        "maxNodeComponentMm": 0.045,
+        "pinResidual": 0.0,
+        "maxLinearViolation": 3.3306690738754696e-16
+      },
+      "material": {
+        "badTets": 0,
+        "minSingular": 0.6143581783878208,
+        "maxSingular": 1.7863088793591877,
+        "minDet": 0.6849322633774307,
+        "maxDet": 1.5980069049474173,
+        "minPlaneArea": 0.5856299718552958,
+        "maxPlaneArea": 1.947539324651339,
+        "singularBelow": 0,
+        "singularAbove": 0,
+        "volumeBelow": 0,
+        "volumeAbove": 0,
+        "planeAreaBelow": 0,
+        "planeAreaAbove": 0,
+        "monoMin": 0.5746377555795021,
+        "monoBad": 0
+      },
+      "bones": [
+        {
+          "bone": "scapula",
+          "bad": 6,
+          "new": 0,
+          "severity": 0.0010900734470211837,
+          "maxExtraMm": 0.12717132370491457,
+          "loss": 0.013354894416480086
+        },
+        {
+          "bone": "humerus",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.0,
+          "loss": 0.0
+        },
+        {
+          "bone": "clavicle",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.07828643990326627,
+          "loss": 0.0
+        }
+      ],
+      "loss": 0.01441768349177643,
+      "bad": 6,
+      "new": 0,
+      "severity": 0.0010900734470211837
+    },
+    {
+      "iteration": 8,
+      "alpha": 0.125,
+      "LP": {
+        "success": true,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "activeRows": 1464,
+        "pinEquations": 1005,
+        "variables": 1515,
+        "extraGuard": {
+          "monoRows": 0,
+          "boneRows": 1401
+        },
+        "objectiveScale": 0.08304331697427858,
+        "scaledLinearDescent": -0.10909673703975385,
+        "maxNodeComponentMm": 0.0225,
+        "pinResidual": 0.0,
+        "maxLinearViolation": 3.469446951953614e-18
+      },
+      "material": {
+        "badTets": 0,
+        "minSingular": 0.6148170752570804,
+        "maxSingular": 1.7863285910379705,
+        "minDet": 0.6855911698361844,
+        "maxDet": 1.599319174897696,
+        "minPlaneArea": 0.5850988039078556,
+        "maxPlaneArea": 1.9482525697156474,
+        "singularBelow": 0,
+        "singularAbove": 0,
+        "volumeBelow": 0,
+        "volumeAbove": 0,
+        "planeAreaBelow": 0,
+        "planeAreaAbove": 0,
+        "monoMin": 0.5751761992569328,
+        "monoBad": 0
+      },
+      "bones": [
+        {
+          "bone": "scapula",
+          "bad": 6,
+          "new": 0,
+          "severity": 0.0010769856327906243,
+          "maxExtraMm": 0.1270585749819104,
+          "loss": 0.012975142110383243
+        },
+        {
+          "bone": "humerus",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.0,
+          "loss": 0.0
+        },
+        {
+          "bone": "clavicle",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.08083814234905569,
+          "loss": 0.0
+        }
+      ],
+      "loss": 0.014026620635053817,
+      "bad": 6,
+      "new": 0,
+      "severity": 0.0010769856327906243
+    },
+    {
+      "iteration": 9,
+      "alpha": 0.125,
+      "LP": {
+        "success": true,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "activeRows": 838,
+        "pinEquations": 1005,
+        "variables": 1515,
+        "extraGuard": {
+          "monoRows": 0,
+          "boneRows": 773
+        },
+        "objectiveScale": 0.041081592487389025,
+        "scaledLinearDescent": -0.05554823077046538,
+        "maxNodeComponentMm": 0.01125,
+        "pinResidual": 0.0,
+        "maxLinearViolation": 0.0
+      },
+      "material": {
+        "badTets": 0,
+        "minSingular": 0.6150463460962311,
+        "maxSingular": 1.7863385143850858,
+        "minDet": 0.6859206230655611,
+        "maxDet": 1.5999724827621118,
+        "minPlaneArea": 0.5848330517054715,
+        "maxPlaneArea": 1.9491023739135531,
+        "singularBelow": 0,
+        "singularAbove": 0,
+        "volumeBelow": 0,
+        "volumeAbove": 0,
+        "planeAreaBelow": 0,
+        "planeAreaAbove": 0,
+        "monoMin": 0.5754448564337575,
+        "monoBad": 0
+      },
+      "bones": [
+        {
+          "bone": "scapula",
+          "bad": 6,
+          "new": 0,
+          "severity": 0.0010704885841833454,
+          "maxExtraMm": 0.1270022006203816,
+          "loss": 0.012746848792920346
+        },
+        {
+          "bone": "humerus",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.0,
+          "loss": 0.0
+        },
+        {
+          "bone": "clavicle",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.08211399357197872,
+          "loss": 0.0
+        }
+      ],
+      "loss": 0.01379353367909835,
+      "bad": 6,
+      "new": 0,
+      "severity": 0.0010704885841833454
+    },
+    {
+      "iteration": 10,
+      "alpha": 0.03125,
+      "LP": {
+        "success": true,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "activeRows": 554,
+        "pinEquations": 1005,
+        "variables": 1515,
+        "extraGuard": {
+          "monoRows": 0,
+          "boneRows": 488
+        },
+        "objectiveScale": 0.04648102904070045,
+        "scaledLinearDescent": -0.03059667567203137,
+        "maxNodeComponentMm": 0.006,
+        "pinResidual": 0.0,
+        "maxLinearViolation": 0.0
+      },
+      "material": {
+        "badTets": 0,
+        "minSingular": 0.615076906562131,
+        "maxSingular": 1.7863398409017024,
+        "minDet": 0.685964550162809,
+        "maxDet": 1.6000594479101513,
+        "minPlaneArea": 0.58479760964932,
+        "maxPlaneArea": 1.9492156906099156,
+        "singularBelow": 0,
+        "singularAbove": 0,
+        "volumeBelow": 0,
+        "volumeAbove": 0,
+        "planeAreaBelow": 0,
+        "planeAreaAbove": 0,
+        "monoMin": 0.5754806488923334,
+        "monoBad": 0
+      },
+      "bones": [
+        {
+          "bone": "scapula",
+          "bad": 6,
+          "new": 0,
+          "severity": 0.0010696246713186531,
+          "maxExtraMm": 0.12699468403886696,
+          "loss": 0.012718365252432053
+        },
+        {
+          "bone": "humerus",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.0,
+          "loss": 0.0
+        },
+        {
+          "bone": "clavicle",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.08228410706836368,
+          "loss": 0.0
+        }
+      ],
+      "loss": 0.013764652376345983,
+      "bad": 6,
+      "new": 0,
+      "severity": 0.0010696246713186531
+    },
+    {
+      "iteration": 11,
+      "alpha": 0,
+      "LP": {
+        "success": true,
+        "status": 0,
+        "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "activeRows": 560,
+        "pinEquations": 1005,
+        "variables": 1515,
+        "extraGuard": {
+          "monoRows": 0,
+          "boneRows": 494
+        },
+        "objectiveScale": 0.02686483821925206,
+        "scaledLinearDescent": -0.012159177702216197,
+        "maxNodeComponentMm": 0.006,
+        "pinResidual": 0.0,
+        "maxLinearViolation": 0.0
+      },
+      "material": {
+        "badTets": 0,
+        "minSingular": 0.615076906562131,
+        "maxSingular": 1.7863398409017024,
+        "minDet": 0.685964550162809,
+        "maxDet": 1.6000594479101513,
+        "minPlaneArea": 0.58479760964932,
+        "maxPlaneArea": 1.9492156906099156,
+        "singularBelow": 0,
+        "singularAbove": 0,
+        "volumeBelow": 0,
+        "volumeAbove": 0,
+        "planeAreaBelow": 0,
+        "planeAreaAbove": 0,
+        "monoMin": 0.5754806488923334,
+        "monoBad": 0
+      },
+      "bones": [
+        {
+          "bone": "scapula",
+          "bad": 6,
+          "new": 0,
+          "severity": 0.0010696246713186531,
+          "maxExtraMm": 0.12699468403886696,
+          "loss": 0.012718365252432053
+        },
+        {
+          "bone": "humerus",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.0,
+          "loss": 0.0
+        },
+        {
+          "bone": "clavicle",
+          "bad": 0,
+          "new": 0,
+          "severity": 0.0,
+          "maxExtraMm": 0.08228410706836368,
+          "loss": 0.0
+        }
+      ],
+      "loss": 0.013764652376345983,
+      "bad": 6,
+      "new": 0,
+      "severity": 0.0010696246713186531
+    }
+  ],
+  "final": {
+    "material": {
+      "badTets": 0,
+      "minSingular": 0.615076906562131,
+      "maxSingular": 1.7863398409017024,
+      "minDet": 0.685964550162809,
+      "maxDet": 1.6000594479101513,
+      "minPlaneArea": 0.58479760964932,
+      "maxPlaneArea": 1.9492156906099156,
+      "singularBelow": 0,
+      "singularAbove": 0,
+      "volumeBelow": 0,
+      "volumeAbove": 0,
+      "planeAreaBelow": 0,
+      "planeAreaAbove": 0,
+      "monoMin": 0.5754806488923334,
+      "monoBad": 0
+    },
+    "bones": [
+      {
+        "bone": "scapula",
+        "bad": 6,
+        "new": 0,
+        "severity": 0.0010696246713186531,
+        "maxExtraMm": 0.12699468403886696,
+        "loss": 0.012718365252432053
+      },
+      {
+        "bone": "humerus",
+        "bad": 0,
+        "new": 0,
+        "severity": 0.0,
+        "maxExtraMm": 0.0,
+        "loss": 0.0
+      },
+      {
+        "bone": "clavicle",
+        "bad": 0,
+        "new": 0,
+        "severity": 0.0,
+        "maxExtraMm": 0.08228410706836368,
+        "loss": 0.0
+      }
+    ],
+    "loss": 0.013764652376345983,
+    "bad": 6,
+    "new": 0,
+    "severity": 0.0010696246713186531
+  },
+  "globalMaterial": {
+    "badTets": 0,
+    "minSingular": 0.500482534020524,
+    "maxSingular": 1.9995211012786045,
+    "minDet": 0.522040228174578,
+    "maxDet": 1.948923845105244,
+    "minPlaneArea": 0.5004276981549807,
+    "maxPlaneArea": 1.999717748674358,
+    "singularBelow": 0,
+    "singularAbove": 0,
+    "volumeBelow": 0,
+    "volumeAbove": 0,
+    "planeAreaBelow": 0,
+    "planeAreaAbove": 0,
+    "monoBad": 0
+  },
+  "changedNodes": 170,
+  "maxNodeMoveMm": 0.6214273538030423,
+  "fieldSHA": "090e0be32a27c9eabc6aad15dab28aa022d5112446d1a7a020a9d25c151b6951",
+  "seconds": 46.738895893096924,
+  "releaseReady": false
+}
