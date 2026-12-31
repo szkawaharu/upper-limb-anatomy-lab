@@ -47,6 +47,7 @@ jobs:
           node research/20270101-0200/lower-raw0200.mjs
           python research/20270101-0530/verify-newlod-owners0530.py 0 30 60 90 135 171
           python research/20270101-0530/lower-newlod-morph-polynomial0530.py
+        working-directory: work1000/repo
       - uses: actions/upload-artifact@v4
         with:
           name: v077-lower-newlod-morph-0530-payload
