@@ -5,7 +5,7 @@ and actual rendering are independent tests."""
 from pathlib import Path
 import sys,json,hashlib,numpy as np
 D=Path('research/20261231-1000');R=Path('../grid1000');W=Path('../grid1100')
-mode,h,phase,variant=sys.argv[1:5];suffix=sys.argv[5] if len(sys.argv)>5 else '';M=W/f'mixed-h{h}-p{phase}';out=W/f'{variant}-{mode}-h{h}-p{phase}-part';out.mkdir(exist_ok=True)
+mode,h,phase,variant=sys.argv[1:5];suffix=sys.argv[5] if len(sys.argv)>5 else '';layout=sys.argv[6] if len(sys.argv)>6 else '';M=W/f'mixed{layout}-h{h}-p{phase}';out=W/f'{variant}{layout}-{mode}-h{h}-p{phase}-part';out.mkdir(exist_ok=True)
 H=lambda b:hashlib.sha256(b).hexdigest()
 # new candidate local certificate and all unchanged groups
 mf='selected90-component-material1000.json'if mode=='fixed'else 'guarded-selected90-material1000.json';ref=next(x for x in json.load(open(D/mf))['rows']if x['mode']==mode)
