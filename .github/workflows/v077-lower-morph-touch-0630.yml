@@ -1,0 +1,41 @@
+name: v077 new lower LOD CPU GPU trusted touch and guard fallback
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-lower-morph-touch-0630.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  touch:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [iPhone, iPad]
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-lower-newlod-morph-0530-payload
+          path: /tmp/lower-newlod-payload
+          run-id: 53035151793
+          github-token: ${{ github.token }}
+      - run: |
+          cmp /tmp/lower-newlod-payload/manifest.json research/20270101-0530/lower-newlod-morph-payload-manifest0530.json
+          node research/20261231-0900/test-hold-slop-state0900.mjs
+          node research/20261231-0900/test-release-tail-state0900.mjs
+          npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: QA_PROFILE=${{ matrix.profile }} QA_PAYLOAD=/tmp/lower-newlod-payload QA_OUT=test-results/v077-lower-morph-touch-0630 ATLAS_CACHE=/tmp/atlas0530 QA_WATCHDOG_FRAME_MS=300000 node research/20261231-1130/bounded-webkit1130.mjs research/20270101-0630/lower-morph-touch0630.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lower-morph-touch-0630-${{ matrix.profile }}
+          path: test-results/v077-lower-morph-touch-0630/
+          retention-days: 7
