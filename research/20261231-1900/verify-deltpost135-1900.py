@@ -23,6 +23,7 @@ for j,yaw in enumerate([315,270,45,0]):
   for key in ['camera','bones','fullPose','visible']:assert q[key]==r0[key]
   d=np.abs(A[:,:,:3].astype(int)-f[:,:,:3].astype(int));bb=beige(A);am=np.any(A[:,:,:3]!=bg,axis=2);row=dict(yaw=yaw,mode=mode,beigeProxy=int(bb.sum()),newBeige=int((bb&~B).sum()),removedBeige=int((B&~bb).sum()),changedPixels=int((d.max(2)>0).sum()),newForeground=int((am&~mask).sum()),removedForeground=int((mask&~am).sum()))
   if yaw in regions:
-   roi,yr=regions[yaw];start=roi[1].start;row.update(tipX=max(max(np.flatnonzero(am[y,roi[1]]),default=-1)+start for y in range(*yr)),roiBeige=int(bb[roi].sum()))
+   roi,yr=regions[yaw];start=roi[1].start;row.update(tipX=int(max(max(np.flatnonzero(am[y,roi[1]]),default=-1)+start for y in range(*yr))),roiBeige=int(bb[roi].sum()))
   rows.append(row);im=Image.fromarray(A).convert('RGB');im.thumbnail((350,292));M.paste(im,(k*350,j*312+20));dr.text((k*350+3,j*312+4),f'{yaw} {mode}',fill='black')
 M.save(D/'deltpost135-actual-montage1900.jpg',quality=94);(D/'deltpost135-actual-proof1900.json').write_text(json.dumps(dict(scope=__doc__,rows=rows,rawFrames=15,normalRows=4,sameBodyRigCamera=True,exactReturnAndGuard=True,releaseReady=False),indent=2));print(rows)
+
