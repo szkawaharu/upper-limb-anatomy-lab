@@ -25,3 +25,15 @@ duplicate; compare cache and source hashes against
 fast-common-equivalence1230.json. Verified bit-exact on four independent
 slow fields. Rebuild actual split for a chosen separately certified field
 with fast evaluator mode/label, then exact self/mixed and bone tests.
+
+`compact-fields1230.py restore contour` restores coarse free-coverage candidate
+pair; `restore additional` restores fine coverage and source-order trials.
+`candidate-comparison1230.json.gz` records full exact material/mono/self,
+mixed counts and bone point summaries for six pairs. Reproduce exact full
+mixed ledgers using prefix/weight env and original stock replay; full ledgers
+other than first baseline are not duplicated in repo. Ear common source
+reduction reproducible with
+`ear-common1230.py ../grid1200/partition-h12-p000 ../grid1230/ear-common-h12`,
+then `evaluate-ear-common1230.py commoncoarsecover 5`; verify source partition
+and retained map hashes against ear-common-proof1230.json. Compare all
+mixed original-parent sets with verify-ear-common-contact1230.py.
