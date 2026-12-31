@@ -1,0 +1,33 @@
+name: v077 actual multi-touch release regression with verified canvas points
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - 'research/20261231-0900/test-release-multitouch0900.mjs'
+      - '.github/workflows/v077-release-multitouch-0900.yml'
+permissions:
+  contents: read
+jobs:
+  touch:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [base, candidate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: QA_BROWSER=chromium QA_MODE=${{ matrix.mode }} QA_SCENARIOS=twist,triple,pinch,untrusted ATLAS_CACHE=/tmp/atlas0530 node research/20261231-0900/test-release-multitouch0900.mjs
+        timeout-minutes: 9
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-multitouch-0900-${{ matrix.mode }}
+          path: test-results/v077-release-multitouch-0900/
+          retention-days: 7
