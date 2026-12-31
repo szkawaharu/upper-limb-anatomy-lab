@@ -8,7 +8,7 @@ G=Path('../grid0300');D=Path('../grid1400');H=lambda b:hashlib.sha256(b).hexdige
 def read(p,t,h,d=3):
  b=Path(p).read_bytes();assert H(b)==h;return np.frombuffer(b,t).reshape(-1,d)
 X=read(B/'lower-decoded.bin','<f8',r['decodedSHA'])/S;F=read(B/'lower-faces.bin','<u4',r['facesSHA']);Y=read(P/'lower-decoded.bin','<f8',q['decodedSHA'])/S;J=read(P/'lower-faces.bin','<u4',q['facesSHA']);p0=read(B/'lower-parents.bin','<u4',r['parentSHA'],1).ravel();p1=read(P/'lower-parents.bin','<u4',q['parentSHA'],1).ravel();lo=np.minimum(X.min(0),Y.min(0))-.25;hi=np.maximum(X.max(0),Y.max(0))+.25
-ns=json.load(open(Path('../grid0330')/f'lower-seam-intermediate-neighbors-{angle:g}.json'));assert ns['angle']==angle and len(ns['neighbors'])==16
+ns=json.load(open(Path('../grid0330')/f'lower-seam-intermediate-neighbors-{angle:.10g}.json'));assert ns['angle']==angle and len(ns['neighbors'])==16
 spec=importlib.util.spec_from_file_location('nd','research/20261231-1330/native-depth1330.py');nd=importlib.util.module_from_spec(spec);spec.loader.exec_module(nd)
 rows=[];rawParents=set();lodParents=set();wits=[]
 with nd.Mesh(X,F)as M0,nd.Mesh(Y,J)as M1:

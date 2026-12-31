@@ -1,0 +1,216 @@
+{
+  "scope": "Injected into the middle field solver after material/contact/depth setup.\nConstrain fixed neighboring points against a moving middle triangle witness.\nFor an inside point, preserving a specific material witness within the\nold distance ball is sufficient to bound positive penetration, even if the\nnearest triangle changes. Iteratively add norm support planes; check full\nnative signed distances afterward for both inside/outside points. No\nthreshold relaxation, no source owner release, numeric research only.",
+  "base": "lower-raw-held135-a171-0300",
+  "trust": 0.8,
+  "radius": 1,
+  "active": 126,
+  "ownerNodes": 22,
+  "temporaryFreezeNodes": [
+    251,
+    252,
+    427,
+    428,
+    435,
+    436,
+    596,
+    604,
+    605,
+    612,
+    613,
+    620,
+    621,
+    781,
+    788,
+    789,
+    797
+  ],
+  "guidePoints": 60,
+  "constraints": 3418,
+  "contact": [
+    {
+      "neighbor": "v58RhomboidMajor",
+      "muscle": "v58RhomboidMajor",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    },
+    {
+      "neighbor": "v58RhomboidMinor",
+      "muscle": "v58RhomboidMinor",
+      "near": 0,
+      "priorParent": 0,
+      "ambiguous": 0,
+      "protected": 0,
+      "cuts": 0
+    },
+    {
+      "neighbor": "v59Lat",
+      "muscle": "v59Lat",
+      "near": 7372,
+      "priorParent": 129,
+      "ambiguous": 0,
+      "protected": 7243,
+      "cuts": 20188
+    }
+  ],
+  "depth": [],
+  "forcedGroups": [],
+  "forcedChildren": 0,
+  "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+  "reciprocal": {
+    "points": 200684,
+    "affectedNearest": 8742,
+    "insideBallWitnesses": 42,
+    "outsideWitnesses": 8700,
+    "ambiguous": 0,
+    "baselineNonzeroAdverse": 12842,
+    "neighborMeshes": 11,
+    "initialCuts": 8742
+  },
+  "sphereHistory": [
+    {
+      "iteration": 0,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 3.7032106822562887,
+      "ballViolation": 6,
+      "maxBallViolationMm": 0.04213044619332602,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 3398
+    },
+    {
+      "iteration": 1,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 3.2251860889925164,
+      "ballViolation": 4,
+      "maxBallViolationMm": 0.006878620508914125,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 3404
+    },
+    {
+      "iteration": 2,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 3.1526505568236174,
+      "ballViolation": 3,
+      "maxBallViolationMm": 0.002269572771539951,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 3408
+    },
+    {
+      "iteration": 3,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 3.1087574067090893,
+      "ballViolation": 3,
+      "maxBallViolationMm": 0.0006401800646353047,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 3411
+    },
+    {
+      "iteration": 4,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 3.102709472475255,
+      "ballViolation": 1,
+      "maxBallViolationMm": 0.0001728045748903874,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 3414
+    },
+    {
+      "iteration": 5,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 3.099123441650515,
+      "ballViolation": 1,
+      "maxBallViolationMm": 6.463667793178349e-05,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 3415
+    },
+    {
+      "iteration": 6,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 3.0986490947617744,
+      "ballViolation": 1,
+      "maxBallViolationMm": 1.6275162310900454e-05,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 3416
+    },
+    {
+      "iteration": 7,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 3.098408167078495,
+      "ballViolation": 1,
+      "maxBallViolationMm": 4.2223595734317e-06,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 3417
+    },
+    {
+      "iteration": 8,
+      "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "objective": 3.0983140469995574,
+      "ballViolation": 1,
+      "maxBallViolationMm": 1.0568096035605545e-06,
+      "maxShiftMm": 1.385640646055102,
+      "rows": 3418
+    }
+  ],
+  "releaseReady": false,
+  "trials": [
+    {
+      "scale": 0.75,
+      "materialUnionBad": 0,
+      "materialSeverity": 0.0,
+      "materialWorst": 0.0,
+      "polish": [],
+      "maxDeltaMm": 1.03923048454132,
+      "guideProgress": 1.1709130075935488,
+      "unweightedProgress": 1.1756399648606655,
+      "maxLinearGuardViolation": 0.0,
+      "feedbackHistory": [],
+      "sampleChecks": [
+        {
+          "muscle": "fixedActualNeighbors",
+          "bone": "lowerMovingReciprocal",
+          "points": 200684,
+          "adverseBase": 12842,
+          "adverseNow": 12842,
+          "worsened": 0,
+          "maxExtra": 5.3172815081103915,
+          "maxWorsening": 0.0,
+          "improved": 32,
+          "uncertain": 0,
+          "witnesses": []
+        }
+      ],
+      "samplePass": true
+    }
+  ],
+  "candidate": {
+    "scale": 0.75,
+    "materialUnionBad": 0,
+    "materialSeverity": 0.0,
+    "materialWorst": 0.0,
+    "polish": [],
+    "maxDeltaMm": 1.03923048454132,
+    "guideProgress": 1.1709130075935488,
+    "unweightedProgress": 1.1756399648606655,
+    "maxLinearGuardViolation": 0.0,
+    "feedbackHistory": [],
+    "sampleChecks": [
+      {
+        "muscle": "fixedActualNeighbors",
+        "bone": "lowerMovingReciprocal",
+        "points": 200684,
+        "adverseBase": 12842,
+        "adverseNow": 12842,
+        "worsened": 0,
+        "maxExtra": 5.3172815081103915,
+        "maxWorsening": 0.0,
+        "improved": 32,
+        "uncertain": 0,
+        "witnesses": []
+      }
+    ],
+    "samplePass": true
+  },
+  "fileSHA": "2d83663cdd1220edaddd19ac38d753f5808dcbf7276bedf93ce0e2e5b52b6c52",
+  "seconds": 20.839842557907104
+}
