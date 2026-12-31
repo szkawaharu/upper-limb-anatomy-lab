@@ -1,0 +1,42 @@
+name: v077 lower GPU morph tiny pose guard-boundary review
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-lower-morph-boundary-0630.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  boundary:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [plane, elevation]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-lower-newlod-morph-0530-payload
+          path: /tmp/lower-newlod-payload
+          run-id: 53035151793
+          github-token: ${{ github.token }}
+      - run: |
+          cmp /tmp/lower-newlod-payload/manifest.json research/20270101-0530/lower-newlod-morph-payload-manifest0530.json
+          npm ci
+          ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libgtk-4-1 libgraphene-1.0-0 libevent-2.1-7t64 libopus0 libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0 libavif16 libharfbuzz-icu0 libwayland-server0 libsoup-3.0-0 libmanette-0.2-0 libsecret-1-0 libhyphen0 libgles2 gstreamer1.0-libav
+          npx playwright install webkit
+      - run: QA_GROUP=${{ matrix.group }} QA_PAYLOAD=/tmp/lower-newlod-payload QA_OUT=test-results/v077-morph-boundary-0630 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20270101-0630/lower-morph-boundary0630.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lower-morph-boundary-0630-${{ matrix.group }}
+          path: test-results/v077-morph-boundary-0630/
+          retention-days: 7
