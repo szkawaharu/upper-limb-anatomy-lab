@@ -1,0 +1,1124 @@
+{
+  "scope": "Rejected sampled 90-degree joint-retained-near and source-facing gap proposal; exact material and source child shape/pins/seams; severe new global contacts remain. Actual WebKit comparative diagnostic pending.",
+  "rows": [
+    {
+      "mode": "fixed",
+      "sourceSeparatedPairsOld": 7211,
+      "actualPairsNew": 6571,
+      "added": 6378,
+      "cleared": 7018,
+      "jointactivePairs": 6493,
+      "addedVsJointactive": 6221,
+      "clearedVsJointactive": 6143,
+      "nearInitial": {
+        "samples": 5541,
+        "RMSmm": 6.1592325776575905,
+        "weightedLoss": 103883.64876093596,
+        "medianMm": 4.255412860907847,
+        "p95Mm": 12.034502741318004,
+        "rows": [
+          {
+            "groups": [
+              0,
+              7
+            ],
+            "n": 3310,
+            "medianMm": 3.9833627745711864,
+            "p95Mm": 13.50119571153607
+          },
+          {
+            "groups": [
+              0,
+              8
+            ],
+            "n": 861,
+            "medianMm": 1.0108855377775994,
+            "p95Mm": 10.402200599679956
+          },
+          {
+            "groups": [
+              7,
+              8
+            ],
+            "n": 1370,
+            "medianMm": 6.5070183437347895,
+            "p95Mm": 9.466436281156229
+          }
+        ]
+      },
+      "nearFinal": {
+        "samples": 5541,
+        "RMSmm": 5.28433971662246,
+        "weightedLoss": 75896.65712241264,
+        "medianMm": 3.2535073418421177,
+        "p95Mm": 10.64954409204637,
+        "rows": [
+          {
+            "groups": [
+              0,
+              7
+            ],
+            "n": 3310,
+            "medianMm": 2.8898236580137153,
+            "p95Mm": 12.02585530455724
+          },
+          {
+            "groups": [
+              0,
+              8
+            ],
+            "n": 861,
+            "medianMm": 0.8872185509621386,
+            "p95Mm": 9.064232852318558
+          },
+          {
+            "groups": [
+              7,
+              8
+            ],
+            "n": 1370,
+            "medianMm": 5.295698313011083,
+            "p95Mm": 8.118120687651357
+          }
+        ]
+      },
+      "orientedInitial": {
+        "samples": 5541,
+        "transportedAxisUsable": 5541,
+        "reversedFacingPairs": 1852,
+        "softGapDeficits": 2142,
+        "weightedLoss": 20372.008280307626,
+        "medianSignedGapMm": 0.9144993242897251,
+        "worstSignedGapMm": -13.005779808678849,
+        "scope": "Source-near separation direction diagnostic.\nLocal transported vector is average of both chart maps' near-source chord;\nactual pair should preserve positive projected source-facing gap as a soft\nobjective. This does not establish actual contact clearance, exact tangent,\nor physiological attachment. Axis is frozen for each gradient proposal;\nline search recomputes the whole objective.\n"
+      },
+      "orientedFinal": {
+        "samples": 5541,
+        "transportedAxisUsable": 5541,
+        "reversedFacingPairs": 1696,
+        "softGapDeficits": 2013,
+        "weightedLoss": 14171.073025895366,
+        "medianSignedGapMm": 0.9562326125573449,
+        "worstSignedGapMm": -12.036628115726572,
+        "scope": "Source-near separation direction diagnostic.\nLocal transported vector is average of both chart maps' near-source chord;\nactual pair should preserve positive projected source-facing gap as a soft\nobjective. This does not establish actual contact clearance, exact tangent,\nor physiological attachment. Axis is frozen for each gradient proposal;\nline search recomputes the whole objective.\n"
+      },
+      "initialGuideRMSmm": 29.138651075040457,
+      "finalGuideRMSmm": 28.680561102007502,
+      "receipt": {
+        "scope": "Independent exact source partition evaluation by seam-group tetra charts.\nThe original parent topology and exact source geometry are retained. Each\nconforming source child is independently checked inside the declared tetra;\nits material/area proof is linked to the exact field. Binary64 high+low\nencoding is separately checked, as source-contact precision may differ.\nNo native/neighbor/bone/physical-device acceptance.",
+        "mode": "fixed",
+        "sourceSHA": "ae5aa58080d399996e8467b2f4a409acafd7e3e5352161b2e03788df0511e174",
+        "facesSHA": "171a9716e29b67d1366191719f3008150917fbfc9a639fedacadc6d9f22b4a8b",
+        "parentSHA": "fe915a2484432dbd076dd0bf833500f57c9391081a4b74953a6d4f72fa9df0e9",
+        "highSHA": "0f8c2a4e405bb6462a962060b17597b1e3cf4736d855f7aeaf9a9997eed69a9b",
+        "lowSHA": "a61f6a01fa1425c3c0ebf663a4a7cdd0968feef1c558f1c605f1f046771ccf3c",
+        "decodedSHA": "7aee326977a0a625a48fe1e8976e621eef6eaf3dbc2d5f5d7bf194d8d22fc07d",
+        "sourceMmSHA": "c3f3abed657529ea503cee599ddedd03ae9385e7e0e25ff0f7527692d4a45b54",
+        "sourceParents": 227978,
+        "vertices": 414838,
+        "childFaces": 829656,
+        "sourceClosedEdgeIncidence2": true,
+        "ownerFloat32Exact": true,
+        "allSourceSeamsDecodedExact": true,
+        "nearBoundaryExactChecks": 1035380,
+        "exactSourceChildTetraCoverage": true,
+        "allMaterialChildCellsCovered": true,
+        "rows": [
+          {
+            "group": 0,
+            "childFaces": 406926,
+            "sourceRoundedDegenerate": 0,
+            "posedRoundedDegenerate": 0,
+            "edgeViolations": 0,
+            "areaViolations": 0,
+            "minEdgeRatio": 0.509315153818226,
+            "maxEdgeRatio": 1.9954228991877485,
+            "minAreaRatio": 0.505253591936102,
+            "maxAreaRatio": 1.9889677600563642
+          },
+          {
+            "group": 1,
+            "childFaces": 8,
+            "sourceRoundedDegenerate": 0,
+            "posedRoundedDegenerate": 0,
+            "edgeViolations": 0,
+            "areaViolations": 0,
+            "minEdgeRatio": 0.9999999999984412,
+            "maxEdgeRatio": 1.00000000000085,
+            "minAreaRatio": 0.9999999999978534,
+            "maxAreaRatio": 1.0000000000010816
+          },
+          {
+            "group": 2,
+            "childFaces": 6,
+            "sourceRoundedDegenerate": 0,
+            "posedRoundedDegenerate": 0,
+            "edgeViolations": 0,
+            "areaViolations": 0,
+            "minEdgeRatio": 0.9999999999998301,
+            "maxEdgeRatio": 1.000000000000176,
+            "minAreaRatio": 0.9999999999998219,
+            "maxAreaRatio": 1.0000000000001819
+          },
+          {
+            "group": 3,
+            "childFaces": 8,
+            "sourceRoundedDegenerate": 0,
+            "posedRoundedDegenerate": 0,
+            "edgeViolations": 0,
+            "areaViolations": 0,
+            "minEdgeRatio": 0.9999999999999153,
+            "maxEdgeRatio": 1.000000000000116,
+            "minAreaRatio": 0.9999999999999095,
+            "maxAreaRatio": 1.000000000000153
+          },
+          {
+            "group": 4,
+            "childFaces": 6,
+            "sourceRoundedDegenerate": 0,
+            "posedRoundedDegenerate": 0,
+            "edgeViolations": 0,
+            "areaViolations": 0,
+            "minEdgeRatio": 0.9999999999997176,
+            "maxEdgeRatio": 1.0000000000004612,
+            "minAreaRatio": 0.9999999999999752,
+            "maxAreaRatio": 1.000000000000666
+          },
+          {
+            "group": 5,
+            "childFaces": 2,
+            "sourceRoundedDegenerate": 0,
+            "posedRoundedDegenerate": 0,
+            "edgeViolations": 0,
+            "areaViolations": 0,
+            "minEdgeRatio": 1.0,
+            "maxEdgeRatio": 1.0000000000009521,
+            "minAreaRatio": 1.0000000000009894,
+            "maxAreaRatio": 1.0000000000009894
+          },
+          {
+            "group": 6,
+            "childFaces": 8,
+            "sourceRoundedDegenerate": 0,
+            "posedRoundedDegenerate": 0,
+            "edgeViolations": 0,
+            "areaViolations": 0,
+            "minEdgeRatio": 0.9999999999997277,
+            "maxEdgeRatio": 1.0,
+            "minAreaRatio": 0.9999999999996765,
+            "maxAreaRatio": 1.0
+          },
+          {
+            "group": 7,
+            "childFaces": 384578,
+            "sourceRoundedDegenerate": 0,
+            "posedRoundedDegenerate": 0,
+            "edgeViolations": 0,
+            "areaViolations": 0,
+            "minEdgeRatio": 0.5057848310739707,
+            "maxEdgeRatio": 1.993874321995413,
+            "minAreaRatio": 0.5083540226848772,
+            "maxAreaRatio": 1.9939661864995541
+          },
+          {
+            "group": 8,
+            "childFaces": 38114,
+            "sourceRoundedDegenerate": 0,
+            "posedRoundedDegenerate": 0,
+            "edgeViolations": 0,
+            "areaViolations": 0,
+            "minEdgeRatio": 0.5398629452307009,
+            "maxEdgeRatio": 1.9940826624270231,
+            "minAreaRatio": 0.5455813025899868,
+            "maxAreaRatio": 1.9853180156540713
+          }
+        ],
+        "edgeViolations": 0,
+        "areaViolations": 0,
+        "seconds": 84.0463228225708,
+        "releaseReady": false
+      }
+    },
+    {
+      "mode": "slide",
+      "sourceSeparatedPairsOld": 6376,
+      "actualPairsNew": 6557,
+      "added": 6359,
+      "cleared": 6178,
+      "jointactivePairs": 6367,
+      "addedVsJointactive": 6183,
+      "clearedVsJointactive": 5993,
+      "nearInitial": {
+        "samples": 5541,
+        "RMSmm": 6.159232577657602,
+        "weightedLoss": 103883.64876093641,
+        "medianMm": 4.255412860907847,
+        "p95Mm": 12.034502741318004,
+        "rows": [
+          {
+            "groups": [
+              0,
+              7
+            ],
+            "n": 3310,
+            "medianMm": 3.9833627745711864,
+            "p95Mm": 13.50119571153607
+          },
+          {
+            "groups": [
+              0,
+              8
+            ],
+            "n": 861,
+            "medianMm": 1.0108855377780068,
+            "p95Mm": 10.402200599679956
+          },
+          {
+            "groups": [
+              7,
+              8
+            ],
+            "n": 1370,
+            "medianMm": 6.5070183437347895,
+            "p95Mm": 9.466436281156229
+          }
+        ]
+      },
+      "nearFinal": {
+        "samples": 5541,
+        "RMSmm": 5.204161213863233,
+        "weightedLoss": 73564.20025560424,
+        "medianMm": 3.1692110877299644,
+        "p95Mm": 10.525245989807772,
+        "rows": [
+          {
+            "groups": [
+              0,
+              7
+            ],
+            "n": 3310,
+            "medianMm": 2.7740345436085057,
+            "p95Mm": 11.889517927207322
+          },
+          {
+            "groups": [
+              0,
+              8
+            ],
+            "n": 861,
+            "medianMm": 0.8752824743789344,
+            "p95Mm": 8.932254233105413
+          },
+          {
+            "groups": [
+              7,
+              8
+            ],
+            "n": 1370,
+            "medianMm": 5.178681494320643,
+            "p95Mm": 7.977269911550014
+          }
+        ]
+      },
+      "orientedInitial": {
+        "samples": 5541,
+        "transportedAxisUsable": 5541,
+        "reversedFacingPairs": 1852,
+        "softGapDeficits": 2142,
+        "weightedLoss": 20372.00828030771,
+        "medianSignedGapMm": 0.9144993242897251,
+        "worstSignedGapMm": -13.005779808678849,
+        "scope": "Source-near separation direction diagnostic.\nLocal transported vector is average of both chart maps' near-source chord;\nactual pair should preserve positive projected source-facing gap as a soft\nobjective. This does not establish actual contact clearance, exact tangent,\nor physiological attachment. Axis is frozen for each gradient proposal;\nline search recomputes the whole objective.\n"
+      },
+      "orientedFinal": {
+        "samples": 5541,
+        "transportedAxisUsable": 5541,
+        "reversedFacingPairs": 1685,
+        "softGapDeficits": 2001,
+        "weightedLoss": 13657.148335394273,
+        "medianSignedGapMm": 0.9613757246706931,
+        "worstSignedGapMm": -11.942405034467255,
+        "scope": "Source-near separation direction diagnostic.\nLocal transported vector is average of both chart maps' near-source chord;\nactual pair should preserve positive projected source-facing gap as a soft\nobjective. This does not establish actual contact clearance, exact tangent,\nor physiological attachment. Axis is frozen for each gradient proposal;\nline search recomputes the whole objective.\n"
+      },
+      "initialGuideRMSmm": 29.43507225302212,
+      "finalGuideRMSmm": 28.96131208932587,
+      "receipt": {
+        "scope": "Independent exact source partition evaluation by seam-group tetra charts.\nThe original parent topology and exact source geometry are retained. Each\nconforming source child is independently checked inside the declared tetra;\nits material/area proof is linked to the exact field. Binary64 high+low\nencoding is separately checked, as source-contact precision may differ.\nNo native/neighbor/bone/physical-device acceptance.",
+        "mode": "slide",
+        "sourceSHA": "ae5aa58080d399996e8467b2f4a409acafd7e3e5352161b2e03788df0511e174",
+        "facesSHA": "171a9716e29b67d1366191719f3008150917fbfc9a639fedacadc6d9f22b4a8b",
+        "parentSHA": "fe915a2484432dbd076dd0bf833500f57c9391081a4b74953a6d4f72fa9df0e9",
+        "highSHA": "1a09d53f80e1896723dd408181ab4546bd6e59ee9b0011ca1e18717033a40db9",
+        "lowSHA": "3b568ed36636b8e919033ec8c037a30cf4f7ae6d42b24cc4b712aee8d990877c",
+        "decodedSHA": "becf6440732bd266073e7d4fee845b3c3b01efb818f52c728b1d551ec80f01b4",
+        "sourceMmSHA": "c3f3abed657529ea503cee599ddedd03ae9385e7e0e25ff0f7527692d4a45b54",
+        "sourceParents": 227978,
+        "vertices": 414838,
+        "childFaces": 829656,
+        "sourceClosedEdgeIncidence2": true,
+        "ownerFloat32Exact": true,
+        "allSourceSeamsDecodedExact": true,
+        "nearBoundaryExactChecks": 1035380,
+        "exactSourceChildTetraCoverage": true,
+        "allMaterialChildCellsCovered": true,
+        "rows": [
+          {
+            "group": 0,
+            "childFaces": 406926,
+            "sourceRoundedDegenerate": 0,
+            "posedRoundedDegenerate": 0,
+            "edgeViolations": 0,
+            "areaViolations": 0,
+            "minEdgeRatio": 0.5083415812975103,
+            "maxEdgeRatio": 1.9958643487592207,
+            "minAreaRatio": 0.5045342688744685,
+            "maxAreaRatio": 1.9924413984486529
+          },
+          {
+            "group": 1,
+            "childFaces": 8,
+            "sourceRoundedDegenerate": 0,
+            "posedRoundedDegenerate": 0,
+            "edgeViolations": 0,
+            "areaViolations": 0,
+            "minEdgeRatio": 0.9999999999984412,
+            "maxEdgeRatio": 1.00000000000085,
+            "minAreaRatio": 0.9999999999978534,
+            "maxAreaRatio": 1.0000000000010816
+          },
+          {
+            "group": 2,
+            "childFaces": 6,
+            "sourceRoundedDegenerate": 0,
+            "posedRoundedDegenerate": 0,
+            "edgeViolations": 0,
+            "areaViolations": 0,
+            "minEdgeRatio": 0.9999999999998301,
+            "maxEdgeRatio": 1.000000000000176,
+            "minAreaRatio": 0.9999999999998219,
+            "maxAreaRatio": 1.0000000000001819
+          },
+          {
+            "group": 3,
+            "childFaces": 8,
+            "sourceRoundedDegenerate": 0,
+            "posedRoundedDegenerate": 0,
+            "edgeViolations": 0,
+            "areaViolations": 0,
+            "minEdgeRatio": 0.9999999999999153,
+            "maxEdgeRatio": 1.000000000000116,
+            "minAreaRatio": 0.9999999999999095,
+            "maxAreaRatio": 1.000000000000153
+          },
+          {
+            "group": 4,
+            "childFaces": 6,
+            "sourceRoundedDegenerate": 0,
+            "posedRoundedDegenerate": 0,
+            "edgeViolations": 0,
+            "areaViolations": 0,
+            "minEdgeRatio": 0.9999999999997176,
+            "maxEdgeRatio": 1.0000000000004612,
+            "minAreaRatio": 0.9999999999999752,
+            "maxAreaRatio": 1.000000000000666
+          },
+          {
+            "group": 5,
+            "childFaces": 2,
+            "sourceRoundedDegenerate": 0,
+            "posedRoundedDegenerate": 0,
+            "edgeViolations": 0,
+            "areaViolations": 0,
+            "minEdgeRatio": 1.0,
+            "maxEdgeRatio": 1.0000000000009521,
+            "minAreaRatio": 1.0000000000009894,
+            "maxAreaRatio": 1.0000000000009894
+          },
+          {
+            "group": 6,
+            "childFaces": 8,
+            "sourceRoundedDegenerate": 0,
+            "posedRoundedDegenerate": 0,
+            "edgeViolations": 0,
+            "areaViolations": 0,
+            "minEdgeRatio": 0.9999999999997277,
+            "maxEdgeRatio": 1.0,
+            "minAreaRatio": 0.9999999999996765,
+            "maxAreaRatio": 1.0
+          },
+          {
+            "group": 7,
+            "childFaces": 384578,
+            "sourceRoundedDegenerate": 0,
+            "posedRoundedDegenerate": 0,
+            "edgeViolations": 0,
+            "areaViolations": 0,
+            "minEdgeRatio": 0.5088859655205099,
+            "maxEdgeRatio": 1.9946548089031295,
+            "minAreaRatio": 0.5127242228024779,
+            "maxAreaRatio": 1.9931574098506508
+          },
+          {
+            "group": 8,
+            "childFaces": 38114,
+            "sourceRoundedDegenerate": 0,
+            "posedRoundedDegenerate": 0,
+            "edgeViolations": 0,
+            "areaViolations": 0,
+            "minEdgeRatio": 0.5424955844799032,
+            "maxEdgeRatio": 1.9947474992339904,
+            "minAreaRatio": 0.5464011367167131,
+            "maxAreaRatio": 1.9810001779472173
+          }
+        ],
+        "edgeViolations": 0,
+        "areaViolations": 0,
+        "seconds": 86.23834419250488,
+        "releaseReady": false
+      }
+    }
+  ],
+  "bone": {
+    "scope": "Matched original source vertex and actual 90 rig point depth delta; no full triangle or contact qualification. Counts are bone-vertex pairs, not unique vertices.",
+    "rows": [
+      {
+        "mode": "jointnear-fixed-h8-w1.5-cw0.3-ow0.7",
+        "bone": "scapula",
+        "oldAdverse": 66,
+        "newAdverse": 319,
+        "newlyAdverse": 319,
+        "clearedAdverse": 66,
+        "persistingWorse": 0,
+        "persistingBetter": 0,
+        "maxAdditionalBeforeMm": 1.7558198057114855,
+        "maxAdditionalAfterMm": 3.574467609794693,
+        "maxWorseningMm": 3.574467609794693
+      },
+      {
+        "mode": "jointnear-slide-h8-w1.5-cw0.3-ow0.7",
+        "bone": "scapula",
+        "oldAdverse": 575,
+        "newAdverse": 328,
+        "newlyAdverse": 325,
+        "clearedAdverse": 572,
+        "persistingWorse": 0,
+        "persistingBetter": 3,
+        "maxAdditionalBeforeMm": 2.5697128973097327,
+        "maxAdditionalAfterMm": 3.58992391263075,
+        "maxWorseningMm": 3.58992391263075
+      },
+      {
+        "mode": "jointnear-fixed-h8-w1.5-cw0.3-ow0.7",
+        "bone": "humerus",
+        "oldAdverse": 46,
+        "newAdverse": 38,
+        "newlyAdverse": 0,
+        "clearedAdverse": 8,
+        "persistingWorse": 0,
+        "persistingBetter": 38,
+        "maxAdditionalBeforeMm": 1.4990626748433025,
+        "maxAdditionalAfterMm": 1.2100473624954997,
+        "maxWorseningMm": 0.21286073667293248
+      },
+      {
+        "mode": "jointnear-slide-h8-w1.5-cw0.3-ow0.7",
+        "bone": "humerus",
+        "oldAdverse": 49,
+        "newAdverse": 37,
+        "newlyAdverse": 0,
+        "clearedAdverse": 12,
+        "persistingWorse": 0,
+        "persistingBetter": 37,
+        "maxAdditionalBeforeMm": 1.4990626748433025,
+        "maxAdditionalAfterMm": 1.2021654221157259,
+        "maxWorseningMm": 0.040699658681701
+      },
+      {
+        "mode": "jointnear-fixed-h8-w1.5-cw0.3-ow0.7",
+        "bone": "T12",
+        "oldAdverse": 249,
+        "newAdverse": 0,
+        "newlyAdverse": 0,
+        "clearedAdverse": 249,
+        "persistingWorse": 0,
+        "persistingBetter": 0,
+        "maxAdditionalBeforeMm": 2.9505096772719455,
+        "maxAdditionalAfterMm": 0.0,
+        "maxWorseningMm": 0.0
+      },
+      {
+        "mode": "jointnear-fixed-h8-w1.5-cw0.3-ow0.7",
+        "bone": "R5",
+        "oldAdverse": 296,
+        "newAdverse": 0,
+        "newlyAdverse": 0,
+        "clearedAdverse": 296,
+        "persistingWorse": 0,
+        "persistingBetter": 0,
+        "maxAdditionalBeforeMm": 4.038234528912908,
+        "maxAdditionalAfterMm": 0.0,
+        "maxWorseningMm": 0.0
+      },
+      {
+        "mode": "jointnear-slide-h8-w1.5-cw0.3-ow0.7",
+        "bone": "R5",
+        "oldAdverse": 250,
+        "newAdverse": 0,
+        "newlyAdverse": 0,
+        "clearedAdverse": 250,
+        "persistingWorse": 0,
+        "persistingBetter": 0,
+        "maxAdditionalBeforeMm": 4.038234528912908,
+        "maxAdditionalAfterMm": 0.0,
+        "maxWorseningMm": 0.0
+      },
+      {
+        "mode": "jointnear-fixed-h8-w1.5-cw0.3-ow0.7",
+        "bone": "R6",
+        "oldAdverse": 419,
+        "newAdverse": 16,
+        "newlyAdverse": 16,
+        "clearedAdverse": 419,
+        "persistingWorse": 0,
+        "persistingBetter": 0,
+        "maxAdditionalBeforeMm": 4.018113437632848,
+        "maxAdditionalAfterMm": 0.514851796729521,
+        "maxWorseningMm": 0.514851796729521
+      },
+      {
+        "mode": "jointnear-slide-h8-w1.5-cw0.3-ow0.7",
+        "bone": "R6",
+        "oldAdverse": 486,
+        "newAdverse": 14,
+        "newlyAdverse": 14,
+        "clearedAdverse": 486,
+        "persistingWorse": 0,
+        "persistingBetter": 0,
+        "maxAdditionalBeforeMm": 4.018113437632848,
+        "maxAdditionalAfterMm": 0.4760849507133733,
+        "maxWorseningMm": 0.4760849507133733
+      },
+      {
+        "mode": "jointnear-fixed-h8-w1.5-cw0.3-ow0.7",
+        "bone": "R7",
+        "oldAdverse": 553,
+        "newAdverse": 173,
+        "newlyAdverse": 168,
+        "clearedAdverse": 548,
+        "persistingWorse": 5,
+        "persistingBetter": 0,
+        "maxAdditionalBeforeMm": 3.9340014072547107,
+        "maxAdditionalAfterMm": 3.296489065873079,
+        "maxWorseningMm": 3.296489065873079
+      },
+      {
+        "mode": "jointnear-slide-h8-w1.5-cw0.3-ow0.7",
+        "bone": "R7",
+        "oldAdverse": 1231,
+        "newAdverse": 174,
+        "newlyAdverse": 94,
+        "clearedAdverse": 1151,
+        "persistingWorse": 17,
+        "persistingBetter": 63,
+        "maxAdditionalBeforeMm": 4.002490731687719,
+        "maxAdditionalAfterMm": 3.3142843707171923,
+        "maxWorseningMm": 1.9668230085980034
+      },
+      {
+        "mode": "jointnear-fixed-h8-w1.5-cw0.3-ow0.7",
+        "bone": "R8",
+        "oldAdverse": 738,
+        "newAdverse": 565,
+        "newlyAdverse": 504,
+        "clearedAdverse": 677,
+        "persistingWorse": 39,
+        "persistingBetter": 22,
+        "maxAdditionalBeforeMm": 5.046846577407072,
+        "maxAdditionalAfterMm": 4.610483709785347,
+        "maxWorseningMm": 4.610483709785347
+      },
+      {
+        "mode": "jointnear-slide-h8-w1.5-cw0.3-ow0.7",
+        "bone": "R8",
+        "oldAdverse": 640,
+        "newAdverse": 557,
+        "newlyAdverse": 421,
+        "clearedAdverse": 504,
+        "persistingWorse": 81,
+        "persistingBetter": 55,
+        "maxAdditionalBeforeMm": 4.906648387706294,
+        "maxAdditionalAfterMm": 4.568253535996892,
+        "maxWorseningMm": 4.092409980926113
+      },
+      {
+        "mode": "jointnear-fixed-h8-w1.5-cw0.3-ow0.7",
+        "bone": "R9",
+        "oldAdverse": 341,
+        "newAdverse": 446,
+        "newlyAdverse": 410,
+        "clearedAdverse": 305,
+        "persistingWorse": 19,
+        "persistingBetter": 17,
+        "maxAdditionalBeforeMm": 3.6180045243067402,
+        "maxAdditionalAfterMm": 4.017110844695012,
+        "maxWorseningMm": 4.017110844695012
+      },
+      {
+        "mode": "jointnear-slide-h8-w1.5-cw0.3-ow0.7",
+        "bone": "R9",
+        "oldAdverse": 405,
+        "newAdverse": 429,
+        "newlyAdverse": 391,
+        "clearedAdverse": 367,
+        "persistingWorse": 19,
+        "persistingBetter": 19,
+        "maxAdditionalBeforeMm": 3.9463166658913194,
+        "maxAdditionalAfterMm": 4.016924041971577,
+        "maxWorseningMm": 4.016924041971577
+      },
+      {
+        "mode": "jointnear-fixed-h8-w1.5-cw0.3-ow0.7",
+        "bone": "R10",
+        "oldAdverse": 53,
+        "newAdverse": 4,
+        "newlyAdverse": 4,
+        "clearedAdverse": 53,
+        "persistingWorse": 0,
+        "persistingBetter": 0,
+        "maxAdditionalBeforeMm": 2.74606340022242,
+        "maxAdditionalAfterMm": 0.3914022400153508,
+        "maxWorseningMm": 0.3914022400153508
+      },
+      {
+        "mode": "jointnear-slide-h8-w1.5-cw0.3-ow0.7",
+        "bone": "R10",
+        "oldAdverse": 68,
+        "newAdverse": 4,
+        "newlyAdverse": 4,
+        "clearedAdverse": 68,
+        "persistingWorse": 0,
+        "persistingBetter": 0,
+        "maxAdditionalBeforeMm": 3.4691025328740817,
+        "maxAdditionalAfterMm": 0.4021699398486414,
+        "maxWorseningMm": 0.4021699398486414
+      },
+      {
+        "mode": "jointnear-fixed-h8-w1.5-cw0.3-ow0.7",
+        "bone": "R11",
+        "oldAdverse": 60,
+        "newAdverse": 0,
+        "newlyAdverse": 0,
+        "clearedAdverse": 60,
+        "persistingWorse": 0,
+        "persistingBetter": 0,
+        "maxAdditionalBeforeMm": 3.032196024796478,
+        "maxAdditionalAfterMm": 0.0,
+        "maxWorseningMm": 0.0
+      },
+      {
+        "mode": "jointnear-slide-h8-w1.5-cw0.3-ow0.7",
+        "bone": "R11",
+        "oldAdverse": 77,
+        "newAdverse": 0,
+        "newlyAdverse": 0,
+        "clearedAdverse": 77,
+        "persistingWorse": 0,
+        "persistingBetter": 0,
+        "maxAdditionalBeforeMm": 3.1145586239576364,
+        "maxAdditionalAfterMm": 0.0,
+        "maxWorseningMm": 0.0
+      },
+      {
+        "mode": "jointnear-fixed-h8-w1.5-cw0.3-ow0.7",
+        "bone": "R12",
+        "oldAdverse": 17,
+        "newAdverse": 0,
+        "newlyAdverse": 0,
+        "clearedAdverse": 17,
+        "persistingWorse": 0,
+        "persistingBetter": 0,
+        "maxAdditionalBeforeMm": 1.2734826857700083,
+        "maxAdditionalAfterMm": 0.0,
+        "maxWorseningMm": 0.0
+      },
+      {
+        "mode": "jointnear-slide-h8-w1.5-cw0.3-ow0.7",
+        "bone": "R12",
+        "oldAdverse": 9,
+        "newAdverse": 0,
+        "newlyAdverse": 0,
+        "clearedAdverse": 9,
+        "persistingWorse": 0,
+        "persistingBetter": 0,
+        "maxAdditionalBeforeMm": 1.1325660171503449,
+        "maxAdditionalAfterMm": 0.0,
+        "maxWorseningMm": 0.0
+      }
+    ],
+    "summary": [
+      {
+        "mode": "jointnear-fixed-h8-w1.5-cw0.3-ow0.7",
+        "oldAdverse": 2838,
+        "newAdverse": 1561,
+        "newlyAdverse": 1421,
+        "clearedAdverse": 2698,
+        "persistingWorse": 63,
+        "persistingBetter": 77,
+        "maxWorseningMm": 4.610483709785347
+      },
+      {
+        "mode": "jointnear-slide-h8-w1.5-cw0.3-ow0.7",
+        "oldAdverse": 3790,
+        "newAdverse": 1543,
+        "newlyAdverse": 1249,
+        "clearedAdverse": 3496,
+        "persistingWorse": 117,
+        "persistingBetter": 177,
+        "maxWorseningMm": 4.092409980926113
+      }
+    ],
+    "releaseReady": false
+  },
+  "slide": {
+    "scope": "Diagnostic distance of released 38 uncertain scapular owner points to\nactual scapular surface. Merely releasing a restraint is not proof of sliding\ncontact. A geometric distance here does not establish anatomical attachment.",
+    "angle": 90,
+    "rows": [
+      {
+        "mode": "slide",
+        "variant": "jointnear-slide-h8-w1.5-cw0.3-ow0.7",
+        "points": 38,
+        "minDistanceMm": 0.0006929355132730497,
+        "medianDistanceMm": 0.05135729255900466,
+        "maxDistanceMm": 0.09836533917815421,
+        "maxDistanceChangeMm": 0.0509143904760397,
+        "over1Mm": 0,
+        "actualAdditionalPenetrationMaxMm": 0.029103540971331637,
+        "actualAdditionalPenetrationViolations": 0,
+        "maxMotionVsFixedMm": 0.6857884659258988,
+        "medianMotionVsFixedMm": 0.2152081638700945,
+        "perComponent": [
+          {
+            "component": 7,
+            "count": 8,
+            "medianMm": 0.058022094776716965,
+            "maxMm": 0.09404420277274242
+          },
+          {
+            "component": 8,
+            "count": 30,
+            "medianMm": 0.04583525851117533,
+            "maxMm": 0.09836533917815421
+          }
+        ],
+        "details": [
+          {
+            "pin": 66201,
+            "sourceDistanceMm": 0.00514270333155295,
+            "poseDistanceMm": 0.05376821168337859,
+            "poseSignedMm": 0.05376821168337859,
+            "sourceTriangle": 35111,
+            "poseNearestTriangle": 33306
+          },
+          {
+            "pin": 66203,
+            "sourceDistanceMm": 0.04196143098243063,
+            "poseDistanceMm": 0.02213767444226201,
+            "poseSignedMm": -0.02213767444226201,
+            "sourceTriangle": 35111,
+            "poseNearestTriangle": 33307
+          },
+          {
+            "pin": 66205,
+            "sourceDistanceMm": 0.0773922014761288,
+            "poseDistanceMm": 0.05036553382227593,
+            "poseSignedMm": 0.05036553382227593,
+            "sourceTriangle": 33312,
+            "poseNearestTriangle": 33308
+          },
+          {
+            "pin": 66617,
+            "sourceDistanceMm": 0.049867855747967704,
+            "poseDistanceMm": 0.005059047123133361,
+            "poseSignedMm": -0.005059047123133361,
+            "sourceTriangle": 33279,
+            "poseNearestTriangle": 33268
+          },
+          {
+            "pin": 66620,
+            "sourceDistanceMm": 0.011361587394015642,
+            "poseDistanceMm": 0.062275977870055337,
+            "poseSignedMm": 0.062275977870055337,
+            "sourceTriangle": 33295,
+            "poseNearestTriangle": 33292
+          },
+          {
+            "pin": 66633,
+            "sourceDistanceMm": 0.045695769226435534,
+            "poseDistanceMm": 0.09404420277274242,
+            "poseSignedMm": 0.09404420277274242,
+            "sourceTriangle": 30213,
+            "poseNearestTriangle": 30182
+          },
+          {
+            "pin": 67079,
+            "sourceDistanceMm": 0.09477518391888312,
+            "poseDistanceMm": 0.07119236753182624,
+            "poseSignedMm": -0.07119236753182624,
+            "sourceTriangle": 31764,
+            "poseNearestTriangle": 30274
+          },
+          {
+            "pin": 67511,
+            "sourceDistanceMm": 0.0393445554697611,
+            "poseDistanceMm": 0.08337199655944458,
+            "poseSignedMm": 0.08337199655944458,
+            "sourceTriangle": 29210,
+            "poseNearestTriangle": 29196
+          },
+          {
+            "pin": 93987,
+            "sourceDistanceMm": 0.042647201903232096,
+            "poseDistanceMm": 0.05945413648412269,
+            "poseSignedMm": 0.05945413648412269,
+            "sourceTriangle": 67420,
+            "poseNearestTriangle": 67420
+          },
+          {
+            "pin": 93988,
+            "sourceDistanceMm": 0.054315677818067086,
+            "poseDistanceMm": 0.03930780824548691,
+            "poseSignedMm": -0.03930780824548691,
+            "sourceTriangle": 67420,
+            "poseNearestTriangle": 67420
+          },
+          {
+            "pin": 93990,
+            "sourceDistanceMm": 0.0664577202227358,
+            "poseDistanceMm": 0.09556126119406744,
+            "poseSignedMm": -0.09556126119406744,
+            "sourceTriangle": 67431,
+            "poseNearestTriangle": 67431
+          },
+          {
+            "pin": 94082,
+            "sourceDistanceMm": 0.023906317610578518,
+            "poseDistanceMm": 0.027964072357088143,
+            "poseSignedMm": -0.027964072357088143,
+            "sourceTriangle": 71175,
+            "poseNearestTriangle": 71175
+          },
+          {
+            "pin": 94126,
+            "sourceDistanceMm": 0.04568777387605454,
+            "poseDistanceMm": 0.0006929355132730497,
+            "poseSignedMm": -0.0006929355132730497,
+            "sourceTriangle": 67404,
+            "poseNearestTriangle": 67405
+          },
+          {
+            "pin": 94199,
+            "sourceDistanceMm": 0.06429909411489687,
+            "poseDistanceMm": 0.007040226437473587,
+            "poseSignedMm": -0.007040226437473587,
+            "sourceTriangle": 67340,
+            "poseNearestTriangle": 67340
+          },
+          {
+            "pin": 94277,
+            "sourceDistanceMm": 0.03640869223054305,
+            "poseDistanceMm": 0.0523490512957334,
+            "poseSignedMm": 0.0523490512957334,
+            "sourceTriangle": 63979,
+            "poseNearestTriangle": 63979
+          },
+          {
+            "pin": 94342,
+            "sourceDistanceMm": 0.04207668389417991,
+            "poseDistanceMm": 0.04282949963373874,
+            "poseSignedMm": -0.04282949963373874,
+            "sourceTriangle": 63970,
+            "poseNearestTriangle": 63970
+          },
+          {
+            "pin": 94373,
+            "sourceDistanceMm": 0.04291022045121324,
+            "poseDistanceMm": 0.0662274534903933,
+            "poseSignedMm": 0.0662274534903933,
+            "sourceTriangle": 70673,
+            "poseNearestTriangle": 70672
+          },
+          {
+            "pin": 94441,
+            "sourceDistanceMm": 0.027866021834051555,
+            "poseDistanceMm": 0.032835490160436416,
+            "poseSignedMm": 0.032835490160436416,
+            "sourceTriangle": 63947,
+            "poseNearestTriangle": 63947
+          },
+          {
+            "pin": 94462,
+            "sourceDistanceMm": 0.07410899200688459,
+            "poseDistanceMm": 0.041609600471785156,
+            "poseSignedMm": -0.041609600471785156,
+            "sourceTriangle": 60831,
+            "poseNearestTriangle": 60831
+          },
+          {
+            "pin": 94476,
+            "sourceDistanceMm": 0.052435732026422696,
+            "poseDistanceMm": 0.01034184542338367,
+            "poseSignedMm": -0.01034184542338367,
+            "sourceTriangle": 60832,
+            "poseNearestTriangle": 60832
+          },
+          {
+            "pin": 94477,
+            "sourceDistanceMm": 0.020416434723931873,
+            "poseDistanceMm": 0.04266631090055029,
+            "poseSignedMm": 0.04266631090055029,
+            "sourceTriangle": 63968,
+            "poseNearestTriangle": 63968
+          },
+          {
+            "pin": 94478,
+            "sourceDistanceMm": 0.006577718096990961,
+            "poseDistanceMm": 0.012707676005423177,
+            "poseSignedMm": 0.012707676005423177,
+            "sourceTriangle": 63968,
+            "poseNearestTriangle": 63968
+          },
+          {
+            "pin": 94531,
+            "sourceDistanceMm": 0.08373924079889236,
+            "poseDistanceMm": 0.0913344881541539,
+            "poseSignedMm": 0.0913344881541539,
+            "sourceTriangle": 63950,
+            "poseNearestTriangle": 63947
+          },
+          {
+            "pin": 94579,
+            "sourceDistanceMm": 0.07752666956302318,
+            "poseDistanceMm": 0.08012715114165342,
+            "poseSignedMm": -0.08012715114165342,
+            "sourceTriangle": 63941,
+            "poseNearestTriangle": 63941
+          },
+          {
+            "pin": 94591,
+            "sourceDistanceMm": 0.0814409929885128,
+            "poseDistanceMm": 0.09836533917815421,
+            "poseSignedMm": 0.09836533917815421,
+            "sourceTriangle": 63789,
+            "poseNearestTriangle": 63789
+          },
+          {
+            "pin": 94597,
+            "sourceDistanceMm": 0.013405467148046305,
+            "poseDistanceMm": 0.02178771486924068,
+            "poseSignedMm": 0.02178771486924068,
+            "sourceTriangle": 63852,
+            "poseNearestTriangle": 63857
+          },
+          {
+            "pin": 94599,
+            "sourceDistanceMm": 0.09482393911385416,
+            "poseDistanceMm": 0.06674526439224931,
+            "poseSignedMm": -0.06674526439224931,
+            "sourceTriangle": 63772,
+            "poseNearestTriangle": 63772
+          },
+          {
+            "pin": 94604,
+            "sourceDistanceMm": 0.029250214134844618,
+            "poseDistanceMm": 0.015891254468838423,
+            "poseSignedMm": 0.015891254468838423,
+            "sourceTriangle": 63852,
+            "poseNearestTriangle": 63852
+          },
+          {
+            "pin": 94605,
+            "sourceDistanceMm": 0.05584624928591421,
+            "poseDistanceMm": 0.07994997238382623,
+            "poseSignedMm": 0.07994997238382623,
+            "sourceTriangle": 63853,
+            "poseNearestTriangle": 63855
+          },
+          {
+            "pin": 94615,
+            "sourceDistanceMm": 0.07437703627624191,
+            "poseDistanceMm": 0.08511421787526643,
+            "poseSignedMm": 0.08511421787526643,
+            "sourceTriangle": 60605,
+            "poseNearestTriangle": 60605
+          },
+          {
+            "pin": 94617,
+            "sourceDistanceMm": 0.047308456851524,
+            "poseDistanceMm": 0.007203516835215928,
+            "poseSignedMm": 0.007203516835215928,
+            "sourceTriangle": 60604,
+            "poseNearestTriangle": 60609
+          },
+          {
+            "pin": 94618,
+            "sourceDistanceMm": 0.04274750168405786,
+            "poseDistanceMm": 0.07036347546555145,
+            "poseSignedMm": 0.07036347546555145,
+            "sourceTriangle": 63712,
+            "poseNearestTriangle": 63712
+          },
+          {
+            "pin": 94620,
+            "sourceDistanceMm": 0.08425755645292149,
+            "poseDistanceMm": 0.08945269858850273,
+            "poseSignedMm": 0.08945269858850273,
+            "sourceTriangle": 63842,
+            "poseNearestTriangle": 63846
+          },
+          {
+            "pin": 94627,
+            "sourceDistanceMm": 0.07891119955583976,
+            "poseDistanceMm": 0.04157347676457827,
+            "poseSignedMm": -0.04157347676457827,
+            "sourceTriangle": 63719,
+            "poseNearestTriangle": 63719
+          },
+          {
+            "pin": 94658,
+            "sourceDistanceMm": 0.061854885791709543,
+            "poseDistanceMm": 0.08380815384148879,
+            "poseSignedMm": 0.08380815384148879,
+            "sourceTriangle": 60734,
+            "poseNearestTriangle": 60734
+          },
+          {
+            "pin": 94663,
+            "sourceDistanceMm": 0.05170913345490575,
+            "poseDistanceMm": 0.0902428659450714,
+            "poseSignedMm": 0.0902428659450714,
+            "sourceTriangle": 60712,
+            "poseNearestTriangle": 60691
+          },
+          {
+            "pin": 94669,
+            "sourceDistanceMm": 0.01587591984492802,
+            "poseDistanceMm": 0.027055119432255154,
+            "poseSignedMm": 0.027055119432255154,
+            "sourceTriangle": 60644,
+            "poseNearestTriangle": 60644
+          },
+          {
+            "pin": 94680,
+            "sourceDistanceMm": 0.07077970900474825,
+            "poseDistanceMm": 0.04884101738861192,
+            "poseSignedMm": -0.04884101738861192,
+            "sourceTriangle": 60680,
+            "poseNearestTriangle": 60680
+          }
+        ]
+      }
+    ],
+    "releaseReady": false
+  },
+  "releaseReady": false
+}
