@@ -28,6 +28,12 @@ else:
  proof=verify(C);assert proof==q['sourceProof']
  for f in files:
   p=D/f;p.parent.mkdir(parents=True,exist_ok=True)
-  if p.exists():assert p.read_bytes()==(C/f).read_bytes()
+  if p.exists():
+   if p.read_bytes()!=(C/f).read_bytes():
+    # A freshly regenerated partition receipt may differ only in elapsed
+    # seconds. Never ignore any geometry/identity or other metadata mismatch.
+    assert f.endswith('/shared-midpost-canonical-partition2100.json')
+    a=json.loads(p.read_bytes());b=json.loads((C/f).read_bytes())
+    a.pop('seconds',None);b.pop('seconds',None);assert a==b
   else:shutil.copyfile(C/f,p)
  assert verify(D)==proof;print('exact source cache restored; material/owners/actual must still be checked')
