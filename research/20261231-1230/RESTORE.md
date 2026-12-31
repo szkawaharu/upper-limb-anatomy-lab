@@ -37,3 +37,11 @@ reduction reproducible with
 then `evaluate-ear-common1230.py commoncoarsecover 5`; verify source partition
 and retained map hashes against ear-common-proof1230.json. Compare all
 mixed original-parent sets with verify-ear-common-contact1230.py.
+
+Latest coarse fixed/slide actual raw proof and montages stored. Residual
+opening trace and free coverage guide stored separately as gzip JSON;
+restore them into ../grid1230 with the original names. For source-side
+actual remaining CI 52896176109, download each artifact, verify its
+digest, use verify-single-normal1200.mjs and verify-single-common1200.py
+with previous common isolated mode directory, then compare-visible1230.py.
+Never treat additional pale-bone pixels as exact segmentation or release.
