@@ -1,0 +1,51 @@
+name: v077 matched 90-degree fixed vs guarded sliding and release-only diagnostic
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths:
+      - '.github/workflows/v077-actual-component90-1030.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  component:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work1000/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy zstandard
+      - run: bash work1000/repo/research/20261231-1030/prepare-ci-component90-1030.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: component90-exact-evaluations1030
+          path: work1000/grid1000/part90-*/receipt.json
+          retention-days: 7
+      - run: npm ci
+        working-directory: work1000/repo
+      - run: npx playwright install --with-deps webkit
+        working-directory: work1000/repo
+      - run: ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+        working-directory: work1000/repo
+      - run: QA_OUT=test-results/v077-guarded90-1030 QA_PAYLOAD=../grid1000/actual-guarded-display ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1030/actual-component90-1030.mjs
+        working-directory: work1000/repo
+      - run: QA_OUT=test-results/v077-release-only90-1030 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1030/actual-component90-1030.mjs
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-component90-1030
+          path: |
+            work1000/repo/test-results/v077-guarded90-1030/
+            work1000/repo/test-results/v077-release-only90-1030/
+          retention-days: 7
