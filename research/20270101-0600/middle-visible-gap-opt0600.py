@@ -3,7 +3,7 @@ Preserve raw/virtual owner nodes, medial H2 support, existing material
 bounds and separating planes for nearby actual fixed triangles. Research
 candidate requires exact post-checks; no forced bone coverage."""
 from pathlib import Path
-import numpy as np,json,hashlib,re,sys,importlib.util,itertools,vtk,subprocess,os
+import numpy as np,json,hashlib,re,sys,importlib.util,itertools,vtk,subprocess,os,gzip
 from scipy.sparse import coo_matrix,csr_matrix,vstack,hstack,eye
 from scipy.optimize import linprog
 from scipy.spatial.transform import Rotation
@@ -12,7 +12,7 @@ D=Path('../grid1400');G=Path('../grid0600');P=Path('/tmp/lab0600/h3-payload');R=
 s=Path('research/20261231-1000/component-grid1000.py').read_text();exec(s[s.index('def weights('):s.index('def locks(')]);exec(s[s.index('def tetra_edges('):s.index('def metrics(')])
 s=Path('research/20261231-1000/component-grid-area1000.py').read_text();exec(s[s.index('def met('):s.index('def proj(')])
 s=Path('research/20261231-2100/shared-local-material-repair2100.py').read_text();exec(s[s.index('def scalar('):s.index('def evaluate(Y)')])
-gu=json.load(open(G/'middle-visible-guide0600.json'));assert gu['candidate']==base and gu['guideCount']>0;guides=gu['rows'];GX=np.array([q['source']for q in guides]);target=np.array([q['safeDelta']for q in guides]);gt=np.array([q['weight']for q in guides]);gj,gw=weights(GX,z['lo'],n,h)
+gu=json.load(open(os.environ.get('QA_GUIDE',str(G/'middle-visible-guide0600.json'))));assert gu['candidate']==base and gu['guideCount']>0;guides=gu['rows'];GX=np.array([q['source']for q in guides]);target=np.array([q['safeDelta']for q in guides]);gt=np.array([q['weight']for q in guides]);gj,gw=weights(GX,z['lo'],n,h)
 owners=z['pinScapula'];extra=np.asarray(json.load(open(os.environ['QA_FEEDBACK']))['temporaryLocks'],int)if os.environ.get('QA_FEEDBACK')else np.empty(0,int);owners=np.union1d(owners,extra)
 coord=np.indices(tuple(n)).reshape(3,-1).T;supports=np.unique(gj[gw>1e-12]);near=np.zeros(N,bool)
 for i in supports:near|=(np.abs(coord-coord[i]).max(1)<=radius)
@@ -102,10 +102,26 @@ for p in active:
    q=np.ravel_multi_index(c,tuple(n))
    if mark[q]and q<p:continue
    for ax in np.eye(3):cut(np.array([p,q]),np.array([1.,-1.]),ax,trust*.5);cut(np.array([p,q]),np.array([-1.,1.]),ax,trust*.5)
+creaseGuard=0
+if os.environ.get('QA_CREASE'):
+ def normg(t):
+  u=t[1]-t[0];v=t[2]-t[0];n=np.cross(u,v);L=np.linalg.norm(n);assert L>1e-12;return u,v,n/L,L
+ def grad_cos(t,other):
+  u,v,n,L=normg(t);g=(other-(n@other)*n)/L;gb=np.cross(v,g);gc=np.cross(g,u);return np.array([-gb-gc,gb,gc])
+ for rec in json.load(open(os.environ['QA_CREASE'])):
+  a,b=rec['adjacentFaces'];i0,i1=F[a],F[b];A=V[i0];B=V[i1];n0=normg(A)[2];n1=normg(B)[2]
+  assert abs(float(np.rad2deg(np.arccos(np.clip(n0@n1,-1,1))))-rec['dihedralDeg'])<1e-6
+  ids=np.r_[i0,i1];grad=np.r_[grad_cos(A,n1),grad_cos(B,n0)]
+  nodes=j[ids].ravel();value=(w[ids,:,None]*grad[:,None,:]).reshape(-1,3);uu=np.unique(nodes);agg=np.zeros((len(uu),3));np.add.at(agg,np.searchsorted(uu,nodes),value);mask=loc[uu]>=0
+  if not mask.any():continue
+  gg=-agg[mask].ravel();ci=(3*loc[uu[mask],None]+np.arange(3)).ravel();good=np.abs(gg)>1e-14
+  if not good.any():continue
+  rows.extend([len(rhs)]*int(good.sum()));cols.extend(ci[good].tolist());vv.extend(gg[good].tolist());rhs.append(0.0);creaseGuard+=1
+ print('visible crease nonworsening constraint rows',creaseGuard,flush=True)
 M1=coo_matrix((vv,(rows,cols)),shape=(len(rhs),nv)).tocsr();rhs=np.asarray(rhs);ke=rhs<np.asarray(abs(M1).sum(1)).ravel()*trust+1e-10;M1=M1[ke];rhs=rhs[ke]
 ball=[]
 if os.environ.get('QA_BALL'):
- rec=json.load(open(os.environ['QA_BALL']));assert rec['base']==base+'-hybrid'
+ bpath=Path(os.environ['QA_BALL']);rec=json.load(gzip.open(bpath,'rt') if bpath.suffix=='.gz' else open(bpath));assert rec['base']==base+'-hybrid'
  for q in rec['rows']:
   p=np.asarray(q['source']);jj,ww=weights(p[None,:],z['lo'],n,h)
   if not (mark[jj]&(ww>1e-12)).any():continue
@@ -151,5 +167,5 @@ for scale in [1,.5,.25,.125]:
  B0,BR0,worst0=ball_cuts(scale*dd)
  if not viol and not len(BR0):
   a=dict(z);a['field']=new;np.savez_compressed(D/(tag+'.npz'),**a)
-  q=dict(scope=__doc__,tag=tag,base=base,guidePoints=len(guides),activeNodes=len(active),temporaryFeedbackLocks=extra.tolist(),trust=trust,alpha=scale,guideMeanProgressMm=float(progress.mean()),guideImproved=int((progress>0).sum()),maxDeltaMm=float(np.linalg.norm(new-Y,axis=1).max()),constraintRows=int(A0.shape[0]),ballHistory=history,activeClavicleBalls=len(ball),nearStats=nearStats,depthChecks=checks,fieldSHA=H(new.tobytes()),releaseReady=False);(G/(tag+'.json')).write_text(json.dumps(q,indent=2));print('CANDIDATE',tag,flush=True);break
+  q=dict(scope=__doc__,tag=tag,base=base,guidePoints=len(guides),activeNodes=len(active),temporaryFeedbackLocks=extra.tolist(),trust=trust,alpha=scale,guideMeanProgressMm=float(progress.mean()),guideImproved=int((progress>0).sum()),maxDeltaMm=float(np.linalg.norm(new-Y,axis=1).max()),constraintRows=int(A0.shape[0]),ballHistory=history,activeClavicleBalls=len(ball),creaseGuardRows=creaseGuard,nearStats=nearStats,depthChecks=checks,fieldSHA=H(new.tobytes()),releaseReady=False);(G/(tag+'.json')).write_text(json.dumps(q,indent=2));print('CANDIDATE',tag,flush=True);break
 else:raise RuntimeError('no material-valid trial')
