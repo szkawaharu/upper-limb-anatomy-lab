@@ -1,0 +1,4666 @@
+{
+  "scope": "Actual sampled 135° whole-body diagnostic, all source LAT charts in same 17-muscle model, known cross/bone failures, no release, no continuous or physical-device claim.",
+  "manifest": {
+    "scope": "Combine the common actual135 group0..6 source chart and actual135\njoined slide groups7+8 on the SAME body/rig. This is a research-only\nvisual diagnostic even if both shape certificates pass: residual\nbone/other-muscle contact and continuous/physical-device gates remain.\nDo not generate a measured135 payload from artificial stages.",
+    "poses": {
+      "135": {
+        "angle": 135,
+        "bones": {
+          "clavicle": {
+            "q": [
+              0.16014087001363042,
+              -0.07517183675797043,
+              0.2029910415338378,
+              0.9630673568171223
+            ],
+            "p": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ],
+            "rest": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ]
+          },
+          "scapula": {
+            "q": [
+              0.29605870086942265,
+              0.1520189674150493,
+              0.24704543755080927,
+              0.9100593557405483
+            ],
+            "p": [
+              0.6037391947412735,
+              1.9208835848137835,
+              0.2897026358888385
+            ],
+            "rest": [
+              0.7390595895000001,
+              1.790368874,
+              0.134615219
+            ]
+          },
+          "humerus": {
+            "q": [
+              0.9390731171006861,
+              0.10484857677383702,
+              -0.04208289035109447,
+              0.3246189874714681
+            ],
+            "p": [
+              0.714817567690774,
+              1.8692123898975872,
+              0.12741139965763554
+            ],
+            "rest": [
+              0.824725116,
+              1.61447228,
+              0.07922055800000001
+            ]
+          }
+        }
+      }
+    },
+    "rows": [
+      {
+        "angle": 135,
+        "mode": "slide",
+        "kind": "lat",
+        "f": "lat.u32",
+        "fSHA": "6c937da34abe59a4b9679062e9d0348441e5a9924aee7a08019bc41dfd436697",
+        "vertices": 1074071,
+        "faces": 2148122,
+        "decodedSHA": "5559ff5d02a1a48bd43d1bd4ed55159b48b38e4b4887c30f4f2d324b702471c3",
+        "hi": "135-slide-hi.bin",
+        "highSHA": "69f382e94c8b22b4dbd60c7754a61a6c11bccfea649135a9a400b56ec7dd0ab4",
+        "lo": "135-slide-lo.bin",
+        "lowSHA": "0a38c30bedcf71b66e42dd846eebba738a2fac59388380fa76b15d18904ee8fd"
+      }
+    ],
+    "sequence": [
+      135
+    ],
+    "altAngles": [
+      135
+    ],
+    "guardAngle": 90,
+    "modes": [
+      "slide"
+    ],
+    "sourceParentCoverage": 227978,
+    "sourceVertexCoverage": 113999,
+    "componentFieldSHA": [
+      "df309a747e5ae546fc7525fb260e1a4fedad162cca9e7fa0419f3e10f026cdf7",
+      "91a833d51ebbe78d018dde585d60ef5a5a3a42708391726d3736fd052d227f6d"
+    ],
+    "diagnosticOnly": true,
+    "releaseReady": false
+  },
+  "frames": [
+    {
+      "yaw": 315,
+      "kind": "candidate",
+      "pass": "normal",
+      "mode": "slide",
+      "angle": 135,
+      "view": "yaw315",
+      "split": true,
+      "highSHA": "69f382e94c8b22b4dbd60c7754a61a6c11bccfea649135a9a400b56ec7dd0ab4",
+      "lowSHA": "0a38c30bedcf71b66e42dd846eebba738a2fac59388380fa76b15d18904ee8fd",
+      "decodedSHA": "5559ff5d02a1a48bd43d1bd4ed55159b48b38e4b4887c30f4f2d324b702471c3",
+      "normalSHA": "6aa8a2d00baa99b65aeb805421a7b09388da50f674feb80522a901318e339115",
+      "indexSHA": "6c937da34abe59a4b9679062e9d0348441e5a9924aee7a08019bc41dfd436697",
+      "normalMs": 60,
+      "upload": {
+        "submitMs": 18,
+        "finishMs": 18,
+        "residualMs": 9
+      },
+      "r": {
+        "capture": {
+          "sha": "36b9c974280e064f30e80a628dabafcb7a0b9529665369fc68b4bcd03b8d4ccc",
+          "err": 0,
+          "w": 740,
+          "h": 620,
+          "js": 1012,
+          "finish": 2455,
+          "totals": {
+            "meshCalls": 1041,
+            "meshVertices": 1387696,
+            "meshFaces": 2728843,
+            "meshMs": 1549,
+            "gpuCalls": 1073,
+            "gpuVertices": 1476386,
+            "gpuBytes": 52869810,
+            "gpuMs": 558,
+            "verifiedMesh": 0,
+            "verifiedGpu": 0,
+            "verifyNormals": 0,
+            "verifyBytes": 0,
+            "fallback": 0
+          },
+          "rows": [
+            {
+              "ms": 1275,
+              "angle": 0,
+              "requested": 0,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 541,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 1012,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 283,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            }
+          ],
+          "software": false,
+          "webgl2": false,
+          "attributes": {
+            "alpha": false,
+            "antialias": true,
+            "depth": true,
+            "failIfMajorPerformanceCaveat": false,
+            "powerPreference": "default",
+            "premultipliedAlpha": true,
+            "preserveDrawingBuffer": false,
+            "stencil": false
+          },
+          "pose": 135,
+          "requested": 135,
+          "elbow": 0,
+          "pronation": 0,
+          "neck": 0,
+          "moving": false,
+          "auto": false,
+          "last": {
+            "ms": 283,
+            "angle": 135,
+            "requested": 135,
+            "moving": false,
+            "mode": "base"
+          },
+          "head": 22,
+          "neckParts": 6,
+          "torso": 79,
+          "visible": [
+            "v58RhomboidMajor",
+            "v58RhomboidMinor",
+            "v58Levator",
+            "v58Serratus",
+            "v58Subscap",
+            "v59TrapUpper",
+            "v59TrapMiddle",
+            "v59TrapLower",
+            "v59Lat",
+            "v60PecClav",
+            "v60PecStern",
+            "v60PecAbd",
+            "v60PecMinor",
+            "v60Subclavius",
+            "v60DeltAnt",
+            "v60DeltMid",
+            "v60DeltPost"
+          ]
+        },
+        "camera": {
+          "yaw": 5.497787143782138,
+          "pitch": 0.075,
+          "target": [
+            0.84391375,
+            1.88301677,
+            0.36147245
+          ],
+          "zoom": 0.8,
+          "w": 740,
+          "h": 620
+        },
+        "fullPose": {
+          "elev": 135,
+          "plane": 90,
+          "axial": 0,
+          "elbow": 0,
+          "pronation": 0,
+          "wristFlex": 0,
+          "wristDeviation": 0,
+          "fingerCurl": 0,
+          "thumbCurl": 0,
+          "thumbOpposition": 0,
+          "fdsPIPI": 0,
+          "fdsPIPM": 0,
+          "fdsPIPR": 0,
+          "fdsPIPL": 0,
+          "fdpDIPI": 0,
+          "fdpDIPM": 0,
+          "fdpDIPR": 0,
+          "fdpDIPL": 0,
+          "fdsPIPOnly": false,
+          "fdpDIPOnly": false,
+          "reverseElbow": false
+        },
+        "bones": {
+          "clavicle": {
+            "q": [
+              0.16014087001363042,
+              -0.07517183675797043,
+              0.2029910415338378,
+              0.9630673568171223
+            ],
+            "p": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ],
+            "rest": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ]
+          },
+          "scapula": {
+            "q": [
+              0.29605870086942265,
+              0.1520189674150493,
+              0.24704543755080927,
+              0.9100593557405483
+            ],
+            "p": [
+              0.6037391947412735,
+              1.9208835848137835,
+              0.2897026358888385
+            ],
+            "rest": [
+              0.7390595895000001,
+              1.790368874,
+              0.134615219
+            ]
+          },
+          "humerus": {
+            "q": [
+              0.9390731171006861,
+              0.10484857677383702,
+              -0.04208289035109447,
+              0.3246189874714681
+            ],
+            "p": [
+              0.714817567690774,
+              1.8692123898975872,
+              0.12741139965763554
+            ],
+            "rest": [
+              0.824725116,
+              1.61447228,
+              0.07922055800000001
+            ]
+          }
+        },
+        "visible": [
+          "v58RhomboidMajor",
+          "v58RhomboidMinor",
+          "v58Levator",
+          "v58Serratus",
+          "v58Subscap",
+          "v59TrapUpper",
+          "v59TrapMiddle",
+          "v59TrapLower",
+          "v59Lat",
+          "v60PecClav",
+          "v60PecStern",
+          "v60PecAbd",
+          "v60PecMinor",
+          "v60Subclavius",
+          "v60DeltAnt",
+          "v60DeltMid",
+          "v60DeltPost"
+        ],
+        "draws": [
+          {
+            "kind": "lat",
+            "mode": "dynamic",
+            "indexCount": 6444366
+          }
+        ],
+        "guard": true,
+        "guardInfo": {
+          "side": "right",
+          "mirror": false,
+          "sync": true,
+          "pose": {
+            "elev": 135,
+            "plane": 90,
+            "axial": 0,
+            "elbow": 0,
+            "pronation": 0,
+            "wristFlex": 0,
+            "wristDeviation": 0,
+            "fingerCurl": 0,
+            "thumbCurl": 0,
+            "thumbOpposition": 0,
+            "fdsPIPI": 0,
+            "fdsPIPM": 0,
+            "fdsPIPR": 0,
+            "fdsPIPL": 0,
+            "fdpDIPI": 0,
+            "fdpDIPM": 0,
+            "fdpDIPR": 0,
+            "fdpDIPL": 0,
+            "fdsPIPOnly": false,
+            "fdpDIPOnly": false,
+            "reverseElbow": false
+          },
+          "boneMatch": true,
+          "boneMaxDiff": 0
+        }
+      }
+    },
+    {
+      "yaw": 315,
+      "kind": "candidate",
+      "pass": "id",
+      "r": {
+        "capture": {
+          "sha": "4fe973113e7da158a82c78277ec0cad852898fd9675750b06a970011afbd6838",
+          "err": 0,
+          "w": 740,
+          "h": 620,
+          "js": 285,
+          "finish": 2230,
+          "totals": {
+            "meshCalls": 1041,
+            "meshVertices": 1387696,
+            "meshFaces": 2728843,
+            "meshMs": 1549,
+            "gpuCalls": 1073,
+            "gpuVertices": 1476386,
+            "gpuBytes": 52869810,
+            "gpuMs": 558,
+            "verifiedMesh": 0,
+            "verifiedGpu": 0,
+            "verifyNormals": 0,
+            "verifyBytes": 0,
+            "fallback": 0
+          },
+          "rows": [
+            {
+              "ms": 1275,
+              "angle": 0,
+              "requested": 0,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 541,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 1012,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 283,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 285,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            }
+          ],
+          "software": false,
+          "webgl2": false,
+          "attributes": {
+            "alpha": false,
+            "antialias": true,
+            "depth": true,
+            "failIfMajorPerformanceCaveat": false,
+            "powerPreference": "default",
+            "premultipliedAlpha": true,
+            "preserveDrawingBuffer": false,
+            "stencil": false
+          },
+          "pose": 135,
+          "requested": 135,
+          "elbow": 0,
+          "pronation": 0,
+          "neck": 0,
+          "moving": false,
+          "auto": false,
+          "last": {
+            "ms": 285,
+            "angle": 135,
+            "requested": 135,
+            "moving": false,
+            "mode": "base"
+          },
+          "head": 22,
+          "neckParts": 6,
+          "torso": 79,
+          "visible": [
+            "v58RhomboidMajor",
+            "v58RhomboidMinor",
+            "v58Levator",
+            "v58Serratus",
+            "v58Subscap",
+            "v59TrapUpper",
+            "v59TrapMiddle",
+            "v59TrapLower",
+            "v59Lat",
+            "v60PecClav",
+            "v60PecStern",
+            "v60PecAbd",
+            "v60PecMinor",
+            "v60Subclavius",
+            "v60DeltAnt",
+            "v60DeltMid",
+            "v60DeltPost"
+          ]
+        },
+        "camera": {
+          "yaw": 5.497787143782138,
+          "pitch": 0.075,
+          "target": [
+            0.84391375,
+            1.88301677,
+            0.36147245
+          ],
+          "zoom": 0.8,
+          "w": 740,
+          "h": 620
+        },
+        "fullPose": {
+          "elev": 135,
+          "plane": 90,
+          "axial": 0,
+          "elbow": 0,
+          "pronation": 0,
+          "wristFlex": 0,
+          "wristDeviation": 0,
+          "fingerCurl": 0,
+          "thumbCurl": 0,
+          "thumbOpposition": 0,
+          "fdsPIPI": 0,
+          "fdsPIPM": 0,
+          "fdsPIPR": 0,
+          "fdsPIPL": 0,
+          "fdpDIPI": 0,
+          "fdpDIPM": 0,
+          "fdpDIPR": 0,
+          "fdpDIPL": 0,
+          "fdsPIPOnly": false,
+          "fdpDIPOnly": false,
+          "reverseElbow": false
+        },
+        "bones": {
+          "clavicle": {
+            "q": [
+              0.16014087001363042,
+              -0.07517183675797043,
+              0.2029910415338378,
+              0.9630673568171223
+            ],
+            "p": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ],
+            "rest": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ]
+          },
+          "scapula": {
+            "q": [
+              0.29605870086942265,
+              0.1520189674150493,
+              0.24704543755080927,
+              0.9100593557405483
+            ],
+            "p": [
+              0.6037391947412735,
+              1.9208835848137835,
+              0.2897026358888385
+            ],
+            "rest": [
+              0.7390595895000001,
+              1.790368874,
+              0.134615219
+            ]
+          },
+          "humerus": {
+            "q": [
+              0.9390731171006861,
+              0.10484857677383702,
+              -0.04208289035109447,
+              0.3246189874714681
+            ],
+            "p": [
+              0.714817567690774,
+              1.8692123898975872,
+              0.12741139965763554
+            ],
+            "rest": [
+              0.824725116,
+              1.61447228,
+              0.07922055800000001
+            ]
+          }
+        },
+        "visible": [
+          "v58RhomboidMajor",
+          "v58RhomboidMinor",
+          "v58Levator",
+          "v58Serratus",
+          "v58Subscap",
+          "v59TrapUpper",
+          "v59TrapMiddle",
+          "v59TrapLower",
+          "v59Lat",
+          "v60PecClav",
+          "v60PecStern",
+          "v60PecAbd",
+          "v60PecMinor",
+          "v60Subclavius",
+          "v60DeltAnt",
+          "v60DeltMid",
+          "v60DeltPost"
+        ],
+        "draws": [
+          {
+            "kind": "lat",
+            "mode": "dynamic",
+            "indexCount": 6444366
+          }
+        ],
+        "guard": true,
+        "guardInfo": {
+          "side": "right",
+          "mirror": false,
+          "sync": true,
+          "pose": {
+            "elev": 135,
+            "plane": 90,
+            "axial": 0,
+            "elbow": 0,
+            "pronation": 0,
+            "wristFlex": 0,
+            "wristDeviation": 0,
+            "fingerCurl": 0,
+            "thumbCurl": 0,
+            "thumbOpposition": 0,
+            "fdsPIPI": 0,
+            "fdsPIPM": 0,
+            "fdsPIPR": 0,
+            "fdsPIPL": 0,
+            "fdpDIPI": 0,
+            "fdpDIPM": 0,
+            "fdpDIPR": 0,
+            "fdpDIPL": 0,
+            "fdsPIPOnly": false,
+            "fdpDIPOnly": false,
+            "reverseElbow": false
+          },
+          "boneMatch": true,
+          "boneMaxDiff": 0
+        }
+      }
+    },
+    {
+      "yaw": 315,
+      "kind": "stock",
+      "pass": "id",
+      "r": {
+        "capture": {
+          "sha": "86101f7e0914ca056150e166869a1f42bbeaffedb4110a6bab61e4f65790cb01",
+          "err": 0,
+          "w": 740,
+          "h": 620,
+          "js": 184,
+          "finish": 949,
+          "totals": {
+            "meshCalls": 1041,
+            "meshVertices": 1387696,
+            "meshFaces": 2728843,
+            "meshMs": 1549,
+            "gpuCalls": 1073,
+            "gpuVertices": 1476386,
+            "gpuBytes": 52869810,
+            "gpuMs": 558,
+            "verifiedMesh": 0,
+            "verifiedGpu": 0,
+            "verifyNormals": 0,
+            "verifyBytes": 0,
+            "fallback": 0
+          },
+          "rows": [
+            {
+              "ms": 1275,
+              "angle": 0,
+              "requested": 0,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 541,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 1012,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 283,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 285,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 184,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            }
+          ],
+          "software": false,
+          "webgl2": false,
+          "attributes": {
+            "alpha": false,
+            "antialias": true,
+            "depth": true,
+            "failIfMajorPerformanceCaveat": false,
+            "powerPreference": "default",
+            "premultipliedAlpha": true,
+            "preserveDrawingBuffer": false,
+            "stencil": false
+          },
+          "pose": 135,
+          "requested": 135,
+          "elbow": 0,
+          "pronation": 0,
+          "neck": 0,
+          "moving": false,
+          "auto": false,
+          "last": {
+            "ms": 184,
+            "angle": 135,
+            "requested": 135,
+            "moving": false,
+            "mode": "base"
+          },
+          "head": 22,
+          "neckParts": 6,
+          "torso": 79,
+          "visible": [
+            "v58RhomboidMajor",
+            "v58RhomboidMinor",
+            "v58Levator",
+            "v58Serratus",
+            "v58Subscap",
+            "v59TrapUpper",
+            "v59TrapMiddle",
+            "v59TrapLower",
+            "v59Lat",
+            "v60PecClav",
+            "v60PecStern",
+            "v60PecAbd",
+            "v60PecMinor",
+            "v60Subclavius",
+            "v60DeltAnt",
+            "v60DeltMid",
+            "v60DeltPost"
+          ]
+        },
+        "camera": {
+          "yaw": 5.497787143782138,
+          "pitch": 0.075,
+          "target": [
+            0.84391375,
+            1.88301677,
+            0.36147245
+          ],
+          "zoom": 0.8,
+          "w": 740,
+          "h": 620
+        },
+        "fullPose": {
+          "elev": 135,
+          "plane": 90,
+          "axial": 0,
+          "elbow": 0,
+          "pronation": 0,
+          "wristFlex": 0,
+          "wristDeviation": 0,
+          "fingerCurl": 0,
+          "thumbCurl": 0,
+          "thumbOpposition": 0,
+          "fdsPIPI": 0,
+          "fdsPIPM": 0,
+          "fdsPIPR": 0,
+          "fdsPIPL": 0,
+          "fdpDIPI": 0,
+          "fdpDIPM": 0,
+          "fdpDIPR": 0,
+          "fdpDIPL": 0,
+          "fdsPIPOnly": false,
+          "fdpDIPOnly": false,
+          "reverseElbow": false
+        },
+        "bones": {
+          "clavicle": {
+            "q": [
+              0.16014087001363042,
+              -0.07517183675797043,
+              0.2029910415338378,
+              0.9630673568171223
+            ],
+            "p": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ],
+            "rest": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ]
+          },
+          "scapula": {
+            "q": [
+              0.29605870086942265,
+              0.1520189674150493,
+              0.24704543755080927,
+              0.9100593557405483
+            ],
+            "p": [
+              0.6037391947412735,
+              1.9208835848137835,
+              0.2897026358888385
+            ],
+            "rest": [
+              0.7390595895000001,
+              1.790368874,
+              0.134615219
+            ]
+          },
+          "humerus": {
+            "q": [
+              0.9390731171006861,
+              0.10484857677383702,
+              -0.04208289035109447,
+              0.3246189874714681
+            ],
+            "p": [
+              0.714817567690774,
+              1.8692123898975872,
+              0.12741139965763554
+            ],
+            "rest": [
+              0.824725116,
+              1.61447228,
+              0.07922055800000001
+            ]
+          }
+        },
+        "visible": [
+          "v58RhomboidMajor",
+          "v58RhomboidMinor",
+          "v58Levator",
+          "v58Serratus",
+          "v58Subscap",
+          "v59TrapUpper",
+          "v59TrapMiddle",
+          "v59TrapLower",
+          "v59Lat",
+          "v60PecClav",
+          "v60PecStern",
+          "v60PecAbd",
+          "v60PecMinor",
+          "v60Subclavius",
+          "v60DeltAnt",
+          "v60DeltMid",
+          "v60DeltPost"
+        ],
+        "draws": [],
+        "guard": true,
+        "guardInfo": {
+          "side": "right",
+          "mirror": false,
+          "sync": true,
+          "pose": {
+            "elev": 135,
+            "plane": 90,
+            "axial": 0,
+            "elbow": 0,
+            "pronation": 0,
+            "wristFlex": 0,
+            "wristDeviation": 0,
+            "fingerCurl": 0,
+            "thumbCurl": 0,
+            "thumbOpposition": 0,
+            "fdsPIPI": 0,
+            "fdsPIPM": 0,
+            "fdsPIPR": 0,
+            "fdsPIPL": 0,
+            "fdpDIPI": 0,
+            "fdpDIPM": 0,
+            "fdpDIPR": 0,
+            "fdpDIPL": 0,
+            "fdsPIPOnly": false,
+            "fdpDIPOnly": false,
+            "reverseElbow": false
+          },
+          "boneMatch": true,
+          "boneMaxDiff": 0
+        }
+      }
+    },
+    {
+      "yaw": 315,
+      "kind": "stock",
+      "pass": "normal",
+      "r": {
+        "capture": {
+          "sha": "2515c067789823934463b209a406a4b88b71d435b1c4d4f8fd4ff9a87a116e7f",
+          "err": 0,
+          "w": 740,
+          "h": 620,
+          "js": 180,
+          "finish": 967,
+          "totals": {
+            "meshCalls": 1041,
+            "meshVertices": 1387696,
+            "meshFaces": 2728843,
+            "meshMs": 1549,
+            "gpuCalls": 1073,
+            "gpuVertices": 1476386,
+            "gpuBytes": 52869810,
+            "gpuMs": 558,
+            "verifiedMesh": 0,
+            "verifiedGpu": 0,
+            "verifyNormals": 0,
+            "verifyBytes": 0,
+            "fallback": 0
+          },
+          "rows": [
+            {
+              "ms": 1275,
+              "angle": 0,
+              "requested": 0,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 541,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 1012,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 283,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 285,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 184,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 180,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            }
+          ],
+          "software": false,
+          "webgl2": false,
+          "attributes": {
+            "alpha": false,
+            "antialias": true,
+            "depth": true,
+            "failIfMajorPerformanceCaveat": false,
+            "powerPreference": "default",
+            "premultipliedAlpha": true,
+            "preserveDrawingBuffer": false,
+            "stencil": false
+          },
+          "pose": 135,
+          "requested": 135,
+          "elbow": 0,
+          "pronation": 0,
+          "neck": 0,
+          "moving": false,
+          "auto": false,
+          "last": {
+            "ms": 180,
+            "angle": 135,
+            "requested": 135,
+            "moving": false,
+            "mode": "base"
+          },
+          "head": 22,
+          "neckParts": 6,
+          "torso": 79,
+          "visible": [
+            "v58RhomboidMajor",
+            "v58RhomboidMinor",
+            "v58Levator",
+            "v58Serratus",
+            "v58Subscap",
+            "v59TrapUpper",
+            "v59TrapMiddle",
+            "v59TrapLower",
+            "v59Lat",
+            "v60PecClav",
+            "v60PecStern",
+            "v60PecAbd",
+            "v60PecMinor",
+            "v60Subclavius",
+            "v60DeltAnt",
+            "v60DeltMid",
+            "v60DeltPost"
+          ]
+        },
+        "camera": {
+          "yaw": 5.497787143782138,
+          "pitch": 0.075,
+          "target": [
+            0.84391375,
+            1.88301677,
+            0.36147245
+          ],
+          "zoom": 0.8,
+          "w": 740,
+          "h": 620
+        },
+        "fullPose": {
+          "elev": 135,
+          "plane": 90,
+          "axial": 0,
+          "elbow": 0,
+          "pronation": 0,
+          "wristFlex": 0,
+          "wristDeviation": 0,
+          "fingerCurl": 0,
+          "thumbCurl": 0,
+          "thumbOpposition": 0,
+          "fdsPIPI": 0,
+          "fdsPIPM": 0,
+          "fdsPIPR": 0,
+          "fdsPIPL": 0,
+          "fdpDIPI": 0,
+          "fdpDIPM": 0,
+          "fdpDIPR": 0,
+          "fdpDIPL": 0,
+          "fdsPIPOnly": false,
+          "fdpDIPOnly": false,
+          "reverseElbow": false
+        },
+        "bones": {
+          "clavicle": {
+            "q": [
+              0.16014087001363042,
+              -0.07517183675797043,
+              0.2029910415338378,
+              0.9630673568171223
+            ],
+            "p": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ],
+            "rest": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ]
+          },
+          "scapula": {
+            "q": [
+              0.29605870086942265,
+              0.1520189674150493,
+              0.24704543755080927,
+              0.9100593557405483
+            ],
+            "p": [
+              0.6037391947412735,
+              1.9208835848137835,
+              0.2897026358888385
+            ],
+            "rest": [
+              0.7390595895000001,
+              1.790368874,
+              0.134615219
+            ]
+          },
+          "humerus": {
+            "q": [
+              0.9390731171006861,
+              0.10484857677383702,
+              -0.04208289035109447,
+              0.3246189874714681
+            ],
+            "p": [
+              0.714817567690774,
+              1.8692123898975872,
+              0.12741139965763554
+            ],
+            "rest": [
+              0.824725116,
+              1.61447228,
+              0.07922055800000001
+            ]
+          }
+        },
+        "visible": [
+          "v58RhomboidMajor",
+          "v58RhomboidMinor",
+          "v58Levator",
+          "v58Serratus",
+          "v58Subscap",
+          "v59TrapUpper",
+          "v59TrapMiddle",
+          "v59TrapLower",
+          "v59Lat",
+          "v60PecClav",
+          "v60PecStern",
+          "v60PecAbd",
+          "v60PecMinor",
+          "v60Subclavius",
+          "v60DeltAnt",
+          "v60DeltMid",
+          "v60DeltPost"
+        ],
+        "draws": [],
+        "guard": true,
+        "guardInfo": {
+          "side": "right",
+          "mirror": false,
+          "sync": true,
+          "pose": {
+            "elev": 135,
+            "plane": 90,
+            "axial": 0,
+            "elbow": 0,
+            "pronation": 0,
+            "wristFlex": 0,
+            "wristDeviation": 0,
+            "fingerCurl": 0,
+            "thumbCurl": 0,
+            "thumbOpposition": 0,
+            "fdsPIPI": 0,
+            "fdsPIPM": 0,
+            "fdsPIPR": 0,
+            "fdsPIPL": 0,
+            "fdpDIPI": 0,
+            "fdpDIPM": 0,
+            "fdpDIPR": 0,
+            "fdpDIPL": 0,
+            "fdsPIPOnly": false,
+            "fdpDIPOnly": false,
+            "reverseElbow": false
+          },
+          "boneMatch": true,
+          "boneMaxDiff": 0
+        }
+      }
+    },
+    {
+      "yaw": 315,
+      "kind": "candidate",
+      "pass": "return",
+      "r": {
+        "capture": {
+          "sha": "36b9c974280e064f30e80a628dabafcb7a0b9529665369fc68b4bcd03b8d4ccc",
+          "err": 0,
+          "w": 740,
+          "h": 620,
+          "js": 278,
+          "finish": 2121,
+          "totals": {
+            "meshCalls": 1041,
+            "meshVertices": 1387696,
+            "meshFaces": 2728843,
+            "meshMs": 1549,
+            "gpuCalls": 1073,
+            "gpuVertices": 1476386,
+            "gpuBytes": 52869810,
+            "gpuMs": 558,
+            "verifiedMesh": 0,
+            "verifiedGpu": 0,
+            "verifyNormals": 0,
+            "verifyBytes": 0,
+            "fallback": 0
+          },
+          "rows": [
+            {
+              "ms": 1275,
+              "angle": 0,
+              "requested": 0,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 541,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 1012,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 283,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 285,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 184,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 180,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 278,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            }
+          ],
+          "software": false,
+          "webgl2": false,
+          "attributes": {
+            "alpha": false,
+            "antialias": true,
+            "depth": true,
+            "failIfMajorPerformanceCaveat": false,
+            "powerPreference": "default",
+            "premultipliedAlpha": true,
+            "preserveDrawingBuffer": false,
+            "stencil": false
+          },
+          "pose": 135,
+          "requested": 135,
+          "elbow": 0,
+          "pronation": 0,
+          "neck": 0,
+          "moving": false,
+          "auto": false,
+          "last": {
+            "ms": 278,
+            "angle": 135,
+            "requested": 135,
+            "moving": false,
+            "mode": "base"
+          },
+          "head": 22,
+          "neckParts": 6,
+          "torso": 79,
+          "visible": [
+            "v58RhomboidMajor",
+            "v58RhomboidMinor",
+            "v58Levator",
+            "v58Serratus",
+            "v58Subscap",
+            "v59TrapUpper",
+            "v59TrapMiddle",
+            "v59TrapLower",
+            "v59Lat",
+            "v60PecClav",
+            "v60PecStern",
+            "v60PecAbd",
+            "v60PecMinor",
+            "v60Subclavius",
+            "v60DeltAnt",
+            "v60DeltMid",
+            "v60DeltPost"
+          ]
+        },
+        "camera": {
+          "yaw": 5.497787143782138,
+          "pitch": 0.075,
+          "target": [
+            0.84391375,
+            1.88301677,
+            0.36147245
+          ],
+          "zoom": 0.8,
+          "w": 740,
+          "h": 620
+        },
+        "fullPose": {
+          "elev": 135,
+          "plane": 90,
+          "axial": 0,
+          "elbow": 0,
+          "pronation": 0,
+          "wristFlex": 0,
+          "wristDeviation": 0,
+          "fingerCurl": 0,
+          "thumbCurl": 0,
+          "thumbOpposition": 0,
+          "fdsPIPI": 0,
+          "fdsPIPM": 0,
+          "fdsPIPR": 0,
+          "fdsPIPL": 0,
+          "fdpDIPI": 0,
+          "fdpDIPM": 0,
+          "fdpDIPR": 0,
+          "fdpDIPL": 0,
+          "fdsPIPOnly": false,
+          "fdpDIPOnly": false,
+          "reverseElbow": false
+        },
+        "bones": {
+          "clavicle": {
+            "q": [
+              0.16014087001363042,
+              -0.07517183675797043,
+              0.2029910415338378,
+              0.9630673568171223
+            ],
+            "p": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ],
+            "rest": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ]
+          },
+          "scapula": {
+            "q": [
+              0.29605870086942265,
+              0.1520189674150493,
+              0.24704543755080927,
+              0.9100593557405483
+            ],
+            "p": [
+              0.6037391947412735,
+              1.9208835848137835,
+              0.2897026358888385
+            ],
+            "rest": [
+              0.7390595895000001,
+              1.790368874,
+              0.134615219
+            ]
+          },
+          "humerus": {
+            "q": [
+              0.9390731171006861,
+              0.10484857677383702,
+              -0.04208289035109447,
+              0.3246189874714681
+            ],
+            "p": [
+              0.714817567690774,
+              1.8692123898975872,
+              0.12741139965763554
+            ],
+            "rest": [
+              0.824725116,
+              1.61447228,
+              0.07922055800000001
+            ]
+          }
+        },
+        "visible": [
+          "v58RhomboidMajor",
+          "v58RhomboidMinor",
+          "v58Levator",
+          "v58Serratus",
+          "v58Subscap",
+          "v59TrapUpper",
+          "v59TrapMiddle",
+          "v59TrapLower",
+          "v59Lat",
+          "v60PecClav",
+          "v60PecStern",
+          "v60PecAbd",
+          "v60PecMinor",
+          "v60Subclavius",
+          "v60DeltAnt",
+          "v60DeltMid",
+          "v60DeltPost"
+        ],
+        "draws": [
+          {
+            "kind": "lat",
+            "mode": "dynamic",
+            "indexCount": 6444366
+          }
+        ],
+        "guard": true,
+        "guardInfo": {
+          "side": "right",
+          "mirror": false,
+          "sync": true,
+          "pose": {
+            "elev": 135,
+            "plane": 90,
+            "axial": 0,
+            "elbow": 0,
+            "pronation": 0,
+            "wristFlex": 0,
+            "wristDeviation": 0,
+            "fingerCurl": 0,
+            "thumbCurl": 0,
+            "thumbOpposition": 0,
+            "fdsPIPI": 0,
+            "fdsPIPM": 0,
+            "fdsPIPR": 0,
+            "fdsPIPL": 0,
+            "fdpDIPI": 0,
+            "fdpDIPM": 0,
+            "fdpDIPR": 0,
+            "fdpDIPL": 0,
+            "fdsPIPOnly": false,
+            "fdpDIPOnly": false,
+            "reverseElbow": false
+          },
+          "boneMatch": true,
+          "boneMaxDiff": 0
+        }
+      }
+    },
+    {
+      "yaw": 0,
+      "kind": "candidate",
+      "pass": "normal",
+      "mode": "slide",
+      "angle": 135,
+      "view": "yaw0",
+      "r": {
+        "capture": {
+          "sha": "0290a343ad1d88b56153de1911776014e1dfa0d285646f6bd836d3a81abd5c9a",
+          "err": 0,
+          "w": 740,
+          "h": 620,
+          "js": 306,
+          "finish": 2313,
+          "totals": {
+            "meshCalls": 1229,
+            "meshVertices": 1466776,
+            "meshFaces": 2873967,
+            "meshMs": 1606,
+            "gpuCalls": 1261,
+            "gpuVertices": 1555466,
+            "gpuBytes": 55638474,
+            "gpuMs": 586,
+            "verifiedMesh": 0,
+            "verifiedGpu": 0,
+            "verifyNormals": 0,
+            "verifyBytes": 0,
+            "fallback": 0
+          },
+          "rows": [
+            {
+              "ms": 1275,
+              "angle": 0,
+              "requested": 0,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 541,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 1012,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 283,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 285,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 184,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 180,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 278,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 284,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 489,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 306,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 338,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            }
+          ],
+          "software": false,
+          "webgl2": false,
+          "attributes": {
+            "alpha": false,
+            "antialias": true,
+            "depth": true,
+            "failIfMajorPerformanceCaveat": false,
+            "powerPreference": "default",
+            "premultipliedAlpha": true,
+            "preserveDrawingBuffer": false,
+            "stencil": false
+          },
+          "pose": 135,
+          "requested": 135,
+          "elbow": 0,
+          "pronation": 0,
+          "neck": 0,
+          "moving": false,
+          "auto": false,
+          "last": {
+            "ms": 338,
+            "angle": 135,
+            "requested": 135,
+            "moving": false,
+            "mode": "base"
+          },
+          "head": 22,
+          "neckParts": 6,
+          "torso": 79,
+          "visible": [
+            "v58RhomboidMajor",
+            "v58RhomboidMinor",
+            "v58Levator",
+            "v58Serratus",
+            "v58Subscap",
+            "v59TrapUpper",
+            "v59TrapMiddle",
+            "v59TrapLower",
+            "v59Lat",
+            "v60PecClav",
+            "v60PecStern",
+            "v60PecAbd",
+            "v60PecMinor",
+            "v60Subclavius",
+            "v60DeltAnt",
+            "v60DeltMid",
+            "v60DeltPost"
+          ]
+        },
+        "camera": {
+          "yaw": 0,
+          "pitch": 0.075,
+          "target": [
+            0.84391375,
+            1.88301677,
+            0.36147245
+          ],
+          "zoom": 0.8,
+          "w": 740,
+          "h": 620
+        },
+        "fullPose": {
+          "elev": 135,
+          "plane": 90,
+          "axial": 0,
+          "elbow": 0,
+          "pronation": 0,
+          "wristFlex": 0,
+          "wristDeviation": 0,
+          "fingerCurl": 0,
+          "thumbCurl": 0,
+          "thumbOpposition": 0,
+          "fdsPIPI": 0,
+          "fdsPIPM": 0,
+          "fdsPIPR": 0,
+          "fdsPIPL": 0,
+          "fdpDIPI": 0,
+          "fdpDIPM": 0,
+          "fdpDIPR": 0,
+          "fdpDIPL": 0,
+          "fdsPIPOnly": false,
+          "fdpDIPOnly": false,
+          "reverseElbow": false
+        },
+        "bones": {
+          "clavicle": {
+            "q": [
+              0.16014087001363042,
+              -0.07517183675797043,
+              0.2029910415338378,
+              0.9630673568171223
+            ],
+            "p": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ],
+            "rest": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ]
+          },
+          "scapula": {
+            "q": [
+              0.29605870086942265,
+              0.1520189674150493,
+              0.24704543755080927,
+              0.9100593557405483
+            ],
+            "p": [
+              0.6037391947412735,
+              1.9208835848137835,
+              0.2897026358888385
+            ],
+            "rest": [
+              0.7390595895000001,
+              1.790368874,
+              0.134615219
+            ]
+          },
+          "humerus": {
+            "q": [
+              0.9390731171006861,
+              0.10484857677383702,
+              -0.04208289035109447,
+              0.3246189874714681
+            ],
+            "p": [
+              0.714817567690774,
+              1.8692123898975872,
+              0.12741139965763554
+            ],
+            "rest": [
+              0.824725116,
+              1.61447228,
+              0.07922055800000001
+            ]
+          }
+        },
+        "visible": [
+          "v58RhomboidMajor",
+          "v58RhomboidMinor",
+          "v58Levator",
+          "v58Serratus",
+          "v58Subscap",
+          "v59TrapUpper",
+          "v59TrapMiddle",
+          "v59TrapLower",
+          "v59Lat",
+          "v60PecClav",
+          "v60PecStern",
+          "v60PecAbd",
+          "v60PecMinor",
+          "v60Subclavius",
+          "v60DeltAnt",
+          "v60DeltMid",
+          "v60DeltPost"
+        ],
+        "draws": [
+          {
+            "kind": "lat",
+            "mode": "dynamic",
+            "indexCount": 6444366
+          }
+        ],
+        "guard": true,
+        "guardInfo": {
+          "side": "right",
+          "mirror": false,
+          "sync": true,
+          "pose": {
+            "elev": 135,
+            "plane": 90,
+            "axial": 0,
+            "elbow": 0,
+            "pronation": 0,
+            "wristFlex": 0,
+            "wristDeviation": 0,
+            "fingerCurl": 0,
+            "thumbCurl": 0,
+            "thumbOpposition": 0,
+            "fdsPIPI": 0,
+            "fdsPIPM": 0,
+            "fdsPIPR": 0,
+            "fdsPIPL": 0,
+            "fdpDIPI": 0,
+            "fdpDIPM": 0,
+            "fdpDIPR": 0,
+            "fdpDIPL": 0,
+            "fdsPIPOnly": false,
+            "fdpDIPOnly": false,
+            "reverseElbow": false
+          },
+          "boneMatch": true,
+          "boneMaxDiff": 0
+        }
+      }
+    },
+    {
+      "yaw": 0,
+      "kind": "candidate",
+      "pass": "id",
+      "r": {
+        "capture": {
+          "sha": "181953d95cbd149686071a06a7e01914d62be0e98e7e2f98e35f0276d3e45074",
+          "err": 0,
+          "w": 740,
+          "h": 620,
+          "js": 326,
+          "finish": 2329,
+          "totals": {
+            "meshCalls": 1229,
+            "meshVertices": 1466776,
+            "meshFaces": 2873967,
+            "meshMs": 1606,
+            "gpuCalls": 1261,
+            "gpuVertices": 1555466,
+            "gpuBytes": 55638474,
+            "gpuMs": 586,
+            "verifiedMesh": 0,
+            "verifiedGpu": 0,
+            "verifyNormals": 0,
+            "verifyBytes": 0,
+            "fallback": 0
+          },
+          "rows": [
+            {
+              "ms": 1275,
+              "angle": 0,
+              "requested": 0,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 541,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 1012,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 283,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 285,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 184,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 180,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 278,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 284,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 489,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 306,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 338,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 326,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            }
+          ],
+          "software": false,
+          "webgl2": false,
+          "attributes": {
+            "alpha": false,
+            "antialias": true,
+            "depth": true,
+            "failIfMajorPerformanceCaveat": false,
+            "powerPreference": "default",
+            "premultipliedAlpha": true,
+            "preserveDrawingBuffer": false,
+            "stencil": false
+          },
+          "pose": 135,
+          "requested": 135,
+          "elbow": 0,
+          "pronation": 0,
+          "neck": 0,
+          "moving": false,
+          "auto": false,
+          "last": {
+            "ms": 326,
+            "angle": 135,
+            "requested": 135,
+            "moving": false,
+            "mode": "base"
+          },
+          "head": 22,
+          "neckParts": 6,
+          "torso": 79,
+          "visible": [
+            "v58RhomboidMajor",
+            "v58RhomboidMinor",
+            "v58Levator",
+            "v58Serratus",
+            "v58Subscap",
+            "v59TrapUpper",
+            "v59TrapMiddle",
+            "v59TrapLower",
+            "v59Lat",
+            "v60PecClav",
+            "v60PecStern",
+            "v60PecAbd",
+            "v60PecMinor",
+            "v60Subclavius",
+            "v60DeltAnt",
+            "v60DeltMid",
+            "v60DeltPost"
+          ]
+        },
+        "camera": {
+          "yaw": 0,
+          "pitch": 0.075,
+          "target": [
+            0.84391375,
+            1.88301677,
+            0.36147245
+          ],
+          "zoom": 0.8,
+          "w": 740,
+          "h": 620
+        },
+        "fullPose": {
+          "elev": 135,
+          "plane": 90,
+          "axial": 0,
+          "elbow": 0,
+          "pronation": 0,
+          "wristFlex": 0,
+          "wristDeviation": 0,
+          "fingerCurl": 0,
+          "thumbCurl": 0,
+          "thumbOpposition": 0,
+          "fdsPIPI": 0,
+          "fdsPIPM": 0,
+          "fdsPIPR": 0,
+          "fdsPIPL": 0,
+          "fdpDIPI": 0,
+          "fdpDIPM": 0,
+          "fdpDIPR": 0,
+          "fdpDIPL": 0,
+          "fdsPIPOnly": false,
+          "fdpDIPOnly": false,
+          "reverseElbow": false
+        },
+        "bones": {
+          "clavicle": {
+            "q": [
+              0.16014087001363042,
+              -0.07517183675797043,
+              0.2029910415338378,
+              0.9630673568171223
+            ],
+            "p": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ],
+            "rest": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ]
+          },
+          "scapula": {
+            "q": [
+              0.29605870086942265,
+              0.1520189674150493,
+              0.24704543755080927,
+              0.9100593557405483
+            ],
+            "p": [
+              0.6037391947412735,
+              1.9208835848137835,
+              0.2897026358888385
+            ],
+            "rest": [
+              0.7390595895000001,
+              1.790368874,
+              0.134615219
+            ]
+          },
+          "humerus": {
+            "q": [
+              0.9390731171006861,
+              0.10484857677383702,
+              -0.04208289035109447,
+              0.3246189874714681
+            ],
+            "p": [
+              0.714817567690774,
+              1.8692123898975872,
+              0.12741139965763554
+            ],
+            "rest": [
+              0.824725116,
+              1.61447228,
+              0.07922055800000001
+            ]
+          }
+        },
+        "visible": [
+          "v58RhomboidMajor",
+          "v58RhomboidMinor",
+          "v58Levator",
+          "v58Serratus",
+          "v58Subscap",
+          "v59TrapUpper",
+          "v59TrapMiddle",
+          "v59TrapLower",
+          "v59Lat",
+          "v60PecClav",
+          "v60PecStern",
+          "v60PecAbd",
+          "v60PecMinor",
+          "v60Subclavius",
+          "v60DeltAnt",
+          "v60DeltMid",
+          "v60DeltPost"
+        ],
+        "draws": [
+          {
+            "kind": "lat",
+            "mode": "dynamic",
+            "indexCount": 6444366
+          }
+        ],
+        "guard": true,
+        "guardInfo": {
+          "side": "right",
+          "mirror": false,
+          "sync": true,
+          "pose": {
+            "elev": 135,
+            "plane": 90,
+            "axial": 0,
+            "elbow": 0,
+            "pronation": 0,
+            "wristFlex": 0,
+            "wristDeviation": 0,
+            "fingerCurl": 0,
+            "thumbCurl": 0,
+            "thumbOpposition": 0,
+            "fdsPIPI": 0,
+            "fdsPIPM": 0,
+            "fdsPIPR": 0,
+            "fdsPIPL": 0,
+            "fdpDIPI": 0,
+            "fdpDIPM": 0,
+            "fdpDIPR": 0,
+            "fdpDIPL": 0,
+            "fdsPIPOnly": false,
+            "fdpDIPOnly": false,
+            "reverseElbow": false
+          },
+          "boneMatch": true,
+          "boneMaxDiff": 0
+        }
+      }
+    },
+    {
+      "yaw": 0,
+      "kind": "stock",
+      "pass": "id",
+      "r": {
+        "capture": {
+          "sha": "55549a9ee64a0ac3b10574fc020689863e61432ddebd2ca94cce0229ceaed8f1",
+          "err": 0,
+          "w": 740,
+          "h": 620,
+          "js": 179,
+          "finish": 949,
+          "totals": {
+            "meshCalls": 1229,
+            "meshVertices": 1466776,
+            "meshFaces": 2873967,
+            "meshMs": 1606,
+            "gpuCalls": 1261,
+            "gpuVertices": 1555466,
+            "gpuBytes": 55638474,
+            "gpuMs": 586,
+            "verifiedMesh": 0,
+            "verifiedGpu": 0,
+            "verifyNormals": 0,
+            "verifyBytes": 0,
+            "fallback": 0
+          },
+          "rows": [
+            {
+              "ms": 1275,
+              "angle": 0,
+              "requested": 0,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 541,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 1012,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 283,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 285,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 184,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 180,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 278,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 284,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 489,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 306,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 338,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 326,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 179,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            }
+          ],
+          "software": false,
+          "webgl2": false,
+          "attributes": {
+            "alpha": false,
+            "antialias": true,
+            "depth": true,
+            "failIfMajorPerformanceCaveat": false,
+            "powerPreference": "default",
+            "premultipliedAlpha": true,
+            "preserveDrawingBuffer": false,
+            "stencil": false
+          },
+          "pose": 135,
+          "requested": 135,
+          "elbow": 0,
+          "pronation": 0,
+          "neck": 0,
+          "moving": false,
+          "auto": false,
+          "last": {
+            "ms": 179,
+            "angle": 135,
+            "requested": 135,
+            "moving": false,
+            "mode": "base"
+          },
+          "head": 22,
+          "neckParts": 6,
+          "torso": 79,
+          "visible": [
+            "v58RhomboidMajor",
+            "v58RhomboidMinor",
+            "v58Levator",
+            "v58Serratus",
+            "v58Subscap",
+            "v59TrapUpper",
+            "v59TrapMiddle",
+            "v59TrapLower",
+            "v59Lat",
+            "v60PecClav",
+            "v60PecStern",
+            "v60PecAbd",
+            "v60PecMinor",
+            "v60Subclavius",
+            "v60DeltAnt",
+            "v60DeltMid",
+            "v60DeltPost"
+          ]
+        },
+        "camera": {
+          "yaw": 0,
+          "pitch": 0.075,
+          "target": [
+            0.84391375,
+            1.88301677,
+            0.36147245
+          ],
+          "zoom": 0.8,
+          "w": 740,
+          "h": 620
+        },
+        "fullPose": {
+          "elev": 135,
+          "plane": 90,
+          "axial": 0,
+          "elbow": 0,
+          "pronation": 0,
+          "wristFlex": 0,
+          "wristDeviation": 0,
+          "fingerCurl": 0,
+          "thumbCurl": 0,
+          "thumbOpposition": 0,
+          "fdsPIPI": 0,
+          "fdsPIPM": 0,
+          "fdsPIPR": 0,
+          "fdsPIPL": 0,
+          "fdpDIPI": 0,
+          "fdpDIPM": 0,
+          "fdpDIPR": 0,
+          "fdpDIPL": 0,
+          "fdsPIPOnly": false,
+          "fdpDIPOnly": false,
+          "reverseElbow": false
+        },
+        "bones": {
+          "clavicle": {
+            "q": [
+              0.16014087001363042,
+              -0.07517183675797043,
+              0.2029910415338378,
+              0.9630673568171223
+            ],
+            "p": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ],
+            "rest": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ]
+          },
+          "scapula": {
+            "q": [
+              0.29605870086942265,
+              0.1520189674150493,
+              0.24704543755080927,
+              0.9100593557405483
+            ],
+            "p": [
+              0.6037391947412735,
+              1.9208835848137835,
+              0.2897026358888385
+            ],
+            "rest": [
+              0.7390595895000001,
+              1.790368874,
+              0.134615219
+            ]
+          },
+          "humerus": {
+            "q": [
+              0.9390731171006861,
+              0.10484857677383702,
+              -0.04208289035109447,
+              0.3246189874714681
+            ],
+            "p": [
+              0.714817567690774,
+              1.8692123898975872,
+              0.12741139965763554
+            ],
+            "rest": [
+              0.824725116,
+              1.61447228,
+              0.07922055800000001
+            ]
+          }
+        },
+        "visible": [
+          "v58RhomboidMajor",
+          "v58RhomboidMinor",
+          "v58Levator",
+          "v58Serratus",
+          "v58Subscap",
+          "v59TrapUpper",
+          "v59TrapMiddle",
+          "v59TrapLower",
+          "v59Lat",
+          "v60PecClav",
+          "v60PecStern",
+          "v60PecAbd",
+          "v60PecMinor",
+          "v60Subclavius",
+          "v60DeltAnt",
+          "v60DeltMid",
+          "v60DeltPost"
+        ],
+        "draws": [],
+        "guard": true,
+        "guardInfo": {
+          "side": "right",
+          "mirror": false,
+          "sync": true,
+          "pose": {
+            "elev": 135,
+            "plane": 90,
+            "axial": 0,
+            "elbow": 0,
+            "pronation": 0,
+            "wristFlex": 0,
+            "wristDeviation": 0,
+            "fingerCurl": 0,
+            "thumbCurl": 0,
+            "thumbOpposition": 0,
+            "fdsPIPI": 0,
+            "fdsPIPM": 0,
+            "fdsPIPR": 0,
+            "fdsPIPL": 0,
+            "fdpDIPI": 0,
+            "fdpDIPM": 0,
+            "fdpDIPR": 0,
+            "fdpDIPL": 0,
+            "fdsPIPOnly": false,
+            "fdpDIPOnly": false,
+            "reverseElbow": false
+          },
+          "boneMatch": true,
+          "boneMaxDiff": 0
+        }
+      }
+    },
+    {
+      "yaw": 0,
+      "kind": "stock",
+      "pass": "normal",
+      "r": {
+        "capture": {
+          "sha": "33ab047b20ffbd73deab6426faec14466f7814b1207226b76c88044a0c495599",
+          "err": 0,
+          "w": 740,
+          "h": 620,
+          "js": 222,
+          "finish": 946,
+          "totals": {
+            "meshCalls": 1229,
+            "meshVertices": 1466776,
+            "meshFaces": 2873967,
+            "meshMs": 1606,
+            "gpuCalls": 1261,
+            "gpuVertices": 1555466,
+            "gpuBytes": 55638474,
+            "gpuMs": 586,
+            "verifiedMesh": 0,
+            "verifiedGpu": 0,
+            "verifyNormals": 0,
+            "verifyBytes": 0,
+            "fallback": 0
+          },
+          "rows": [
+            {
+              "ms": 1275,
+              "angle": 0,
+              "requested": 0,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 541,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 1012,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 283,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 285,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 184,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 180,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 278,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 284,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 489,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 306,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 338,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 326,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 179,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 222,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            }
+          ],
+          "software": false,
+          "webgl2": false,
+          "attributes": {
+            "alpha": false,
+            "antialias": true,
+            "depth": true,
+            "failIfMajorPerformanceCaveat": false,
+            "powerPreference": "default",
+            "premultipliedAlpha": true,
+            "preserveDrawingBuffer": false,
+            "stencil": false
+          },
+          "pose": 135,
+          "requested": 135,
+          "elbow": 0,
+          "pronation": 0,
+          "neck": 0,
+          "moving": false,
+          "auto": false,
+          "last": {
+            "ms": 222,
+            "angle": 135,
+            "requested": 135,
+            "moving": false,
+            "mode": "base"
+          },
+          "head": 22,
+          "neckParts": 6,
+          "torso": 79,
+          "visible": [
+            "v58RhomboidMajor",
+            "v58RhomboidMinor",
+            "v58Levator",
+            "v58Serratus",
+            "v58Subscap",
+            "v59TrapUpper",
+            "v59TrapMiddle",
+            "v59TrapLower",
+            "v59Lat",
+            "v60PecClav",
+            "v60PecStern",
+            "v60PecAbd",
+            "v60PecMinor",
+            "v60Subclavius",
+            "v60DeltAnt",
+            "v60DeltMid",
+            "v60DeltPost"
+          ]
+        },
+        "camera": {
+          "yaw": 0,
+          "pitch": 0.075,
+          "target": [
+            0.84391375,
+            1.88301677,
+            0.36147245
+          ],
+          "zoom": 0.8,
+          "w": 740,
+          "h": 620
+        },
+        "fullPose": {
+          "elev": 135,
+          "plane": 90,
+          "axial": 0,
+          "elbow": 0,
+          "pronation": 0,
+          "wristFlex": 0,
+          "wristDeviation": 0,
+          "fingerCurl": 0,
+          "thumbCurl": 0,
+          "thumbOpposition": 0,
+          "fdsPIPI": 0,
+          "fdsPIPM": 0,
+          "fdsPIPR": 0,
+          "fdsPIPL": 0,
+          "fdpDIPI": 0,
+          "fdpDIPM": 0,
+          "fdpDIPR": 0,
+          "fdpDIPL": 0,
+          "fdsPIPOnly": false,
+          "fdpDIPOnly": false,
+          "reverseElbow": false
+        },
+        "bones": {
+          "clavicle": {
+            "q": [
+              0.16014087001363042,
+              -0.07517183675797043,
+              0.2029910415338378,
+              0.9630673568171223
+            ],
+            "p": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ],
+            "rest": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ]
+          },
+          "scapula": {
+            "q": [
+              0.29605870086942265,
+              0.1520189674150493,
+              0.24704543755080927,
+              0.9100593557405483
+            ],
+            "p": [
+              0.6037391947412735,
+              1.9208835848137835,
+              0.2897026358888385
+            ],
+            "rest": [
+              0.7390595895000001,
+              1.790368874,
+              0.134615219
+            ]
+          },
+          "humerus": {
+            "q": [
+              0.9390731171006861,
+              0.10484857677383702,
+              -0.04208289035109447,
+              0.3246189874714681
+            ],
+            "p": [
+              0.714817567690774,
+              1.8692123898975872,
+              0.12741139965763554
+            ],
+            "rest": [
+              0.824725116,
+              1.61447228,
+              0.07922055800000001
+            ]
+          }
+        },
+        "visible": [
+          "v58RhomboidMajor",
+          "v58RhomboidMinor",
+          "v58Levator",
+          "v58Serratus",
+          "v58Subscap",
+          "v59TrapUpper",
+          "v59TrapMiddle",
+          "v59TrapLower",
+          "v59Lat",
+          "v60PecClav",
+          "v60PecStern",
+          "v60PecAbd",
+          "v60PecMinor",
+          "v60Subclavius",
+          "v60DeltAnt",
+          "v60DeltMid",
+          "v60DeltPost"
+        ],
+        "draws": [],
+        "guard": true,
+        "guardInfo": {
+          "side": "right",
+          "mirror": false,
+          "sync": true,
+          "pose": {
+            "elev": 135,
+            "plane": 90,
+            "axial": 0,
+            "elbow": 0,
+            "pronation": 0,
+            "wristFlex": 0,
+            "wristDeviation": 0,
+            "fingerCurl": 0,
+            "thumbCurl": 0,
+            "thumbOpposition": 0,
+            "fdsPIPI": 0,
+            "fdsPIPM": 0,
+            "fdsPIPR": 0,
+            "fdsPIPL": 0,
+            "fdpDIPI": 0,
+            "fdpDIPM": 0,
+            "fdpDIPR": 0,
+            "fdpDIPL": 0,
+            "fdsPIPOnly": false,
+            "fdpDIPOnly": false,
+            "reverseElbow": false
+          },
+          "boneMatch": true,
+          "boneMaxDiff": 0
+        }
+      }
+    },
+    {
+      "yaw": 0,
+      "kind": "candidate",
+      "pass": "return",
+      "r": {
+        "capture": {
+          "sha": "0290a343ad1d88b56153de1911776014e1dfa0d285646f6bd836d3a81abd5c9a",
+          "err": 0,
+          "w": 740,
+          "h": 620,
+          "js": 285,
+          "finish": 2310,
+          "totals": {
+            "meshCalls": 1229,
+            "meshVertices": 1466776,
+            "meshFaces": 2873967,
+            "meshMs": 1606,
+            "gpuCalls": 1261,
+            "gpuVertices": 1555466,
+            "gpuBytes": 55638474,
+            "gpuMs": 586,
+            "verifiedMesh": 0,
+            "verifiedGpu": 0,
+            "verifyNormals": 0,
+            "verifyBytes": 0,
+            "fallback": 0
+          },
+          "rows": [
+            {
+              "ms": 1275,
+              "angle": 0,
+              "requested": 0,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 541,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 1012,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 283,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 285,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 184,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 180,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 278,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 284,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 489,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 306,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 338,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 326,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 179,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 222,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            },
+            {
+              "ms": 285,
+              "angle": 135,
+              "requested": 135,
+              "moving": false,
+              "mode": "base"
+            }
+          ],
+          "software": false,
+          "webgl2": false,
+          "attributes": {
+            "alpha": false,
+            "antialias": true,
+            "depth": true,
+            "failIfMajorPerformanceCaveat": false,
+            "powerPreference": "default",
+            "premultipliedAlpha": true,
+            "preserveDrawingBuffer": false,
+            "stencil": false
+          },
+          "pose": 135,
+          "requested": 135,
+          "elbow": 0,
+          "pronation": 0,
+          "neck": 0,
+          "moving": false,
+          "auto": false,
+          "last": {
+            "ms": 285,
+            "angle": 135,
+            "requested": 135,
+            "moving": false,
+            "mode": "base"
+          },
+          "head": 22,
+          "neckParts": 6,
+          "torso": 79,
+          "visible": [
+            "v58RhomboidMajor",
+            "v58RhomboidMinor",
+            "v58Levator",
+            "v58Serratus",
+            "v58Subscap",
+            "v59TrapUpper",
+            "v59TrapMiddle",
+            "v59TrapLower",
+            "v59Lat",
+            "v60PecClav",
+            "v60PecStern",
+            "v60PecAbd",
+            "v60PecMinor",
+            "v60Subclavius",
+            "v60DeltAnt",
+            "v60DeltMid",
+            "v60DeltPost"
+          ]
+        },
+        "camera": {
+          "yaw": 0,
+          "pitch": 0.075,
+          "target": [
+            0.84391375,
+            1.88301677,
+            0.36147245
+          ],
+          "zoom": 0.8,
+          "w": 740,
+          "h": 620
+        },
+        "fullPose": {
+          "elev": 135,
+          "plane": 90,
+          "axial": 0,
+          "elbow": 0,
+          "pronation": 0,
+          "wristFlex": 0,
+          "wristDeviation": 0,
+          "fingerCurl": 0,
+          "thumbCurl": 0,
+          "thumbOpposition": 0,
+          "fdsPIPI": 0,
+          "fdsPIPM": 0,
+          "fdsPIPR": 0,
+          "fdsPIPL": 0,
+          "fdpDIPI": 0,
+          "fdpDIPM": 0,
+          "fdpDIPR": 0,
+          "fdpDIPL": 0,
+          "fdsPIPOnly": false,
+          "fdpDIPOnly": false,
+          "reverseElbow": false
+        },
+        "bones": {
+          "clavicle": {
+            "q": [
+              0.16014087001363042,
+              -0.07517183675797043,
+              0.2029910415338378,
+              0.9630673568171223
+            ],
+            "p": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ],
+            "rest": [
+              0.005051832,
+              1.7020786415000002,
+              -0.24003891850000003
+            ]
+          },
+          "scapula": {
+            "q": [
+              0.29605870086942265,
+              0.1520189674150493,
+              0.24704543755080927,
+              0.9100593557405483
+            ],
+            "p": [
+              0.6037391947412735,
+              1.9208835848137835,
+              0.2897026358888385
+            ],
+            "rest": [
+              0.7390595895000001,
+              1.790368874,
+              0.134615219
+            ]
+          },
+          "humerus": {
+            "q": [
+              0.9390731171006861,
+              0.10484857677383702,
+              -0.04208289035109447,
+              0.3246189874714681
+            ],
+            "p": [
+              0.714817567690774,
+              1.8692123898975872,
+              0.12741139965763554
+            ],
+            "rest": [
+              0.824725116,
+              1.61447228,
+              0.07922055800000001
+            ]
+          }
+        },
+        "visible": [
+          "v58RhomboidMajor",
+          "v58RhomboidMinor",
+          "v58Levator",
+          "v58Serratus",
+          "v58Subscap",
+          "v59TrapUpper",
+          "v59TrapMiddle",
+          "v59TrapLower",
+          "v59Lat",
+          "v60PecClav",
+          "v60PecStern",
+          "v60PecAbd",
+          "v60PecMinor",
+          "v60Subclavius",
+          "v60DeltAnt",
+          "v60DeltMid",
+          "v60DeltPost"
+        ],
+        "draws": [
+          {
+            "kind": "lat",
+            "mode": "dynamic",
+            "indexCount": 6444366
+          }
+        ],
+        "guard": true,
+        "guardInfo": {
+          "side": "right",
+          "mirror": false,
+          "sync": true,
+          "pose": {
+            "elev": 135,
+            "plane": 90,
+            "axial": 0,
+            "elbow": 0,
+            "pronation": 0,
+            "wristFlex": 0,
+            "wristDeviation": 0,
+            "fingerCurl": 0,
+            "thumbCurl": 0,
+            "thumbOpposition": 0,
+            "fdsPIPI": 0,
+            "fdsPIPM": 0,
+            "fdsPIPR": 0,
+            "fdsPIPL": 0,
+            "fdpDIPI": 0,
+            "fdpDIPM": 0,
+            "fdpDIPR": 0,
+            "fdpDIPL": 0,
+            "fdsPIPOnly": false,
+            "fdpDIPOnly": false,
+            "reverseElbow": false
+          },
+          "boneMatch": true,
+          "boneMaxDiff": 0
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "releaseReady": false,
+  "dynamic": {
+    "rows": 1,
+    "indexUploadCount": 1,
+    "positionBufferCount": 1,
+    "normalBufferCount": 1,
+    "residualBufferCount": 1,
+    "bytesPerPosition": 12888852,
+    "releaseReady": false
+  },
+  "legend": {
+    "bone:torso:C1": [
+      48,
+      16,
+      16
+    ],
+    "bone:torso:C2": [
+      80,
+      16,
+      16
+    ],
+    "bone:torso:C3": [
+      112,
+      16,
+      16
+    ],
+    "bone:torso:C4": [
+      144,
+      16,
+      16
+    ],
+    "bone:torso:C5": [
+      176,
+      16,
+      16
+    ],
+    "bone:torso:C6": [
+      208,
+      16,
+      16
+    ],
+    "bone:torso:C7": [
+      240,
+      16,
+      16
+    ],
+    "bone:torso:T1": [
+      16,
+      48,
+      16
+    ],
+    "bone:torso:T2": [
+      48,
+      48,
+      16
+    ],
+    "bone:torso:T3": [
+      80,
+      48,
+      16
+    ],
+    "bone:torso:T4": [
+      112,
+      48,
+      16
+    ],
+    "bone:torso:T5": [
+      144,
+      48,
+      16
+    ],
+    "bone:torso:T6": [
+      176,
+      48,
+      16
+    ],
+    "bone:torso:T7": [
+      208,
+      48,
+      16
+    ],
+    "bone:torso:T8": [
+      240,
+      48,
+      16
+    ],
+    "bone:torso:T9": [
+      16,
+      80,
+      16
+    ],
+    "bone:torso:T10": [
+      48,
+      80,
+      16
+    ],
+    "bone:torso:T11": [
+      80,
+      80,
+      16
+    ],
+    "bone:torso:T12": [
+      112,
+      80,
+      16
+    ],
+    "bone:torso:R1": [
+      144,
+      80,
+      16
+    ],
+    "bone:torso:R2": [
+      176,
+      80,
+      16
+    ],
+    "bone:torso:R4": [
+      208,
+      80,
+      16
+    ],
+    "bone:torso:R5": [
+      240,
+      80,
+      16
+    ],
+    "bone:torso:R6": [
+      16,
+      112,
+      16
+    ],
+    "bone:torso:R7": [
+      48,
+      112,
+      16
+    ],
+    "bone:torso:R3": [
+      80,
+      112,
+      16
+    ],
+    "bone:torso:R8": [
+      112,
+      112,
+      16
+    ],
+    "bone:torso:R9": [
+      144,
+      112,
+      16
+    ],
+    "bone:torso:R10": [
+      176,
+      112,
+      16
+    ],
+    "bone:torso:R11": [
+      208,
+      112,
+      16
+    ],
+    "bone:torso:R12": [
+      240,
+      112,
+      16
+    ],
+    "bone:torso:L1": [
+      16,
+      144,
+      16
+    ],
+    "bone:torso:L4": [
+      48,
+      144,
+      16
+    ],
+    "bone:torso:L5": [
+      80,
+      144,
+      16
+    ],
+    "bone:torso:L2": [
+      112,
+      144,
+      16
+    ],
+    "bone:torso:L3": [
+      144,
+      144,
+      16
+    ],
+    "bone:torso:L6": [
+      176,
+      144,
+      16
+    ],
+    "bone:torso:L7": [
+      208,
+      144,
+      16
+    ],
+    "bone:torso:L8": [
+      240,
+      144,
+      16
+    ],
+    "bone:torso:L9": [
+      16,
+      176,
+      16
+    ],
+    "bone:torso:L10": [
+      48,
+      176,
+      16
+    ],
+    "bone:torso:L11": [
+      80,
+      176,
+      16
+    ],
+    "bone:torso:L12": [
+      112,
+      176,
+      16
+    ],
+    "bone:torso:manubrium": [
+      144,
+      176,
+      16
+    ],
+    "bone:torso:sternalBody": [
+      176,
+      176,
+      16
+    ],
+    "bone:torso:xiphoid": [
+      208,
+      176,
+      16
+    ],
+    "bone:torso:cartilageR": [
+      240,
+      176,
+      16
+    ],
+    "bone:torso:cartilageL": [
+      16,
+      208,
+      16
+    ],
+    "bone:torso:cartR1": [
+      48,
+      208,
+      16
+    ],
+    "bone:torso:cartR2": [
+      80,
+      208,
+      16
+    ],
+    "bone:torso:cartR3": [
+      112,
+      208,
+      16
+    ],
+    "bone:torso:cartR4": [
+      144,
+      208,
+      16
+    ],
+    "bone:torso:cartR5": [
+      176,
+      208,
+      16
+    ],
+    "bone:torso:cartR6": [
+      208,
+      208,
+      16
+    ],
+    "bone:torso:cartR7": [
+      240,
+      208,
+      16
+    ],
+    "bone:torso:cartL1": [
+      16,
+      240,
+      16
+    ],
+    "bone:torso:cartL2": [
+      48,
+      240,
+      16
+    ],
+    "bone:torso:cartL3": [
+      80,
+      240,
+      16
+    ],
+    "bone:torso:cartL4": [
+      112,
+      240,
+      16
+    ],
+    "bone:torso:cartL5": [
+      144,
+      240,
+      16
+    ],
+    "bone:torso:cartL6": [
+      176,
+      240,
+      16
+    ],
+    "bone:torso:cartL7": [
+      208,
+      240,
+      16
+    ],
+    "bone:torso:discC2": [
+      240,
+      240,
+      16
+    ],
+    "bone:torso:discC3": [
+      16,
+      16,
+      48
+    ],
+    "bone:torso:discC4": [
+      48,
+      16,
+      48
+    ],
+    "bone:torso:discC5": [
+      80,
+      16,
+      48
+    ],
+    "bone:torso:discC6": [
+      112,
+      16,
+      48
+    ],
+    "bone:torso:discC7": [
+      144,
+      16,
+      48
+    ],
+    "bone:torso:discT1": [
+      176,
+      16,
+      48
+    ],
+    "bone:torso:discT2": [
+      208,
+      16,
+      48
+    ],
+    "bone:torso:discT3": [
+      240,
+      16,
+      48
+    ],
+    "bone:torso:discT4": [
+      16,
+      48,
+      48
+    ],
+    "bone:torso:discT5": [
+      48,
+      48,
+      48
+    ],
+    "bone:torso:discT6": [
+      80,
+      48,
+      48
+    ],
+    "bone:torso:discT7": [
+      112,
+      48,
+      48
+    ],
+    "bone:torso:discT8": [
+      144,
+      48,
+      48
+    ],
+    "bone:torso:discT9": [
+      176,
+      48,
+      48
+    ],
+    "bone:torso:discT10": [
+      208,
+      48,
+      48
+    ],
+    "bone:torso:discT11": [
+      240,
+      48,
+      48
+    ],
+    "bone:head": [
+      16,
+      80,
+      48
+    ],
+    "muscle:right:FMA13408": [
+      48,
+      80,
+      48
+    ],
+    "muscle:left:FMA13409": [
+      80,
+      80,
+      48
+    ],
+    "muscle:right:FMA22726": [
+      112,
+      80,
+      48
+    ],
+    "muscle:left:FMA22727": [
+      144,
+      80,
+      48
+    ],
+    "muscle:right:FMA22728": [
+      176,
+      80,
+      48
+    ],
+    "muscle:left:FMA22729": [
+      208,
+      80,
+      48
+    ],
+    "bone:left:scapula": [
+      240,
+      80,
+      48
+    ],
+    "bone:left:clavicle": [
+      16,
+      112,
+      48
+    ],
+    "bone:left:humerus": [
+      48,
+      112,
+      48
+    ],
+    "bone:left:radius": [
+      80,
+      112,
+      48
+    ],
+    "bone:left:ulna": [
+      112,
+      112,
+      48
+    ],
+    "bone:other": [
+      144,
+      112,
+      48
+    ],
+    "muscle:left:bicepsLong": [
+      176,
+      112,
+      48
+    ],
+    "muscle:left:bicepsShort": [
+      208,
+      112,
+      48
+    ],
+    "muscle:left:triceps": [
+      240,
+      112,
+      48
+    ],
+    "muscle:left:tricepsLat": [
+      16,
+      144,
+      48
+    ],
+    "muscle:left:brachialis": [
+      48,
+      144,
+      48
+    ],
+    "muscle:left:brachioradialis": [
+      80,
+      144,
+      48
+    ],
+    "muscle:left:pronatorTeresHumeral": [
+      112,
+      144,
+      48
+    ],
+    "muscle:left:pronatorTeresUlnar": [
+      144,
+      144,
+      48
+    ],
+    "muscle:left:supinatorSuperficial": [
+      176,
+      144,
+      48
+    ],
+    "muscle:left:supinatorDeep": [
+      208,
+      144,
+      48
+    ],
+    "muscle:left:flexorCarpiRadialis": [
+      240,
+      144,
+      48
+    ],
+    "muscle:left:flexorCarpiUlnarisHumeral": [
+      16,
+      176,
+      48
+    ],
+    "muscle:left:flexorCarpiUlnarisUlnar": [
+      48,
+      176,
+      48
+    ],
+    "muscle:left:palmarisLongus": [
+      80,
+      176,
+      48
+    ],
+    "muscle:left:flexorDigitorumSuperficialis": [
+      112,
+      176,
+      48
+    ],
+    "muscle:left:flexorDigitorumProfundus": [
+      144,
+      176,
+      48
+    ],
+    "muscle:left:extensorCarpiRadialisLongus": [
+      176,
+      176,
+      48
+    ],
+    "muscle:left:extensorCarpiRadialisBrevis": [
+      208,
+      176,
+      48
+    ],
+    "muscle:left:extensorCarpiUlnaris": [
+      240,
+      176,
+      48
+    ],
+    "muscle:left:extensorDigitorum": [
+      16,
+      208,
+      48
+    ],
+    "muscle:left:extensorDigitiMinimi": [
+      48,
+      208,
+      48
+    ],
+    "muscle:left:anconeus": [
+      80,
+      208,
+      48
+    ],
+    "muscle:left:flexorPollicisLongus": [
+      112,
+      208,
+      48
+    ],
+    "muscle:left:pronatorQuadratus": [
+      144,
+      208,
+      48
+    ],
+    "muscle:left:abductorPollicisLongus": [
+      176,
+      208,
+      48
+    ],
+    "muscle:left:extensorPollicisBrevis": [
+      208,
+      208,
+      48
+    ],
+    "muscle:left:extensorPollicisLongus": [
+      240,
+      208,
+      48
+    ],
+    "muscle:left:extensorIndicis": [
+      16,
+      240,
+      48
+    ],
+    "muscle:left:supraspinatus": [
+      48,
+      240,
+      48
+    ],
+    "muscle:left:infraspinatus": [
+      80,
+      240,
+      48
+    ],
+    "muscle:left:teresMinor": [
+      112,
+      240,
+      48
+    ],
+    "muscle:left:teresMajor": [
+      144,
+      240,
+      48
+    ],
+    "muscle:left:tendonB": [
+      176,
+      240,
+      48
+    ],
+    "muscle:left:tendonB2": [
+      208,
+      240,
+      48
+    ],
+    "muscle:left:tendonBprox": [
+      240,
+      240,
+      48
+    ],
+    "muscle:left:tendonBShortDist": [
+      16,
+      16,
+      80
+    ],
+    "muscle:left:tendonT": [
+      48,
+      16,
+      80
+    ],
+    "muscle:left:tendonT2": [
+      80,
+      16,
+      80
+    ],
+    "muscle:left:tendonTLatDist": [
+      112,
+      16,
+      80
+    ],
+    "muscle:left:tendonBrach": [
+      144,
+      16,
+      80
+    ],
+    "muscle:left:tendonBR": [
+      176,
+      16,
+      80
+    ],
+    "muscle:left:tendonPT": [
+      208,
+      16,
+      80
+    ],
+    "muscle:left:tendonSupinator": [
+      240,
+      16,
+      80
+    ],
+    "muscle:left:tendonFCR": [
+      16,
+      48,
+      80
+    ],
+    "muscle:left:tendonFCU": [
+      48,
+      48,
+      80
+    ],
+    "muscle:left:pisohamateBand": [
+      80,
+      48,
+      80
+    ],
+    "muscle:left:pisometacarpalBand": [
+      112,
+      48,
+      80
+    ],
+    "muscle:left:tendonPL": [
+      144,
+      48,
+      80
+    ],
+    "muscle:left:palmarAponeurosisPL2": [
+      176,
+      48,
+      80
+    ],
+    "muscle:left:palmarAponeurosisPL3": [
+      208,
+      48,
+      80
+    ],
+    "muscle:left:palmarAponeurosisPL4": [
+      240,
+      48,
+      80
+    ],
+    "muscle:left:fdsTendonI": [
+      16,
+      80,
+      80
+    ],
+    "muscle:left:fdsTendonM": [
+      48,
+      80,
+      80
+    ],
+    "muscle:left:fdsTendonR": [
+      80,
+      80,
+      80
+    ],
+    "muscle:left:fdsTendonL": [
+      112,
+      80,
+      80
+    ],
+    "muscle:left:fdsBranchI1": [
+      144,
+      80,
+      80
+    ],
+    "muscle:left:fdsBranchI2": [
+      176,
+      80,
+      80
+    ],
+    "muscle:left:fdsBranchM1": [
+      208,
+      80,
+      80
+    ],
+    "muscle:left:fdsBranchM2": [
+      240,
+      80,
+      80
+    ],
+    "muscle:left:fdsBranchR1": [
+      16,
+      112,
+      80
+    ],
+    "muscle:left:fdsBranchR2": [
+      48,
+      112,
+      80
+    ],
+    "muscle:left:fdsBranchL1": [
+      80,
+      112,
+      80
+    ],
+    "muscle:left:fdsBranchL2": [
+      112,
+      112,
+      80
+    ],
+    "muscle:left:fdpTendonI": [
+      144,
+      112,
+      80
+    ],
+    "muscle:left:fdpTendonM": [
+      176,
+      112,
+      80
+    ],
+    "muscle:left:fdpTendonR": [
+      208,
+      112,
+      80
+    ],
+    "muscle:left:fdpTendonL": [
+      240,
+      112,
+      80
+    ],
+    "muscle:left:tendonECRL": [
+      16,
+      144,
+      80
+    ],
+    "muscle:left:tendonECRB": [
+      48,
+      144,
+      80
+    ],
+    "muscle:left:tendonECU": [
+      80,
+      144,
+      80
+    ],
+    "muscle:left:edTendonI": [
+      112,
+      144,
+      80
+    ],
+    "muscle:left:edTendonM": [
+      144,
+      144,
+      80
+    ],
+    "muscle:left:edTendonR": [
+      176,
+      144,
+      80
+    ],
+    "muscle:left:edTendonL": [
+      208,
+      144,
+      80
+    ],
+    "muscle:left:edBandIL": [
+      240,
+      144,
+      80
+    ],
+    "muscle:left:edBandIR": [
+      16,
+      176,
+      80
+    ],
+    "muscle:left:edBandML": [
+      48,
+      176,
+      80
+    ],
+    "muscle:left:edBandMR": [
+      80,
+      176,
+      80
+    ],
+    "muscle:left:edBandRL": [
+      112,
+      176,
+      80
+    ],
+    "muscle:left:edBandRR": [
+      144,
+      176,
+      80
+    ],
+    "muscle:left:edBandLL": [
+      176,
+      176,
+      80
+    ],
+    "muscle:left:edBandLR": [
+      208,
+      176,
+      80
+    ],
+    "muscle:left:tendonEDM": [
+      240,
+      176,
+      80
+    ],
+    "muscle:left:tendonFPL": [
+      16,
+      208,
+      80
+    ],
+    "muscle:left:tendonAPL": [
+      48,
+      208,
+      80
+    ],
+    "muscle:left:tendonEPB": [
+      80,
+      208,
+      80
+    ],
+    "muscle:left:tendonEPL": [
+      112,
+      208,
+      80
+    ],
+    "muscle:left:tendonEI": [
+      144,
+      208,
+      80
+    ],
+    "muscle:left:tendonSupraspinatus": [
+      176,
+      208,
+      80
+    ],
+    "muscle:left:tendonInfraspinatus": [
+      208,
+      208,
+      80
+    ],
+    "muscle:left:tendonTeresMinor": [
+      240,
+      208,
+      80
+    ],
+    "muscle:left:tendonTeresMajor": [
+      16,
+      240,
+      80
+    ],
+    "muscle:left:v58RhomboidMajor": [
+      48,
+      240,
+      80
+    ],
+    "muscle:left:v58RhomboidMinor": [
+      80,
+      240,
+      80
+    ],
+    "muscle:left:v58Levator": [
+      112,
+      240,
+      80
+    ],
+    "muscle:left:v58Serratus": [
+      144,
+      240,
+      80
+    ],
+    "muscle:left:v58Subscap": [
+      176,
+      240,
+      80
+    ],
+    "muscle:left:v59TrapUpper": [
+      208,
+      240,
+      80
+    ],
+    "muscle:left:v59TrapMiddle": [
+      240,
+      240,
+      80
+    ],
+    "muscle:left:v59TrapLower": [
+      16,
+      16,
+      112
+    ],
+    "muscle:left:v59Lat": [
+      48,
+      16,
+      112
+    ],
+    "muscle:left:v60PecClav": [
+      80,
+      16,
+      112
+    ],
+    "muscle:left:v60PecStern": [
+      112,
+      16,
+      112
+    ],
+    "muscle:left:v60PecAbd": [
+      144,
+      16,
+      112
+    ],
+    "muscle:left:v60PecMinor": [
+      176,
+      16,
+      112
+    ],
+    "muscle:left:v60Subclavius": [
+      208,
+      16,
+      112
+    ],
+    "muscle:left:v60DeltAnt": [
+      240,
+      16,
+      112
+    ],
+    "muscle:left:v60DeltMid": [
+      16,
+      48,
+      112
+    ],
+    "muscle:left:v60DeltPost": [
+      48,
+      48,
+      112
+    ],
+    "bone:right:scapula": [
+      80,
+      48,
+      112
+    ],
+    "bone:right:clavicle": [
+      112,
+      48,
+      112
+    ],
+    "bone:right:humerus": [
+      144,
+      48,
+      112
+    ],
+    "bone:right:radius": [
+      176,
+      48,
+      112
+    ],
+    "bone:right:ulna": [
+      208,
+      48,
+      112
+    ],
+    "muscle:right:bicepsLong": [
+      240,
+      48,
+      112
+    ],
+    "muscle:right:bicepsShort": [
+      16,
+      80,
+      112
+    ],
+    "muscle:right:triceps": [
+      48,
+      80,
+      112
+    ],
+    "muscle:right:tricepsLat": [
+      80,
+      80,
+      112
+    ],
+    "muscle:right:brachialis": [
+      112,
+      80,
+      112
+    ],
+    "muscle:right:brachioradialis": [
+      144,
+      80,
+      112
+    ],
+    "muscle:right:pronatorTeresHumeral": [
+      176,
+      80,
+      112
+    ],
+    "muscle:right:pronatorTeresUlnar": [
+      208,
+      80,
+      112
+    ],
+    "muscle:right:supinatorSuperficial": [
+      240,
+      80,
+      112
+    ],
+    "muscle:right:supinatorDeep": [
+      16,
+      112,
+      112
+    ],
+    "muscle:right:flexorCarpiRadialis": [
+      48,
+      112,
+      112
+    ],
+    "muscle:right:flexorCarpiUlnarisHumeral": [
+      80,
+      112,
+      112
+    ],
+    "muscle:right:flexorCarpiUlnarisUlnar": [
+      112,
+      112,
+      112
+    ],
+    "muscle:right:palmarisLongus": [
+      144,
+      112,
+      112
+    ],
+    "muscle:right:flexorDigitorumSuperficialis": [
+      176,
+      112,
+      112
+    ],
+    "muscle:right:flexorDigitorumProfundus": [
+      208,
+      112,
+      112
+    ],
+    "muscle:right:extensorCarpiRadialisLongus": [
+      240,
+      112,
+      112
+    ],
+    "muscle:right:extensorCarpiRadialisBrevis": [
+      16,
+      144,
+      112
+    ],
+    "muscle:right:extensorCarpiUlnaris": [
+      48,
+      144,
+      112
+    ],
+    "muscle:right:extensorDigitorum": [
+      80,
+      144,
+      112
+    ],
+    "muscle:right:extensorDigitiMinimi": [
+      112,
+      144,
+      112
+    ],
+    "muscle:right:anconeus": [
+      144,
+      144,
+      112
+    ],
+    "muscle:right:flexorPollicisLongus": [
+      176,
+      144,
+      112
+    ],
+    "muscle:right:pronatorQuadratus": [
+      208,
+      144,
+      112
+    ],
+    "muscle:right:abductorPollicisLongus": [
+      240,
+      144,
+      112
+    ],
+    "muscle:right:extensorPollicisBrevis": [
+      16,
+      176,
+      112
+    ],
+    "muscle:right:extensorPollicisLongus": [
+      48,
+      176,
+      112
+    ],
+    "muscle:right:extensorIndicis": [
+      80,
+      176,
+      112
+    ],
+    "muscle:right:supraspinatus": [
+      112,
+      176,
+      112
+    ],
+    "muscle:right:infraspinatus": [
+      144,
+      176,
+      112
+    ],
+    "muscle:right:teresMinor": [
+      176,
+      176,
+      112
+    ],
+    "muscle:right:teresMajor": [
+      208,
+      176,
+      112
+    ],
+    "muscle:right:tendonB": [
+      240,
+      176,
+      112
+    ],
+    "muscle:right:tendonB2": [
+      16,
+      208,
+      112
+    ],
+    "muscle:right:tendonBprox": [
+      48,
+      208,
+      112
+    ],
+    "muscle:right:tendonBShortDist": [
+      80,
+      208,
+      112
+    ],
+    "muscle:right:tendonT": [
+      112,
+      208,
+      112
+    ],
+    "muscle:right:tendonT2": [
+      144,
+      208,
+      112
+    ],
+    "muscle:right:tendonTLatDist": [
+      176,
+      208,
+      112
+    ],
+    "muscle:right:tendonBrach": [
+      208,
+      208,
+      112
+    ],
+    "muscle:right:tendonBR": [
+      240,
+      208,
+      112
+    ],
+    "muscle:right:tendonPT": [
+      16,
+      240,
+      112
+    ],
+    "muscle:right:tendonSupinator": [
+      48,
+      240,
+      112
+    ],
+    "muscle:right:tendonFCR": [
+      80,
+      240,
+      112
+    ],
+    "muscle:right:tendonFCU": [
+      112,
+      240,
+      112
+    ],
+    "muscle:right:pisohamateBand": [
+      144,
+      240,
+      112
+    ],
+    "muscle:right:pisometacarpalBand": [
+      176,
+      240,
+      112
+    ],
+    "muscle:right:tendonPL": [
+      208,
+      240,
+      112
+    ],
+    "muscle:right:palmarAponeurosisPL2": [
+      240,
+      240,
+      112
+    ],
+    "muscle:right:palmarAponeurosisPL3": [
+      16,
+      16,
+      144
+    ],
+    "muscle:right:palmarAponeurosisPL4": [
+      48,
+      16,
+      144
+    ],
+    "muscle:right:fdsTendonI": [
+      80,
+      16,
+      144
+    ],
+    "muscle:right:fdsTendonM": [
+      112,
+      16,
+      144
+    ],
+    "muscle:right:fdsTendonR": [
+      144,
+      16,
+      144
+    ],
+    "muscle:right:fdsTendonL": [
+      176,
+      16,
+      144
+    ],
+    "muscle:right:fdsBranchI1": [
+      208,
+      16,
+      144
+    ],
+    "muscle:right:fdsBranchI2": [
+      240,
+      16,
+      144
+    ],
+    "muscle:right:fdsBranchM1": [
+      16,
+      48,
+      144
+    ],
+    "muscle:right:fdsBranchM2": [
+      48,
+      48,
+      144
+    ],
+    "muscle:right:fdsBranchR1": [
+      80,
+      48,
+      144
+    ],
+    "muscle:right:fdsBranchR2": [
+      112,
+      48,
+      144
+    ],
+    "muscle:right:fdsBranchL1": [
+      144,
+      48,
+      144
+    ],
+    "muscle:right:fdsBranchL2": [
+      176,
+      48,
+      144
+    ],
+    "muscle:right:fdpTendonI": [
+      208,
+      48,
+      144
+    ],
+    "muscle:right:fdpTendonM": [
+      240,
+      48,
+      144
+    ],
+    "muscle:right:fdpTendonR": [
+      16,
+      80,
+      144
+    ],
+    "muscle:right:fdpTendonL": [
+      48,
+      80,
+      144
+    ],
+    "muscle:right:tendonECRL": [
+      80,
+      80,
+      144
+    ],
+    "muscle:right:tendonECRB": [
+      112,
+      80,
+      144
+    ],
+    "muscle:right:tendonECU": [
+      144,
+      80,
+      144
+    ],
+    "muscle:right:edTendonI": [
+      176,
+      80,
+      144
+    ],
+    "muscle:right:edTendonM": [
+      208,
+      80,
+      144
+    ],
+    "muscle:right:edTendonR": [
+      240,
+      80,
+      144
+    ],
+    "muscle:right:edTendonL": [
+      16,
+      112,
+      144
+    ],
+    "muscle:right:edBandIL": [
+      48,
+      112,
+      144
+    ],
+    "muscle:right:edBandIR": [
+      80,
+      112,
+      144
+    ],
+    "muscle:right:edBandML": [
+      112,
+      112,
+      144
+    ],
+    "muscle:right:edBandMR": [
+      144,
+      112,
+      144
+    ],
+    "muscle:right:edBandRL": [
+      176,
+      112,
+      144
+    ],
+    "muscle:right:edBandRR": [
+      208,
+      112,
+      144
+    ],
+    "muscle:right:edBandLL": [
+      240,
+      112,
+      144
+    ],
+    "muscle:right:edBandLR": [
+      16,
+      144,
+      144
+    ],
+    "muscle:right:tendonEDM": [
+      48,
+      144,
+      144
+    ],
+    "muscle:right:tendonFPL": [
+      80,
+      144,
+      144
+    ],
+    "muscle:right:tendonAPL": [
+      112,
+      144,
+      144
+    ],
+    "muscle:right:tendonEPB": [
+      144,
+      144,
+      144
+    ],
+    "muscle:right:tendonEPL": [
+      176,
+      144,
+      144
+    ],
+    "muscle:right:tendonEI": [
+      208,
+      144,
+      144
+    ],
+    "muscle:right:tendonSupraspinatus": [
+      240,
+      144,
+      144
+    ],
+    "muscle:right:tendonInfraspinatus": [
+      16,
+      176,
+      144
+    ],
+    "muscle:right:tendonTeresMinor": [
+      48,
+      176,
+      144
+    ],
+    "muscle:right:tendonTeresMajor": [
+      80,
+      176,
+      144
+    ],
+    "muscle:right:v58RhomboidMajor": [
+      112,
+      176,
+      144
+    ],
+    "muscle:right:v58RhomboidMinor": [
+      144,
+      176,
+      144
+    ],
+    "muscle:right:v58Levator": [
+      176,
+      176,
+      144
+    ],
+    "muscle:right:v58Serratus": [
+      208,
+      176,
+      144
+    ],
+    "muscle:right:v58Subscap": [
+      240,
+      176,
+      144
+    ],
+    "muscle:right:v59TrapUpper": [
+      16,
+      208,
+      144
+    ],
+    "muscle:right:v59TrapMiddle": [
+      48,
+      208,
+      144
+    ],
+    "muscle:right:v59TrapLower": [
+      80,
+      208,
+      144
+    ],
+    "muscle:right:v59Lat": [
+      112,
+      208,
+      144
+    ],
+    "muscle:right:v60PecClav": [
+      144,
+      208,
+      144
+    ],
+    "muscle:right:v60PecStern": [
+      176,
+      208,
+      144
+    ],
+    "muscle:right:v60PecAbd": [
+      208,
+      208,
+      144
+    ],
+    "muscle:right:v60PecMinor": [
+      240,
+      208,
+      144
+    ],
+    "muscle:right:v60Subclavius": [
+      16,
+      240,
+      144
+    ],
+    "muscle:right:v60DeltAnt": [
+      48,
+      240,
+      144
+    ],
+    "muscle:right:v60DeltMid": [
+      80,
+      240,
+      144
+    ],
+    "muscle:right:v60DeltPost": [
+      112,
+      240,
+      144
+    ]
+  },
+  "complete": true
+}
