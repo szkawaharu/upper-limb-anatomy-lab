@@ -5,7 +5,6 @@ from pathlib import Path
 import sys,hashlib,json,numpy as np
 D=Path('../grid1100');O=Path('../grid1130');H=lambda b:hashlib.sha256(b).hexdigest()
 labels=sys.argv[1:];assert len(labels)==2
-audit=Path('research/20261231-1100/audit-full-combined1100.py').read_text()
 # Reuse same independent bone implementation and exact original source arrays.
 base=Path('research/20261231-1030/audit-bone-delta1030.py').read_text()
 base=base.replace("D/'coupled1030'/(name+'.json')","Path('../grid1100')/(name+'-combined.json')").replace("D/'coupled1030'/(name+'.f32')","Path('../grid1100')/(name+'.f32')").replace("D/'coupled1030'/('bone-delta-'+","Path('../grid1130')/('bone-ledger-base-'+")
