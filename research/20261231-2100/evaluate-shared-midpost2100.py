@@ -7,7 +7,7 @@ import numpy as np,json,hashlib,gzip,sys,math,time
 from scipy.spatial.transform import Rotation
 D=Path('../grid1400');P=Path('../grid1500/deltoid-raw');R=Path('/tmp/stock-component1000');tag=sys.argv[1];angle=135;z=np.load(D/(tag+'.npz'));h=Q(float(z['step']));lo=tuple(Q(float(x))for x in z['lo']);n=tuple(map(int,z['n']));H=lambda b:hashlib.sha256(b).hexdigest();S=Q(111,20000);ts=time.time();O=D/(tag+'-parts');O.mkdir(exist_ok=True)
 mt=json.load(open(D/(tag+'-exact-material.json')));mo=json.load(open(D/(tag+'-exact-monotone.json')));assert mt['allPassed']and mo['allPassed']and H((D/(tag+'.npz')).read_bytes())==mt['fileSHA']==mo['fileSHA']
-sr=json.load(open(R/'receipt.json'));pose=next(a for a in sr['poses']if a['angle']==angle);rig=pose['meta']['bones'];m=json.load(open(D/'trap/trap-compare-manifest.json'));N0=m['vertices']
+sr=json.load(open(R/'receipt.json'));pose=next(a for a in sr['poses']if a['angle']==angle);rig=pose['meta']['bones']
 def tx(k,X):
  if k=='trunk':return X.copy()
  r=rig[k];return Rotation.from_quat(r['q']).apply(X-np.array(r['rest'])/float(S))+np.array(r['p'])/float(S)
