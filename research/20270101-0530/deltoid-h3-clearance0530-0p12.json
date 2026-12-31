@@ -1,0 +1,64 @@
+{
+  "scope": "Experimental localized H3 bone-clearance direction, exact owner boundary\npreserved, bounded material linearization and all-near-bone directional guards.\nAll candidates require independent exact material and coupled contact checks;\nno geometry adoption from LP alone.",
+  "seed": "deltoid-humerus-clearance-b0400",
+  "tag": "deltoid-h3-clearance0530-0p12",
+  "patchLo": [
+    162.0,
+    246.0,
+    -18.0
+  ],
+  "patchHi": [
+    192.0,
+    294.0,
+    12.0
+  ],
+  "nodes": 2057,
+  "boundaryNodes": 842,
+  "coarsePriorFixedSupportNodes": 0,
+  "rawVirtualOwnerSupportNodes": 0,
+  "fixedNodes": 842,
+  "freeNodes": 1215,
+  "ownerChecks": [
+    {
+      "muscle": "v60DeltMid",
+      "rawOwnerPoints": 387,
+      "virtualOwnerPoints": 220,
+      "withinPatch": 0,
+      "localOwnerSupportNodes": 0
+    },
+    {
+      "muscle": "v60DeltPost",
+      "rawOwnerPoints": 558,
+      "virtualOwnerPoints": 235,
+      "withinPatch": 0,
+      "localOwnerSupportNodes": 0
+    }
+  ],
+  "fieldSHA": "45a1ee3cad4aa7558b70c8c6bbb2035051bcaa19322c3d8e0f720f6ad91510b7",
+  "releaseReady": false,
+  "base": "deltoid-humerus-localh3-base-b0400",
+  "trust": 0.12,
+  "alpha": 1.0,
+  "guide": [
+    {
+      "samplePoints": 175801,
+      "adverse": 53498,
+      "maxExtraMm": 4.668951892518852,
+      "guidePoints": 3000
+    }
+  ],
+  "checks": [
+    {
+      "muscle": "v60DeltMid",
+      "bone": "humerus",
+      "points": 175801,
+      "guard": 56726,
+      "adverse": 53498,
+      "maxExtraMm": 4.668951892518852,
+      "uncertain": 0
+    }
+  ],
+  "constraintRows": 94932,
+  "objective": 0.6441562117151303,
+  "maxDeltaMm": 0.20784609690827058
+}

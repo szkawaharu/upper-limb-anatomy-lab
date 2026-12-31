@@ -3,13 +3,19 @@ preserved, bounded material linearization and all-near-bone directional guards.
 All candidates require independent exact material and coupled contact checks;
 no geometry adoption from LP alone."""
 from pathlib import Path
-import numpy as np,json,hashlib,re,sys,importlib.util,itertools,vtk
+import numpy as np,json,hashlib,re,sys,importlib.util,itertools,vtk,os
 from scipy.sparse import coo_matrix,csr_matrix,vstack,hstack,eye
 from scipy.optimize import linprog
 from scipy.spatial.transform import Rotation
 from vtk.util.numpy_support import vtk_to_numpy
 D=Path('../grid1400');G=Path('../grid0400');R=Path('/tmp/stock-component1000');S=.00555
 base='deltoid-humerus-localh3-base-b0400';P=D/(base+'-parts');z=np.load(G/(base+'.npz'));Y=z['field'];n=z['n'];h=float(z['step']);T=z['referenceRotation'];N=len(Y);active=z['free'];trust=float(sys.argv[1]);tag='deltoid-h3-clearance0530-'+str(trust).replace('.','p');H=lambda b:hashlib.sha256(b).hexdigest()
+extra=np.empty(0,dtype=int)
+if os.environ.get('QA_FEEDBACK'):
+ feedback=json.load(open(os.environ['QA_FEEDBACK']));assert feedback['base']==base
+ extra=np.asarray(feedback['temporaryLocks'],int);assert np.isin(extra,active).all();active=np.setdiff1d(active,extra)
+ tag=os.environ['QA_TAG']
+
 s=Path('research/20261231-1000/component-grid1000.py').read_text();exec(s[s.index('def weights('):s.index('def locks(')]);exec(s[s.index('def tetra_edges('):s.index('def metrics(')])
 s=Path('research/20261231-1000/component-grid-area1000.py').read_text();exec(s[s.index('def met('):s.index('def proj(')])
 s=Path('research/20261231-2100/shared-local-material-repair2100.py').read_text();exec(s[s.index('def scalar('):s.index('def evaluate(Y)')])
@@ -74,6 +80,6 @@ for alpha in [1.,.5,.25,.125]:
  new=Y+alpha*delta;val=scalar(J(new,ia,ib,h));viol=int((val<lim-1e-12).any(1).sum())
  print('ALPHA',alpha,'material violations',viol,'max change',np.linalg.norm(new-Y,axis=1).max(),flush=True)
  if not viol:
-  a=dict(z);a['field']=new;a['base']=Y;np.savez_compressed(G/(tag+'.npz'),**a)
-  q=dict(json.load(open(G/(base+'.json'))));q.update(tag=tag,scope=__doc__,base=base,trust=trust,alpha=alpha,guide=guide,checks=checks,constraintRows=int(A0.shape[0]),objective=float(-ans.fun),maxDeltaMm=float(np.linalg.norm(new-Y,axis=1).max()),fieldSHA=H(new.tobytes()),releaseReady=False);(G/(tag+'.json')).write_text(json.dumps(q,indent=2));print('CANDIDATE',tag,flush=True);break
+  a=dict(z);a['field']=new;a['base']=Y;a['fixed']=np.union1d(z['fixed'],extra);a['free']=active;np.savez_compressed(G/(tag+'.npz'),**a)
+  q=dict(json.load(open(G/(base+'.json'))));q.update(tag=tag,scope=__doc__,base=base,temporaryFeedbackLocks=extra.tolist(),trust=trust,alpha=alpha,guide=guide,checks=checks,constraintRows=int(A0.shape[0]),objective=float(-ans.fun),maxDeltaMm=float(np.linalg.norm(new-Y,axis=1).max()),fieldSHA=H(new.tobytes()),releaseReady=False);(G/(tag+'.json')).write_text(json.dumps(q,indent=2));print('CANDIDATE',tag,flush=True);break
 else:raise RuntimeError('all trial scales violated existing material bounds')

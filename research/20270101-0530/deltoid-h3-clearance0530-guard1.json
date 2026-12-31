@@ -1,0 +1,105 @@
+{
+  "scope": "Experimental localized H3 bone-clearance direction, exact owner boundary\npreserved, bounded material linearization and all-near-bone directional guards.\nAll candidates require independent exact material and coupled contact checks;\nno geometry adoption from LP alone.",
+  "seed": "deltoid-humerus-clearance-b0400",
+  "tag": "deltoid-h3-clearance0530-guard1",
+  "patchLo": [
+    162.0,
+    246.0,
+    -18.0
+  ],
+  "patchHi": [
+    192.0,
+    294.0,
+    12.0
+  ],
+  "nodes": 2057,
+  "boundaryNodes": 842,
+  "coarsePriorFixedSupportNodes": 0,
+  "rawVirtualOwnerSupportNodes": 0,
+  "fixedNodes": 842,
+  "freeNodes": 1215,
+  "ownerChecks": [
+    {
+      "muscle": "v60DeltMid",
+      "rawOwnerPoints": 387,
+      "virtualOwnerPoints": 220,
+      "withinPatch": 0,
+      "localOwnerSupportNodes": 0
+    },
+    {
+      "muscle": "v60DeltPost",
+      "rawOwnerPoints": 558,
+      "virtualOwnerPoints": 235,
+      "withinPatch": 0,
+      "localOwnerSupportNodes": 0
+    }
+  ],
+  "fieldSHA": "024c95cb71699ad699cd6dbf762ceca44b96542d8c925d7af8d9b6e9df9af517",
+  "releaseReady": false,
+  "base": "deltoid-humerus-localh3-base-b0400",
+  "temporaryFeedbackLocks": [
+    699,
+    700,
+    710,
+    711,
+    721,
+    722,
+    732,
+    733,
+    831,
+    842,
+    843,
+    844,
+    853,
+    854,
+    855,
+    864,
+    865,
+    866,
+    876,
+    877,
+    887,
+    888,
+    898,
+    909,
+    910,
+    920,
+    921,
+    1018,
+    1019,
+    1029,
+    1030,
+    1040,
+    1041,
+    1042,
+    1052,
+    1053,
+    1063,
+    1064,
+    1075
+  ],
+  "trust": 0.12,
+  "alpha": 1.0,
+  "guide": [
+    {
+      "samplePoints": 166521,
+      "adverse": 46350,
+      "maxExtraMm": 4.668951892518852,
+      "guidePoints": 3000
+    }
+  ],
+  "checks": [
+    {
+      "muscle": "v60DeltMid",
+      "bone": "humerus",
+      "points": 166521,
+      "guard": 49427,
+      "adverse": 46350,
+      "maxExtraMm": 4.668951892518852,
+      "uncertain": 0
+    }
+  ],
+  "constraintRows": 86570,
+  "objective": 0.2708228539103597,
+  "maxDeltaMm": 0.18706148721744353
+}

@@ -1,0 +1,101 @@
+name: v077 guarded H3 shoulder local clearance visible comparison
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-deltoid-h3-0530.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work1000/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-trap-three-high-0300-payload
+          path: work1000/grid0300/trap-three-high-visual-payload/
+          run-id: 53017033535
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-h6-source-cache-2330
+          path: work1000/grid2330/cache-ci/
+          run-id: 52984189581
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-midpoint-0030-payload
+          path: work1000/grid0030/midpoint-payload-ci/
+          run-id: 52992786588
+          github-token: ${{ github.token }}
+      - run: |
+          set -euo pipefail
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+          mkdir -p /tmp/atlas0530 ../grid1400 ../grid1500
+          ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+          python - <<'PY'
+          import json,gzip,hashlib
+          from pathlib import Path
+          a=json.load(gzip.open('research/20261231-0300/atlas-receipt0300.json.gz'))
+          assert a['allPassed'] and len(a['verified'])==156
+          for q in a['verified']:
+              b=(Path('/tmp/atlas0530')/(q['id']+'.stl')).read_bytes()
+              assert len(b)==q['bytes'] and hashlib.sha256(b).hexdigest()==q['sha256']
+              assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==q['gitBlobSha1']
+          Path('research/20261231-0330/atlas-receipt0330.json').write_text(json.dumps(a))
+          PY
+          python research/20261231-2330/source-partition-cache2330.py restore ../grid2330/cache-ci
+          node research/20270101-0030/stock-midpoint0030.cjs
+          ln -s /tmp/stock-midpoint0030 /tmp/stock-component1000
+          node research/20261231-1900/deltoid-raw1900.mjs
+          mkdir -p ../grid0400 ../grid0300
+          cp research/20270101-0400/deltoid-humerus-clearance-b0400.npz research/20270101-0400/deltoid-humerus-clearance-b0400-exact-material.json research/20270101-0400/deltoid-humerus-clearance-b0400-exact-monotone.json ../grid1400/
+          cp research/20270101-0400/deltoid-humerus-localh3-base-b0400* ../grid0400/
+          cp research/20270101-0530/deltoid-h3-clearance0530-guard1.npz research/20270101-0530/deltoid-h3-clearance0530-guard1.json ../grid0400/
+          python research/20270101-0400/deltoid-humerus-localh3-source0400.py
+          for tag in deltoid-humerus-localh3-base-b0400 deltoid-h3-clearance0530-guard1; do
+            python research/20270101-0400/deltoid-humerus-localh3-exact0400.py "$tag"
+            python research/20270101-0400/deltoid-humerus-localh3-material0400.py "$tag"
+            python research/20270101-0400/deltoid-humerus-localh3-mono0400.py "$tag"
+            python research/20270101-0530/evaluate-deltoid-localh3-0530.py "$tag"
+          done
+          node research/20270101-0230/restore-lower-neutral-ci0230.mjs
+          python research/20270101-0300/restore-lower-broad-ci0300.py
+          python research/20270101-0400/restore-lower-morph-ci0400.py
+          cp research/20270101-0400/lower-lod-all-pose0400.npz research/20270101-0400/lower-lod-all-pose0400-contact-proof0230.json ../grid0300/
+          python research/20270101-0200/partition-lower-canonical0200.py 16 000 4
+          python research/20270101-0400/partition-lower-lod-all-pose0400.py 16 000 4
+          python research/20270101-0530/reconstruct-newlod0530.py 135
+          python research/20270101-0530/prepare-deltoid-h3-visual0530.py
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v077-deltoid-h3-0530-payload
+          path: work1000/grid0400/deltoid-h3-visual0530/
+          retention-days: 7
+      - run: npm ci
+        working-directory: work1000/repo
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libgtk-4-1 libgraphene-1.0-0 libevent-2.1-7t64 libopus0 libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0 libavif16 libharfbuzz-icu0 libsoup-3.0-0 libwayland-server0 libmanette-0.2-0 libsecret-1-0 libhyphen0 libgles2 gstreamer1.0-libav
+          npx playwright install webkit
+        working-directory: work1000/repo
+      - run: QA_PAYLOAD=../grid0400/deltoid-h3-visual0530 QA_OUT=test-results/v077-deltoid-h3-0530 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20270101-0530/deltoid-h3-actual0530.mjs
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v077-deltoid-h3-0530-actual
+          path: work1000/repo/test-results/v077-deltoid-h3-0530/
+          retention-days: 7
