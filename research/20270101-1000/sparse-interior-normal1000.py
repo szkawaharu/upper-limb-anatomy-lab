@@ -8,7 +8,7 @@ spec=importlib.util.spec_from_file_location('nd','research/20261231-1330/native-
 def load(row):
  P=(np.fromfile(D/row['hi'],'<f4').astype('f8')+np.fromfile(D/row['lo'],'<f4').astype('f8')).reshape(-1,3)
  F=np.fromfile(D/row['f'],'<u4').reshape(-1,3);assert H(P.tobytes())==row['decodedSHA']and H(F.tobytes())==row['facesSHA']
- ns={k:np.fromfile(D/(row['mode']+'-'+k+'-normal.bin'),'<f4').astype('f8').reshape(-1,3)for k in ('area','angle','coherent')}
+ ns={k:np.fromfile(D/(row['mode']+'-'+k+'-normal.bin'),'<f4').astype('f8').reshape(-1,3)for k in ('area','angle','coherent','fastcoherent')}
  return P/.00555,F,ns
 a,b=map(load,m['rows'][:2])
 def norm(z):
