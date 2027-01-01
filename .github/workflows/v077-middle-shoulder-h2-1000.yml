@@ -1,0 +1,72 @@
+name: v077 same-body middle shoulder H2 comparison
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-middle-shoulder-h2-1000.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work1000/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install numpy scipy zstandard
+      - run: bash research/20270101-1000/prepare-middle-shoulder-ci1000.sh middle-shoulder-h2-trial025-1000 middle-shoulder-h2-cuts025-1000
+        working-directory: work1000/repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: middle-shoulder-h2-1000-payload
+          path: work1000/grid1000/middle-payload/
+          retention-days: 7
+  render:
+    needs: prep
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: A
+            yaws: '45,90'
+            engine: webkit
+          - group: B
+            yaws: '315,0'
+            engine: webkit
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: middle-shoulder-h2-1000-payload
+          path: /tmp/middle-shoulder-payload
+      - run: |
+          cmp /tmp/middle-shoulder-payload/manifest.json research/20270101-1000/middle-shoulder-payload-manifest1000.json
+          npm ci
+          ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+      - if: matrix.engine == 'webkit'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libgtk-4-1 libgraphene-1.0-0 libevent-2.1-7t64 libopus0 libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0 libavif16 libharfbuzz-icu0 libsoup-3.0-0 libwayland-server0 libmanette-0.2-0 libsecret-1-0 libhyphen0 libgles2 gstreamer1.0-libav
+          npx playwright install webkit
+      - if: matrix.engine == 'webkit'
+        run: QA_YAWS='${{ matrix.yaws }}' QA_PAYLOAD=/tmp/middle-shoulder-payload QA_OUT=test-results/middle-shoulder1000 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20270101-1000/middle-shoulder-native1000.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: middle-shoulder-h2-1000-${{ matrix.group }}
+          path: test-results/middle-shoulder1000/
+          retention-days: 7

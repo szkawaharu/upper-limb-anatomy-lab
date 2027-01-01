@@ -1,0 +1,428 @@
+{
+  "scope": "Independent H2 middle shoulder gap proposal from exact unchanged H4 baseline. Preserve owner and boundary, prevent new bone/muscle interference and crease deterioration. Source-relative soft direction only; no forced bone coverage.",
+  "base": "middle-shoulder-h2-base1000",
+  "trust": 0.25,
+  "active": 782,
+  "affectedFaces": 47195,
+  "targetGaps": 170,
+  "targetDistinct": 45,
+  "nearStats": [
+    {
+      "muscle": "v58RhomboidMajor",
+      "near": 0,
+      "separated": 0,
+      "existingOrAmbiguous": 0,
+      "cuts": 0
+    },
+    {
+      "muscle": "v58Serratus",
+      "near": 0,
+      "separated": 0,
+      "existingOrAmbiguous": 0,
+      "cuts": 0
+    },
+    {
+      "muscle": "v58Subscap",
+      "near": 0,
+      "separated": 0,
+      "existingOrAmbiguous": 0,
+      "cuts": 0
+    },
+    {
+      "muscle": "v59TrapUpper",
+      "near": 0,
+      "separated": 0,
+      "existingOrAmbiguous": 0,
+      "cuts": 0
+    },
+    {
+      "muscle": "v59Lat",
+      "near": 0,
+      "separated": 0,
+      "existingOrAmbiguous": 0,
+      "cuts": 0
+    },
+    {
+      "muscle": "v60DeltMid",
+      "near": 0,
+      "separated": 0,
+      "existingOrAmbiguous": 0,
+      "cuts": 0
+    },
+    {
+      "muscle": "v60DeltPost",
+      "near": 0,
+      "separated": 0,
+      "existingOrAmbiguous": 0,
+      "cuts": 0
+    },
+    {
+      "muscle": "upper-candidate",
+      "near": 0,
+      "separated": 0,
+      "existingOrAmbiguous": 0,
+      "cuts": 0
+    }
+  ],
+  "forward": [
+    {
+      "label": "v58RhomboidMajor",
+      "points": 142692,
+      "cuts": 0,
+      "uncertain": 0,
+      "baseAdverse": 0
+    },
+    {
+      "label": "v58Serratus",
+      "points": 5544,
+      "cuts": 0,
+      "uncertain": 0,
+      "baseAdverse": 0
+    },
+    {
+      "label": "v58Subscap",
+      "points": 142692,
+      "cuts": 0,
+      "uncertain": 0,
+      "baseAdverse": 0
+    },
+    {
+      "label": "v59TrapUpper",
+      "points": 48604,
+      "cuts": 0,
+      "uncertain": 0,
+      "baseAdverse": 0
+    },
+    {
+      "label": "v59Lat",
+      "points": 142692,
+      "cuts": 0,
+      "uncertain": 0,
+      "baseAdverse": 0
+    },
+    {
+      "label": "v60DeltMid",
+      "points": 8499,
+      "cuts": 0,
+      "uncertain": 0,
+      "baseAdverse": 0
+    },
+    {
+      "label": "v60DeltPost",
+      "points": 114175,
+      "cuts": 0,
+      "uncertain": 0,
+      "baseAdverse": 0
+    },
+    {
+      "label": "upper-candidate",
+      "points": 13997,
+      "cuts": 0,
+      "uncertain": 0,
+      "baseAdverse": 0
+    },
+    {
+      "label": "scapula",
+      "points": 34671,
+      "cuts": 293,
+      "uncertain": 0,
+      "baseAdverse": 0
+    },
+    {
+      "label": "clavicle",
+      "points": 52701,
+      "cuts": 663,
+      "uncertain": 0,
+      "baseAdverse": 0
+    }
+  ],
+  "balls": 171,
+  "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+  "nonlinearCuts": [
+    {
+      "iteration": 0,
+      "newMaterialCuts": 144,
+      "nearOrViolating": 144
+    },
+    {
+      "iteration": 1,
+      "newMaterialCuts": 102,
+      "nearOrViolating": 102
+    },
+    {
+      "iteration": 2,
+      "newMaterialCuts": 90,
+      "nearOrViolating": 90
+    },
+    {
+      "iteration": 3,
+      "newMaterialCuts": 84,
+      "nearOrViolating": 84
+    },
+    {
+      "iteration": 4,
+      "newMaterialCuts": 72,
+      "nearOrViolating": 72
+    },
+    {
+      "iteration": 5,
+      "newMaterialCuts": 77,
+      "nearOrViolating": 77
+    },
+    {
+      "iteration": 6,
+      "newMaterialCuts": 69,
+      "nearOrViolating": 69
+    },
+    {
+      "iteration": 7,
+      "newMaterialCuts": 68,
+      "nearOrViolating": 68
+    }
+  ],
+  "trials": [
+    {
+      "alpha": 1,
+      "materialBad": 8,
+      "targetMeanGapImprovementMm": 0.22399732368428296,
+      "oldCreasesWorsenedGT1": 0,
+      "newGT20": 0,
+      "newGT30": 0,
+      "maxNodeShiftMm": 0.40803837324195796,
+      "sampleChecks": []
+    },
+    {
+      "alpha": 0.75,
+      "materialBad": 0,
+      "targetMeanGapImprovementMm": 0.16653137275844382,
+      "oldCreasesWorsenedGT1": 0,
+      "newGT20": 0,
+      "newGT30": 0,
+      "maxNodeShiftMm": 0.30602877993146843,
+      "sampleChecks": [
+        {
+          "label": "v58RhomboidMajor",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "v58Serratus",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "v58Subscap",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "v59TrapUpper",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "v59Lat",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "v60DeltMid",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "v60DeltPost",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "upper-candidate",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "scapula",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "clavicle",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "reciprocal-scapula",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "reciprocal-clavicle",
+          "newOrWorsened": 1,
+          "newUncertainty": 0
+        },
+        {
+          "label": "all171selectedGap",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        }
+      ]
+    },
+    {
+      "alpha": 0.5,
+      "materialBad": 0,
+      "targetMeanGapImprovementMm": 0.1097906606965219,
+      "oldCreasesWorsenedGT1": 0,
+      "newGT20": 0,
+      "newGT30": 0,
+      "maxNodeShiftMm": 0.20401918662097898,
+      "sampleChecks": [
+        {
+          "label": "v58RhomboidMajor",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "v58Serratus",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "v58Subscap",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "v59TrapUpper",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "v59Lat",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "v60DeltMid",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "v60DeltPost",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "upper-candidate",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "scapula",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "clavicle",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "reciprocal-scapula",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "reciprocal-clavicle",
+          "newOrWorsened": 1,
+          "newUncertainty": 0
+        },
+        {
+          "label": "all171selectedGap",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        }
+      ]
+    },
+    {
+      "alpha": 0.25,
+      "materialBad": 0,
+      "targetMeanGapImprovementMm": 0.054161738861433155,
+      "oldCreasesWorsenedGT1": 0,
+      "newGT20": 0,
+      "newGT30": 0,
+      "maxNodeShiftMm": 0.10200959331048949,
+      "sampleChecks": [
+        {
+          "label": "v58RhomboidMajor",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "v58Serratus",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "v58Subscap",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "v59TrapUpper",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "v59Lat",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "v60DeltMid",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "v60DeltPost",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "upper-candidate",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "scapula",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "clavicle",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "reciprocal-scapula",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "reciprocal-clavicle",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        },
+        {
+          "label": "all171selectedGap",
+          "newOrWorsened": 0,
+          "newUncertainty": 0
+        }
+      ]
+    }
+  ],
+  "releaseReady": false,
+  "acceptedNumericalOnly": true,
+  "fieldSHA": "d2d2037748cda35b49ee109b272ff8187556c62ff37e64b255e57926a30c4077",
+  "fileSHA": "ae2c1cc51f41c3b9b558070ceabe301fec5d64ad7a63a29e3f213388ce91db09",
+  "targetMeanGapImprovementMm": 0.054161738861433155
+}
