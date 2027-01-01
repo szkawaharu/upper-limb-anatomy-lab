@@ -1,0 +1,46 @@
+name: v077 measured135 incremental shoulder native diagnostic
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-shoulder-incremental-0900.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: A
+            yaws: '45,90'
+          - group: B
+            yaws: '315,0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/18362178070/zip" >/tmp/shoulder-d3.zip
+          echo '2ffe809eab4925cebcc1a14cce803e33698252eae5656db1eb8a803663682734  /tmp/shoulder-d3.zip'|sha256sum -c -
+          mkdir -p /tmp/shoulder-d3
+          unzip -q /tmp/shoulder-d3.zip -d /tmp/shoulder-d3
+          cmp /tmp/shoulder-d3/manifest.json research/20270101-0630/middle-crease-d3-payload-manifest0630.json
+          npm ci
+          ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libgtk-4-1 libgraphene-1.0-0 libevent-2.1-7t64 libopus0 libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0 libavif16 libharfbuzz-icu0 libsoup-3.0-0 libwayland-server0 libmanette-0.2-0 libsecret-1-0 libhyphen0 libgles2 gstreamer1.0-libav
+          npx playwright install webkit
+      - run: QA_YAWS='${{ matrix.yaws }}' QA_PAYLOAD=/tmp/shoulder-d3 QA_OUT=test-results/shoulder-incremental0900 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20270101-0900/shoulder-incremental-native0900.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shoulder-incremental0900-${{ matrix.group }}
+          path: test-results/shoulder-incremental0900/
+          retention-days: 7
