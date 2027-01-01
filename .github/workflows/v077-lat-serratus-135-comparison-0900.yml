@@ -1,0 +1,69 @@
+name: v077 LAT serratus measured135 four-way native WebKit diagnostic
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-lat-serratus-135-comparison-0900.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work1000/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install numpy scipy
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libgmp-dev
+      - run: bash work1000/repo/research/20270101-0900/prepare-ci-comparison0900.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lat-serratus-135-comparison-0900-payload
+          path: work1000/grid0900/samebody/
+          retention-days: 7
+  render:
+    needs: prep
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: A
+            views: 'yaw45,yaw90'
+          - group: B
+            views: 'yaw315,yaw0'
+          - group: C
+            views: 'wide90,wide315'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: lat-serratus-135-comparison-0900-payload
+          path: /tmp/lat-serratus-payload
+      - run: |
+          npm ci
+          ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libgtk-4-1 libgraphene-1.0-0 libevent-2.1-7t64 libopus0 libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0 libavif16 libharfbuzz-icu0 libsoup-3.0-0 libwayland-server0 libmanette-0.2-0 libsecret-1-0 libhyphen0 libgles2 gstreamer1.0-libav
+          npx playwright install webkit
+      - run: QA_VIEWS='${{ matrix.views }}' QA_MODE=slide QA_PAYLOAD=/tmp/lat-serratus-payload QA_OUT=test-results/lat-serratus-135-comparison0900 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20270101-0900/serratus-lat135-native0900.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lat-serratus-135-comparison-0900-${{ matrix.group }}
+          path: test-results/lat-serratus-135-comparison0900/
+          retention-days: 7
