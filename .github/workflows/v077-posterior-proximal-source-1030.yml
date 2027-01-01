@@ -1,0 +1,49 @@
+name: v077 posterior proximal exact source partition (research cache)
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-posterior-proximal-source-1030.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work1000/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy zstandard
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-h6-source-cache-2330
+          path: work1000/grid2330/cache-ci
+          run-id: 52984189581
+          github-token: ${{ github.token }}
+      - run: |
+          set -euo pipefail
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+          python research/20261231-2330/source-partition-cache2330.py restore ../grid2330/cache-ci
+          mkdir -p ../grid0400 ../grid1030
+          cp research/20270101-0400/deltoid-humerus-localh3-base-b0400.npz ../grid0400/
+          cp research/20270101-1030/posterior-proximal-h3-base1030.npz ../grid1030/
+          python research/20270101-0400/deltoid-humerus-localh3-source0400.py
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          p=Path('../grid0400/deltoid-humerus-localh3-base-b0400-source0400')
+          a=json.load(open(p/'receipt.json'));b=json.load(open('research/20270101-0400/deltoid-humerus-localh3-source-b-receipt0400.json'))
+          assert all(a[k]==b[k]for k in ['sourceSHA','originalFacesSHA','sourceMmSHA','facesSHA','parentsSHA','h6ChildrenSHA','levelsSHA','coordsGzipSHA','arraySHA'])
+          assert a['allEdgeIncidence2'] and a['allAreaConservedExact']
+          PY
+          python research/20270101-1030/posterior-proximal-source1030.py
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: posterior-proximal-source-1030
+          path: work1000/grid1030/posterior-proximal-h3-base1030-source1030/
+          retention-days: 7
