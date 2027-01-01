@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np,json,hashlib,sys,re,importlib.util,vtk
 from scipy.spatial.transform import Rotation
 from vtk.util.numpy_support import vtk_to_numpy
-D=Path('../grid1400');R=Path('/tmp/stock-midpoint0030');Q=Path('research/20270101-0930');S=.00555;tag=sys.argv[1];H=lambda b:hashlib.sha256(b).hexdigest()
+D=Path('../grid1400');R=Path('/tmp/stock-midpoint0030');Q=Path('research/20270101-0930');S=.00555;tag=sys.argv[1];angle=float(sys.argv[2])if len(sys.argv)>2 else 135.;H=lambda b:hashlib.sha256(b).hexdigest()
 def load(tag):
  p=D/(tag+'-part');q=json.load(open(p/'receipt.json'))
  def rd(k,t,h,dim=3):b=(p/f'trap-{k}.bin').read_bytes();assert H(b)==q[h];return np.frombuffer(b,t).reshape(-1,dim)
@@ -21,7 +21,7 @@ def samples(V,idx):
 idx=samplers(affected);sx=samples(X,idx);a=samples(A,idx);b=samples(B,idx);lo=np.minimum(A.min(0),B.min(0))-.1;hi=np.maximum(A.max(0),B.max(0))+.1
 ns=importlib.util.spec_from_file_location('nd','research/20261231-1330/native-depth1330.py');nd=importlib.util.module_from_spec(ns);ns.loader.exec_module(nd)
 atlas={a['id']:a for a in json.load(open('research/20261231-0330/atlas-receipt0330.json'))['verified']};html=Path('index.html').read_text();mm=json.loads(re.search(r'const V57_MANIFEST=Object.freeze\((\[.*?\])\);',html).group(1));bones={'scapula':'FMA13395.stl','humerus':'FMA23130.stl','clavicle':'FMA13322.stl'};bones.update({a['id']:a['file']for a in mm});assert len(bones)==82
-sr=json.load(open(R/'receipt.json'));pose=next(x for x in sr['poses']if x['angle']==135);rig=pose['meta']['bones']
+sr=json.load(open(R/'receipt.json'));pose=next(x for x in sr['poses']if x['angle']==angle);rig=pose['meta']['bones'];assert rig['clavicle']==next(x for x in sr['poses']if x['angle']==135)['meta']['bones']['clavicle'];owner=np.fromfile(D/'trap/trap-owner.u8','u1');idx0=np.flatnonzero(owner==1);idx1=np.flatnonzero(owner==2);r=rig['clavicle'];trans=Rotation.from_quat(r['q']).apply(X0[idx1]-np.array(r['rest'])/S)+np.array(r['p'])/S;assert np.max(abs(A[idx0]-X0[idx0]))<1e-10 and np.max(abs(B[idx0]-X0[idx0]))<1e-10 and np.max(abs(A[idx1]-trans))<1e-10 and np.max(abs(B[idx1]-trans))<1e-10
 def row(label,kind,d0,d1,ds,f0,f1,fs,limit):
  reserve=np.maximum(-ds,0);p=np.maximum(-d0,0)-reserve;q=np.maximum(-d1,0)-reserve;bad0=((f0!=0)&(abs(d0)>1e-6))|((fs!=0)&(abs(ds)>1e-6));bad1=((f1!=0)&(abs(d1)>1e-6))|((fs!=0)&(abs(ds)>1e-6));inc=q-np.maximum(p,limit)
  return dict(mesh=label,direction=kind,points=len(q),baseAdverse=int((p>limit+1e-6).sum()),candidateAdverse=int((q>limit+1e-6).sum()),newOrWorsened=int((inc>1e-6).sum()),uncertainBase=int(bad0.sum()),uncertainCandidate=int(bad1.sum()),newUncertain=int((bad1&~bad0).sum()),maxWorseningMm=float(inc.max(initial=0)),limitMm=limit)
@@ -61,5 +61,5 @@ with nd.Mesh(X0,F0)as srcUpper,nd.Mesh(A,F)as baseUpper,nd.Mesh(B,F)as candUpper
   def rd(d,r,t):b=(d/r['name']).read_bytes();assert H(b)==r['sha'];return np.frombuffer(b,t).reshape(-1,3)
   rest=rd(R/'reference',x['files']['rest'],'<f4').astype(float)/S;MF=rd(R/'reference',x['files']['faces'],'<u4');posed=rd(R,pose['files'][name],'<f4').astype(float)/S
   check(name,rest,MF,posed,.005,None,None,None)
-q={'scope':__doc__,'mode':tag,'baseDecodedSHA':load('upper-lip-h6-base0930')[-1]['decodedSHA'],'candidateDecodedSHA':r1['decodedSHA'],'changedVertices':int(changed.sum()),'affectedFaces':len(affected),'bonesExamined':82,'otherMusclesExamined':16,'rows':rows,'totals':{k:sum(x[k]for x in rows)for k in ['points','baseAdverse','candidateAdverse','newOrWorsened','uncertainBase','uncertainCandidate','newUncertain']},'releaseReady':False}
-(Q/(tag+'-depth-audit0930.json')).write_text(json.dumps(q,indent=2));print(q['totals'])
+q={'scope':__doc__,'mode':tag,'angle':angle,'baseDecodedSHA':load('upper-lip-h6-base0930')[-1]['decodedSHA'],'candidateDecodedSHA':r1['decodedSHA'],'changedVertices':int(changed.sum()),'affectedFaces':len(affected),'bonesExamined':82,'otherMusclesExamined':16,'rows':rows,'totals':{k:sum(x[k]for x in rows)for k in ['points','baseAdverse','candidateAdverse','newOrWorsened','uncertainBase','uncertainCandidate','newUncertain']},'releaseReady':False}
+(Q/(tag+'-depth-audit0930'+(''if angle==135 else '-a'+str(angle))+'.json')).write_text(json.dumps(q,indent=2));print(q['totals'])

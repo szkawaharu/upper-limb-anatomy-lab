@@ -8,7 +8,7 @@ from fractions import Fraction as Q
 from functools import lru_cache
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
-D=Path('../grid1400');G=Path('../grid0930');R=Path('/tmp/stock-midpoint0030');S=Q(111,20000);H=lambda b:hashlib.sha256(b).hexdigest();tag=sys.argv[1];P=D/(tag+'-part');base=json.load(open(P/'receipt.json'));O=G/(tag+'-stock-audit');O.mkdir(exist_ok=True);sr=json.load(open(R/'receipt.json'));assert sr['allPassed'];pose=next(r for r in sr['poses']if r['angle']==135)
+D=Path('../grid1400');G=Path('../grid0930');R=Path('/tmp/stock-midpoint0030');S=Q(111,20000);H=lambda b:hashlib.sha256(b).hexdigest();tag=sys.argv[1];angle=float(sys.argv[2])if len(sys.argv)>2 else 135.;P=D/(tag+'-part');base=json.load(open(P/'receipt.json'));O=G/(tag+'-stock-audit'+(''if angle==135 else '-a'+str(angle)));O.mkdir(exist_ok=True);sr=json.load(open(R/'receipt.json'));assert sr['allPassed'];pose=next(r for r in sr['poses']if r['angle']==angle)
 s=Path('research/pec_three_exact_contact1230.py').read_text();exec(compile(s[s.index('def add('):s.index('def fixtures(')].replace('def classify(T,U):','def classifyQ(T,U):').replace('A=exact(T);B=exact(U)','A=T;B=U'),'exact','exec'))
 def rd(p,t,h,dim=3):
  b=Path(p).read_bytes();assert H(b)==h,(p,h,H(b));return np.frombuffer(b,t).reshape(-1,dim)
@@ -43,5 +43,5 @@ def run(key):
 if __name__=='__main__':
  keys=['self']+[r['id']for r in sr['source']if r['id']!='v59TrapUpper'];assert len(keys)==17
  with ProcessPoolExecutor(max_workers=4)as pool:rows=list(pool.map(run,keys))
- out=dict(scope=__doc__,candidate=tag,rows=rows,external=sum(r['newSourceSeparatedParentPairs']for r in rows if r['key']!='self'),internal=rows[0]['newSourceSeparatedParentPairs'],unresolved=sum(r['unresolved']for r in rows),complete=len(rows)==17,releaseReady=False)
+ out=dict(scope=__doc__,candidate=tag,angle=angle,rows=rows,external=sum(r['newSourceSeparatedParentPairs']for r in rows if r['key']!='self'),internal=rows[0]['newSourceSeparatedParentPairs'],unresolved=sum(r['unresolved']for r in rows),complete=len(rows)==17,releaseReady=False)
  (O/'summary.json').write_text(json.dumps(out,indent=2))
