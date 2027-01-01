@@ -1,0 +1,108 @@
+name: v077 posterior raw source same-body visual comparator
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-posterior-proximal-native-1100.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: work1000/repo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install numpy scipy zstandard
+      - uses: actions/download-artifact@v4
+        with:
+          name: v077-h6-source-cache-2330
+          path: work1000/grid2330/cache-ci
+          run-id: 52984189581
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: posterior-proximal-source-1030
+          path: work1000/grid1100/proximal-ci
+          run-id: 53072398154
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: middle-shoulder-h2-1000-payload
+          path: work1000/grid1030/middle-ci/payload
+          run-id: 53068223700
+          github-token: ${{ github.token }}
+      - run: |
+          set -euo pipefail
+          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+          mkdir -p /tmp/atlas0530 ../grid1400 ../grid1500 ../grid0400 ../grid1030
+          ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+          python - <<'PY'
+          import json,gzip,hashlib
+          from pathlib import Path
+          a=json.load(gzip.open('research/20261231-0300/atlas-receipt0300.json.gz'))
+          assert a['allPassed'] and len(a['verified'])==156
+          for q in a['verified']:
+              b=(Path('/tmp/atlas0530')/(q['id']+'.stl')).read_bytes()
+              assert len(b)==q['bytes'] and hashlib.sha256(b).hexdigest()==q['sha256']
+              assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==q['gitBlobSha1']
+          Path('research/20261231-0330/atlas-receipt0330.json').write_text(json.dumps(a))
+          PY
+          python research/20261231-2330/source-partition-cache2330.py restore ../grid2330/cache-ci
+          node research/20270101-0030/stock-midpoint0030.cjs
+          ln -s /tmp/stock-midpoint0030 /tmp/stock-component1000
+          node research/20261231-1900/deltoid-raw1900.mjs
+          cp research/20270101-0400/deltoid-humerus-localh3-base-b0400.npz ../grid0400/
+          cp research/20270101-1030/posterior-proximal-h3-base1030.npz ../grid1030/
+          python research/20270101-0400/deltoid-humerus-localh3-source0400.py
+          python research/20270101-1030/posterior-proximal-base1030.py
+          cp ../grid1030/posterior-proximal-h3-base1030* ../grid1100/
+          cp research/20270101-1030/posterior-proximal-h3-base1030*.json ../grid1100/
+          cmp ../grid1100/proximal-ci/receipt.json research/20270101-1100/posterior-proximal-source-ci1100.json
+          python research/20270101-1100/evaluate-posterior-proximal1100.py posterior-proximal-h3-base1030
+          python research/20270101-1100/prepare-posterior-native1100.py
+          cmp ../grid1100/native-payload/manifest.json research/20270101-1100/posterior-native-base-manifest1100.json
+        working-directory: work1000/repo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: posterior-proximal-native-1100-payload
+          path: work1000/grid1100/native-payload/
+          retention-days: 7
+  render:
+    needs: prep
+    strategy:
+      fail-fast: false
+      matrix:
+        yaw: [0,45,90,315]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: posterior-proximal-native-1100-payload
+          path: /tmp/posterior-native-payload
+      - run: |
+          cmp /tmp/posterior-native-payload/manifest.json research/20270101-1100/posterior-native-base-manifest1100.json
+          npm ci
+          ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libgtk-4-1 libgraphene-1.0-0 libevent-2.1-7t64 libopus0 libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0 libavif16 libharfbuzz-icu0 libsoup-3.0-0 libwayland-server0 libmanette-0.2-0 libsecret-1-0 libhyphen0 libgles2 gstreamer1.0-libav
+          npx playwright install webkit
+      - run: QA_YAWS='${{ matrix.yaw }}' QA_PAYLOAD=/tmp/posterior-native-payload QA_OUT=test-results/posterior-native1100 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20270101-1100/posterior-native1100.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: posterior-proximal-native-1100-${{ matrix.yaw }}
+          path: test-results/posterior-native1100/
+          retention-days: 7
