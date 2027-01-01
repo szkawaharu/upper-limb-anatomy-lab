@@ -1,0 +1,96 @@
+{
+  "scope": "Compare area-weighted native normals with angle-weighted normals as a\nsource-conforming tessellation-invariant shading diagnostic. No vertex, owner,\ncontact or geometry changes. Unused vertices explicitly excluded.",
+  "fullUsed": 176720,
+  "sparseUsed": 160652,
+  "sharedUsed": 160652,
+  "retainedButUnused": 3,
+  "areaFullSparse": {
+    "count": 160652,
+    "quantilesDegrees": {
+      "min": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "p95": 0.0,
+      "p99": 1.2384738309117356,
+      "p999": 9.038631811412737,
+      "max": 105.07310529766752
+    },
+    "overDegrees": {
+      "0.01": 3576,
+      "0.1": 3210,
+      "1": 1807,
+      "5": 394,
+      "10": 135,
+      "20": 52,
+      "30": 24
+    }
+  },
+  "angleFullSparse": {
+    "count": 160652,
+    "quantilesDegrees": {
+      "min": 0.0,
+      "p50": 0.0,
+      "p90": 0.0,
+      "p95": 0.0,
+      "p99": 3.371763236727063e-11,
+      "p999": 3.3275453551237154e-10,
+      "max": 1.1023873580800386e-07
+    },
+    "overDegrees": {
+      "0.01": 0,
+      "0.1": 0,
+      "1": 0,
+      "5": 0,
+      "10": 0,
+      "20": 0,
+      "30": 0
+    }
+  },
+  "fullAngleVersusNativeArea": {
+    "count": 176720,
+    "quantilesDegrees": {
+      "min": 0.0,
+      "p50": 0.1256909038988574,
+      "p90": 4.747935886093717,
+      "p95": 7.003601214986091,
+      "p99": 12.817865712499454,
+      "p999": 28.074890063069766,
+      "max": 79.04122843008763
+    },
+    "overDegrees": {
+      "0.01": 95699,
+      "0.1": 89586,
+      "1": 61955,
+      "5": 16324,
+      "10": 3688,
+      "20": 455,
+      "30": 142
+    }
+  },
+  "sparseAngleVersusNativeArea": {
+    "count": 160652,
+    "quantilesDegrees": {
+      "min": 0.0,
+      "p50": 0.2281572625219664,
+      "p90": 4.912773339021433,
+      "p95": 7.1670895296194885,
+      "p99": 12.925037159808783,
+      "p999": 27.83240469363185,
+      "max": 79.04122843008763
+    },
+    "overDegrees": {
+      "0.01": 91499,
+      "0.1": 85601,
+      "1": 59302,
+      "5": 15633,
+      "10": 3506,
+      "20": 416,
+      "30": 126
+    }
+  },
+  "releaseReady": false,
+  "files": {
+    "lip100135-angle-normal.bin": "779a4dbd705d094a044d765a3dda1b331b9682bef281f53a1153641a5239f9a2",
+    "sparse135-angle-normal.bin": "7dd6dbfa76c8f8372f87331bbecd25ba7ee320bb19fc1423e03a60ccfa445098"
+  }
+}
