@@ -1,0 +1,53 @@
+name: v077 fast coherent isolated failed view and measured anchors
+on:
+  push:
+    branches: [redesign/v077-muscle]
+    paths: ['.github/workflows/v077-upper-fastcoherent-retry-1030.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: B315
+            yaws: '315'
+            anchors: '0'
+            skip: '1'
+          - group: B0
+            yaws: '0'
+            anchors: '0'
+            skip: '1'
+          - group: Anchors
+            yaws: '0'
+            anchors: '1'
+            skip: '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: upper-fastcoherent-1030-payload
+          path: /tmp/upper-fast-payload
+          run-id: 53070207322
+          github-token: ${{ github.token }}
+      - run: |
+          cmp /tmp/upper-fast-payload/manifest.json research/20270101-1030/fast-payload-manifest1030.json
+          npm ci
+          ATLAS_CACHE=/tmp/atlas0530 node research/prefetch-full-atlas-git-0300-v077.mjs
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libgtk-4-1 libgraphene-1.0-0 libevent-2.1-7t64 libopus0 libgstreamer-plugins-base1.0-0 libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0 libavif16 libharfbuzz-icu0 libsoup-3.0-0 libwayland-server0 libmanette-0.2-0 libsecret-1-0 libhyphen0 libgles2 gstreamer1.0-libav
+          npx playwright install webkit
+      - run: QA_YAWS='${{ matrix.yaws }}' QA_ANCHORS_ONLY='${{ matrix.anchors }}' QA_SKIP_ANCHORS='${{ matrix.skip }}' QA_PAYLOAD=/tmp/upper-fast-payload QA_OUT=test-results/upper-fast1030 ATLAS_CACHE=/tmp/atlas0530 node research/20261231-1130/bounded-webkit1130.mjs research/20270101-1030/fast-native1030.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upper-fastcoherent-retry-1030-${{ matrix.group }}
+          path: test-results/upper-fast1030/
+          retention-days: 7

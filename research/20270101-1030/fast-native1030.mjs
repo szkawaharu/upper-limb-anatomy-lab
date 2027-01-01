@@ -56,7 +56,8 @@ try{
  const loaded=await page.evaluate(()=>__qa1400.load());report.uploads=loaded.receipts;report.timing=loaded.timing;report.boundaryCount=loaded.boundaryCount;assert.equal(loaded.boundaryCount,20);save();
  const close={target:[.84391375,1.88301677,.36147245],zoom:.80,pitch:.075},modes=['full-area','full-fast','sparse-area','sparse-fast'],sets=modes.map(()=>['v59TrapUpper']);
  const yaws=(process.env.QA_YAWS||'45,90').split(',').map(Number);assert(yaws.every(y=>[0,45,90,315].includes(y)));
- for(const yaw of yaws){let ref;for(const mode of modes){for(const pass of ['normal','identifier']){
+ const anchorsOnly=process.env.QA_ANCHORS_ONLY==='1',skipAnchors=process.env.QA_SKIP_ANCHORS==='1';report.legend=await page.evaluate(()=>__qa0130.legend());
+ for(const yaw of anchorsOnly?[]:yaws){let ref;for(const mode of modes){for(const pass of ['normal','identifier']){
   await page.evaluate(on=>__qa0130.set(on),pass==='identifier');
   const r=await page.evaluate(({yaw,mode,close})=>__qa1400.frame(135,yaw,mode,close),{yaw,mode,close});const want=sets[modes.indexOf(mode)];
   assert(r.fullPose.elev===135&&r.fullPose.plane===90&&r.visible.length===17&&r.capture.err===0&&!r.capture.software&&!r.capture.webgl2);assert(r.guard);assert(r.draws[0].linearNormal===Number(mode.endsWith('-fast')));assert.deepEqual(r.draws.map(x=>x.kind).sort(),want.slice().sort());
@@ -64,7 +65,7 @@ try{
   const n='lip-'+yaw+'-'+mode+'-'+pass;savePNG(n,r.capture);r.pass=pass;r.name=n;report.frames.push(r);report.legend=await page.evaluate(()=>__qa0130.legend());save();console.log(n,r.capture.sha);
  }}const ret=await page.evaluate(({yaw,close})=>{__qa0130.set(false);return __qa1400.frame(135,yaw,'full-fast',close)},{yaw,close});
  assert.equal(ret.capture.sha,report.frames.find(x=>x.name==='lip-'+yaw+'-full-fast-normal').capture.sha);savePNG('lip-'+yaw+'-full-fast-return',ret.capture);ret.pass='return';ret.name='lip-'+yaw+'-full-fast-return';report.frames.push(ret);save();}
- if(yaws.includes(0)){
+ if(yaws.includes(0)&&!skipAnchors){
   report.anchorFrames=[];const rig=JSON.parse(payload.get('manifest.json')).rig,seen=new Map;
   // These are measured finite anchor samples through the ordinary native draw path.
   // No claim that arbitrary in-between positions or operation gesture was verified.
@@ -75,6 +76,6 @@ try{
    const name='sample-'+index+'-'+angle;savePNG(name,r.capture);r.name=name;report.anchorFrames.push(r);save();
   }
  }
- report.browser=local?'chromium':'webkit';report.complete=report.frames.length===yaws.length*9&&!report.errors.length&&(!yaws.includes(0)||report.anchorFrames.length===5);save();assert(report.complete);
+ report.browser=local?'chromium':'webkit';report.complete=report.frames.length===(anchorsOnly?0:yaws.length*9)&&!report.errors.length&&(!yaws.includes(0)||skipAnchors||report.anchorFrames.length===5);save();assert(report.complete);
 
 }finally{save();if(browser)await browser.close();server.close()}
