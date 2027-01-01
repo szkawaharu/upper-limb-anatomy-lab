@@ -26,7 +26,7 @@ for art in arts:
   for t in q['independentNormals']:
    assert t['maxComponentDelta']<=1e-6 and len(t['samples'])==18
    timings.append(dict(group=g,browser=engine,mode=t['mode'],angleMs=float(np.median([x['ms']for x in t['samples']if x['mode']=='angle'])),areaMs=float(np.median([x['ms']for x in t['samples']if x['mode']=='area'])),maxComponentDelta=t['maxComponentDelta']))
- legend=q['legend'];upper=np.array(legend['muscle:right:v59TrapUpper']);boneColors={k:v for k,v in legend.items()if k.startswith('bone:')}
+ legend=q['legend'];upper=np.array(legend['muscle:right:v59TrapUpper']);boneColors={k:v for k,v in legend.items()if k.startswith('bone:')};lut=np.zeros(1<<24,bool);c=np.array(list(boneColors.values()),'u4');lut[(c[:,0]<<16)|(c[:,1]<<8)|c[:,2]]=True
  for yaw in sorted({f['yaw']for f in q['frames']}):
   fs=[f for f in q['frames']if f['yaw']==yaw];assert len(fs)==len(states)*2+1;ref=fs[0];imgs={};normal={}
   for f in fs:
@@ -41,9 +41,7 @@ for art in arts:
   assert len(imgs)==len(normal)==len(states)
   ids={k:np.all(v==upper,axis=-1)for k,v in imgs.items()};bones={}
   for k,v in imgs.items():
-   b=np.zeros(v.shape[:2],bool)
-   for col in boneColors.values():b|=np.all(v==np.array(col),axis=-1)
-   bones[k]=b
+   c=v.astype('u4');bones[k]=lut[(c[:,:,0]<<16)|(c[:,:,1]<<8)|c[:,:,2]]
   pairs=[]
   tests=[('full','sparse'),('full','sparse-retained')]if kind=='sparse'else [('full-area','sparse-area'),('full-angle','sparse-angle'),('full-coherent','sparse-coherent'),('full-area','full-angle'),('full-area','full-coherent')]
   for a,b in tests:

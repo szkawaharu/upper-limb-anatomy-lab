@@ -10,7 +10,7 @@ for art in arts:
  g=art['group'];p=C/g;assert H((C/(g+'.zip')).read_bytes())==art['sha256'];q=json.load(open(p/'receipt.json'));assert q['complete']and not q['errors']and len(q['uploads'])==len(m['rows'])
  for r in q['uploads']:
   a=next(x for x in m['rows']if x['kind']==r['kind']and x['mode']==r['mode']);assert all(r[k]==v for k,v in a.items());assert r['actualHighSHA']==a['highSHA']and r['actualLowSHA']==a['lowSHA']and r['actualFacesSHA']==a['facesSHA']and r['actualNormalSHA']
- legend=q['legend'];mid=np.array(legend['muscle:right:v59TrapMiddle']);upper=np.array(legend['muscle:right:v59TrapUpper']);boneColors={k:v for k,v in legend.items()if k.startswith('bone:')}
+ legend=q['legend'];mid=np.array(legend['muscle:right:v59TrapMiddle']);upper=np.array(legend['muscle:right:v59TrapUpper']);boneColors={k:v for k,v in legend.items()if k.startswith('bone:')};lut=np.zeros(1<<24,bool);c=np.array(list(boneColors.values()),'u4');lut[(c[:,0]<<16)|(c[:,1]<<8)|c[:,2]]=True
  for yaw in sorted({x['yaw']for x in q['frames']}):
   fs=[x for x in q['frames']if x['yaw']==yaw];assert len(fs)==11;ref=fs[0];imgs={};normal={}
   for f in fs:
@@ -25,9 +25,7 @@ for art in arts:
   assert len(imgs)==len(normal)==len(states)
   masks={k:np.all(v==mid,axis=-1)for k,v in imgs.items()};ups={k:np.all(v==upper,axis=-1)for k,v in imgs.items()};bones={}
   for k,v in imgs.items():
-   b=np.zeros(v.shape[:2],bool)
-   for col in boneColors.values():b|=np.all(v==np.array(col),axis=-1)
-   bones[k]=b
+   c=v.astype('u4');bones[k]=lut[(c[:,:,0]<<16)|(c[:,:,1]<<8)|c[:,:,2]]
   tests=[('upper-only','middle-original'),('middle-original','middle-refined'),('middle-refined','middle-trial1'),('middle-refined','middle-trial2')];pairs=[]
   for a,b in tests:
    aa,bb=masks[a],masks[b];d=abs(normal[b].astype('i2')-normal[a].astype('i2')).max(-1)
