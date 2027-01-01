@@ -1,0 +1,102 @@
+{
+  "scope": "Greedy two-axis linear feasibility study. Select per-witness current\nminimum translation vs source-coherent orientation by relative slack,\nwithout generating/storing a new deformed shape.",
+  "tag": "shared-contact-contour1130",
+  "rows": [
+    {
+      "guide": 301,
+      "accepted": false,
+      "trialSlack": 2.3595820750664513,
+      "beforeSlack": 2.0461695718190906,
+      "trialNonzero": 6
+    },
+    {
+      "guide": 302,
+      "accepted": false,
+      "trialSlack": 2.89813965818884,
+      "beforeSlack": 2.0461695718190906,
+      "trialNonzero": 8
+    },
+    {
+      "guide": 194,
+      "accepted": false,
+      "trialSlack": 2.181370730710295,
+      "beforeSlack": 2.0461695718190906,
+      "trialNonzero": 7
+    },
+    {
+      "guide": 78,
+      "accepted": false,
+      "trialSlack": 3.243990959584153,
+      "beforeSlack": 2.0461695718190906,
+      "trialNonzero": 7
+    },
+    {
+      "guide": 43,
+      "accepted": false,
+      "trialSlack": 2.2827543078148542,
+      "beforeSlack": 2.0461695718190906,
+      "trialNonzero": 7
+    },
+    {
+      "guide": 212,
+      "accepted": false,
+      "trialSlack": 2.8544235504180593,
+      "beforeSlack": 2.0461695718190906,
+      "trialNonzero": 11
+    },
+    {
+      "guide": 40,
+      "accepted": false,
+      "trialSlack": 2.4634401384875977,
+      "beforeSlack": 2.0461695718190906,
+      "trialNonzero": 7
+    }
+  ],
+  "final": {
+    "guideKind": "adaptive-plane-guides",
+    "variant": "full-one",
+    "trustMm": 1.5,
+    "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "activeNodes": 684,
+    "sourceSupportNodes": 281,
+    "planeGuides": 340,
+    "affectedMaterialTets": 6052,
+    "rows": 49195,
+    "success": true,
+    "slackSumMm": 2.0461695718190906,
+    "maxSlackMm": 0.7186212125170613,
+    "guidesNonzeroSlack": 7,
+    "guidesSlackOverP05": 5,
+    "slackIndices": [
+      {
+        "guide": 40,
+        "slackMm": 0.0020027954356926017
+      },
+      {
+        "guide": 43,
+        "slackMm": 0.12718741839412584
+      },
+      {
+        "guide": 78,
+        "slackMm": 0.14605120609728883
+      },
+      {
+        "guide": 194,
+        "slackMm": 0.3242570503450767
+      },
+      {
+        "guide": 212,
+        "slackMm": 0.009428676512783951
+      },
+      {
+        "guide": 301,
+        "slackMm": 0.7186212125170613
+      },
+      {
+        "guide": 302,
+        "slackMm": 0.7186212125170613
+      }
+    ]
+  },
+  "releaseReady": false
+}

@@ -1,0 +1,109 @@
+{
+  "scope": "Diagnose last unsatisfied representative plane with intermediate\norientation choices. Only linear feasibility and source-linked plane\nmetadata; never save displacement or generate a candidate shape.",
+  "tag": "shared-contact-contour1130",
+  "guide": 194,
+  "priorSlack": 0.2523245310781199,
+  "bestSlack": 0.2523245310781199,
+  "rows": [
+    {
+      "fraction": 0.25,
+      "trial": {
+        "guideKind": "last-axis-0p25",
+        "variant": "full-three",
+        "supportRings": 1,
+        "trustMm": 3.0,
+        "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "activeNodes": 684,
+        "sourceSupportNodes": 281,
+        "planeGuides": 340,
+        "affectedMaterialTets": 6052,
+        "rows": 56322,
+        "success": true,
+        "slackSumMm": 0.42948695696436606,
+        "maxSlackMm": 0.3843135793279358,
+        "guidesNonzeroSlack": 2,
+        "guidesSlackOverP05": 1,
+        "slackIndices": [
+          {
+            "guide": 194,
+            "slackMm": 0.3843135793279358
+          },
+          {
+            "guide": 301,
+            "slackMm": 0.04517337763643024
+          }
+        ]
+      }
+    },
+    {
+      "fraction": 0.5,
+      "trial": {
+        "guideKind": "last-axis-0p5",
+        "variant": "full-three",
+        "supportRings": 1,
+        "trustMm": 3.0,
+        "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "activeNodes": 684,
+        "sourceSupportNodes": 281,
+        "planeGuides": 340,
+        "affectedMaterialTets": 6052,
+        "rows": 56322,
+        "success": true,
+        "slackSumMm": 0.4496738147880789,
+        "maxSlackMm": 0.24768791422724157,
+        "guidesNonzeroSlack": 3,
+        "guidesSlackOverP05": 3,
+        "slackIndices": [
+          {
+            "guide": 194,
+            "slackMm": 0.24768791422724157
+          },
+          {
+            "guide": 301,
+            "slackMm": 0.0747254864258727
+          },
+          {
+            "guide": 312,
+            "slackMm": 0.12726041413496464
+          }
+        ]
+      }
+    },
+    {
+      "fraction": 0.75,
+      "trial": {
+        "guideKind": "last-axis-0p75",
+        "variant": "full-three",
+        "supportRings": 1,
+        "trustMm": 3.0,
+        "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "activeNodes": 684,
+        "sourceSupportNodes": 281,
+        "planeGuides": 340,
+        "affectedMaterialTets": 6052,
+        "rows": 56322,
+        "success": true,
+        "slackSumMm": 0.36519228565749834,
+        "maxSlackMm": 0.2052905538760128,
+        "guidesNonzeroSlack": 3,
+        "guidesSlackOverP05": 2,
+        "slackIndices": [
+          {
+            "guide": 194,
+            "slackMm": 0.014856999134474039
+          },
+          {
+            "guide": 301,
+            "slackMm": 0.1450447326470115
+          },
+          {
+            "guide": 312,
+            "slackMm": 0.2052905538760128
+          }
+        ]
+      }
+    }
+  ],
+  "chosenArchiveSHA": "55bb9a83814463c9eea3c164d6b9809bb1a9a8014345658eb4e4786840f34f3c",
+  "releaseReady": false
+}
