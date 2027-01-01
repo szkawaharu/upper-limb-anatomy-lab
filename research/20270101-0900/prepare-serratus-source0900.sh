@@ -15,6 +15,9 @@ for alias,source,dt,shape in [('sourceFloat32','sourceWorld','<f8',[a['vertices'
 Path('../grid0830/serratus/manifest.json').write_text(json.dumps(m))
 PY
 python research/20270101-0830/canonical-serratus1350830.py
+# The coefficient restore imports the common lattice weight routine, which
+# requires the immutable original LAT source pack even without a new LAT field.
+python research/20270101-0700/restore-lat-pin-pack0700.py
 python research/20270101-0830/compact-serratus0830.py restore
 g++ -O3 -std=c++17 research/20270101-0830/exact-serratus-source-cut0830.cpp -lgmpxx -lgmp -o ../grid0830/exact-serratus-source-cut0830
 g++ -O3 -std=c++17 -fno-fast-math research/20270101-0830/exact-serratus-source-map0830.cpp -lgmpxx -lgmp -o ../grid0830/exact-serratus-source-map0830
