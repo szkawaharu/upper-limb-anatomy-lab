@@ -1,0 +1,14 @@
+"""Determine whether actual raw-only outer contour source points are in
+prior local patch and whether original true-owner versus temporary coarse
+support constrains a new broad source-fit research candidate. No attachment
+reassignment, geometry optimization, or adoption of the failed H6 shape."""
+from pathlib import Path
+import numpy as np,json,gzip,hashlib
+D=Path('research/20270101-1100');p=D/'posterior-native-contour-guides1100.json.gz';b=p.read_bytes();rec=json.load(open(D/'posterior-native-contour1100.json'));assert hashlib.sha256(b).hexdigest()==rec['archiveSHA'];r=json.loads(gzip.decompress(b))
+z=np.load('research/20270101-0400/deltoid-humerus-clearance-b0400.npz');s=Path('research/20261231-1000/component-grid1000.py').read_text();exec(s[s.index('def weights('):s.index('def locks(')])
+true=np.union1d(z['pinScapula'],z['pinHumerus']);temporary=np.setdiff1d(np.setdiff1d(z['posteriorFrozenNodes'],z['locallyReleasedPosteriorNodes']),true);all0=np.union1d(true,temporary);node=np.indices(tuple(z['n'])).reshape(3,-1).T*z['step']+z['lo'];out=[]
+for k in ['v60DeltMid','v60DeltPost']:
+ g=[q for q in r if q['muscle']==k];X=np.array([q['sourceMm']for q in g]);V=np.array([q['rawActualMm']for q in g]);T=np.array([q['sameRawBaryStockMm']for q in g]);J,W=weights(X,z['lo'],z['n'],float(z['step']));assert np.max(abs(np.einsum('ij,ijk->ik',W,z['field'][J])-V))<1e-6
+ own=(W*np.isin(J,true)).sum(1);temp=(W*np.isin(J,temporary)).sum(1);free=1-own-temp;inside=((X>=np.array([84,282,48]))&(X<=np.array([150,318,90]))).all(1);delta=T-V;nodes=np.unique(J[W>1e-12]);freeNodes=np.setdiff1d(nodes,all0);targetWeight=np.zeros(len(node));np.add.at(targetWeight,J.ravel(),(W*np.linalg.norm(delta,axis=1)[:,None]).ravel());q=lambda a:np.quantile(a,[0,.25,.5,.75,.95,1]).tolist()
+ out.append(dict(muscle=k,guides=len(g),outsideOldPatch=int((~inside).sum()),insideOldPatch=int(inside.sum()),rawStockDisplacementMm=q(np.linalg.norm(delta,axis=1)),ownerSupport=q(own),temporarySupport=q(temp),freeSupport=q(free),trueSupportFullyLocked=int((own>=1-1e-12).sum()),allPriorSupportFullyLocked=int((free<=1e-12).sum()),pointsFreeMoreP25=int((free>.25).sum()),pointsFreeMoreP25IfOnlyTemporarySupportRelaxed=int(((1-own)>.25).sum()),supportNodes=len(nodes),freeSupportNodes=len(freeNodes),supportNodeBBoxMm=[node[nodes].min(0).tolist(),node[nodes].max(0).tolist()],largestTargetWeightedFreeNodes=[{'node':int(i),'sourceMm':node[i].tolist(),'targetWeight':float(targetWeight[i])}for i in freeNodes[np.argsort(targetWeight[freeNodes])[-20:]]]))
+q=dict(scope=__doc__,trueOwnerSupportNodes=len(true),priorTemporarySupportNodes=len(temporary),rows=out,releaseReady=False);(D/'posterior-contour-support1100.json').write_text(json.dumps(q,indent=2));print([{a:b for a,b in x.items()if a!='largestTargetWeightedFreeNodes'}for x in out])

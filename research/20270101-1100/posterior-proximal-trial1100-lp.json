@@ -1,0 +1,184 @@
+{
+  "scope": "Paired closed source mid/post deltoid map. One independent proximal H3\ncandidate toward the existing scapular rigid frame of the 161 source-linked\nscreen witnesses, not a new attachment or bone-coverage constraint.\nPreserve exact boundary, material and sampled reciprocal depth. Exact encoded\ntriangle and native full-body display remain separate acceptance tests.",
+  "tag": "posterior-proximal-trial1100",
+  "base": "posterior-proximal-h3-base1030",
+  "trust": 0.35,
+  "guideCount": 161,
+  "checks": [
+    {
+      "muscle": "v60DeltPost",
+      "neighbor": "v58Subscap",
+      "direction": "reciprocal",
+      "samples": 985,
+      "constraints": 0,
+      "uncertainty": 0
+    },
+    {
+      "muscle": "v60DeltPost",
+      "neighbor": "v59TrapMiddle",
+      "direction": "reciprocal",
+      "samples": 4600,
+      "constraints": 0,
+      "uncertainty": 0
+    },
+    {
+      "muscle": "v60DeltPost",
+      "neighbor": "v59TrapLower",
+      "direction": "reciprocal",
+      "samples": 4097,
+      "constraints": 0,
+      "uncertainty": 0
+    },
+    {
+      "muscle": "v60DeltPost",
+      "neighbor": "v59TrapMiddle-candidate",
+      "direction": "forward",
+      "samples": 201680,
+      "constraints": 0,
+      "uncertainty": 0
+    },
+    {
+      "muscle": "v60DeltPost",
+      "neighbor": "v59TrapMiddle-candidate",
+      "direction": "reciprocal",
+      "samples": 80140,
+      "constraints": 0,
+      "uncertainty": 0
+    },
+    {
+      "muscle": "v60DeltPost",
+      "neighbor": "scapula",
+      "direction": "forward",
+      "samples": 415402,
+      "constraints": 6958,
+      "uncertainty": 0
+    },
+    {
+      "muscle": "v60DeltPost",
+      "neighbor": "scapula",
+      "direction": "reciprocal",
+      "samples": 56459,
+      "constraints": 2808,
+      "uncertainty": 0
+    },
+    {
+      "muscle": "v60DeltPost",
+      "neighbor": "R5",
+      "direction": "forward",
+      "samples": 15101,
+      "constraints": 0,
+      "uncertainty": 0
+    }
+  ],
+  "solver": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+  "history": [
+    {
+      "iteration": 0,
+      "violations": 107,
+      "cuts": 107
+    },
+    {
+      "iteration": 1,
+      "violations": 78,
+      "cuts": 78
+    },
+    {
+      "iteration": 2,
+      "violations": 65,
+      "cuts": 65
+    },
+    {
+      "iteration": 3,
+      "violations": 57,
+      "cuts": 57
+    }
+  ],
+  "trials": [
+    {
+      "alpha": 1,
+      "materialViolations": 12,
+      "meanTargetGainMm": 0.5260427806167708,
+      "medianTargetGainMm": 0.5568874676434294,
+      "maxTargetLossMm": -0.21238600681750763,
+      "depth": [],
+      "shape": []
+    },
+    {
+      "alpha": 0.75,
+      "materialViolations": 0,
+      "meanTargetGainMm": 0.3958214766882304,
+      "medianTargetGainMm": 0.41922588242338454,
+      "maxTargetLossMm": -0.15960889119892951,
+      "depth": [
+        {
+          "muscle": "v60DeltPost",
+          "neighbor": "v59TrapMiddle-candidate",
+          "direction": "forward",
+          "worse": 0,
+          "uncertainNew": 0
+        },
+        {
+          "muscle": "v60DeltPost",
+          "neighbor": "scapula",
+          "direction": "forward",
+          "worse": 0,
+          "uncertainNew": 0
+        },
+        {
+          "muscle": "v60DeltPost",
+          "neighbor": "R5",
+          "direction": "forward",
+          "worse": 0,
+          "uncertainNew": 0
+        },
+        {
+          "muscle": "v60DeltPost",
+          "neighbor": "v58Subscap",
+          "direction": "reciprocal",
+          "worse": 0,
+          "uncertainNew": 0
+        },
+        {
+          "muscle": "v60DeltPost",
+          "neighbor": "v59TrapMiddle",
+          "direction": "reciprocal",
+          "worse": 0,
+          "uncertainNew": 0
+        },
+        {
+          "muscle": "v60DeltPost",
+          "neighbor": "v59TrapLower",
+          "direction": "reciprocal",
+          "worse": 0,
+          "uncertainNew": 0
+        },
+        {
+          "muscle": "v60DeltPost",
+          "neighbor": "v59TrapMiddle-candidate",
+          "direction": "reciprocal",
+          "worse": 0,
+          "uncertainNew": 0
+        },
+        {
+          "muscle": "v60DeltPost",
+          "neighbor": "scapula",
+          "direction": "reciprocal",
+          "worse": 0,
+          "uncertainNew": 0
+        }
+      ],
+      "shape": [
+        {
+          "muscle": "v60DeltMid",
+          "bad": 0
+        },
+        {
+          "muscle": "v60DeltPost",
+          "bad": 0
+        }
+      ],
+      "samplePass": true
+    }
+  ],
+  "releaseReady": false
+}
