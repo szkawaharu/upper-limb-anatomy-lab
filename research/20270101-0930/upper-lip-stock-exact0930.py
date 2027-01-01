@@ -1,0 +1,47 @@
+"""Exact rational contact audit for original upper trapezius parents vs
+same measured135 stock 16 other muscles and self. New H6 patch source
+partition only refines previous B topology, preserves original parent IDs.
+Compare candidate to identical re-cut baseline; no whole-range acceptance."""
+from pathlib import Path
+import json,gzip,hashlib,subprocess,time,sys,numpy as np
+from fractions import Fraction as Q
+from functools import lru_cache
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+D=Path('../grid1400');G=Path('../grid0930');R=Path('/tmp/stock-midpoint0030');S=Q(111,20000);H=lambda b:hashlib.sha256(b).hexdigest();tag=sys.argv[1];P=D/(tag+'-part');base=json.load(open(P/'receipt.json'));O=G/(tag+'-stock-audit');O.mkdir(exist_ok=True);sr=json.load(open(R/'receipt.json'));assert sr['allPassed'];pose=next(r for r in sr['poses']if r['angle']==135)
+s=Path('research/pec_three_exact_contact1230.py').read_text();exec(compile(s[s.index('def add('):s.index('def fixtures(')].replace('def classify(T,U):','def classifyQ(T,U):').replace('A=exact(T);B=exact(U)','A=T;B=U'),'exact','exec'))
+def rd(p,t,h,dim=3):
+ b=Path(p).read_bytes();assert H(b)==h,(p,h,H(b));return np.frombuffer(b,t).reshape(-1,dim)
+class Mesh:
+ def __init__(self,k):
+  self.k=k
+  if k=='self':
+   self.ap=P/'trap-decoded.bin';self.af=P/'trap-faces.bin';self.A=rd(self.ap,'<f8',base['decodedSHA']);self.F=rd(self.af,'<u4',base['facesSHA']);self.P=rd(P/'trap-parents.bin','<u4',base['parentSHA'],1).ravel();self.X=rd(P/'trap-source-original.bin','<f8',base['sourceSHA']);self.F0=rd(P/'trap-source-faces.bin','<u4',base['sourceFacesSHA']);self.mm=True
+  else:
+   r=next(x for x in sr['source']if x['id']==k);f=r['files'];p=pose['files'][k];self.ap=R/p['name'];self.af=R/'reference'/f['faces']['name'];self.A=rd(self.ap,'<f4',p['sha']);self.F=rd(self.af,'<u4',f['faces']['sha']);self.P=np.arange(len(self.F));self.X=rd(R/'reference'/f['rest']['name'],'<f4',f['rest']['sha']);self.F0=self.F;self.mm=False
+ @lru_cache(None)
+ def a(self,i):return tuple(Q.from_float(float(v))for v in self.A[i])
+ @lru_cache(None)
+ def x(self,i):
+  v=tuple(Q.from_float(float(x))for x in self.X[i]);return tuple(a*S for a in v)if self.mm else v
+def run(key):
+ A=Mesh('self');B=A if key=='self'else Mesh(key);p=O/(key+'-pairs.u32');t=time.time()
+ binary='../contact1000/strict-triangle-f641600' if B.A.dtype.itemsize==8 else '../contact1000/strict-triangle-mixed1600';cmd=[binary,str(A.ap),str(A.af),'self']if key=='self'else [binary,str(A.ap),str(A.af),str(B.ap),str(B.af)]
+ d=json.loads(subprocess.check_output([*cmd,str(p)],text=True));pairs=np.fromfile(p,'<u4').reshape(-1,2);assert len(pairs)==d['exactCandidates'];w=set();old=un=0;c=Counter()
+ @lru_cache(None)
+ def orig(a,b):return classifyQ([A.x(int(v))for v in A.F0[a]],[B.x(int(v))for v in B.F0[b]])[0]
+ for i,j in pairs:
+  i,j=int(i),int(j);a,b=int(A.P[i]),int(B.P[j]);kind,_=classifyQ([A.a(int(v))for v in A.F[i]],[B.a(int(v))for v in B.F[j]]);c[kind]+=1
+  if kind=='separated':continue
+  if kind=='degenerate':un+=1;continue
+  s=orig(a,b)
+  if s=='degenerate':un+=1;continue
+  if s!='separated':old+=1;continue
+  w.add(tuple(sorted((a,b)))if key=='self'else(a,b))
+ row=dict(key=key,broad=d,classes=dict(c),oldSourceChildPairs=old,newSourceSeparatedParentPairs=len(w),unresolved=un,positionASHA=H(A.A.tobytes()),positionBSHA=H(B.A.tobytes()),pairs=sorted(w),seconds=time.time()-t)
+ (O/(key+'-ledger.json.gz')).write_bytes(gzip.compress(json.dumps(row,separators=(',',':')).encode(),mtime=0));print(key,len(w),un,round(row['seconds'],2),flush=True);return {k:v for k,v in row.items()if k!='pairs'}
+if __name__=='__main__':
+ keys=['self']+[r['id']for r in sr['source']if r['id']!='v59TrapUpper'];assert len(keys)==17
+ with ProcessPoolExecutor(max_workers=4)as pool:rows=list(pool.map(run,keys))
+ out=dict(scope=__doc__,candidate=tag,rows=rows,external=sum(r['newSourceSeparatedParentPairs']for r in rows if r['key']!='self'),internal=rows[0]['newSourceSeparatedParentPairs'],unresolved=sum(r['unresolved']for r in rows),complete=len(rows)==17,releaseReady=False)
+ (O/'summary.json').write_text(json.dumps(out,indent=2))
