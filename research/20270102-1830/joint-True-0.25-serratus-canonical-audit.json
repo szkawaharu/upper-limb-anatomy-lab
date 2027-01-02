@@ -1,0 +1,253 @@
+{
+  "scope": "Canonical original atlas occupancy and independent exact cut-map source\nshape audit for a specified temporary serratus field. No adoption claim.",
+  "tag": "joint-True-0.25-serratus-canonical",
+  "sourceIdentities": {
+    "rawSHA": "de86b5cb6cf844e1cc7b90d0866435e7c308a40dc30920b0ed97cc138bf79a9b",
+    "facesSHA": "c5d63c69f3ffc127d78b888de87390706c7f449adc659cd98c056dcd4d9186e8",
+    "cutFacesSHA": "e232d4dd58cdbaf4102001bdd18bcf0886e4fe5d2a3acfbb2b8aca6492a89b5d"
+  },
+  "canonicalOccupancy": {
+    "scope": "Conservative exact source-material grid support.\nEvery closed source triangle's exact rational AABB marks every overlapping\nclosed grid cell. A 6-face-connected chain of unmarked cells from a padded\nbox boundary cannot cross any source surface. Only those proven exterior\ncells are omitted. Enclosed voids and all ambiguous boundary cells are\nretained, so actual material is never excluded. No visual/contact claim.",
+    "cells": 4000,
+    "surfaceAABBCells": 504,
+    "retainedMaterialOrAmbiguousCells": 504,
+    "provenExteriorCells": 3496,
+    "originalClosedEdgeIncidence2": true,
+    "sourceAABBAllCovered": true,
+    "sourceVertices": 124319,
+    "sourceFaces": 248638,
+    "retainedSHA": "07687041e62d939b7e039b85f24b88b0c8d9775b223eeab698e74f362d88cc2e",
+    "boundarySHA": "07687041e62d939b7e039b85f24b88b0c8d9775b223eeab698e74f362d88cc2e",
+    "sourceFaceSHA": "c5d63c69f3ffc127d78b888de87390706c7f449adc659cd98c056dcd4d9186e8",
+    "sourcePositionSHA": "de86b5cb6cf844e1cc7b90d0866435e7c308a40dc30920b0ed97cc138bf79a9b",
+    "releaseReady": false
+  },
+  "canonicalAdded": 1,
+  "canonicalRemoved": 0,
+  "material": {
+    "scope": "Exact dyadic per-tetra material certificate, not numerical SVD.\nEvery binary64 chart node is interpreted as an exact rational. Sylvester\nprincipal-minor PSD tests certify all singular and all-plane area bounds;\ninteger determinant certifies volume and positive orientation. No claim of\nglobal injectivity, complete contact, continuum or physical-device acceptance.",
+    "fieldSHA": "5c87662920e3036920cb84471997f2f0c9673c967ac45a75bbc78309aac92dec",
+    "fileSHA": "77d421af5f55ff76ef05ebf4354ea3501583c6e75f2fc5022b713aacffd03998",
+    "stepMm": 12.0,
+    "dims": [
+      11,
+      26,
+      17
+    ],
+    "tets": 3024,
+    "surfaceTets": 3024,
+    "occupancy": {
+      "scope": "Conservative exact source-material grid support.\nEvery closed source triangle's exact rational AABB marks every overlapping\nclosed grid cell. A 6-face-connected chain of unmarked cells from a padded\nbox boundary cannot cross any source surface. Only those proven exterior\ncells are omitted. Enclosed voids and all ambiguous boundary cells are\nretained, so actual material is never excluded. No visual/contact claim.",
+      "cells": 4000,
+      "surfaceAABBCells": 504,
+      "retainedMaterialOrAmbiguousCells": 504,
+      "provenExteriorCells": 3496,
+      "originalClosedEdgeIncidence2": true,
+      "sourceAABBAllCovered": true,
+      "sourceVertices": 124319,
+      "sourceFaces": 248638,
+      "retainedSHA": "07687041e62d939b7e039b85f24b88b0c8d9775b223eeab698e74f362d88cc2e",
+      "boundarySHA": "07687041e62d939b7e039b85f24b88b0c8d9775b223eeab698e74f362d88cc2e",
+      "sourceFaceSHA": "c5d63c69f3ffc127d78b888de87390706c7f449adc659cd98c056dcd4d9186e8",
+      "sourcePositionSHA": "de86b5cb6cf844e1cc7b90d0866435e7c308a40dc30920b0ed97cc138bf79a9b",
+      "releaseReady": false
+    },
+    "failureCountsVolumeSingularMinMaxPlaneAreaMinMax": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "allPassed": true,
+    "firstFailures": [],
+    "rows": [
+      {
+        "perm": [
+          0,
+          1,
+          2
+        ],
+        "cells": 504,
+        "failures": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "perm": [
+          0,
+          2,
+          1
+        ],
+        "cells": 504,
+        "failures": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "perm": [
+          1,
+          0,
+          2
+        ],
+        "cells": 504,
+        "failures": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "perm": [
+          1,
+          2,
+          0
+        ],
+        "cells": 504,
+        "failures": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "perm": [
+          2,
+          0,
+          1
+        ],
+        "cells": 504,
+        "failures": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "perm": [
+          2,
+          1,
+          0
+        ],
+        "cells": 504,
+        "failures": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "seconds": 0.333850622177124,
+    "releaseReady": false
+  },
+  "monotone": {
+    "scope": "Exact rational global injectivity certificate for one ambient\npiecewise-affine field. Interpret finite binary64 field and reference\nmatrix coefficients as exact dyadics. For every tetra certify\nsym(T J) - (1/200) I PSD, where T = stored R^T (T need not be exactly\northogonal). On the convex lattice box, integrate along every line\nsegment to prove strong monotonicity and thus injectivity of the ideal\ncommon map. This does not automatically certify rounded raw mesh,\nbone/other-muscle contact, real devices, clinical or release acceptance.",
+    "fileSHA": "77d421af5f55ff76ef05ebf4354ea3501583c6e75f2fc5022b713aacffd03998",
+    "fieldSHA": "5c87662920e3036920cb84471997f2f0c9673c967ac45a75bbc78309aac92dec",
+    "referenceSHA": "1332df685c45a61a0ac008a6a653295b8c5655361c1d34b6304b22ec40235fb8",
+    "ambientTets": 24000,
+    "monotoneLowerBound": 0.005,
+    "rows": [
+      {
+        "perm": [
+          0,
+          1,
+          2
+        ],
+        "cells": 4000,
+        "failures": 0
+      },
+      {
+        "perm": [
+          0,
+          2,
+          1
+        ],
+        "cells": 4000,
+        "failures": 0
+      },
+      {
+        "perm": [
+          1,
+          0,
+          2
+        ],
+        "cells": 4000,
+        "failures": 0
+      },
+      {
+        "perm": [
+          1,
+          2,
+          0
+        ],
+        "cells": 4000,
+        "failures": 0
+      },
+      {
+        "perm": [
+          2,
+          0,
+          1
+        ],
+        "cells": 4000,
+        "failures": 0
+      },
+      {
+        "perm": [
+          2,
+          1,
+          0
+        ],
+        "cells": 4000,
+        "failures": 0
+      }
+    ],
+    "failureCount": 0,
+    "allPassed": true,
+    "firstFailures": [],
+    "seconds": 0.7460999488830566,
+    "releaseReady": false
+  },
+  "childShape": {
+    "vertices": 308774,
+    "faces": 617548,
+    "edgeFail": 0,
+    "areaFail": 0,
+    "degenerate": 0,
+    "staticProxyPoints": 56829,
+    "staticHighMismatches": 0,
+    "maxStaticDecodedErrorMm": 3.847442931908314e-13,
+    "minEdgeArea": [
+      0.5444871980801225,
+      0.5429923428488145
+    ],
+    "maxEdgeArea": [
+      1.3716416161708547,
+      1.3708343623627464
+    ]
+  },
+  "mapper": {
+    "sourceVertices": 308774,
+    "childFaces": 617548,
+    "exactChildVertexTetraChecks": 1852644,
+    "splitEncodingMismatches": 0
+  },
+  "releaseReady": false
+}
