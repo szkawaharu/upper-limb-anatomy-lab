@@ -1,0 +1,20 @@
+"""Canonical original atlas occupancy and independent exact cut-map source
+shape audit for a specified temporary serratus field. No adoption claim."""
+from pathlib import Path
+import importlib.util,json,hashlib,numpy as np,sys,subprocess
+G=Path('../grid1830');P=G/'serratus';C=G/'serratus-cut';H=lambda b:hashlib.sha256(b).hexdigest();r=json.load(open(P/'receipt.json'));assert r['sourceExact']and r['sourceTopologyOK']
+def rd(k,t):
+ q=r['files'][k];b=(P/q['name']).read_bytes();assert H(b)==q['sha'];return np.frombuffer(b,t)
+raw=rd('rawAtlas','<f8').reshape(-1,3);f=rd('faces','<u4').reshape(-1,3);proxy=rd('proxyStatic','u1').astype(bool);src=G/(sys.argv[1]+'.npz');z=np.load(src);a={k:z[k]for k in z.files};sp=importlib.util.spec_from_file_location('occ','research/20261231-1300/canonical-serratus-occupancy1300.py');occ=importlib.util.module_from_spec(sp);sp.loader.exec_module(occ);ret,bd,proof=occ.occupancy(raw,f,z['lo'],z['n'],float(z['step']));a.update(retained=ret,boundary=bd);tag=sys.argv[1]+'-canonical';path=G/(tag+'.npz');np.savez_compressed(path,**a)
+m={'files':{'sourceFloat32':dict(file='rawAtlas.bin',sha256=H(raw.tobytes()),dtype='<f8',shape=list(raw.shape)),'faces':dict(file='faces.bin',sha256=H(f.tobytes()),dtype='<u4',shape=list(f.shape))}};(P/'canonical-manifest.json').write_text(json.dumps(m))
+s=Path('research/20270101-0830/exact-serratus-canonical-material1350830.py').read_text().replace('../grid0830/serratus','../grid1830/serratus');sys.argv=[sys.argv[0],str(path)];exec(compile(s,'canonical-exact-audit1830','exec'),{'__file__':str(Path('research/20270101-0830/exact-serratus-canonical-material1350830.py'))})
+subprocess.run([sys.executable,'research/20261231-1200/exact-common-monotone1200.py',str(path)],check=True)
+field=C/(tag+'-field.f64');z['field'].astype('<f8').tofile(field);pref=C/tag
+args=[str(C/'map'),str(P/'rawAtlas.bin'),str(C/'cut-coords.txt'),str(C/'cut-faces.bin'),str(C/'cut-tet.bin'),str(field),'124319','184455','617548','24','48','-84','12','11','26','17',str(pref)];res=json.loads(subprocess.check_output(args,text=True).splitlines()[-1]);assert res['splitEncodingMismatches']==0
+X=np.fromfile(str(pref)+'-source-mm.bin','<f8').reshape(-1,3);Y=np.fromfile(str(pref)+'-decoded.bin','<f8').reshape(-1,3);hi=np.fromfile(str(pref)+'-hi.bin','<f4').reshape(-1,3);low=np.fromfile(str(pref)+'-lo.bin','<f4').reshape(-1,3);F=np.fromfile(C/'cut-faces.bin','<u4').reshape(-1,3);S=.00555;orig=X[:len(raw)];assert np.max(np.abs(orig-np.c_[-(raw[:,0]+14),1.7/S+raw[:,2]-1341,raw[:,1]+72+.08/S]))<1e-10
+assert np.array_equal(Y,hi.astype(float)+low);oe=np.linalg.norm(Y[:len(raw)][proxy]/S-orig[proxy],axis=1);exactH=(X[:len(raw)]*S).astype('<f4');mismatch=int(np.any(hi[:len(raw)][proxy]!=exactH[proxy],axis=1).sum())
+ed=ar=deg=fold=0;mn=[float('inf')]*2;mx=[0.,0.]
+for i in range(0,len(F),30000):
+ a0=X[F[i:i+30000]];b0=Y[F[i:i+30000]]/S;e0=np.linalg.norm(a0-a0[:,[1,2,0]],axis=-1);e1=np.linalg.norm(b0-b0[:,[1,2,0]],axis=-1);n0=np.cross(a0[:,1]-a0[:,0],a0[:,2]-a0[:,0]);n1=np.cross(b0[:,1]-b0[:,0],b0[:,2]-b0[:,0]);r0=np.linalg.norm(n0,axis=1);r1=np.linalg.norm(n1,axis=1);deg+=int(((r0==0)|(r1==0)).sum());er=e1/e0;ra=r1/r0;ed+=int(((er<.5)|(er>2)).any(1).sum());ar+=int(((ra<.5)|(ra>2)).sum());mn=[min(mn[0],er.min()),min(mn[1],ra.min())];mx=[max(mx[0],er.max()),max(mx[1],ra.max())]
+q=dict(scope=__doc__,tag=tag,sourceIdentities=dict(rawSHA=H(raw.tobytes()),facesSHA=H(f.tobytes()),cutFacesSHA=H(F.tobytes())),canonicalOccupancy=proof,canonicalAdded=int((ret&~z['retained']).sum()),canonicalRemoved=int((z['retained']&~ret).sum()),material=json.load(open(G/(tag+'-exact-material.json'))),monotone=json.load(open(G/(tag+'-exact-monotone.json'))),childShape=dict(vertices=len(X),faces=len(F),edgeFail=ed,areaFail=ar,degenerate=deg,staticProxyPoints=int(proxy.sum()),staticHighMismatches=mismatch,maxStaticDecodedErrorMm=float(oe.max(initial=0)),minEdgeArea=mn,maxEdgeArea=mx),mapper=res,releaseReady=False)
+(G/(tag+'-audit.json')).write_text(json.dumps(q,indent=2)+'\n');print(q['childShape'],q['material']['allPassed'],q['monotone']['allPassed'],flush=True)
